@@ -20,7 +20,7 @@ The feature list comes from the static analysis of Madrid MBC (summary in [REFER
 
 1. Pick a task from the current [milestone](#milestones) whose dependencies (`deps`) are all checked. Skip tasks marked **DEFERRED**. `deps` decide the order, not the position in this file: a few tasks depend on one listed further down (for example F04-T2 needs F05-T1).
 2. Read the whole feature block first (goal, evidence, notes), then the task.
-3. Do only that task. One task = one branch = one change set.
+3. Do only that task, as one change set directly on `main`. Do not create a branch per task or feature.
 4. Meet the "Done when" line **and** the [rules for every task](#rules-for-every-task).
 5. In the same change, tick the task, add its "Done" note, and create or update its card in [FEATURES_DONE.md](FEATURES_DONE.md).
 

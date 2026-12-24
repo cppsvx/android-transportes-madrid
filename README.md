@@ -2,7 +2,7 @@
 
 An Android app (`com.vxmad.transport`) that reproduces the useful part of **Madrid MBC** (Madrid Metro Bus Cercanías, `com.greenlionsoft.free.madrid`): real-time departures for Metro, Cercanías, EMT bus and interurban buses, a journey planner, stop maps, favourites, home-screen widgets, and city services (bike sharing, parking, fares, weather). Open data first: GTFS/GBFS feeds from the operators and open-data portals, not scraped private APIs. It runs only on the phone, with no backend of its own ([D11](docs/DECISIONS.md)). Live times depend on each operator's open data: Cercanías has them, EMT starts with schedules only.
 
-Status: **foundations in progress.** The modules exist but are almost empty, and the app only shows a bottom bar with four placeholder tabs. The [roadmap](docs/ROADMAP.md) breaks the app into **26 features (F00–F25) and 93 tasks**, grouped by level from the foundations (project modules + a data pipeline) to release readiness. Three of those tasks need a server and are deferred. The first milestone is Cercanías end to end.
+Status: **project skeleton (F00) finished; 4 of 93 tasks done.** The app opens with four tabs: Home lists the four transport modes, and Map, Planner and Favourites are placeholders. It shows no transport data yet. Next come the design system (F01) and the data pipeline (F02). The [roadmap](docs/ROADMAP.md) breaks the app into **26 features (F00–F25) and 93 tasks**, grouped by level from the foundations (project modules + a data pipeline) to release readiness. Three of those tasks need a server and are deferred. The first milestone is Cercanías end to end.
 
 What we learned from the reference app is summarised in [docs/REFERENCE_FINDINGS.md](docs/REFERENCE_FINDINGS.md). The full analysis stays on the author's machine in `docs/analysis/`, which Git ignores.
 
@@ -10,6 +10,7 @@ What we learned from the reference app is summarised in [docs/REFERENCE_FINDINGS
 
 - [What it will do](#what-it-will-do)
 - [Modules](#modules)
+- [Build and run](#build-and-run)
 - [How to take a task](#how-to-take-a-task)
 - [Data sources](#data-sources)
 - [Documentation](#documentation)
@@ -49,13 +50,25 @@ F00-T1 created every module; the last column is the feature that fills it.
 
 Rule of thumb from the reference app: the mode-specific code stays thin (Metro 18 classes, Cercanías 9); everything shared lives in the kit. Keep it that way or the bus feature becomes a copy-paste of the metro one.
 
+## Build and run
+
+Built with AGP 9.5.3, Kotlin 2.2.10 and the Gradle wrapper (9.6.0), whose daemon runs on JDK 25. The app needs Android 8.0 (API 26) or later and compiles against API 37.
+
+| Command | What it does |
+|---|---|
+| `./gradlew assembleDebug` | Builds the debug APK |
+| `./gradlew detekt testDebugUnitTest` | Static analysis and unit tests |
+| `./gradlew :app:connectedDebugAndroidTest` | Navigation tests; needs a phone or emulator |
+
+No API keys are needed yet. When one is, it goes in `secrets.properties`, which Git ignores; see [secrets.properties.example](secrets.properties.example). Versioning, the secret check and other build details are in the F00 card of [FEATURES_DONE.md](docs/FEATURES_DONE.md).
+
 ## How to take a task
 
 Any model (or human) can implement one task by asking for its ID, e.g. *"Implement F04-T2 from docs/ROADMAP.md"*.
 
 1. **Read the feature block first** (goal, evidence, notes), then the task.
 2. Pick a task from the current milestone whose `deps` are all checked. `deps` decide the order, not the position in the file.
-3. **One task = one branch = one commit series.** Do only that task.
+3. **Work directly on `main`; do not create a branch per task or feature.** Do only that task, and start each commit message with its ID (`F04-T2 · Departures list UI`).
 4. Meet the task's "Done when" line **and** the [rules for every task](docs/ROADMAP.md#rules-for-every-task) (build passes, no dead buttons, unit tests for pure logic, ES+EN strings, error states).
 5. In the same change, tick the task in `docs/ROADMAP.md` and record what was built and how it was checked in `docs/FEATURES_DONE.md`.
 
@@ -93,7 +106,7 @@ If a feed turns out to be unusable (no real time, licence too restrictive, dead 
 | [Roadmap](docs/ROADMAP.md) | Feature catalogue, task cards with deps and "Done when", rules for every task, milestones, risks |
 | [Data sources](docs/DATA_SOURCES.md) | Every feed, licence, endpoint, update cadence, and what to verify first |
 | [Decisions](docs/DECISIONS.md) | Technical choices already taken (or deliberately deferred) and why |
-| [Finished features](docs/FEATURES_DONE.md) | Created as tasks complete: what was built and how it was checked |
+| [Finished features](docs/FEATURES_DONE.md) | What was built and how to check it, one card per finished feature |
 | [Reference findings](docs/REFERENCE_FINDINGS.md) | What we took from the analysis of Madrid MBC, and what we avoid |
 
 Features and tasks have fixed IDs, such as F04 and F04-T2. The code, the commits and the documents use them, so an ID never changes.
