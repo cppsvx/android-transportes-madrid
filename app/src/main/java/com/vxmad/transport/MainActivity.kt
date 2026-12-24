@@ -16,15 +16,21 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.ui.theme.TransporteMadridTheme
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class MainActivity : ComponentActivity() {
+    private val viewModel: TransportModesViewModel by viewModel()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             TransporteMadridTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    TransportModeList(modifier = Modifier.padding(innerPadding))
+                    TransportModeList(
+                        modes = viewModel.modes,
+                        modifier = Modifier.padding(innerPadding),
+                    )
                 }
             }
         }
@@ -33,9 +39,9 @@ class MainActivity : ComponentActivity() {
 
 /** Placeholder content until the navigation shell (F00-T3) replaces it. */
 @Composable
-fun TransportModeList(modifier: Modifier = Modifier) {
+fun TransportModeList(modes: List<TransportMode>, modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
-        TransportMode.entries.forEach { mode ->
+        modes.forEach { mode ->
             Text(text = stringResource(mode.nameRes))
         }
     }
@@ -54,6 +60,6 @@ private val TransportMode.nameRes: Int
 @Composable
 fun TransportModeListPreview() {
     TransporteMadridTheme {
-        TransportModeList()
+        TransportModeList(modes = TransportMode.entries)
     }
 }

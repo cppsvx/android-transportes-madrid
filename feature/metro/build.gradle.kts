@@ -9,4 +9,7 @@ android {
 dependencies {
     implementation(project(":core:common"))
     implementation(project(":transit:kit"))
+
+    implementation(platform(libs.koin.bom))
+    implementation(libs.koin.core)
 }
