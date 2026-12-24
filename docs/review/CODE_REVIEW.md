@@ -29,6 +29,7 @@ Name a task or a feature:
 | `Review F00 following docs/review/CODE_REVIEW.md` | Every finished task of the feature, and how they work together |
 | `Review F00-T2 and fix what you find` | The same, then the fixes |
 | `Review the uncommitted changes as F01-T1` | A task before its commit |
+| `Fix KI-01 from docs/review/CODE_REVIEW.md` | Nothing: it fixes that [known issue](#known-issues) |
 
 Good to know:
 
@@ -46,7 +47,7 @@ Good to know:
 4. **Read the diff, then the current files.** Later tasks may have changed the code. Judge what is on `main` now, and read the callers of anything the task exposes.
 5. **Run the checks.** Run the standard check, then the "Done when" steps. Do not take "Done" notes as proof.
 6. **Go through the checklists:** [every task](#checklist-for-every-task), [the types of code involved](#checklists-by-type-of-code) and [the feature](#what-to-look-for-in-each-feature).
-7. **Confirm each finding.** Name the input or state that makes it fail. Reproduce it if you can; if not, mark it as "not reproduced". Compare with [Known issues](#known-issues) so nothing is reported twice.
+7. **Confirm each finding.** Name the input or state that makes it fail. Reproduce it if you can; if not, mark it as "not reproduced". Compare with [Known issues](#known-issues) so nothing is reported twice: an issue that is already there keeps its code. Give each new finding the next free code.
 8. **Report** in the [format below](#report-format), then update [Implemented tasks](#implemented-tasks), [Known issues](#known-issues) and the [Review log](#review-log).
 
 For a whole feature, do steps 3–7 for each task, then check the feature's goal from start to finish and look for duplication or leftovers between tasks.
@@ -241,7 +242,7 @@ Where the code of each finished task is, and how to prove it works. When a revie
 
 ### F00 — Project skeleton: modules, DI, navigation
 
-Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f00--project-skeleton-modules-di-navigation). Decisions: D1, D2, D3, D6, D7.
+Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f00--project-skeleton-modules-di-navigation). Decisions: D1, D2, D3, D6, D7. Review fixes, whose messages do not start with a task ID: `136ec82` (T4), `a351fa9` (T1–T4).
 
 **F00-T1 · Module scaffold** — `4a32d1e`
 
@@ -275,11 +276,17 @@ Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f00--project-skeleton-modules-di-na
 
 ## Known issues
 
-Problems that already exist, so a review can tell old from new. Remove a row when it is fixed.
+Problems that already exist, so a review can tell old from new. Each one has a code, `KI-01`, `KI-02` and so on, to refer to it in requests, commits and reports.
 
-| Found | Where | Issue | Severity |
-|---|---|---|---|
-| — | — | None open | — |
+- **New issue:** every finding of a review takes the next free code, whatever its severity, and gets a row here if it stays open. Then update the next free code below.
+- **Fixed issue:** remove its row and write its code in the [Review log](#review-log), in the row of the review that found it. Start the commit message with the task ID and include the code: `F00-T4 · Fix KI-01: …`.
+- Codes never change and are never used again.
+
+**Next free code: KI-03**
+
+| Code | Found | Where | Issue | Severity |
+|---|---|---|---|---|
+| KI-01 | 2026-12-24 | `CheckCommittedSecretsTask.kt:36` (F00-T4) | Tracked files are always read as UTF-8, so a secret in a UTF-16 file (what `>` writes in Windows PowerShell 5.1) is not found and the release build passes | Medium |
 
 Not issues, because they are planned or documented: empty feature modules, placeholder tabs, template theme (F01), backup rules (F25-T4), no CI (F25-T1), no signing (F25-T3), alpha version of detekt.
 
@@ -318,7 +325,7 @@ Verdict: … · Commits: … · Reviewed at: <HEAD> · Date: YYYY-MM-DD
 One or two sentences: does it do what the task says, and what matters most.
 
 ## Findings (most serious first)
-1. [High] Short title — path/File.kt:42
+1. KI-nn [High] Short title — path/File.kt:42
    Problem: what is wrong.
    Fails when: input or state → wrong result. (Reproduced / Not reproduced)
    Fix: suggested change.
@@ -339,8 +346,9 @@ If there are no findings, say so. Do not fill the list with minor remarks.
 
 ## Review log
 
-One row per review, newest first. Findings that stay open go to [Known issues](#known-issues).
+One row per review, newest first. Findings that stay open go to [Known issues](#known-issues). The notes name the codes of the findings and say which are fixed; reviews before the codes existed have none.
 
 | Date | Task or feature | Reviewed at | Verdict | Findings (C/H/M/L) | Notes |
 |---|---|---|---|---|---|
+| 2026-12-24 | F00 (T1–T4) | `a351fa9` | Approved with follow-ups | 0/0/1/1 | Second review, after the fixes. Every "Done when" was checked again, on a phone with API 37; the release build opens its four tabs. KI-01 (medium, T4) is open. KI-02 (low, T3: the tab label "Favoritos" broke mid-word at 200 % text) was fixed the same day |
 | 2026-12-24 | F00 (T1–T4) | `93c5fd5` | Changes needed | 1/0/2/1 | Release build crashed at startup because of `packageScope` (T4). All fixed the same day, and also the lint error and warnings that were already known, which are not counted. Checked on a phone with API 37 |

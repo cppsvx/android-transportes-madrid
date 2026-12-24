@@ -4,7 +4,9 @@ import android.content.Intent
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -15,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -75,13 +78,24 @@ private fun TransportBottomBar(
                 selected = tab == currentTab,
                 onClick = { onTabClick(tab) },
                 icon = { Icon(painterResource(tab.iconRes), contentDescription = null) },
-                label = { Text(stringResource(tab.labelRes)) },
+                label = { TabLabel(stringResource(tab.labelRes)) },
             )
         }
     }
 }
 
+/** Shrinks to stay on one line: with large text, a long label would break in the middle of the word. */
+@Composable
+private fun TabLabel(text: String) {
+    Text(
+        text = text,
+        autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = LocalTextStyle.current.fontSize),
+        maxLines = 1,
+    )
+}
+
 @Preview
+@Preview(fontScale = 2f, widthDp = 360)
 @Composable
 private fun TransportBottomBarPreview() {
     TransporteMadridTheme {
