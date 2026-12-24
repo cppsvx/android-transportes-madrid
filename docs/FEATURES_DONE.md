@@ -15,4 +15,12 @@ Card format:
 
 ---
 
-*No features completed yet.*
+## F00 · Project skeleton: modules, DI, navigation
+- **Level:** 0
+- **Done:** in progress (tasks: F00-T1 on 2026-12-24; F00-T2 to F00-T4 open)
+- **What it does:** the app opens on a placeholder list of the four transport modes, in Spanish or English. Behind it, the module graph that later tasks fill is in place.
+- **How to verify:** run `./gradlew assembleDebug testDebugUnitTest`, install and open the app: it lists Metro, Cercanías, EMT bus and interurban bus. `TransportMode` (`:core:common`) is used by `MainActivity` (`:app`) and `MetroFeature` (`:feature:metro`).
+- **Notes:**
+  - `:core:common` and `:core:network` are pure Kotlin/JVM modules (D1); the others are Android libraries.
+  - `minSdk` and `compileSdk` are set once in `settings.gradle.kts`. The Android Gradle Plugin version there must match `agp` in `libs.versions.toml`.
+  - kotlinx-serialization is pinned to 1.9.0, because 1.13.0 does not compile with Kotlin 2.2.10. Koin, Room, WorkManager, kotlinx-datetime and KSP were compiled together with it in a temporary test; no module uses them yet.

@@ -1,3 +1,7 @@
 <resources>
-    <string name="app_name">TransporteMadrid</string>
+    <string name="app_name" translatable="false">TransporteMadrid</string>
+    <string name="mode_metro">Metro</string>
+    <string name="mode_cercanias">Cercanías</string>
+    <string name="mode_emt_bus">Autobús EMT</string>
+    <string name="mode_interurban_bus">Autobús interurbano</string>
 </resources>

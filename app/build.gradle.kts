@@ -5,13 +5,9 @@ plugins {
 
 android {
     namespace = "com.vxmad.transport"
-    compileSdk {
-        version = release(37)
-    }
 
     defaultConfig {
         applicationId = "com.vxmad.transport"
-        minSdk = 24
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
@@ -37,6 +33,20 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:common"))
+    implementation(project(":core:data"))
+    implementation(project(":core:designsystem"))
+    implementation(project(":core:map"))
+    implementation(project(":core:network"))
+    implementation(project(":feature:bikes"))
+    implementation(project(":feature:bus"))
+    implementation(project(":feature:cercanias"))
+    implementation(project(":feature:city"))
+    implementation(project(":feature:metro"))
+    implementation(project(":feature:planner"))
+    implementation(project(":feature:widgets"))
+    implementation(project(":transit:kit"))
+
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

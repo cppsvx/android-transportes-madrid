@@ -1,0 +1,6 @@
+<resources>
+    <string name="mode_metro">Metro</string>
+    <string name="mode_cercanias">Cercanías</string>
+    <string name="mode_emt_bus">EMT bus</string>
+    <string name="mode_interurban_bus">Interurban bus</string>
+</resources>
