@@ -269,7 +269,7 @@ Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f00--project-skeleton-modules-di-na
 - **Files:** [build-logic](../../build-logic/src/main/kotlin/com/vxmad/transport/buildlogic) (`BuildHygienePlugin`, `GitVersionSource`, `AppVersion`, `BuildKeys`, `CheckCommittedSecretsTask`, `SecretScanner`), [build.gradle.kts](../../build.gradle.kts), [app/build.gradle.kts](../../app/build.gradle.kts), [detekt.yml](../../config/detekt/detekt.yml), [secrets.properties.example](../../secrets.properties.example)
 - **Tests:** `AppVersionTest`, `BuildKeysTest`, `SecretScannerTest`
 - **Prove it:** the standard check passes, and `assembleRelease` fails when a tracked file holds a value from `secrets.properties` (steps in the F00 card). If `secrets.properties` already exists, keep its content; undo the test file and the `git add` afterwards.
-- **Look at:** secrets never printed in messages; the secret check hooked to every release build; version codes always growing; detekt exceptions still needed.
+- **Look at:** secrets never printed in messages; the secret check hooked to every release build; version codes always growing; detekt exceptions still needed; the release APK opens on a phone, not only builds (sign a copy with the debug key).
 
 ---
 
@@ -279,12 +279,13 @@ Problems that already exist, so a review can tell old from new. Remove a row whe
 
 | Found | Where | Issue | Severity |
 |---|---|---|---|
+| 2026-12-24 | [AndroidManifest.xml](../../app/src/main/AndroidManifest.xml#L15), F00-T3 | When a deep link created the task, the launcher icon opens a second `MainActivity` on top; back then shows the old one instead of leaving the app. Nothing sends deep links yet: fix before F15 | Medium |
 | 2026-12-24 | [DiHealthCheck.kt](../../app/src/debug/java/com/vxmad/transport/di/DiHealthCheck.kt#L67) (debug), F00-T2 | `:app:lintDebug` **fails**: `ViewModelStore.put` is restricted to its own library group (`RestrictedApi`). Debug code only; the standard check does not run lint, so it passes | Medium |
 | 2026-12-24 | `:app` | 14 lint warnings: 7 unused template colours in `colors.xml`, 5 newer versions available, 1 redundant label in the manifest, 1 unnecessary `-v26` resource folder | Low |
 
 Not issues, because they are planned or documented: empty feature modules, placeholder tabs, template theme (F01), backup rules (F25-T4), no CI (F25-T1), no signing (F25-T3), alpha version of detekt.
 
-**Baseline on 2026-12-24** (`c133a34`): the standard check passes, `assembleRelease` builds an unsigned APK, and `:app:lintDebug` fails as described above. The navigation tests were not run, because no device was connected.
+**Baseline on 2026-12-24** (`c133a34`): the standard check passes, `assembleRelease` builds an unsigned APK, and `:app:lintDebug` fails as described above. After the fixes of the F00 review, the navigation tests pass and the release build opens its four tabs, on a phone with API 37.
 
 ---
 
@@ -344,4 +345,4 @@ One row per review, newest first. Findings that stay open go to [Known issues](#
 
 | Date | Task or feature | Reviewed at | Verdict | Findings (C/H/M/L) | Notes |
 |---|---|---|---|---|---|
-| — | — | — | — | — | No reviews yet |
+| 2026-12-24 | F00 (T1–T4) | `93c5fd5` | Changes needed | 1/0/2/1 | Release build crashed at startup because of `packageScope` (T4). Fixed the same day, with the secret check and the template test; the deep link issue (T3) stays open. Checked on a phone with API 37. The lint error already known is not counted |
