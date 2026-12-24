@@ -1,0 +1,17 @@
+# Only the differences from detekt's default configuration.
+
+ktlint:
+  # It would join short parameter lists that are written one per line.
+  FunctionSignature:
+    active: false
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+    # Test names are sentences. The defaults do not cover src/testDebug.
+    excludes: ['**/src/test*/**', '**/src/androidTest*/**']
+
+style:
+  MagicNumber:
+    ignorePropertyDeclaration: true
+    excludes: ['**/src/test*/**', '**/src/androidTest*/**', '**/*.kts']

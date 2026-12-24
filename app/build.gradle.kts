@@ -1,8 +1,14 @@
+import com.android.build.api.variant.BuildConfigField
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    id("transport.build-hygiene")
 }
+
+// Keys copied from secrets.properties to BuildConfig, by name. See secrets.properties.example.
+val buildConfigKeys = emptyList<String>()
 
 android {
     namespace = "com.vxmad.transport"
@@ -10,8 +16,6 @@ android {
     defaultConfig {
         applicationId = "com.vxmad.transport"
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -29,7 +33,23 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     buildFeatures {
+        buildConfig = true
         compose = true
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            output.versionCode.set(buildHygiene.appVersion.map { it.code })
+            output.versionName.set(buildHygiene.appVersion.map { it.name })
+        }
+        buildConfigKeys.forEach { key ->
+            variant.buildConfigFields?.put(
+                key,
+                buildHygiene.keyLiteral(variant.buildType.orEmpty(), key).map { BuildConfigField("String", it, null) },
+            )
+        }
     }
 }
 

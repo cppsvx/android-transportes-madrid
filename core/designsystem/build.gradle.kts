@@ -5,3 +5,7 @@ plugins {
 android {
     namespace = "com.vxmad.transport.core.designsystem"
 }
+
+dependencies {
+    testImplementation(libs.junit)
+}
