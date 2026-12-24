@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -48,4 +49,3 @@ include(":feature:metro")
 include(":feature:planner")
 include(":feature:widgets")
 include(":transit:kit")
- 

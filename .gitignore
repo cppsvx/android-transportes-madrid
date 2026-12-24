@@ -13,4 +13,7 @@ build/
 .externalNativeBuild
 .cxx
 local.properties
+/secrets.properties
+*.jks
+*.keystore
 /docs/analysis/
