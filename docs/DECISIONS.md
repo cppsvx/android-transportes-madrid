@@ -56,7 +56,7 @@ Technical choices already taken (or deliberately deferred), and why. A task may 
 
 **Chosen.** The opposite as a product stance: GTFS static data (stops, routes, shapes, calendars) is always cached with staleness metadata; GTFS-RT is a transient overlay. Every screen renders stale-but-useful data offline (F23). This is where we beat the reference app.
 
-## D9 · Prebuilt static snapshots instead of raw GTFS on the phone — PROPOSED 2026-12-24
+## D9 · Prebuilt static snapshots instead of raw GTFS on the phone — DEFERRED 2026-12-24 by D11
 
 **Context.** The feeds are large once unzipped: `stop_times.txt` is about 100 MB for EMT, 107 MB for interurban buses and 272 MB for Renfe (national). See [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -64,9 +64,9 @@ Technical choices already taken (or deliberately deferred), and why. A task may 
 
 **Trade-off.** We must run and monitor a publishing job, and CRTM's licence conditions apply to what we redistribute. In return the app gets a fast first run, less storage and battery use, and most of F23.
 
-**If rejected.** The app parses filtered GTFS on the device, and F02-T3 must prove that is fast enough on a mid-range phone.
+**Until then.** The app parses filtered GTFS on the device, and F02-T3 must prove that is fast enough on a mid-range phone.
 
-## D10 · Small proxy for EMT real time — PROPOSED 2026-12-24
+## D10 · Small proxy for EMT real time — DEFERRED 2026-12-24 by D11
 
 **Context.** EMT real time needs a personal key that must be kept confidential. A key inside an APK can be extracted, and our own rules forbid shipping one.
 
@@ -74,4 +74,20 @@ Technical choices already taken (or deliberately deferred), and why. A task may 
 
 **Trade-off.** We operate a server, and it must not log anything that identifies a user.
 
-**If rejected.** EMT ships with schedules only, or each user enters their own key.
+**Until then.** EMT ships with schedules only. Letting each user enter their own EMT key is a possible later addition; it needs no server.
+
+## D11 · Phone only, no backend at first — 2026-12-24
+
+**Context.** D9, D10 and the server planner in D5 each need something we would have to run and monitor.
+
+**Chosen.** The first versions run only on the phone. The app downloads open data straight from the operators, and parses, stores and searches it on the device.
+
+**What this means.**
+
+- F02-T7, F02-T8 and F14-T5 are deferred.
+- Cercanías has real time (no key needed). EMT has schedules only.
+- Large feeds are streamed and filtered on the device, never loaded whole into memory.
+- Any source that needs a secret key is out, including AEMET for weather (F20).
+- If the F14-T1 spike shows that on-device planning is not viable, F14 waits. It does not bring in a server.
+
+**Revisit when** on-device import misses the F02-T3 limits, or EMT real time becomes a must-have.

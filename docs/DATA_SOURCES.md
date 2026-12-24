@@ -19,13 +19,13 @@ Status values:
 |---|---|---|---|---|---|---|
 | F10 | Metro de Madrid | [CRTM GTFS](https://crtm.maps.arcgis.com/sharing/rest/content/items/5c7f2951962540d69ffe8f640d94c246/data), link taken from [Mobility Database](https://mobilitydatabase.org/feeds/gtfs/mdb-794) | GTFS | not found | [CRTM licence](https://www.crtm.es/licencia-de-uso/) | BROKEN 2026-12-24 |
 | F11 | Cercanías / Renfe | Static: [GTFS zip](https://ssl.renfe.com/ftransit/Fichero_CER_FOMENTO/fomento_transit.zip). Real time: `https://gtfsrt.renfe.com/` + `trip_updates`, `vehicle_positions`, `alerts` | GTFS, GTFS-RT (`.json` / `.pb`) | **yes, no key** | CC BY 4.0 ([timetables](https://data.renfe.com/dataset/horarios-cercanias), [positions](https://data.renfe.com/dataset/ubicacion-vehiculos), [alerts](https://data.renfe.com/dataset/incidencias-avisos)) | PROBED 2026-12-24 |
-| F12 | EMT Madrid bus | Static: [GTFS zip](https://datos.emtmadrid.es/dataset/9b23259a-4491-494b-9695-36a7709b2c12/resource/3cba2058-9833-422c-a704-bf992d31d2ee/download/gtfs_emt.zip). Real time: [EMT API](https://datos.gob.es/en/catalogo/l01280796-emt-tiempo-real-para-autobuses-de-emt1) | GTFS; own JSON API | yes, with a personal key; no GTFS-RT found | [EMT terms](https://mobilitylabs.emtmadrid.es/sip/terms-of-use) | PROBED 2026-12-24 (static only) |
+| F12 | EMT Madrid bus | Static: [GTFS zip](https://datos.emtmadrid.es/dataset/9b23259a-4491-494b-9695-36a7709b2c12/resource/3cba2058-9833-422c-a704-bf992d31d2ee/download/gtfs_emt.zip). Real time: [EMT API](https://datos.gob.es/en/catalogo/l01280796-emt-tiempo-real-para-autobuses-de-emt1) | GTFS; own JSON API | not used for now: needs a personal key ([D11](DECISIONS.md)); no GTFS-RT found | [EMT terms](https://mobilitylabs.emtmadrid.es/sip/terms-of-use) | PROBED 2026-12-24 (static only) |
 | F13 | CRTM interurban buses | [CRTM GTFS](https://crtm.maps.arcgis.com/sharing/rest/content/items/885399f83408473c8d815e40c5e702b7/data) | GTFS | not checked | [CRTM licence](https://www.crtm.es/licencia-de-uso/) | PROBED 2026-12-24 |
 | F17a | BiciMAD bikes | [GBFS](https://madrid.publicbikesystem.net/customer/gbfs/v2/gbfs.json) | GBFS 2.x | live by design, no key | not checked | PROBED 2026-12-24 |
 | F17b | Bibo bikes | Public GBFS or API — verify | GBFS? | live? | unknown | UNVERIFIED |
 | F17c | BiciBinRivas | Public API — verify | ? | live? | unknown | UNVERIFIED |
 | F18 | Parking | Madrid open-data regulated parking dataset, or APMMP/EMT parking API | ? | unknown | unknown | UNVERIFIED |
-| F20 | Weather | AEMET OpenData (free key required) | JSON + key | hourly | CC BY 4.0 (expected — verify) | UNVERIFIED |
+| F20 | Weather | A key-free source; Open-Meteo is a candidate. AEMET OpenData is out for now: it needs a key and we have no backend ([D11](DECISIONS.md)) | JSON | hourly | unknown — check the terms, including commercial use | UNVERIFIED |
 
 ### What the 2026-12-24 check found
 
@@ -51,7 +51,9 @@ A reading of the published terms, not legal advice.
 |---|---|---|---|
 | F19 | Fares and tariffs | Official operator tariff pages, transcribed into structured ES/EN data | The reference app shows the shape of the data: ticket types, zones, abono rules, validity. Re-transcribe from official pages; record a "checked on" date per entry. |
 
-## Backend fallback
+## Backend fallback (deferred)
+
+**Not in use.** The app runs only on the phone ([D11](DECISIONS.md)). A mode with no usable feed is left out, and a mode whose real time needs a key ships with schedules only. This section is kept for the day that decision is revisited.
 
 If a mode has no usable feed (or its real time needs a key that cannot ship in a public APK), the fallback is a thin proxy — the reference app's entire backend is a handful of Google Cloud Functions over the same public data (`madridTransitFunctionRtEmt`, `multiplanner3`, `autocomplete`). Rules for any proxy we build:
 

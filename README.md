@@ -1,8 +1,8 @@
 # TransporteMadrid
 
-An Android app (`com.vxmad.transport`) that reproduces the useful part of **Madrid MBC** (Madrid Metro Bus Cercanías, `com.greenlionsoft.free.madrid`): real-time departures for Metro, Cercanías, EMT bus and interurban buses, a journey planner, stop maps, favourites, home-screen widgets, and city services (bike sharing, parking, fares, weather). Open data first: GTFS/GBFS feeds from the operators and open-data portals, not scraped private APIs.
+An Android app (`com.vxmad.transport`) that reproduces the useful part of **Madrid MBC** (Madrid Metro Bus Cercanías, `com.greenlionsoft.free.madrid`): real-time departures for Metro, Cercanías, EMT bus and interurban buses, a journey planner, stop maps, favourites, home-screen widgets, and city services (bike sharing, parking, fares, weather). Open data first: GTFS/GBFS feeds from the operators and open-data portals, not scraped private APIs. It runs only on the phone, with no backend of its own ([D11](docs/DECISIONS.md)). Live times depend on each operator's open data: Cercanías has them, EMT starts with schedules only.
 
-Status: **not started.** The repo is the Android Studio Compose template (single `:app` module). The [roadmap](docs/ROADMAP.md) breaks the app into **26 features (F00–F25) and 93 tasks**, grouped by level from the foundations (project modules + a data pipeline) to release readiness. The first milestone is Cercanías end to end. Nothing is built yet.
+Status: **not started.** The repo is the Android Studio Compose template (single `:app` module). The [roadmap](docs/ROADMAP.md) breaks the app into **26 features (F00–F25) and 93 tasks**, grouped by level from the foundations (project modules + a data pipeline) to release readiness. Three of those tasks need a server and are deferred. The first milestone is Cercanías end to end. Nothing is built yet.
 
 What we learned from the reference app is summarised in [docs/REFERENCE_FINDINGS.md](docs/REFERENCE_FINDINGS.md). The full analysis stays on the author's machine in `docs/analysis/`, which Git ignores.
 
@@ -73,7 +73,7 @@ Every data feature starts from a feed, and **licence terms matter more than form
 
 | Transport | Feed | Status |
 |---|---|---|
-| EMT bus | GTFS; real time through a keyed API | static works; real time needs a personal key |
+| EMT bus | GTFS; real time through a keyed API | static works; real time left out for now (needs a personal key) |
 | Metro de Madrid | GTFS (CRTM) | **known link returns 403**; no current feed found |
 | Cercanías (Renfe) | GTFS + GTFS-RT | both work, no key |
 | CRTM interurban buses | GTFS (CRTM) | static works; real time not checked |
@@ -82,7 +82,7 @@ Every data feature starts from a feed, and **licence terms matter more than form
 
 Checked by hand on 2026-12-24. Task F02-T1 replaces this with a repeatable script.
 
-If a feed turns out to be unusable (no real time, licence too restrictive, dead endpoint), the fallback is a small backend proxy — the reference app's whole backend is a handful of Google Cloud Functions (`multiplanner3`, `madridTransitFunctionRtEmt`, …) over the same public data. See [roadmap §Risks](docs/ROADMAP.md#risks-data-licences-and-feeds).
+If a feed turns out to be unusable (no real time, licence too restrictive, dead endpoint), the app shows schedules only, or leaves that mode out. See [roadmap §Risks](docs/ROADMAP.md#risks-data-licences-and-feeds).
 
 ## Documentation
 
