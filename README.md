@@ -107,6 +107,7 @@ If a feed turns out to be unusable (no real time, licence too restrictive, dead 
 | [Data sources](docs/DATA_SOURCES.md) | Every feed, licence, endpoint, update cadence, and what to verify first |
 | [Decisions](docs/DECISIONS.md) | Technical choices already taken (or deliberately deferred) and why |
 | [Finished features](docs/FEATURES_DONE.md) | What was built and how to check it, one card per finished feature |
+| [Code review guide](docs/review/CODE_REVIEW.md) | How to review a task or feature: steps, commands, checklists, known issues and the review log |
 | [Reference findings](docs/REFERENCE_FINDINGS.md) | What we took from the analysis of Madrid MBC, and what we avoid |
 
 Features and tasks have fixed IDs, such as F04 and F04-T2. The code, the commits and the documents use them, so an ID never changes.
