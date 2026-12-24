@@ -1,0 +1,84 @@
+package com.vxmad.transport.ui
+
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.vxmad.transport.navigation.TopLevelDestination
+import com.vxmad.transport.navigation.TransportNavHost
+import com.vxmad.transport.ui.theme.TransporteMadridTheme
+
+/** The app shell: the bottom bar and the screen of the selected tab. */
+@Composable
+fun TransportApp(navController: NavHostController = rememberNavController()) {
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentTab = TopLevelDestination.entries.find { tab ->
+        backStackEntry?.destination?.hasRoute(tab.route::class) == true
+    }
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        bottomBar = {
+            TransportBottomBar(
+                currentTab = currentTab,
+                onTabClick = navController::navigateToTab,
+            )
+        },
+    ) { innerPadding ->
+        TransportNavHost(
+            navController = navController,
+            modifier = Modifier
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding),
+        )
+    }
+}
+
+/** Keeps at most Home plus one tab on the back stack, so back returns to Home and then exits. */
+private fun NavHostController.navigateToTab(tab: TopLevelDestination) {
+    navigate(tab.route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
+@Composable
+private fun TransportBottomBar(
+    currentTab: TopLevelDestination?,
+    onTabClick: (TopLevelDestination) -> Unit,
+) {
+    NavigationBar {
+        TopLevelDestination.entries.forEach { tab ->
+            NavigationBarItem(
+                selected = tab == currentTab,
+                onClick = { onTabClick(tab) },
+                icon = { Icon(painterResource(tab.iconRes), contentDescription = null) },
+                label = { Text(stringResource(tab.labelRes)) },
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun TransportBottomBarPreview() {
+    TransporteMadridTheme {
+        TransportBottomBar(currentTab = TopLevelDestination.HOME, onTabClick = {})
+    }
+}

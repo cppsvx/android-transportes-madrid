@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **only on the phone, with no backend** ([D11](DECISIONS.md)), so three server tasks are deferred: F02-T7, F02-T8 and F14-T5. 2 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **only on the phone, with no backend** ([D11](DECISIONS.md)), so three server tasks are deferred: F02-T7, F02-T8 and F14-T5. 3 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -86,7 +86,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 
 | ID | Feature | Size | Tasks | Done |
 |---|---|:-:|:-:|:-:|
-| F00 | Project skeleton: modules, DI, navigation | M | 4 | 2 |
+| F00 | Project skeleton: modules, DI, navigation | M | 4 | 3 |
 | F01 | Design system and theme | S | 3 | |
 
 **Level 1 — Transit data core**
@@ -172,9 +172,10 @@ Goal: the module graph and app shell every later task plugs into. Evidence: the 
   - Do: Koin root module in `:app`, per-feature Koin modules, an `Application` class, and a debug-only "DI health" check that resolves every declared binding at startup.
   - Done when: the app starts, the DI health check passes, and a repository injected into a ViewModel resolves.
   - Done: 2026-12-24. `appModule` includes `dataModule` and one module per feature; the check passed on an emulator. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
-- [ ] **F00-T3 · Navigation shell** — `Phone` · deps: F00-T2
+- [x] **F00-T3 · Navigation shell** — `Phone` · deps: F00-T2
   - Do: Navigation Compose with a bottom bar (Home, Map, Planner placeholder, Favourites) and a placeholder screen per destination; deep-link-ready nav graph.
   - Done when: the four tabs navigate, state survives rotation, and back behaves correctly.
+  - Done: 2026-12-24. Type-safe routes with a deep link per tab; `NavigationShellTest` passed on an emulator and a phone. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [ ] **F00-T4 · Build hygiene** — `Phone` · deps: F00-T1
   - Do: detekt with ktlint rules, unit test scaffolding in every module, `versionCode`/`versionName` from Git tags, debug/release split of config, with keys read from an uncommitted properties file.
   - Done when: `./gradlew detekt testDebugUnitTest assembleDebug` passes locally and a release build fails if a secret is committed. CI is F25-T1.
@@ -185,7 +186,7 @@ Goal: the module graph and app shell every later task plugs into. Evidence: the 
 Goal: tokens and components so feature tasks never style ad hoc. Evidence: the reference app ships the full Jost typeface family (27 TTFs) and Material 3 adaptive.
 
 - [ ] **F01-T1 · Theme tokens** — `Phone` · deps: F00-T1
-  - Do: colour scheme (light/dark), the mode accent colours (metro red, EMT green, Cercanías blue, bike teal), spacing and shape tokens in `:core:designsystem`.
+  - Do: colour scheme (light/dark), the mode accent colours (metro white, EMT blue, Cercanías red, bike teal), spacing and shape tokens in `:core:designsystem`.
   - Done when: a preview in each feature module uses only tokens; dark mode renders.
 - [ ] **F01-T2 · Typography** — `Phone` · deps: F01-T1
   - Do: a type scale; pick one open-licence font (Jost is OFL — check before embedding) with sizes from small to display.

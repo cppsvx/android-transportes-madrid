@@ -1,0 +1,109 @@
+package com.vxmad.transport
+
+import android.content.Intent
+import android.net.Uri
+import androidx.annotation.StringRes
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.lifecycle.Lifecycle
+import androidx.test.core.app.ActivityScenario
+import androidx.test.espresso.Espresso.pressBack
+import androidx.test.espresso.Espresso.pressBackUnconditionally
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.After
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class NavigationShellTest {
+    @get:Rule
+    val compose = createEmptyComposeRule()
+
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private lateinit var scenario: ActivityScenario<MainActivity>
+
+    @After
+    fun closeActivity() = scenario.close()
+
+    @Test
+    fun everyTabOpensItsScreen() {
+        launch()
+        assertScreen(R.string.tab_home, R.string.mode_metro)
+
+        tab(R.string.tab_map).performClick()
+        assertScreen(R.string.tab_map, R.string.placeholder_map)
+
+        tab(R.string.tab_planner).performClick()
+        assertScreen(R.string.tab_planner, R.string.placeholder_planner)
+
+        tab(R.string.tab_favourites).performClick()
+        assertScreen(R.string.tab_favourites, R.string.placeholder_favourites)
+
+        tab(R.string.tab_home).performClick()
+        assertScreen(R.string.tab_home, R.string.mode_metro)
+    }
+
+    @Test
+    fun selectedTabSurvivesRecreation() {
+        launch()
+        tab(R.string.tab_planner).performClick()
+
+        scenario.recreate()
+
+        assertScreen(R.string.tab_planner, R.string.placeholder_planner)
+    }
+
+    @Test
+    fun backReturnsToHomeAndThenLeavesTheApp() {
+        launch()
+        tab(R.string.tab_map).performClick()
+        tab(R.string.tab_favourites).performClick()
+        assertScreen(R.string.tab_favourites, R.string.placeholder_favourites)
+
+        pressBack()
+        assertScreen(R.string.tab_home, R.string.mode_metro)
+
+        pressBackUnconditionally()
+        compose.waitUntil(timeoutMillis = 5_000) {
+            !scenario.state.isAtLeast(Lifecycle.State.STARTED)
+        }
+    }
+
+    @Test
+    fun deepLinksOpenTheirTab() {
+        val screens = mapOf(
+            "home" to (R.string.tab_home to R.string.mode_metro),
+            "map" to (R.string.tab_map to R.string.placeholder_map),
+            "planner" to (R.string.tab_planner to R.string.placeholder_planner),
+            "favourites" to (R.string.tab_favourites to R.string.placeholder_favourites),
+        )
+        screens.entries.forEachIndexed { index, (path, screen) ->
+            if (index > 0) scenario.close()
+            launch(Uri.parse("transportemadrid://app/$path"))
+            assertScreen(tabRes = screen.first, contentRes = screen.second)
+        }
+    }
+
+    /** CLEAR_TASK makes Navigation handle the link in place instead of restarting the activity. */
+    private fun launch(deepLink: Uri? = null) {
+        val intent = Intent(context, MainActivity::class.java)
+            .setData(deepLink)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        scenario = ActivityScenario.launch(intent)
+    }
+
+    private fun tab(@StringRes labelRes: Int) =
+        compose.onNode(hasText(context.getString(labelRes)) and isSelectable())
+
+    private fun assertScreen(@StringRes tabRes: Int, @StringRes contentRes: Int) {
+        tab(tabRes).assertIsSelected()
+        compose.onNodeWithText(context.getString(contentRes)).assertIsDisplayed()
+    }
+}

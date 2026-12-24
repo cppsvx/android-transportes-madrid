@@ -4,4 +4,11 @@
     <string name="mode_cercanias">Cercanías</string>
     <string name="mode_emt_bus">Autobús EMT</string>
     <string name="mode_interurban_bus">Autobús interurbano</string>
+    <string name="tab_home">Inicio</string>
+    <string name="tab_map">Mapa</string>
+    <string name="tab_planner">Rutas</string>
+    <string name="tab_favourites">Favoritos</string>
+    <string name="placeholder_map">Aquí verás las paradas en el mapa. Todavía no está disponible.</string>
+    <string name="placeholder_planner">Aquí podrás planificar tus viajes. Todavía no está disponible.</string>
+    <string name="placeholder_favourites">Aquí verás tus paradas favoritas. Todavía no está disponible.</string>
 </resources>
