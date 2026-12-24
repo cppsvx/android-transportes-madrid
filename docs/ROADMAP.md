@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **only on the phone, with no backend** ([D11](DECISIONS.md)), so three server tasks are deferred: F02-T7, F02-T8 and F14-T5. 0 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **only on the phone, with no backend** ([D11](DECISIONS.md)), so three server tasks are deferred: F02-T7, F02-T8 and F14-T5. 2 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -86,7 +86,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 
 | ID | Feature | Size | Tasks | Done |
 |---|---|:-:|:-:|:-:|
-| F00 | Project skeleton: modules, DI, navigation | M | 4 | |
+| F00 | Project skeleton: modules, DI, navigation | M | 4 | 2 |
 | F01 | Design system and theme | S | 3 | |
 
 **Level 1 — Transit data core**
@@ -164,12 +164,14 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 
 Goal: the module graph and app shell every later task plugs into. Evidence: the reference app is a single-activity Compose app with per-module `di/` packages and a reusable transit UI kit (`com/boira/univ`: 580 classes). We mirror that shape from day one ([D1](DECISIONS.md), [D2](DECISIONS.md)).
 
-- [ ] **F00-T1 · Module scaffold** — `Phone` · deps: —
+- [x] **F00-T1 · Module scaffold** — `Phone` · deps: —
   - Do: create `:core:common`, `:core:data`, `:core:network`, `:core:designsystem`, `:core:map`, `:transit:kit`, `:feature:metro` and the remaining `:feature:*` stubs (`:feature:cercanias|bus|planner|bikes|city|widgets`) with `:app` depending on all of them; version catalog entries for Koin, Room, WorkManager, kotlinx-serialization, kotlinx-datetime; `minSdk 26`.
   - Done when: the app builds and launches, and a trivial class in `:core:common` is used from `:app` and from `:feature:metro`.
-- [ ] **F00-T2 · DI wiring with Koin** — `Phone` · deps: F00-T1
+  - Done: 2026-12-24. 13 modules added; `TransportMode` is the shared class; launched on a phone. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
+- [x] **F00-T2 · DI wiring with Koin** — `Phone` · deps: F00-T1
   - Do: Koin root module in `:app`, per-feature Koin modules, an `Application` class, and a debug-only "DI health" check that resolves every declared binding at startup.
   - Done when: the app starts, the DI health check passes, and a repository injected into a ViewModel resolves.
+  - Done: 2026-12-24. `appModule` includes `dataModule` and one module per feature; the check passed on an emulator. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [ ] **F00-T3 · Navigation shell** — `Phone` · deps: F00-T2
   - Do: Navigation Compose with a bottom bar (Home, Map, Planner placeholder, Favourites) and a placeholder screen per destination; deep-link-ready nav graph.
   - Done when: the four tabs navigate, state survives rotation, and back behaves correctly.

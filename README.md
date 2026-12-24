@@ -2,14 +2,14 @@
 
 An Android app (`com.vxmad.transport`) that reproduces the useful part of **Madrid MBC** (Madrid Metro Bus Cercanías, `com.greenlionsoft.free.madrid`): real-time departures for Metro, Cercanías, EMT bus and interurban buses, a journey planner, stop maps, favourites, home-screen widgets, and city services (bike sharing, parking, fares, weather). Open data first: GTFS/GBFS feeds from the operators and open-data portals, not scraped private APIs. It runs only on the phone, with no backend of its own ([D11](docs/DECISIONS.md)). Live times depend on each operator's open data: Cercanías has them, EMT starts with schedules only.
 
-Status: **not started.** The repo is the Android Studio Compose template (single `:app` module). The [roadmap](docs/ROADMAP.md) breaks the app into **26 features (F00–F25) and 93 tasks**, grouped by level from the foundations (project modules + a data pipeline) to release readiness. Three of those tasks need a server and are deferred. The first milestone is Cercanías end to end. Nothing is built yet.
+Status: **foundations in progress.** The modules exist but are almost empty, and the app only shows a placeholder list of transport modes. The [roadmap](docs/ROADMAP.md) breaks the app into **26 features (F00–F25) and 93 tasks**, grouped by level from the foundations (project modules + a data pipeline) to release readiness. Three of those tasks need a server and are deferred. The first milestone is Cercanías end to end.
 
 What we learned from the reference app is summarised in [docs/REFERENCE_FINDINGS.md](docs/REFERENCE_FINDINGS.md). The full analysis stays on the author's machine in `docs/analysis/`, which Git ignores.
 
 ## Contents
 
 - [What it will do](#what-it-will-do)
-- [Planned modules](#planned-modules)
+- [Modules](#modules)
 - [How to take a task](#how-to-take-a-task)
 - [Data sources](#data-sources)
 - [Documentation](#documentation)
@@ -30,15 +30,17 @@ What we learned from the reference app is summarised in [docs/REFERENCE_FINDINGS
 
 Deliberately **not planned** (see [roadmap §Not planned](docs/ROADMAP.md#features-not-planned)): NFC card reading (needs an operator agreement), ads and the five data-collection SDKs the reference app ships, premium paywall, book rankings, electricity prices.
 
-## Planned modules
+## Modules
 
-The reference app keeps its feature logic in shared Kotlin Multiplatform modules (`com.boira.univ` is a generic transit UI kit: stop times, favourites, routes list, stops map). We adopt the same decomposition from day one, but as plain Android modules — the KMP split is a later decision ([DECISIONS D1](docs/DECISIONS.md#d1--native-android-with-compose-not-yet-kotlin-multiplatform--2026-12)), not a starting constraint.
+The reference app keeps its feature logic in shared Kotlin Multiplatform modules (`com.boira.univ` is a generic transit UI kit: stop times, favourites, routes list, stops map). We adopt the same decomposition from day one, but as plain Android modules (`:core:common` and `:core:network` are pure Kotlin/JVM) — the KMP split is a later decision ([DECISIONS D1](docs/DECISIONS.md#d1--native-android-with-compose-not-yet-kotlin-multiplatform--2026-12)), not a starting constraint.
 
-| Module | What it holds | First built by |
+F00-T1 created every module; the last column is the feature that fills it.
+
+| Module | What it holds | Filled by |
 |---|---|---|
 | `:app` | Phone screens, DI wiring, navigation graph | F00-T1 |
 | `:core:common` | Shared models, result types, logging | F00-T1 |
-| `:core:data` | Room cache, repositories, update scheduling, favourites | F00-T1, F02 |
+| `:core:data` | Room cache, repositories, update scheduling, favourites | F02 |
 | `:core:network` | HTTP clients: GTFS, GTFS-RT, GBFS, weather | F02 |
 | `:core:designsystem` | Theme tokens, type scale, component kit | F01 |
 | `:core:map` | Map composable and its layers (stops, shapes, my-location) | F07 |
