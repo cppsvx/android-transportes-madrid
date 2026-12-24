@@ -2,7 +2,7 @@
 
 An Android app (`com.vxmad.transport`) that reproduces the useful part of **Madrid MBC** (Madrid Metro Bus Cercanías, `com.greenlionsoft.free.madrid`): real-time departures for Metro, Cercanías, EMT bus and interurban buses, a journey planner, stop maps, favourites, home-screen widgets, and city services (bike sharing, parking, fares, weather). Open data first: GTFS/GBFS feeds from the operators and open-data portals, not scraped private APIs. It runs only on the phone, with no backend of its own ([D11](docs/DECISIONS.md)). Live times depend on each operator's open data: Cercanías has them, EMT starts with schedules only.
 
-Status: **foundations in progress.** The modules exist but are almost empty, and the app only shows a placeholder list of transport modes. The [roadmap](docs/ROADMAP.md) breaks the app into **26 features (F00–F25) and 93 tasks**, grouped by level from the foundations (project modules + a data pipeline) to release readiness. Three of those tasks need a server and are deferred. The first milestone is Cercanías end to end.
+Status: **foundations in progress.** The modules exist but are almost empty, and the app only shows a bottom bar with four placeholder tabs. The [roadmap](docs/ROADMAP.md) breaks the app into **26 features (F00–F25) and 93 tasks**, grouped by level from the foundations (project modules + a data pipeline) to release readiness. Three of those tasks need a server and are deferred. The first milestone is Cercanías end to end.
 
 What we learned from the reference app is summarised in [docs/REFERENCE_FINDINGS.md](docs/REFERENCE_FINDINGS.md). The full analysis stays on the author's machine in `docs/analysis/`, which Git ignores.
 

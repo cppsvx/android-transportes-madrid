@@ -3,4 +3,11 @@
     <string name="mode_cercanias">Cercanías</string>
     <string name="mode_emt_bus">EMT bus</string>
     <string name="mode_interurban_bus">Interurban bus</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_map">Map</string>
+    <string name="tab_planner">Planner</string>
+    <string name="tab_favourites">Favourites</string>
+    <string name="placeholder_map">You will see stops on the map here. Not available yet.</string>
+    <string name="placeholder_planner">You will plan your journeys here. Not available yet.</string>
+    <string name="placeholder_favourites">You will see your favourite stops here. Not available yet.</string>
 </resources>
