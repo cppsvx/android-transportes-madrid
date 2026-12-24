@@ -17,6 +17,7 @@ import androidx.test.espresso.Espresso.pressBackUnconditionally
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
+import org.junit.Assert.assertSame
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -89,6 +90,46 @@ class NavigationShellTest {
             launch(Uri.parse("transportemadrid://app/$path"))
             assertScreen(tabRes = screen.first, contentRes = screen.second)
         }
+    }
+
+    @Test
+    fun launcherIconReturnsToTheScreenOpenedByADeepLink() {
+        launch(Uri.parse("transportemadrid://app/planner"))
+        assertScreen(R.string.tab_planner, R.string.placeholder_planner)
+
+        sendToOpenApp(
+            Intent(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_LAUNCHER)
+                .addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED),
+        )
+
+        assertScreen(R.string.tab_planner, R.string.placeholder_planner)
+    }
+
+    @Test
+    fun deepLinkOpensItsTabWhenTheAppIsAlreadyOpen() {
+        launch()
+        tab(R.string.tab_favourites).performClick()
+
+        sendToOpenApp(Intent().setData(Uri.parse("transportemadrid://app/map")))
+        assertScreen(R.string.tab_map, R.string.placeholder_map)
+
+        pressBack()
+        assertScreen(R.string.tab_home, R.string.mode_metro)
+    }
+
+    /** Starts the app again from outside, and checks that the activity already open receives it. */
+    private fun sendToOpenApp(intent: Intent) {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        lateinit var openActivity: MainActivity
+        scenario.onActivity { openActivity = it }
+        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
+        context.startActivity(
+            intent.setClass(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+        val resumedActivity = instrumentation.waitForMonitorWithTimeout(monitor, 5_000)
+        instrumentation.removeMonitor(monitor)
+        assertSame(openActivity, resumedActivity)
     }
 
     /** CLEAR_TASK makes Navigation handle the link in place instead of restarting the activity. */

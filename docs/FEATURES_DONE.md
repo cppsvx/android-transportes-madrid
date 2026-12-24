@@ -23,12 +23,12 @@ Card format:
 - **Notes:**
   - `:core:common` and `:core:network` are pure Kotlin/JVM modules (D1); the others are Android libraries.
   - `minSdk` and `compileSdk` are set once in `settings.gradle.kts`. The Android Gradle Plugin version there must match `agp` in `libs.versions.toml`.
-  - kotlinx-serialization is pinned to 1.9.0, because 1.13.0 does not compile with Kotlin 2.2.10. Room, WorkManager, kotlinx-datetime and KSP were compiled together with it in a temporary test; no module uses them yet.
+  - Kotlin is 2.5.0, kotlinx-serialization 1.13.0 and `compileSdk` 37.1, which Compose 1.13 needs. No module uses Room, WorkManager, kotlinx-datetime or KSP yet: they were compiled in a temporary test with Kotlin 2.2.10, not with 2.5.0.
   - New Koin modules must be included in `appModule` (`:app`). The feature modules are empty until their features start.
   - The DI health check lives in the `debug` source set of `:app`; `release` has an empty version. It crashes the app at startup and names every broken binding. `DiHealthCheckTest` runs the same check on `appModule` without a device.
   - The check creates every binding without parameters, so a binding that needs runtime parameters (including `SavedStateHandle`) is reported as broken. Extend the check when the first one appears.
   - Routes and tabs are in `TopLevelDestination.kt`, the graph in `TransportNavHost.kt` and the bottom bar in `TransportApp.kt` (`:app`).
-  - Deep links are `transportemadrid://app/home|map|planner|favourites`. The manifest has no intent filter for them, so other apps and web pages cannot open them by link; widgets and notifications can, with an explicit intent.
+  - Deep links are `transportemadrid://app/home|map|planner|favourites`. The manifest has no intent filter for them, so other apps and web pages cannot open them by link; widgets and notifications can, with an explicit intent. `MainActivity` is `singleTask`: there is only one, and a link that arrives while the app is open is followed in place.
   - A tab is highlighted only while its own screen is showing. The first detail screen opened inside a tab needs a nested graph per tab to keep the tab highlighted.
   - `DiHealthCheckTest` has no Android context. The first binding that needs one will need a fake or Robolectric there.
   - **Static analysis:** `./gradlew detekt` checks every Kotlin file, build scripts included, with the ktlint rules. Exceptions to the defaults are in `config/detekt/detekt.yml`. It uses an alpha of detekt 2, because detekt 1 does not work with AGP 9; move to the stable release when there is one.

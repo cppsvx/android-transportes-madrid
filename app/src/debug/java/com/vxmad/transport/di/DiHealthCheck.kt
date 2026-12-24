@@ -2,10 +2,14 @@ package com.vxmad.transport.di
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.CreationExtras
 import org.koin.core.Koin
 import org.koin.core.annotation.KoinInternalApi
 import org.koin.core.definition.BeanDefinition
+import kotlin.reflect.KClass
+import kotlin.reflect.cast
 
 private const val TAG = "DiHealth"
 
@@ -64,5 +68,12 @@ private fun Koin.resolve(definition: BeanDefinition<*>) {
 
 /** Cancels any work the ViewModel started, since no screen owns this instance. */
 private fun ViewModel.clear() {
-    ViewModelStore().also { it.put("di-health-check", this) }.clear()
+    val viewModel = this
+    val factory = object : ViewModelProvider.Factory {
+        override fun <T : ViewModel> create(modelClass: KClass<T>, extras: CreationExtras): T =
+            modelClass.cast(viewModel)
+    }
+    val store = ViewModelStore()
+    ViewModelProvider.create(store, factory)["di-health-check", viewModel::class]
+    store.clear()
 }

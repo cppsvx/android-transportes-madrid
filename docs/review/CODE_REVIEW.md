@@ -262,7 +262,7 @@ Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f00--project-skeleton-modules-di-na
 - **Files:** [TopLevelDestination.kt](../../app/src/main/java/com/vxmad/transport/navigation/TopLevelDestination.kt), [TransportNavHost.kt](../../app/src/main/java/com/vxmad/transport/navigation/TransportNavHost.kt), [TransportApp.kt](../../app/src/main/java/com/vxmad/transport/ui/TransportApp.kt), [HomeScreen.kt](../../app/src/main/java/com/vxmad/transport/ui/HomeScreen.kt), [PlaceholderScreen.kt](../../app/src/main/java/com/vxmad/transport/ui/PlaceholderScreen.kt), [MainActivity.kt](../../app/src/main/java/com/vxmad/transport/MainActivity.kt)
 - **Tests:** [NavigationShellTest](../../app/src/androidTest/java/com/vxmad/transport/NavigationShellTest.kt): tabs, recreation, back and deep links. Needs a device
 - **Prove it:** run the navigation tests, then rotate and press back by hand.
-- **Look at:** `navigateToTab` (back stack and saved state); insets; no intent filter for the deep links in the manifest; the placeholders are what the task asked for, not dead ends.
+- **Look at:** `navigateToTab` (back stack and saved state); deep links with the app closed, open and killed in the background (always one `MainActivity`); insets; no intent filter for the deep links in the manifest; the placeholders are what the task asked for, not dead ends.
 
 **F00-T4 · Build hygiene** — `5749f45`
 
@@ -279,13 +279,11 @@ Problems that already exist, so a review can tell old from new. Remove a row whe
 
 | Found | Where | Issue | Severity |
 |---|---|---|---|
-| 2026-12-24 | [AndroidManifest.xml](../../app/src/main/AndroidManifest.xml#L15), F00-T3 | When a deep link created the task, the launcher icon opens a second `MainActivity` on top; back then shows the old one instead of leaving the app. Nothing sends deep links yet: fix before F15 | Medium |
-| 2026-12-24 | [DiHealthCheck.kt](../../app/src/debug/java/com/vxmad/transport/di/DiHealthCheck.kt#L67) (debug), F00-T2 | `:app:lintDebug` **fails**: `ViewModelStore.put` is restricted to its own library group (`RestrictedApi`). Debug code only; the standard check does not run lint, so it passes | Medium |
-| 2026-12-24 | `:app` | 14 lint warnings: 7 unused template colours in `colors.xml`, 5 newer versions available, 1 redundant label in the manifest, 1 unnecessary `-v26` resource folder | Low |
+| — | — | None open | — |
 
 Not issues, because they are planned or documented: empty feature modules, placeholder tabs, template theme (F01), backup rules (F25-T4), no CI (F25-T1), no signing (F25-T3), alpha version of detekt.
 
-**Baseline on 2026-12-24** (`c133a34`): the standard check passes, `assembleRelease` builds an unsigned APK, and `:app:lintDebug` fails as described above. After the fixes of the F00 review, the navigation tests pass and the release build opens its four tabs, on a phone with API 37.
+**Baseline on 2026-12-24**, after the fixes of the F00 review: the standard check passes, `:app:lintDebug` finds nothing, and on a phone with API 37 the navigation tests pass and the release build opens its four tabs. Any lint result is therefore new, except newer versions published since then.
 
 ---
 
@@ -345,4 +343,4 @@ One row per review, newest first. Findings that stay open go to [Known issues](#
 
 | Date | Task or feature | Reviewed at | Verdict | Findings (C/H/M/L) | Notes |
 |---|---|---|---|---|---|
-| 2026-12-24 | F00 (T1–T4) | `93c5fd5` | Changes needed | 1/0/2/1 | Release build crashed at startup because of `packageScope` (T4). Fixed the same day, with the secret check and the template test; the deep link issue (T3) stays open. Checked on a phone with API 37. The lint error already known is not counted |
+| 2026-12-24 | F00 (T1–T4) | `93c5fd5` | Changes needed | 1/0/2/1 | Release build crashed at startup because of `packageScope` (T4). All fixed the same day, and also the lint error and warnings that were already known, which are not counted. Checked on a phone with API 37 |

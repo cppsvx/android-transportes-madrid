@@ -52,7 +52,7 @@ Rule of thumb from the reference app: the mode-specific code stays thin (Metro 1
 
 ## Build and run
 
-Built with AGP 9.5.3, Kotlin 2.2.10 and the Gradle wrapper (9.6.0), whose daemon runs on JDK 25. The app needs Android 8.0 (API 26) or later and compiles against API 37.
+Built with AGP 9.5.3, Kotlin 2.5.0 and the Gradle wrapper (9.6.0), whose daemon runs on JDK 25. The app needs Android 8.0 (API 26) or later and compiles against API 37.1.
 
 | Command | What it does |
 |---|---|

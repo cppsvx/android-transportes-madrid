@@ -1,16 +1,27 @@
 package com.vxmad.transport.di
 
+import androidx.lifecycle.ViewModel
 import com.vxmad.transport.TransportModesViewModel
 import com.vxmad.transport.core.common.TransportMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.koin.core.module.Module
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 
 class DiHealthCheckTest {
+    private class ClearableViewModel : ViewModel() {
+        var isCleared = false
+            private set
+
+        override fun onCleared() {
+            isCleared = true
+        }
+    }
+
     private class Dependency
     private class Consumer(val dependency: Dependency)
     private class CycleA(val b: CycleB)
@@ -32,6 +43,15 @@ class DiHealthCheckTest {
         val koin = koinApplication { modules(appModule) }.koin
 
         assertEquals(TransportMode.entries, koin.get<TransportModesViewModel>().modes)
+    }
+
+    @Test
+    fun `the ViewModels it creates are cleared`() {
+        val created = mutableListOf<ClearableViewModel>()
+        val report = report(module { viewModel { ClearableViewModel().also(created::add) } })
+
+        assertEquals(emptyMap<String, Throwable>(), report.failures)
+        assertTrue(created.single().isCleared)
     }
 
     @Test

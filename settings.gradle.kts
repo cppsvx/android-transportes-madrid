@@ -21,7 +21,8 @@ plugins {
 // SDK levels shared by every Android module.
 android {
     compileSdk {
-        version = release(37)
+        // Compose 1.13 needs 37.1 or later.
+        version = release(37) { minorApiLevel = 1 }
     }
     minSdk = 26
 }

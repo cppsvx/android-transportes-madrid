@@ -1,6 +1,8 @@
 package com.vxmad.transport.navigation
 
+import android.content.Intent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -9,6 +11,7 @@ import androidx.navigation.navDeepLink
 import com.vxmad.transport.R
 import com.vxmad.transport.ui.HomeScreen
 import com.vxmad.transport.ui.PlaceholderScreen
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Base of every deep link, e.g. `transportemadrid://app/map`. The manifest declares no intent
@@ -17,7 +20,11 @@ import com.vxmad.transport.ui.PlaceholderScreen
 private const val DEEP_LINK_BASE = "transportemadrid://app"
 
 @Composable
-fun TransportNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
+fun TransportNavHost(
+    navController: NavHostController,
+    newIntents: Flow<Intent>,
+    modifier: Modifier = Modifier,
+) {
     NavHost(navController = navController, startDestination = HomeRoute, modifier = modifier) {
         composable<HomeRoute>(
             deepLinks = listOf(navDeepLink<HomeRoute>(basePath = "$DEEP_LINK_BASE/home")),
@@ -44,6 +51,15 @@ fun TransportNavHost(navController: NavHostController, modifier: Modifier = Modi
                 titleRes = R.string.tab_favourites,
                 messageRes = R.string.placeholder_favourites,
             )
+        }
+    }
+
+    // After NavHost, which sets the graph that handleDeepLink needs.
+    LaunchedEffect(navController, newIntents) {
+        newIntents.collect { intent ->
+            // With both flags Navigation follows the link in place; with only NEW_TASK it restarts the activity.
+            val inPlace = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            navController.handleDeepLink(Intent(intent).addFlags(inPlace))
         }
     }
 }

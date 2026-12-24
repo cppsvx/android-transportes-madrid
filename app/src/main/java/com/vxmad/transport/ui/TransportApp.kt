@@ -1,5 +1,6 @@
 package com.vxmad.transport.ui
 
+import android.content.Intent
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -22,10 +23,14 @@ import androidx.navigation.compose.rememberNavController
 import com.vxmad.transport.navigation.TopLevelDestination
 import com.vxmad.transport.navigation.TransportNavHost
 import com.vxmad.transport.ui.theme.TransporteMadridTheme
+import kotlinx.coroutines.flow.Flow
 
-/** The app shell: the bottom bar and the screen of the selected tab. */
+/** The app shell: the bottom bar and the screen of the selected tab. Follows the deep links in [newIntents]. */
 @Composable
-fun TransportApp(navController: NavHostController = rememberNavController()) {
+fun TransportApp(
+    newIntents: Flow<Intent>,
+    navController: NavHostController = rememberNavController(),
+) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentTab = TopLevelDestination.entries.find { tab ->
         backStackEntry?.destination?.hasRoute(tab.route::class) == true
@@ -42,6 +47,7 @@ fun TransportApp(navController: NavHostController = rememberNavController()) {
     ) { innerPadding ->
         TransportNavHost(
             navController = navController,
+            newIntents = newIntents,
             modifier = Modifier
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding),
