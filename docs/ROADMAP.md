@@ -1,0 +1,606 @@
+# TransporteMadrid — Roadmap
+
+What to build, in order, and the rules for building it. The app has **24 features (F00–F24) split into 74 tasks**, ordered from the most basic (project modules and the data pipeline) to the most complex (the journey planner). 0 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+
+The feature list comes from the static analysis of Madrid MBC ([analysis report](analysis/MadridMBC-analysis/Report.md), blueprint §12). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
+
+**Contents**
+
+1. [How to take a task](#how-to-take-a-task)
+2. [Rules for every task](#rules-for-every-task)
+3. [Feature catalogue](#feature-catalogue): the status of every feature
+4. [Open tasks](#open-tasks), by level
+5. [Milestones](#milestones)
+6. [Features not planned](#features-not-planned)
+7. [Risks (data, licences and feeds)](#risks-data-licences-and-feeds)
+
+---
+
+## How to take a task
+
+1. Take the first unchecked task whose dependencies (`deps`) are all checked. Tasks are listed in a valid order: a task never depends on a later one.
+2. Read the whole feature block first (goal, evidence, notes), then the task.
+3. Do only that task. One task = one branch = one change set.
+4. Meet the "Done when" line **and** the [rules for every task](#rules-for-every-task).
+5. In the same change, tick the task, add its "Done" note, and create or update its card in [FEATURES_DONE.md](FEATURES_DONE.md).
+
+Feature and task numbers never change.
+
+**Task card format**
+
+```
+- [ ] **F01-T1 · Title** — `Surface` · deps: F00-T2
+  - Do: what to build.
+  - Done when: observable result that proves it works.
+```
+
+**Surface** tells you where the result must be verified:
+
+| Tag | Meaning |
+|---|---|
+| `Phone` | Verify on a phone or emulator |
+| `JVM` | Pure Kotlin module; verify with unit tests only |
+| `Phone+Backend` | Needs a small server piece plus the phone client that uses it |
+
+**Size** is a rough estimate for one experienced Android developer:
+
+| Size | Meaning |
+|---|---|
+| S | 1–3 days |
+| M | 1–2 weeks |
+| L | 3–6 weeks |
+| XL | 2 months or more, and/or needs a backend, licensed data or an agreement |
+
+---
+
+## Rules for every task
+
+### Definition of done
+
+A task is finished only when all of these hold:
+
+1. `./gradlew assembleDebug` succeeds and the app installs and launches on a phone or emulator (except `JVM`-surface tasks: then all tests pass).
+2. Everything that worked before still works.
+3. Unfinished parts of a larger feature are hidden behind a feature flag or not reachable from the UI. No dead buttons.
+4. New pure logic (parsers, timetable merging, price maths, alert matching) lives in JVM-testable code with unit tests and **no Android dependencies**.
+5. No API key or secret inside the APK. Keys go through build-time configuration that is not committed.
+6. All user-visible text is in string resources, in Spanish and English.
+7. Missing permission, no network and empty feeds all show a clear message with a retry instead of a crash or an empty screen.
+8. The task is ticked and its card is in [FEATURES_DONE.md](FEATURES_DONE.md).
+
+### Cross-cutting requirements
+
+- **Attribution.** Every screen that shows operator data credits the operator and the feed licence (see [DATA_SOURCES.md](DATA_SOURCES.md)). The map shows its provider's attribution.
+- **Privacy.** Location stays on the device unless a feature clearly needs it (nearby stops). No analytics or crash reporting ships until F24 and a consent decision exists. The reference app ships five data-collection SDKs; that is listed there as a trap to avoid, not a feature to copy.
+- **Battery.** No foreground services. Periodic refresh is WorkManager only.
+- **Accessibility.** Content descriptions on map controls, TalkBack on lists, minimum 48dp touch targets, text scales to 200 %.
+- **Offline first.** Static data (stops, routes, shapes, tariffs) is cached; every screen shows last-updated time and works with stale data when offline.
+
+---
+
+## Feature catalogue
+
+The only place where the status of a feature is kept. Ordered from basic to complex. "Tasks" counts task cards; "Done" counts the finished ones: ✓ means all.
+
+**Level 0 — Foundations**
+
+| ID | Feature | Size | Tasks | Done |
+|---|---|:-:|:-:|:-:|
+| F00 | Project skeleton: modules, DI, navigation | M | 4 | |
+| F01 | Design system and theme | S | 3 | |
+
+**Level 1 — Transit data core**
+
+| ID | Feature | Size | Tasks | Done |
+|---|---|:-:|:-:|:-:|
+| F02 | Data pipeline: feeds, cache, refresh | L | 6 | |
+| F03 | Stop and station search | M | 3 | |
+| F04 | Stop detail: live departures | L | 4 | |
+| F05 | Favourites | S | 2 | |
+| F06 | Route (line) detail | M | 3 | |
+
+**Level 2 — Map**
+
+| ID | Feature | Size | Tasks | Done |
+|---|---|:-:|:-:|:-:|
+| F07 | Stops map | M | 4 | |
+| F08 | Route shapes on the map | M | 3 | |
+| F09 | My location and nearby stops | S | 3 | |
+
+**Level 3 — Modes** (one shared kit, thin per-mode screens)
+
+| ID | Feature | Size | Tasks | Done |
+|---|---|:-:|:-:|:-:|
+| F10 | Metro | M | 4 | |
+| F11 | Cercanías | M | 3 | |
+| F12 | EMT bus | L | 4 | |
+| F13 | CRTM interurban buses | M | 3 | |
+
+**Level 4 — Planner**
+
+| ID | Feature | Size | Tasks | Done |
+|---|---|:-:|:-:|:-:|
+| F14 | Multi-modal journey planner | XL | 6 | |
+
+**Level 5 — Widgets and alerts**
+
+| ID | Feature | Size | Tasks | Done |
+|---|---|:-:|:-:|:-:|
+| F15 | Home-screen widgets (Glance) | L | 5 | |
+| F16 | Service alerts | M | 3 | |
+
+**Level 6 — City services**
+
+| ID | Feature | Size | Tasks | Done |
+|---|---|:-:|:-:|:-:|
+| F17 | Bike sharing: BiciMAD, Bibo, BiciBinRivas | L | 4 | |
+| F18 | Parking | M | 3 | |
+| F19 | Fares and tariffs | M | 3 | |
+| F20 | Weather | S | 2 | |
+
+**Level 7 — Experience**
+
+| ID | Feature | Size | Tasks | Done |
+|---|---|:-:|:-:|:-:|
+| F21 | Onboarding and settings | M | 3 | |
+| F22 | Localisation (ES/EN) | S | 2 | |
+| F23 | Offline resilience | M | 3 | |
+| F24 | Accessibility pass | M | 3 | |
+
+---
+
+## Open tasks
+
+### Level 0 — Foundations
+
+#### F00 — Project skeleton: modules, DI, navigation
+**Level 0** · **Size M**
+
+Goal: the module graph and app shell every later task plugs into. Evidence: the reference app is a single-activity Compose app with per-module `di/` packages and a reusable transit UI kit (`com/boira/univ`: 580 classes). We mirror that shape from day one ([D1](DECISIONS.md), [D2](DECISIONS.md)).
+
+- [ ] **F00-T1 · Module scaffold** — `Phone` · deps: —
+  - Do: create `:core:common`, `:core:data`, `:core:network`, `:core:designsystem`, `:core:map`, `:transit:kit`, `:feature:metro` and the remaining `:feature:*` stubs (`:feature:cercanias|bus|planner|bikes|city|widgets`) with `:app` depending on all of them; version catalog entries for Koin, Room, WorkManager, kotlinx-serialization, kotlinx-datetime; `minSdk 26`.
+  - Done when: the app builds and launches, and a trivial class in `:core:common` is used from `:app` and from `:feature:metro`.
+- [ ] **F00-T2 · DI wiring with Koin** — `Phone` · deps: F00-T1
+  - Do: Koin root module in `:app`, per-feature Koin modules, an `Application` class, and a debug-only "DI health" check that resolves every declared binding at startup.
+  - Done when: the app starts, the DI health check passes, and a repository injected into a ViewModel resolves.
+- [ ] **F00-T3 · Navigation shell** — `Phone` · deps: F00-T2
+  - Do: Navigation Compose with a bottom bar (Home, Map, Planner placeholder, Favourites) and a placeholder screen per destination; deep-link-ready nav graph.
+  - Done when: the four tabs navigate, state survives rotation, and back behaves correctly.
+- [ ] **F00-T4 · Build hygiene** — `Phone` · deps: F00-T1
+  - Do: detekt with ktlint rules, unit test scaffolding in every module, `versionCode`/`versionName` from Git tags, debug/release split of config (see README Configuration pattern).
+  - Done when: `./gradlew detekt testDebugUnitTest assembleDebug` passes in CI-less local run and a release build fails if a secret is committed.
+
+#### F01 — Design system and theme
+**Level 0** · **Size S**
+
+Goal: tokens and components so feature tasks never style ad hoc. Evidence: the reference app ships the full Jost typeface family (27 TTFs) and Material 3 adaptive.
+
+- [ ] **F01-T1 · Theme tokens** — `Phone` · deps: F00-T1
+  - Do: colour scheme (light/dark), the mode accent colours (metro red, EMT green, Cercanías blue, bike teal), spacing and shape tokens in `:core:designsystem`.
+  - Done when: a preview in each feature module uses only tokens; dark mode renders.
+- [ ] **F01-T2 · Typography** — `Phone` · deps: F01-T1
+  - Do: a type scale; pick one open-licence font (Jost is OFL — check before embedding) with sizes from small to display.
+  - Done when: text scales to 200 % without clipping in previews.
+- [ ] **F01-T3 · Component kit** — `Phone` · deps: F01-T1, F01-T2
+  - Do: list cell, chip row, section header, empty/error/loading state composables, refresh indicator, badge (for alerts).
+  - Done when: each component has a preview in light and dark, and the error state offers a retry.
+
+### Level 1 — Transit data core
+
+#### F02 — Data pipeline: feeds, cache, refresh
+**Level 1** · **Size L**
+
+Goal: one pipeline that downloads, parses, caches and refreshes every feed, so all mode features are screens on top. Evidence: the reference app keeps **no meaningful offline DB** (its Room schemas belong to the data SDKs, not to transit) — every screen is API-live. We do better: cache static data, treat real time as ephemeral. See [DATA_SOURCES.md](DATA_SOURCES.md) for feeds and licences; a task here verifies each one.
+
+- [ ] **F02-T1 · Feed verification report** — `JVM` · deps: F00-T1
+  - Do: download each feed listed in DATA_SOURCES.md with a script, record: URL, licence text, update cadence, coverage, whether real time exists. Write the result back into DATA_SOURCES.md and flag dead or unlicensed feeds.
+  - Done when: every row in DATA_SOURCES.md has a verified URL, licence and date, tested by the script in the repo.
+- [ ] **F02-T2 · GTFS models and parser** — `JVM` · deps: F02-T1
+  - Do: pure-Kotlin GTFS (stops, routes, trips, stop_times, shapes, calendar) parser to immutable models; kotlinx-datetime for time; unit tests with small fixture CSVs.
+  - Done when: the parser reads the fixtures and rejects malformed rows with named errors; no Android imports.
+- [ ] **F02-T3 · Cache and repositories** — `Phone` · deps: F02-T2
+  - Do: Room schema for static data, a `TransitRepository` per data domain (stops, routes, departures), staleness metadata per feed.
+  - Done when: a repository returns cached data offline and marks it stale.
+- [ ] **F02-T4 · Refresh scheduler** — `Phone` · deps: F02-T3
+  - Do: WorkManager periodic sync per feed respecting each feed's published cadence; exponential backoff on failure; "last updated" exposed to the UI layer.
+  - Done when: killing and restarting the app keeps the schedule, and a failed fetch shows the stale badge.
+- [ ] **F02-T5 · Real-time client (GTFS-RT)** — `Phone` · deps: F02-T3
+  - Do: GTFS-RT protobuf client for the feeds verified in F02-T1, merged into a `LiveDeparture` model (scheduled + predicted + delay + cancelled).
+  - Done when: unit tests cover trip-update matching, additions and cancellations; one live feed returns delays in the app.
+- [ ] **F02-T6 · GBFS client** — `JVM` · deps: F02-T1
+  - Do: GBFS discovery + station status + free-bike count client (used later by F17), pure Kotlin with fixtures.
+  - Done when: the BiciMAD GBFS feed (or its verified replacement) parses into station models in tests.
+
+#### F03 — Stop and station search
+**Level 1** · **Size M**
+
+Goal: find any stop, station or address-like query across all modes. Evidence: the reference app has a server-side `autocomplete` function; we do it on-device over cached static data.
+
+- [ ] **F03-T1 · Local search index** — `JVM` · deps: F02-T3
+  - Do: in-memory index over stop/station names (prefix + diacritic-insensitive, Spanish collation), plus aliases from the feeds (stop_desc).
+  - Done when: tests cover accents ("Sol" vs "Sól"), abbreviations and empty results.
+- [ ] **F03-T2 · Search screen** — `Phone` · deps: F03-T1, F00-T3
+  - Do: search bar with debounced query, result rows grouped by mode with the mode badge, recents.
+  - Done when: typing "Atocha" shows metro, Cercanías and bus stops with correct badges.
+- [ ] **F03-T3 · Result actions** — `Phone` · deps: F03-T2, F05-T1
+  - Do: tap opens stop detail (stub until F04), star toggles favourite, "show on map" action.
+  - Done when: the favourite and map actions persist and navigate.
+
+#### F04 — Stop detail: live departures
+**Level 1** · **Size L**
+
+Goal: the core screen of the whole app — what leaves from here and when. Evidence: `com/boira/univ/ui/stoproutestimes` (65 classes, scheduled and realtime variants) is the reference app's biggest UI module. This screen is built **once** in `:transit:kit`, parameterised by mode.
+
+- [ ] **F04-T1 · Departures use case** — `JVM` · deps: F02-T5
+  - Do: merge scheduled + real-time departures per stop and direction, filter past trips, group by route, handle cancellations and "no data".
+  - Done when: unit tests cover delay, cancellation, missing prediction and timezone edges.
+- [ ] **F04-T2 · Departures list UI** — `Phone` · deps: F04-T1, F05-T1, F01-T3
+  - Do: the kit composable: route badge, destination, countdown ("3 min", "12:40"), delays struck through, alert icon, pull-to-refresh with last-updated.
+  - Done when: a real stop renders live data, offline shows stale data with a banner.
+- [ ] **F04-T3 · Direction switching** — `Phone` · deps: F04-T2
+  - Do: tabs or segmented control per direction when the feed provides it; remembered per stop.
+  - Done when: switching direction swaps departures and survives restart.
+- [ ] **F04-T4 · Stop info header** — `Phone` · deps: F04-T2
+  - Do: stop code, accessibility flag from the feed, platform if present, link to route detail (stub until F06).
+  - Done when: header matches feed data for three verified stops.
+
+#### F05 — Favourites
+**Level 1** · **Size S**
+
+Goal: star stops, routes and bike stations; they appear on Home. Evidence: `univ/ui/favorites` (37 classes).
+
+- [ ] **F05-T1 · Favourites store** — `Phone` · deps: F02-T3
+  - Do: Room table for favourites (type: stop/route/station, id, order), repository, toggles from anywhere.
+  - Done when: a favourite survives restart and syncs across screens reactively.
+- [ ] **F05-T2 · Home favourites** — `Phone` · deps: F05-T1, F04-T2
+  - Do: Home screen shows favourited stops with their next departures inline; reorder by drag.
+  - Done when: Home lists favourites with live countdowns and drag-reorder persists.
+
+#### F06 — Route (line) detail
+**Level 1** · **Size M**
+
+Goal: one line end to end: its stops in order, first/last times, service alerts. Evidence: `univ/ui/routeslist` (28) and `univ/ui/routedetail`.
+
+- [ ] **F06-T1 · Route model and stop sequence** — `JVM` · deps: F02-T2
+  - Do: derive ordered stop lists per route+direction from trips/calendar; headway summary (first, last, frequency at noon).
+  - Done when: tests produce the correct sequence for two real routes including branch lines.
+- [ ] **F06-T2 · Route detail screen** — `Phone` · deps: F06-T1, F04-T2
+  - Do: header (route, operator, direction), vertical stop list with tap-through to stop detail, "show on map".
+  - Done when: the screen renders a full metro line and a full bus line.
+- [ ] **F06-T3 · Timetable views** — `Phone` · deps: F06-T2
+  - Do: per-stop timetable table (weekday/Saturday/Sunday) from calendar data.
+  - Done when: schedules match the official PDF for one spot-checked stop per mode.
+
+### Level 2 — Map
+
+#### F07 — Stops map
+**Level 2** · **Size M**
+
+Goal: all stops of a mode on one map. Evidence: `univ/ui/stopsmap` (22) plus the Zoomable library (155 classes) in the reference app; their map data comes from their own Cloud Run `/maps/*` endpoints, ours comes from cached GTFS. Map provider decision: [D4](DECISIONS.md).
+
+- [ ] **F07-T0 · Map provider spike** — `Phone` · deps: F00-T1
+  - Do: time-boxed spike of MapLibre vs Google Maps vs osmdroid for stop-density rendering; write the outcome into DECISIONS.md D4.
+  - Done when: D4 records a choice with a rendered screenshot of 1 000 markers.
+- [ ] **F07-T1 · Map screen** — `Phone` · deps: F07-T0, F02-T3
+  - Do: `:core:map` composable: stops of the selected mode, mode filter chips, tap opens stop bottom sheet with next departures (reuse F04 kit).
+  - Done when: panning Madrid shows metro stops; tapping one shows live departures.
+- [ ] **F07-T2 · Clustering and density** — `Phone` · deps: F07-T1
+  - Do: cluster at low zoom, per-mode marker styling with the F01 accents; keep 60 fps at zoom 12.
+  - Done when: a GPU-profiled trace shows smooth panning with all modes on.
+- [ ] **F07-T3 · Map attribution and style** — `Phone` · deps: F07-T1
+  - Do: provider attribution, light/dark style following the theme.
+  - Done when: attribution is visible in both themes.
+
+#### F08 — Route shapes on the map
+**Level 2** · **Size M**
+
+Goal: draw a line's path with its stops. Evidence: GTFS `shapes.txt`; the reference app draws route shapes in `univ/ui/routedetail/shapes`.
+
+- [ ] **F08-T1 · Shape decoder** — `JVM` · deps: F02-T2
+  - Do: parse `shapes.txt`, simplify for zoom levels, unit tests on fixtures.
+  - Done when: encoded polylines decode and simplify with correct endpoints.
+- [ ] **F08-T2 · Polyline rendering** — `Phone` · deps: F08-T1, F07-T1
+  - Do: draw the selected route's shape per direction in the mode accent.
+  - Done when: a metro line and a bus line render their true paths.
+- [ ] **F08-T3 · Camera fit** — `Phone` · deps: F08-T2
+  - Do: "fit route" camera bounds with padding; keep the shape when the stop is tapped.
+  - Done when: opening a route from F06-T2 frames the whole line.
+
+#### F09 — My location and nearby stops
+**Level 2** · **Size S**
+
+Goal: "stops near me" — the reference app's map-centre search equivalent.
+
+- [ ] **F09-T1 · Location permission flow** — `Phone` · deps: F00-T3
+  - Do: runtime permission request with rationale, graceful denial path (search by map centre instead).
+  - Done when: denied permission never crashes and the UI adapts.
+- [ ] **F09-T2 · Follow mode** — `Phone` · deps: F09-T1, F07-T1
+  - Do: my-location layer and a follow button on the map screen.
+  - Done when: the camera tracks movement and re-centres on tap.
+- [ ] **F09-T3 · Nearby list** — `Phone` · deps: F09-T1, F04-T1
+  - Do: nearest N stops per mode sorted by distance, from Home.
+  - Done when: the list order matches physical reality at three test points.
+
+### Level 3 — Modes
+
+Each mode is a thin screen over the kit plus its feed ingest. Evidence: in the reference app Metro is 18 classes, Cercanías 9, bus/CRMT ~43 — the logic is shared.
+
+#### F10 — Metro
+**Level 3** · **Size M**
+
+- [ ] **F10-T1 · Metro feed ingest** — `Phone` · deps: F02-T4, DATA F10
+  - Do: load the verified Metro feed (DATA_SOURCES.md row F10) through the F02 pipeline; nightly refresh.
+  - Done when: Madrid metro network is in the cache with stations and routes.
+- [ ] **F10-T2 · Metro screen** — `Phone` · deps: F10-T1, F04-T2
+  - Do: Metro tab: line list with current incidents, station search, tap-through to stop detail.
+  - Done when: all metro lines are listed and openable.
+- [ ] **F10-T3 · Metro incidents** — `Phone` · deps: F10-T1, F16-T1
+  - Do: show feed incidents as badges on lines and banners on affected stations.
+  - Done when: an injected fixture incident appears and disappears with the feed.
+- [ ] **F10-T4 · Real time for metro** — `Phone` · deps: F10-T1, F02-T5
+  - Do: wire whichever metro real-time source F02-T1 verified (GTFS-RT or the operator's public API through a cache).
+  - Done when: metro departures show delays on a live device.
+
+#### F11 — Cercanías
+**Level 3** · **Size M**
+
+- [ ] **F11-T1 · Cercanías feed ingest** — `Phone` · deps: F02-T4
+  - Do: load the verified Renfe/Cercanías Madrid feed (DATA_SOURCES row F11); handle its quirks (zone data if present).
+  - Done when: Cercanías stations in Chamartín, Atocha and three outer stops are in the cache.
+- [ ] **F11-T2 · Cercanías screen** — `Phone` · deps: F11-T1, F04-T2
+  - Do: Cercanías tab over the kit: station search, line/group list, stop detail.
+  - Done when: C-1..C-10 groups list their stations with schedules.
+- [ ] **F11-T3 · Rodalios vs media distancia grouping** — `Phone` · deps: F11-T1
+  - Do: group results by line group and zone when the feed supports it.
+  - Done when: Atocha–Gregorio Marañón shows zone-aware fares link (F19 hook) and correct group.
+
+#### F12 — EMT bus
+**Level 3** · **Size L**
+
+Goal: the hardest mode: thousands of stops, high frequency, real time as the norm. Evidence: EMT is the reference app's flagship (`madridTransitFunctionRtEmt`, EMT widget, four EMT screens).
+
+- [ ] **F12-T1 · EMT feed ingest** — `Phone` · deps: F02-T4
+  - Do: load the verified EMT GTFS (+ RT) through the pipeline; frequent refresh during the day.
+  - Done when: EMT stops and routes are cached and the RT feed merges.
+- [ ] **F12-T2 · Bus stop detail polish** — `Phone` · deps: F12-T1, F04-T3
+  - Do: distance-sorted stop list, stop code search, favourite-from-map.
+  - Done when: searching a street shows its stops sorted by walking distance.
+- [ ] **F12-T3 · Night buses (Nm)** — `Phone` · deps: F12-T1
+  - Do: recognise night routes in calendar data and label them; correct "next departure" across midnight.
+  - Done when: at 00:30 a night route shows correctly in tests with a clock fixture.
+- [ ] **F12-T4 · EMT real-time health** — `Phone` · deps: F12-T1, F02-T5
+  - Do: monitor RT freshness; fall back to scheduled with a visible "no live data" badge after a threshold.
+  - Done when: killing the RT source degrades gracefully within the threshold.
+
+#### F13 — CRTM interurban buses
+**Level 3** · **Size M**
+
+- [ ] **F13-T1 · CRTM feed ingest** — `Phone` · deps: F02-T4
+  - Do: load the verified CRTM interurban feed (DATA_SOURCES row F13).
+  - Done when: interurban routes between Madrid and the provinces are cached.
+- [ ] **F13-T2 · CRTM screen** — `Phone` · deps: F13-T1, F04-T2
+  - Do: tab over the kit with its own accent; interurban stop search.
+  - Done when: a Madrid–Alcalá route opens with schedules.
+- [ ] **F13-T3 · Integration with metro fare checks** — `Phone` · deps: F13-T1, F19-T1
+  - Do: flag which interurban trips are covered by the Abono CRTM/Metro (the reference app documents these overlaps).
+  - Done when: covered routes show the pass badge linking to the fares screen.
+
+### Level 4 — Planner
+
+#### F14 — Multi-modal journey planner
+**Level 4** · **Size XL**
+
+Goal: A→B across metro, bus, Cercanías and (stretch) bike, with transfers and real-time awareness. Evidence: the reference app's planner is entirely server-side (`multiplanner3` Cloud Function, `multiplannerkmp` 135 classes client). Two routes: on-device over cached GTFS, or our own backend. Decide by spike.
+
+- [ ] **F14-T1 · On-device engine spike** — `JVM` · deps: F02-T2, F06-T1
+  - Do: time-boxed spike: evaluate routing-over-GTFS options (Rider library, a small hand-rolled connection algorithm over trip graphs, or a hosted engine). Write results into DECISIONS.md.
+  - Done when: D-decision records latencies and memory for a Madrid-wide query on a mid-range device.
+- [ ] **F14-T2 · Planner contract and UI flow** — `Phone` · deps: F03-T2, F14-T1
+  - Do: origin/destination pickers (search, favourites, map pick), depart-at/arrive-by, mode preferences (walk, avoid transfers).
+  - Done when: the flow produces a query against a fake engine and renders results.
+- [ ] **F14-T3 · Results list** — `Phone` · deps: F14-T2
+  - Do: itinerary cards: depart/arrive times, duration, transfers, mode icons per leg; walking segments in metres.
+  - Done when: three known Madrid trips (Sol→Barajas, Chamberí→Alcalá, Atocha→El Escorial stub) render plausibly.
+- [ ] **F14-T4 · Leg detail** — `Phone` · deps: F14-T3, F08-T2
+  - Do: per-leg detail: stop sequence, shape on map, live updates applied to the itinerary, "leave now" vs planned.
+  - Done when: a delayed leg shows its updated arrival with the delay badge.
+- [ ] **F14-T5 · Backend planner (optional)** — `Phone+Backend` · deps: F14-T3
+  - Do: only if F14-T1 says on-device is not viable: a server planner (e.g. self-hosted OTP or a connections service over GTFS) with the same client contract.
+  - Done when: the app switches engines by config and results match within tolerance.
+- [ ] **F14-T6 · Accessibility-aware routing** — `Phone` · deps: F14-T3
+  - Do: step-free option where feeds flag it; minimal-walking preference.
+  - Done when: the option is respected in tests and hidden when no feed supports it.
+
+### Level 5 — Widgets and alerts
+
+#### F15 — Home-screen widgets (Glance)
+**Level 5** · **Size L**
+
+Goal: the reference app's four widgets: Metro, EMT bus, Cercanías, CRTM bus. Evidence: Glance 1.1.1 + WorkManager refresh; four receiver/config-activity pairs.
+
+- [ ] **F15-T1 · Widget foundation** — `Phone` · deps: F04-T2
+  - Do: Glance module, shared refresh worker that writes departures into a cache the widget reads (widgets must never do heavy work in `onDraw`).
+  - Done when: a debug widget renders three departures for a configured stop.
+- [ ] **F15-T2 · Metro widget** — `Phone` · deps: F15-T1
+  - Do: next departures for a chosen station, size variants (2×1, 4×1, 4×2).
+  - Done when: the widget shows live data on a launcher and updates on the refresh cycle.
+- [ ] **F15-T3 · EMT widget** — `Phone` · deps: F15-T2
+  - Do: same for a bus stop, with route badges.
+  - Done when: verified on a launcher beside the metro widget.
+- [ ] **F15-T4 · Cercanías and CRTM widgets** — `Phone` · deps: F15-T2
+  - Do: reuse the foundation for the two rail modes.
+  - Done when: both render and refresh.
+- [ ] **F15-T5 · Widget configuration** — `Phone` · deps: F15-T2
+  - Do: configuration activity with stop search (reuse F03), dark-theme support.
+  - Done when: adding a widget from the launcher offers search and persists the choice.
+
+#### F16 — Service alerts
+**Level 5** · **Size M**
+
+Goal: disruptions from the feeds (not user reports). Evidence: `domain/entities/busemt/EmtServiceAlert*` (cause/effect/period models) in the reference app.
+
+- [ ] **F16-T1 · Alert model and matcher** — `JVM` · deps: F02-T2
+  - Do: parse GTFS-RT alerts / feed incident feeds into a common model; match to routes, stops and periods.
+  - Done when: unit tests cover cause/effect codes, period windows and multi-route alerts.
+- [ ] **F16-T2 · Alert centre** — `Phone` · deps: F16-T1
+  - Do: one screen listing active alerts per mode, tap-through to the affected route/stop.
+  - Done when: a fixture alert appears under the right mode and links correctly.
+- [ ] **F16-T3 · Alert badges everywhere** — `Phone` · deps: F16-T2, F04-T2, F06-T2
+  - Do: badge on route lines, stop lists and planner legs when affected.
+  - Done when: badges appear and disappear with the feed in an integration test.
+
+### Level 6 — City services
+
+#### F17 — Bike sharing: BiciMAD, Bibo, BiciBinRivas
+**Level 6** · **Size L**
+
+Goal: stations with free bikes/docks, favourites, map. Evidence: the reference app unifies three operators behind `GenericBikeStation` (see the decoded entities and `biboBikesFunction`). GBFS makes this straightforward.
+
+- [ ] **F17-T1 · BiciMAD stations** — `Phone` · deps: F02-T6
+  - Do: BiciMAD GBFS through the pipeline: station list with free bikes/docks, refresh every few minutes while the screen is open.
+  - Done when: station counts match the official app at check time.
+- [ ] **F17-T2 · Bike map and list** — `Phone` · deps: F17-T1, F07-T1
+  - Do: stations on the map with availability colouring, list mode sorted by distance.
+  - Done when: a station near the test device shows plausible availability.
+- [ ] **F17-T3 · Other operators** — `Phone` · deps: F17-T1, DATA F17
+  - Do: add Bibo and BiciBinRivas via their verified feeds/APIs behind the same `GenericBikeStation` model.
+  - Done when: all three operators render in one map with per-operator styling.
+- [ ] **F17-T4 · Favourite stations** — `Phone` · deps: F17-T2, F05-T1
+  - Do: star stations; show them on Home with availability.
+  - Done when: a favourited BiciMAD station appears on Home.
+
+#### F18 — Parking
+**Level 6** · **Size M**
+
+Goal: regulated parking map/detail. Evidence: the reference app has `ParkingStation`, `ParkingRates`, `ParkingDetail`. Data availability must be verified first (EMT/APMMP open data or their public API).
+
+- [ ] **F18-T1 · Parking data verification** — `JVM` · deps: F02-T1
+  - Do: verify the parking open-data source (coverage of Madrid city, licence, format); fallback documented in DATA_SOURCES.md.
+  - Done when: DATA_SOURCES row F18 is verified or a fallback is chosen.
+- [ ] **F18-T2 · Parking map and list** — `Phone` · deps: F18-T1, F07-T1
+  - Do: zones/precios on the map, list by district, tap for detail.
+  - Done when: three real car parks render with rates.
+- [ ] **F18-T3 · Parking detail** — `Phone` · deps: F18-T2
+  - Do: rates table, tariffs by day/time from the feed, directions link.
+  - Done when: rates match the official signage for one checked car park.
+
+#### F19 — Fares and tariffs
+**Level 6** · **Size M**
+
+Goal: static, curated fare info per mode — the reference app's most text-heavy feature (its cvr tables are full of zone tables, abono rules, Bonotren, Zona Verde prices).
+
+- [ ] **F19-T1 · Fare content model** — `JVM` · deps: F00-T1
+  - Do: structured fare model (ticket types, zones, prices, validity, passes) with ES/EN text; content authored in-repo as data, reviewed against official pages.
+  - Done when: the model covers metro+bus integrated fares and Cercanías zones for the current year.
+- [ ] **F19-T2 · Fares screens** — `Phone` · deps: F19-T1, F00-T3
+  - Do: one screen per mode over the model; entry points from stop/route detail ("how much is this trip?").
+  - Done when: a Trip between two metro zones suggests the right ticket.
+- [ ] **F19-T3 · Official-source links** — `Phone` · deps: F19-T2
+  - Do: every fare screen links to the operator's official tariff page with a "checked on <date>" stamp.
+  - Done when: links resolve and the stamp renders.
+
+#### F20 — Weather
+**Level 6** · **Size S**
+
+Goal: a small weather card on Home. Evidence: `com/bidea/weatherkmp` (72 classes). Source: AEMET open API (verify key requirements).
+
+- [ ] **F20-T1 · Weather client** — `JVM` · deps: F00-T1, DATA F20
+  - Do: AEMET (or verified alternative) client with fixtures; hourly + tomorrow summary.
+  - Done when: tests parse a real recorded response.
+- [ ] **F20-T2 · Home weather card** — `Phone` · deps: F20-T1, F05-T2
+  - Do: card on Home: now, next hours, tomorrow; refreshes with the app.
+  - Done when: the card shows and degrades to "unavailable" offline.
+
+### Level 7 — Experience
+
+#### F21 — Onboarding and settings
+**Level 7** · **Size M**
+
+- [ ] **F21-T1 · First-run onboarding** — `Phone` · deps: F00-T3
+  - Do: 3–4 screens: what the app covers, attribution/licences, location rationale, notifications rationale.
+  - Done when: first launch shows it once; data attribution is reachable from it.
+- [ ] **F21-T2 · Settings** — `Phone` · deps: F00-T3, F22-T1
+  - Do: theme, default mode, refresh behaviour on Wi-Fi/cellular, clear cache, licences screen.
+  - Done when: settings persist and take effect immediately.
+- [ ] **F21-T3 · Feature flags screen (debug)** — `Phone` · deps: F00-T4
+  - Do: debug-only screen listing flags and their state.
+  - Done when: toggling a flag changes app behaviour without reinstall.
+
+#### F22 — Localisation (ES/EN)
+**Level 7** · **Size S**
+
+- [ ] **F22-T1 · String resources ES/EN** — `Phone` · deps: F00-T1
+  - Do: all user-visible strings in `values` and `values-en`; lint rule against hardcoded text.
+  - Done when: the whole app renders in English with no missing translations.
+- [ ] **F22-T2 · Locale-aware times** — `Phone` · deps: F02-T2
+  - Do: 24h clocks, relative times in the active locale, feed timezone handling.
+  - Done when: tests cover both locales and a DST transition.
+
+#### F23 — Offline resilience
+**Level 7** · **Size M**
+
+Goal: the reference app has nothing here (fully live). Ours is a differentiator: static data always available, live data degrades gracefully.
+
+- [ ] **F23-T1 · Static snapshot export/import** — `JVM` · deps: F02-T3
+  - Do: serialise the static cache to a versioned snapshot; tests for migration.
+  - Done when: an old snapshot migrates to the new schema.
+- [ ] **F23-T2 · Offline states audit** — `Phone` · deps: F04-T2, F07-T1, F12-T4
+  - Do: every screen with airplane mode on: stale banner, retry, no crashes; map works from cache.
+  - Done when: a manual matrix of screens × offline passes.
+- [ ] **F23-T3 · Preload on first run** — `Phone` · deps: F23-T1, F10-T1
+  - Do: after onboarding, download the static snapshot in the background with progress.
+  - Done when: a fresh install works offline after the preload completes.
+
+#### F24 — Accessibility pass
+**Level 7** · **Size M**
+
+- [ ] **F24-T1 · TalkBack audit** — `Phone` · deps: F04-T2, F07-T1
+  - Do: reading order, labels and actions on the core screens; live-region announcements for countdown updates.
+  - Done when: the core flow (search → stop → favourite) is fully operable by voice.
+- [ ] **F24-T2 · Large text and contrast** — `Phone` · deps: F01-T2
+  - Do: verify 200 % font scale and contrast ratios on every screen; fix offenders.
+  - Done when: screenshots at 200 % pass a contrast check on core screens.
+- [ ] **F24-T3 · Motor accessibility** — `Phone` · deps: F00-T4
+  - Do: 48dp targets, no drag-only actions without an alternative, switch-access friendly flows.
+  - Done when: the favourites reorder has a menu-based alternative.
+
+---
+
+## Milestones
+
+| Milestone | Contains | What you can do with it |
+|---|---|---|
+| **M1 — Useful alpha** | F00, F01, F02, F03, F04, F05 | Search any stop, see live departures, favourite them |
+| **M2 — Real app** | + F06–F13 | All four modes with map, route detail and night buses |
+| **M3 — Planner and home** | + F14, F15, F16 | Plan a trip across modes; widgets on the home screen |
+| **M4 — Complete** | + F17–F24 | Bikes, parking, fares, weather, offline, accessible, ES/EN |
+
+Ship nothing to any store before M2 and the licence review in Risks.
+
+## Features not planned
+
+Found in the reference app, deliberately left out (with reasons — revisit only if the reason changes):
+
+| Feature | Why not |
+|---|---|
+| NFC card reading (`nfcCard/*` endpoints, `CardActivity`) | Requires an operator agreement and card-protocol access; a legal wall, not an engineering one |
+| Ads (AdMob, Meta AN) and the mediation stack | Contradicts the no-data-collection rule; revisit only with a consented, non-invasive plan |
+| The five data-collection SDKs (m2catalyst, Umlaut, CellRebel, Rootlake, ipinfo) | The reference report lists them as a privacy trap; we copy none of it |
+| Premium/paywall (RevenueCat) | Nothing to charge for until M4; add post-launch if the app earns it |
+| Book rankings, electricity prices, news | Distraction features of the reference app, off-thesis |
+| User community (reports, corrections) | Needs moderation and a backend; XL and out of scope for a clone |
+
+## Risks (data, licences and feeds)
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| A feed's licence forbids redistribution or commercial use | A mode cannot ship | F02-T1 verifies **before** any screen is built; attribution built into the design system; drop or replace the mode if needed |
+| Real time does not exist for a mode (likely Cercanías, possible Metro) | No live countdowns | Scheduled fallback with an explicit "no live data" badge (F12-T4 pattern for all modes) |
+| Operator changes or kills a public endpoint | Silent breakage | Feed verification script runs in F02-T4's scheduler; stale detection is a first-class UI state |
+| Madrid-only scope traps | Reuse elsewhere is hard | Mode-agnostic kit (`:transit:kit`) and feed-per-row DATA_SOURCES make a second city a data task, not a code task |
+| Planner engine choice (F14-T1) blocks M3 | Milestone slip | On-device spike is time-boxed; the fake-engine UI flow (F14-T2) proceeds in parallel |
+
+---
+
+*Generated from the Madrid MBC static analysis, 2026-12. Task IDs are permanent.*
