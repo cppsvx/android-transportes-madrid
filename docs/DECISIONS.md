@@ -55,3 +55,23 @@ Technical choices already taken (or deliberately deferred), and why. A task may 
 **Context.** The reference app keeps no meaningful offline store — its Room footprint belongs to the data SDKs, and every screen is API-live; offline means empty screens.
 
 **Chosen.** The opposite as a product stance: GTFS static data (stops, routes, shapes, calendars) is always cached with staleness metadata; GTFS-RT is a transient overlay. Every screen renders stale-but-useful data offline (F23). This is where we beat the reference app.
+
+## D9 · Prebuilt static snapshots instead of raw GTFS on the phone — PROPOSED 2026-12-24
+
+**Context.** The feeds are large once unzipped: `stop_times.txt` is about 100 MB for EMT, 107 MB for interurban buses and 272 MB for Renfe (national). See [DATA_SOURCES.md](DATA_SOURCES.md).
+
+**Proposal.** A scheduled CI job downloads and filters the feeds, then publishes one small versioned SQLite file per mode. The app downloads those files. Built in [F02-T7](ROADMAP.md#f02--data-pipeline-feeds-cache-refresh).
+
+**Trade-off.** We must run and monitor a publishing job, and CRTM's licence conditions apply to what we redistribute. In return the app gets a fast first run, less storage and battery use, and most of F23.
+
+**If rejected.** The app parses filtered GTFS on the device, and F02-T3 must prove that is fast enough on a mid-range phone.
+
+## D10 · Small proxy for EMT real time — PROPOSED 2026-12-24
+
+**Context.** EMT real time needs a personal key that must be kept confidential. A key inside an APK can be extracted, and our own rules forbid shipping one.
+
+**Proposal.** A small service holds the key, caches arrivals for a few seconds and rate-limits callers. Built in [F02-T8](ROADMAP.md#f02--data-pipeline-feeds-cache-refresh). It covers EMT only; Renfe and BiciMAD need no key.
+
+**Trade-off.** We operate a server, and it must not log anything that identifies a user.
+
+**If rejected.** EMT ships with schedules only, or each user enters their own key.

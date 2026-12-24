@@ -2,9 +2,9 @@
 
 An Android app (`com.vxmad.transport`) that reproduces the useful part of **Madrid MBC** (Madrid Metro Bus Cercanías, `com.greenlionsoft.free.madrid`): real-time departures for Metro, Cercanías, EMT bus and interurban buses, a journey planner, stop maps, favourites, home-screen widgets, and city services (bike sharing, parking, fares, weather). Open data first: GTFS/GBFS feeds from the operators and open-data portals, not scraped private APIs.
 
-Status: **not started.** The repo is the Android Studio Compose template (single `:app` module). The [roadmap](docs/ROADMAP.md) breaks the app into **24 features (F00–F24) and 86 tasks**, ordered from the most basic (project modules + a data pipeline) to the most complex (the journey planner). Nothing is built yet.
+Status: **not started.** The repo is the Android Studio Compose template (single `:app` module). The [roadmap](docs/ROADMAP.md) breaks the app into **26 features (F00–F25) and 93 tasks**, grouped by level from the foundations (project modules + a data pipeline) to release readiness. The first milestone is Cercanías end to end. Nothing is built yet.
 
-The full analysis of the reference app — architecture, endpoints, feature evidence — is in [docs/analysis/MadridMBC-analysis/Report.md](docs/analysis/MadridMBC-analysis/Report.md). The blueprint table in its §12 is the origin of this roadmap.
+What we learned from the reference app is summarised in [docs/REFERENCE_FINDINGS.md](docs/REFERENCE_FINDINGS.md). The full analysis stays on the author's machine in `docs/analysis/`, which Git ignores.
 
 ## Contents
 
@@ -26,6 +26,7 @@ The full analysis of the reference app — architecture, endpoints, feature evid
 | Alerts | Service disruptions from the feeds, per-line badges | 5 |
 | City services | BiciMAD + Bibo + BiciBinRivas bikes, parking, fare/tariff info, weather | 6 |
 | Experience | Onboarding, settings, ES/EN, offline snapshot of static data, accessibility | 7 |
+| Release | CI, privacy policy, signing, backup rules, performance budgets | 8 |
 
 Deliberately **not planned** (see [roadmap §Not planned](docs/ROADMAP.md#features-not-planned)): NFC card reading (needs an operator agreement), ads and the five data-collection SDKs the reference app ships, premium paywall, book rankings, electricity prices.
 
@@ -50,8 +51,8 @@ Rule of thumb from the reference app: the mode-specific code stays thin (Metro 1
 
 Any model (or human) can implement one task by asking for its ID, e.g. *"Implement F04-T2 from docs/ROADMAP.md"*.
 
-1. **Read the feature block first** (goal, evidence, notes), then the task. Tasks are listed in dependency order: a task never depends on a later one.
-2. Take the first unchecked task whose `deps` are all checked.
+1. **Read the feature block first** (goal, evidence, notes), then the task.
+2. Pick a task from the current milestone whose `deps` are all checked. `deps` decide the order, not the position in the file.
 3. **One task = one branch = one commit series.** Do only that task.
 4. Meet the task's "Done when" line **and** the [rules for every task](docs/ROADMAP.md#rules-for-every-task) (build passes, no dead buttons, unit tests for pure logic, ES+EN strings, error states).
 5. In the same change, tick the task in `docs/ROADMAP.md` and record what was built and how it was checked in `docs/FEATURES_DONE.md`.
@@ -72,12 +73,14 @@ Every data feature starts from a feed, and **licence terms matter more than form
 
 | Transport | Feed | Status |
 |---|---|---|
-| EMT bus | GTFS + GTFS-RT (open data portal) | verify licence — task F02-T1 |
-| Metro de Madrid | GTFS (open data) / static timetables | verify — task F10-T1 |
-| Cercanías (Renfe) | GTFS (datos.gob.es / Renfe open data) | verify — task F11-T1 |
-| CRTM interurban buses | GTFS (CRTM open data) | verify — task F13-T1 |
-| BiciMAD | GBFS (official, open) | verify — task F17-T1 |
-| Bibo / BiciBinRivas | GBFS or public API | verify — task F17-T3 |
+| EMT bus | GTFS; real time through a keyed API | static works; real time needs a personal key |
+| Metro de Madrid | GTFS (CRTM) | **known link returns 403**; no current feed found |
+| Cercanías (Renfe) | GTFS + GTFS-RT | both work, no key |
+| CRTM interurban buses | GTFS (CRTM) | static works; real time not checked |
+| BiciMAD | GBFS | works, no key; licence not checked |
+| Bibo / BiciBinRivas | GBFS or public API | not checked |
+
+Checked by hand on 2026-12-24. Task F02-T1 replaces this with a repeatable script.
 
 If a feed turns out to be unusable (no real time, licence too restrictive, dead endpoint), the fallback is a small backend proxy — the reference app's whole backend is a handful of Google Cloud Functions (`multiplanner3`, `madridTransitFunctionRtEmt`, …) over the same public data. See [roadmap §Risks](docs/ROADMAP.md#risks-data-licences-and-feeds).
 
@@ -89,7 +92,6 @@ If a feed turns out to be unusable (no real time, licence too restrictive, dead 
 | [Data sources](docs/DATA_SOURCES.md) | Every feed, licence, endpoint, update cadence, and what to verify first |
 | [Decisions](docs/DECISIONS.md) | Technical choices already taken (or deliberately deferred) and why |
 | [Finished features](docs/FEATURES_DONE.md) | Created as tasks complete: what was built and how it was checked |
-| [Reference analysis](docs/analysis/MadridMBC-analysis/Report.md) | The static analysis of Madrid MBC this roadmap is derived from |
-| [Reference fact sheet](docs/analysis/MadridMBC-analysis/00-facts.md) | Measured numbers behind the analysis (DEX census, markers, endpoints) |
+| [Reference findings](docs/REFERENCE_FINDINGS.md) | What we took from the analysis of Madrid MBC, and what we avoid |
 
 Features and tasks have fixed IDs, such as F04 and F04-T2. The code, the commits and the documents use them, so an ID never changes.

@@ -1,8 +1,8 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **24 features (F00–F24) split into 74 tasks**, ordered from the most basic (project modules and the data pipeline) to the most complex (the journey planner). 0 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. 0 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
-The feature list comes from the static analysis of Madrid MBC ([analysis report](analysis/MadridMBC-analysis/Report.md), blueprint §12). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
+The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
 **Contents**
 
@@ -18,7 +18,7 @@ The feature list comes from the static analysis of Madrid MBC ([analysis report]
 
 ## How to take a task
 
-1. Take the first unchecked task whose dependencies (`deps`) are all checked. Tasks are listed in a valid order: a task never depends on a later one.
+1. Pick a task from the current [milestone](#milestones) whose dependencies (`deps`) are all checked. `deps` decide the order, not the position in this file: a few tasks depend on one listed further down (for example F04-T2 needs F05-T1).
 2. Read the whole feature block first (goal, evidence, notes), then the task.
 3. Do only that task. One task = one branch = one change set.
 4. Meet the "Done when" line **and** the [rules for every task](#rules-for-every-task).
@@ -71,7 +71,7 @@ A task is finished only when all of these hold:
 ### Cross-cutting requirements
 
 - **Attribution.** Every screen that shows operator data credits the operator and the feed licence (see [DATA_SOURCES.md](DATA_SOURCES.md)). The map shows its provider's attribution.
-- **Privacy.** Location stays on the device unless a feature clearly needs it (nearby stops). No analytics or crash reporting ships until F24 and a consent decision exists. The reference app ships five data-collection SDKs; that is listed there as a trap to avoid, not a feature to copy.
+- **Privacy.** Location stays on the device unless a feature clearly needs it (nearby stops). No analytics or crash reporting ships unless a new decision supersedes [D6](DECISIONS.md) and adds consent. The reference app ships five data-collection SDKs; that is listed there as a trap to avoid, not a feature to copy.
 - **Battery.** No foreground services. Periodic refresh is WorkManager only.
 - **Accessibility.** Content descriptions on map controls, TalkBack on lists, minimum 48dp touch targets, text scales to 200 %.
 - **Offline first.** Static data (stops, routes, shapes, tariffs) is cached; every screen shows last-updated time and works with stale data when offline.
@@ -93,7 +93,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 
 | ID | Feature | Size | Tasks | Done |
 |---|---|:-:|:-:|:-:|
-| F02 | Data pipeline: feeds, cache, refresh | L | 6 | |
+| F02 | Data pipeline: feeds, cache, refresh | L | 8 | |
 | F03 | Stop and station search | M | 3 | |
 | F04 | Stop detail: live departures | L | 4 | |
 | F05 | Favourites | S | 2 | |
@@ -147,6 +147,12 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 | F23 | Offline resilience | M | 3 | |
 | F24 | Accessibility pass | M | 3 | |
 
+**Level 8 — Release**
+
+| ID | Feature | Size | Tasks | Done |
+|---|---|:-:|:-:|:-:|
+| F25 | Release readiness | M | 5 | |
+
 ---
 
 ## Open tasks
@@ -168,8 +174,8 @@ Goal: the module graph and app shell every later task plugs into. Evidence: the 
   - Do: Navigation Compose with a bottom bar (Home, Map, Planner placeholder, Favourites) and a placeholder screen per destination; deep-link-ready nav graph.
   - Done when: the four tabs navigate, state survives rotation, and back behaves correctly.
 - [ ] **F00-T4 · Build hygiene** — `Phone` · deps: F00-T1
-  - Do: detekt with ktlint rules, unit test scaffolding in every module, `versionCode`/`versionName` from Git tags, debug/release split of config (see README Configuration pattern).
-  - Done when: `./gradlew detekt testDebugUnitTest assembleDebug` passes in CI-less local run and a release build fails if a secret is committed.
+  - Do: detekt with ktlint rules, unit test scaffolding in every module, `versionCode`/`versionName` from Git tags, debug/release split of config, with keys read from an uncommitted properties file.
+  - Done when: `./gradlew detekt testDebugUnitTest assembleDebug` passes locally and a release build fails if a secret is committed. CI is F25-T1.
 
 #### F01 — Design system and theme
 **Level 0** · **Size S**
@@ -205,12 +211,18 @@ Goal: one pipeline that downloads, parses, caches and refreshes every feed, so a
 - [ ] **F02-T4 · Refresh scheduler** — `Phone` · deps: F02-T3
   - Do: WorkManager periodic sync per feed respecting each feed's published cadence; exponential backoff on failure; "last updated" exposed to the UI layer.
   - Done when: killing and restarting the app keeps the schedule, and a failed fetch shows the stale badge.
-- [ ] **F02-T5 · Real-time client (GTFS-RT)** — `Phone` · deps: F02-T3
-  - Do: GTFS-RT protobuf client for the feeds verified in F02-T1, merged into a `LiveDeparture` model (scheduled + predicted + delay + cancelled).
-  - Done when: unit tests cover trip-update matching, additions and cancellations; one live feed returns delays in the app.
+- [ ] **F02-T5 · Real-time client** — `Phone` · deps: F02-T3
+  - Do: a source-agnostic `RealTimeSource` interface that returns a `LiveDeparture` model (scheduled + predicted + delay + cancelled), plus a GTFS-RT implementation tested against Renfe Cercanías. EMT is not GTFS-RT as far as we know; its adapter is part of F12-T1.
+  - Done when: unit tests cover trip-update matching, additions and cancellations; the Renfe feed returns live predictions in the app.
 - [ ] **F02-T6 · GBFS client** — `JVM` · deps: F02-T1
   - Do: GBFS discovery + station status + free-bike count client (used later by F17), pure Kotlin with fixtures.
   - Done when: the BiciMAD GBFS feed (or its verified replacement) parses into station models in tests.
+- [ ] **F02-T7 · Prebuilt static snapshots** — `Phone+Backend` · deps: F02-T2
+  - Do: only if [D9](DECISIONS.md) is accepted: a scheduled CI job that downloads each feed, filters it (Renfe: Madrid only), and publishes one small versioned SQLite file per mode with checksum, validity dates and attribution. The app downloads snapshots instead of raw GTFS.
+  - Done when: the app loads a published snapshot, rejects a bad checksum, and the job fails visibly when a feed is missing or expired.
+- [ ] **F02-T8 · EMT real-time proxy** — `Phone+Backend` · deps: F02-T1
+  - Do: only if [D10](DECISIONS.md) is accepted: a small service that holds the EMT key, caches arrivals per stop for a few seconds and rate-limits callers.
+  - Done when: the phone gets arrivals for a real stop, the APK contains no key, and repeated requests hit the cache.
 
 #### F03 — Stop and station search
 **Level 1** · **Size M**
@@ -222,10 +234,10 @@ Goal: find any stop, station or address-like query across all modes. Evidence: t
   - Done when: tests cover accents ("Sol" vs "Sól"), abbreviations and empty results.
 - [ ] **F03-T2 · Search screen** — `Phone` · deps: F03-T1, F00-T3
   - Do: search bar with debounced query, result rows grouped by mode with the mode badge, recents.
-  - Done when: typing "Atocha" shows metro, Cercanías and bus stops with correct badges.
+  - Done when: with fixture data for three modes, typing "Atocha" shows metro, Cercanías and bus stops with correct badges.
 - [ ] **F03-T3 · Result actions** — `Phone` · deps: F03-T2, F05-T1
-  - Do: tap opens stop detail (stub until F04), star toggles favourite, "show on map" action.
-  - Done when: the favourite and map actions persist and navigate.
+  - Do: tap opens stop detail (stub until F04), star toggles favourite, "show on map" action (hidden until F07-T1).
+  - Done when: the favourite persists and the visible actions navigate.
 
 #### F04 — Stop detail: live departures
 **Level 1** · **Size L**
@@ -235,9 +247,9 @@ Goal: the core screen of the whole app — what leaves from here and when. Evide
 - [ ] **F04-T1 · Departures use case** — `JVM` · deps: F02-T5
   - Do: merge scheduled + real-time departures per stop and direction, filter past trips, group by route, handle cancellations and "no data".
   - Done when: unit tests cover delay, cancellation, missing prediction and timezone edges.
-- [ ] **F04-T2 · Departures list UI** — `Phone` · deps: F04-T1, F05-T1, F01-T3
+- [ ] **F04-T2 · Departures list UI** — `Phone` · deps: F04-T1, F05-T1, F01-T3, F11-T1
   - Do: the kit composable: route badge, destination, countdown ("3 min", "12:40"), delays struck through, alert icon, pull-to-refresh with last-updated.
-  - Done when: a real stop renders live data, offline shows stale data with a banner.
+  - Done when: a real Cercanías station renders live data, offline shows stale data with a banner.
 - [ ] **F04-T3 · Direction switching** — `Phone` · deps: F04-T2
   - Do: tabs or segmented control per direction when the feed provides it; remembered per stop.
   - Done when: switching direction swaps departures and survives restart.
@@ -330,7 +342,7 @@ Each mode is a thin screen over the kit plus its feed ingest. Evidence: in the r
 **Level 3** · **Size M**
 
 - [ ] **F10-T1 · Metro feed ingest** — `Phone` · deps: F02-T4, DATA F10
-  - Do: load the verified Metro feed (DATA_SOURCES.md row F10) through the F02 pipeline; nightly refresh.
+  - Do: load the verified Metro feed (DATA_SOURCES.md row F10) through the F02 pipeline; nightly refresh. **Blocked until a current feed is found:** the known CRTM link returned 403 on 2026-12-24.
   - Done when: Madrid metro network is in the cache with stations and routes.
 - [ ] **F10-T2 · Metro screen** — `Phone` · deps: F10-T1, F04-T2
   - Do: Metro tab: line list with current incidents, station search, tap-through to stop detail.
@@ -351,18 +363,18 @@ Each mode is a thin screen over the kit plus its feed ingest. Evidence: in the r
 - [ ] **F11-T2 · Cercanías screen** — `Phone` · deps: F11-T1, F04-T2
   - Do: Cercanías tab over the kit: station search, line/group list, stop detail.
   - Done when: C-1..C-10 groups list their stations with schedules.
-- [ ] **F11-T3 · Rodalios vs media distancia grouping** — `Phone` · deps: F11-T1
-  - Do: group results by line group and zone when the feed supports it.
-  - Done when: Atocha–Gregorio Marañón shows zone-aware fares link (F19 hook) and correct group.
+- [ ] **F11-T3 · Line and zone grouping** — `Phone` · deps: F11-T2
+  - Do: group stations by Cercanías Madrid line, and by fare zone when the feed supports it.
+  - Done when: Atocha appears under every line that serves it, and zones are hidden if the feed has none.
 
 #### F12 — EMT bus
 **Level 3** · **Size L**
 
 Goal: the hardest mode: thousands of stops, high frequency, real time as the norm. Evidence: EMT is the reference app's flagship (`madridTransitFunctionRtEmt`, EMT widget, four EMT screens).
 
-- [ ] **F12-T1 · EMT feed ingest** — `Phone` · deps: F02-T4
-  - Do: load the verified EMT GTFS (+ RT) through the pipeline; frequent refresh during the day.
-  - Done when: EMT stops and routes are cached and the RT feed merges.
+- [ ] **F12-T1 · EMT feed ingest** — `Phone` · deps: F02-T4, F02-T5, F02-T8
+  - Do: load the verified EMT GTFS through the pipeline; add an EMT `RealTimeSource` adapter for its arrivals API (through the proxy if D10 is accepted).
+  - Done when: EMT stops and routes are cached and live arrivals merge with the schedule.
 - [ ] **F12-T2 · Bus stop detail polish** — `Phone` · deps: F12-T1, F04-T3
   - Do: distance-sorted stop list, stop code search, favourite-from-map.
   - Done when: searching a street shows its stops sorted by walking distance.
@@ -420,7 +432,7 @@ Goal: A→B across metro, bus, Cercanías and (stretch) bike, with transfers and
 Goal: the reference app's four widgets: Metro, EMT bus, Cercanías, CRTM bus. Evidence: Glance 1.1.1 + WorkManager refresh; four receiver/config-activity pairs.
 
 - [ ] **F15-T1 · Widget foundation** — `Phone` · deps: F04-T2
-  - Do: Glance module, shared refresh worker that writes departures into a cache the widget reads (widgets must never do heavy work in `onDraw`).
+  - Do: Glance module, shared refresh worker that writes departures into a cache the widget reads (no network or heavy work while composing the widget).
   - Done when: a debug widget renders three departures for a configured stop.
 - [ ] **F15-T2 · Metro widget** — `Phone` · deps: F15-T1
   - Do: next departures for a chosen station, size variants (2×1, 4×1, 4×2).
@@ -429,7 +441,7 @@ Goal: the reference app's four widgets: Metro, EMT bus, Cercanías, CRTM bus. Ev
   - Do: same for a bus stop, with route badges.
   - Done when: verified on a launcher beside the metro widget.
 - [ ] **F15-T4 · Cercanías and CRTM widgets** — `Phone` · deps: F15-T2
-  - Do: reuse the foundation for the two rail modes.
+  - Do: reuse the foundation for Cercanías (rail) and CRTM interurban buses.
   - Done when: both render and refresh.
 - [ ] **F15-T5 · Widget configuration** — `Phone` · deps: F15-T2
   - Do: configuration activity with stop search (reuse F03), dark-theme support.
@@ -543,7 +555,7 @@ Goal: a small weather card on Home. Evidence: `com/bidea/weatherkmp` (72 classes
 Goal: the reference app has nothing here (fully live). Ours is a differentiator: static data always available, live data degrades gracefully.
 
 - [ ] **F23-T1 · Static snapshot export/import** — `JVM` · deps: F02-T3
-  - Do: serialise the static cache to a versioned snapshot; tests for migration.
+  - Do: serialise the static cache to a versioned snapshot; tests for migration. If D9 is accepted, reuse the F02-T7 format and only cover import and migration here.
   - Done when: an old snapshot migrates to the new schema.
 - [ ] **F23-T2 · Offline states audit** — `Phone` · deps: F04-T2, F07-T1, F12-T4
   - Do: every screen with airplane mode on: stale banner, retry, no crashes; map works from cache.
@@ -565,18 +577,43 @@ Goal: the reference app has nothing here (fully live). Ours is a differentiator:
   - Do: 48dp targets, no drag-only actions without an alternative, switch-access friendly flows.
   - Done when: the favourites reorder has a menu-based alternative.
 
+### Level 8 — Release
+
+#### F25 — Release readiness
+**Level 8** · **Size M**
+
+Goal: everything a store release needs that no feature covers. F25-T1 is worth doing right after F00-T4.
+
+- [ ] **F25-T1 · Continuous integration** — `JVM` · deps: F00-T4
+  - Do: run detekt, unit tests and `assembleDebug` on every push and pull request.
+  - Done when: a failing test blocks the merge.
+- [ ] **F25-T2 · Privacy policy and Data safety form** — `Phone` · deps: F09-T1
+  - Do: write the ES/EN privacy policy, link it in the app, and prepare the Play Data safety answers (location, any proxy logs).
+  - Done when: the answers match the permissions and network calls in the release build.
+- [ ] **F25-T3 · Release signing** — `Phone` · deps: F00-T4
+  - Do: Play App Signing with an upload key of at least 2048-bit RSA, stored outside the repo with a backup.
+  - Done when: a signed release bundle builds and no key is in Git.
+- [ ] **F25-T4 · Backup rules** — `Phone` · deps: F05-T1
+  - Do: fill in `backup_rules.xml` and `data_extraction_rules.xml`: back up favourites and settings, exclude the transit cache.
+  - Done when: a backup and restore keeps favourites and re-downloads the cache.
+- [ ] **F25-T5 · Performance budgets** — `Phone` · deps: F04-T2, F07-T1
+  - Do: set budgets for cold start, scrolling, database size and download size; add a macrobenchmark and a baseline profile.
+  - Done when: the budgets are written here and measured on a mid-range phone.
+
 ---
 
 ## Milestones
 
 | Milestone | Contains | What you can do with it |
 |---|---|---|
-| **M1 — Useful alpha** | F00, F01, F02, F03, F04, F05 | Search any stop, see live departures, favourite them |
-| **M2 — Real app** | + F06–F13 | All four modes with map, route detail and night buses |
-| **M3 — Planner and home** | + F14, F15, F16 | Plan a trip across modes; widgets on the home screen |
-| **M4 — Complete** | + F17–F24 | Bikes, parking, fares, weather, offline, accessible, ES/EN |
+| **M1 — Cercanías end to end** | F00, F01, F02 (T1–T5, and T7 if D9 is accepted), F03, F04, F05, F11-T1, F11-T2, F25-T1 | Search any Cercanías station, see live departures, favourite them |
+| **M2 — Real app** | + F02-T8, F06–F09, F10 (except T3), F11-T3, F12, F13 (except T3) | All four modes with map, route detail and night buses |
+| **M3 — Planner and home** | + F14, F15, F16, F10-T3 | Plan a trip across modes; alerts; widgets on the home screen |
+| **M4 — Complete** | + F02-T6, F13-T3, F17–F24 | Bikes, parking, fares, weather, offline, accessible, ES/EN |
 
-Ship nothing to any store before M2 and the licence review in Risks.
+Cercanías goes first because it has the best open data: static and real time, no key, CC BY 4.0.
+
+Ship nothing to any store before M2, the rest of F25, and the licence review in Risks.
 
 ## Features not planned
 
@@ -596,7 +633,9 @@ Found in the reference app, deliberately left out (with reasons — revisit only
 | Risk | Impact | Mitigation |
 |---|---|---|
 | A feed's licence forbids redistribution or commercial use | A mode cannot ship | F02-T1 verifies **before** any screen is built; attribution built into the design system; drop or replace the mode if needed |
-| Real time does not exist for a mode (likely Cercanías, possible Metro) | No live countdowns | Scheduled fallback with an explicit "no live data" badge (F12-T4 pattern for all modes) |
+| No current Metro feed (the known CRTM link returned 403 on 2026-12-24) | Metro cannot ship, not even with schedules | Contact CRTM (opendata@crtm.es) early; build the other modes first |
+| Raw feeds are too big for phones (`stop_times.txt`: about 100 MB for EMT and for interurban, 272 MB for Renfe) | Slow first run, large storage use | Prebuilt snapshots ([D9](DECISIONS.md), F02-T7) |
+| Real time does not exist for a mode (Metro and interurban not confirmed) | No live countdowns | Scheduled fallback with an explicit "no live data" badge (F12-T4 pattern for all modes) |
 | Operator changes or kills a public endpoint | Silent breakage | Feed verification script runs in F02-T4's scheduler; stale detection is a first-class UI state |
 | Madrid-only scope traps | Reuse elsewhere is hard | Mode-agnostic kit (`:transit:kit`) and feed-per-row DATA_SOURCES make a second city a data task, not a code task |
 | Planner engine choice (F14-T1) blocks M3 | Milestone slip | On-device spike is time-boxed; the fake-engine UI flow (F14-T2) proceeds in parallel |
