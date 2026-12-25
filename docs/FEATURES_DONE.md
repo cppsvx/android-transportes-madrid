@@ -92,4 +92,4 @@ Card format:
   - Force-stopping an app removes its jobs from Android until it is opened again. WorkManager then restores them.
   - WorkManager is started by `TransportApplication`, not by its own initializer, so that Koin can create the workers. A new worker needs an entry in `FeedWorkerFactory`, or a factory of its own.
   - The three workers start together and wait for each other, and Android stops a job after 10 minutes. With the screen off, the first download took 5 minutes and 20 seconds in total on a moto g86. If a slower phone does not finish, the job runs again later, with less to wait for.
-  - The kill, the failed update, the retry and the texts at 200 % were checked on an Android 16 emulator, because the phone was locked. On the phone, only the first update was checked, in the background.
+  - The first update, Home and the kill were checked on the phone. The failed update, the retry and the texts at 200 % were checked on an Android 16 emulator, because blocking the network needs root.
