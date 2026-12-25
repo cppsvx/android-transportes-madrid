@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **only on the phone, with no backend** ([D11](DECISIONS.md)), so three server tasks are deferred: F02-T7, F02-T8 and F14-T5. 11 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **only on the phone, with no backend** ([D11](DECISIONS.md)), so three server tasks are deferred: F02-T7, F02-T8 and F14-T5. 12 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -93,7 +93,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 
 | ID | Feature | Size | Tasks | Done |
 |---|---|:-:|:-:|:-:|
-| F02 | Data pipeline: feeds, cache, refresh | L | 8 | 4 |
+| F02 | Data pipeline: feeds, cache, refresh | L | 8 | 5 |
 | F03 | Stop and station search | M | 3 | |
 | F04 | Stop detail: live departures | L | 4 | |
 | F05 | Favourites | S | 2 | |
@@ -223,9 +223,10 @@ Goal: one pipeline that downloads, parses, caches and refreshes every feed, so a
   - Do: WorkManager periodic sync per feed respecting each feed's published cadence; exponential backoff on failure; "last updated" exposed to the UI layer.
   - Done when: killing and restarting the app keeps the schedule, and a failed fetch shows the stale badge.
   - Done: 2026-12-26. `FeedRefresher` updates Cercanías and EMT every day and the interurban buses every week, over Wi-Fi; Home shows the last update, the badge and a button to try again. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
-- [ ] **F02-T5 · Real-time client** — `Phone` · deps: F02-T3
+- [x] **F02-T5 · Real-time client** — `Phone` · deps: F02-T3
   - Do: a source-agnostic `RealTimeSource` interface that returns a `LiveDeparture` model (scheduled + predicted + delay + cancelled), plus a GTFS-RT implementation tested against Renfe Cercanías. EMT has no real time for now (D11), so a mode without a source must fall back to its schedule.
   - Done when: unit tests cover trip-update matching, additions and cancellations; the Renfe feed returns live predictions in the app.
+  - Done: 2026-12-26. `LiveDepartureRepository` joins the timetable with the real time of Cercanías; the other modes give their timetable. Checked on a phone with the real feed; no screen shows it until F04. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [ ] **F02-T6 · GBFS client** — `JVM` · deps: F02-T1
   - Do: GBFS discovery + station status + free-bike count client (used later by F17), pure Kotlin with fixtures.
   - Done when: the BiciMAD GBFS feed (or its verified replacement) parses into station models in tests.

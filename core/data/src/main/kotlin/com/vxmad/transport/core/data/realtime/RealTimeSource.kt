@@ -1,0 +1,19 @@
+package com.vxmad.transport.core.data.realtime
+
+import com.vxmad.transport.core.common.LiveDeparture
+import com.vxmad.transport.core.common.ScheduledDeparture
+import com.vxmad.transport.core.common.TransportMode
+import java.io.IOException
+
+/** Where the real time of a mode comes from. A mode without one has only its timetable. */
+interface RealTimeSource {
+    val mode: TransportMode
+
+    /**
+     * Returns the [scheduled] departures of a stop with what is known about each one, and the
+     * departures that are not in the timetable. The order does not matter.
+     *
+     * Throws an [IOException] if there is no real time now.
+     */
+    suspend fun liveDepartures(stopId: String, scheduled: List<ScheduledDeparture>): List<LiveDeparture>
+}

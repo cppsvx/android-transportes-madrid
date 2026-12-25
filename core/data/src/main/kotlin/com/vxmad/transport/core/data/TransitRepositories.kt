@@ -94,7 +94,7 @@ class DepartureRepository(private val dao: TimetableDao, private val feeds: Feed
     )
 }
 
-private fun RouteEntity.toRoute(mode: TransportMode) = Route(
+internal fun RouteEntity.toRoute(mode: TransportMode) = Route(
     mode = mode,
     id = routeId,
     shortName = shortName,

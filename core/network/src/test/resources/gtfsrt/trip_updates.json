@@ -1,0 +1,63 @@
+{
+  "header": {
+    "gtfsRealtimeVersion": "2.0",
+    "timestamp": "1798110600"
+  },
+  "entity": [{
+    "id": "TUUPDATE_1059S75037C8a",
+    "tripUpdate": {
+      "trip": {
+        "tripId": "1059S75037C8a",
+        "scheduleRelationship": "SCHEDULED"
+      },
+      "stopTimeUpdate": [{
+        "arrival": {
+          "time": "1798110720"
+        },
+        "stopId": "10200"
+      }],
+      "vehicle": {
+        "wheelchairAccessible": "WHEELCHAIR_INACCESSIBLE"
+      }
+    }
+  }, {
+    "id": "TUUPDATE_CANCELLED",
+    "tripUpdate": {
+      "trip": {
+        "tripId": "1059S27822C5",
+        "startDate": "20261224",
+        "scheduleRelationship": "CANCELED"
+      }
+    }
+  }, {
+    "id": "TUUPDATE_ADDED",
+    "tripUpdate": {
+      "trip": {
+        "routeId": "10T0001C1",
+        "directionId": 1,
+        "scheduleRelationship": "ADDED"
+      },
+      "stopTimeUpdate": [{
+        "stopSequence": 1,
+        "stopId": "18000",
+        "departure": { "time": 1798110900, "delay": 60 }
+      }, {
+        "stopSequence": 2,
+        "stopId": "18001",
+        "scheduleRelationship": "SKIPPED"
+      }, {
+        "stopSequence": 3,
+        "stopId": "17000",
+        "arrival": { "time": 0, "delay": -30 },
+        "scheduleRelationship": "SOMETHING_NEW"
+      }]
+    }
+  }, {
+    "id": "TUUPDATE_OLD",
+    "isDeleted": true,
+    "tripUpdate": { "trip": { "tripId": "OLD" } }
+  }, {
+    "id": "ALERT",
+    "alert": { "effect": "DETOUR" }
+  }]
+}

@@ -2,6 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 java {
@@ -16,10 +17,12 @@ kotlin {
 }
 
 dependencies {
+    // Real time is given in its models.
+    api(project(":core:common"))
     // The GTFS models use its types.
     api(libs.kotlinx.datetime)
 
-    implementation(project(":core:common"))
+    implementation(libs.kotlinx.serialization.json)
 
     testImplementation(libs.junit)
 }

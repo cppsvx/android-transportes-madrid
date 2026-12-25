@@ -3,13 +3,9 @@ package com.vxmad.transport.core.network
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
-import java.net.URI
 
 private const val TIMEOUT_MILLIS = 30_000
 private const val BUFFER_SIZE = 64 * 1024
-
-/** Without it, Android sends the model of the phone. */
-private const val USER_AGENT = "transit-app/1.0"
 
 /** What a server says to recognise a version of a file. */
 data class FileVersion(val etag: String?, val lastModified: String?)
@@ -27,11 +23,8 @@ fun interface FileDownloader {
 
 class HttpFileDownloader : FileDownloader {
     override fun download(url: String, target: File, known: FileVersion?, onProgress: () -> Unit): FileVersion? {
-        val connection = URI(url).toURL().openConnection() as HttpURLConnection
+        val connection = openConnection(url, TIMEOUT_MILLIS)
         try {
-            connection.connectTimeout = TIMEOUT_MILLIS
-            connection.readTimeout = TIMEOUT_MILLIS
-            connection.setRequestProperty("User-Agent", USER_AGENT)
             known?.etag?.let { connection.setRequestProperty("If-None-Match", it) }
             known?.lastModified?.let { connection.setRequestProperty("If-Modified-Since", it) }
             return when (val status = connection.responseCode) {

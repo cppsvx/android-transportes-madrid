@@ -80,7 +80,38 @@ interface TimetableDao {
         from: Long,
         until: Long,
     ): Flow<List<DepartureRow>>
+
+    /**
+     * Every stop of some trips, in order. It reads all the trips of the mode, so it is only for
+     * small feeds, and SQLite accepts at most 999 [tripIds].
+     */
+    @Query(
+        """
+        SELECT trips.tripId, stops.stopId, pattern_stops.sequence,
+            trips.startTime + pattern_stops.arrivalOffset AS arrival,
+            trips.startTime + pattern_stops.departureOffset AS departure
+        FROM feeds
+        JOIN trips ON trips.key >= feeds.snapshotId * $KEYS_PER_SNAPSHOT
+            AND trips.key < (feeds.snapshotId + 1) * $KEYS_PER_SNAPSHOT
+        JOIN pattern_stops ON pattern_stops.patternKey = trips.patternKey
+            AND pattern_stops.key >= feeds.snapshotId * $KEYS_PER_SNAPSHOT
+            AND pattern_stops.key < (feeds.snapshotId + 1) * $KEYS_PER_SNAPSHOT
+        JOIN stops ON stops.key = pattern_stops.stopKey
+        WHERE feeds.mode = :mode AND trips.tripId IN (:tripIds)
+        ORDER BY trips.key, pattern_stops.sequence
+        """,
+    )
+    suspend fun findTripStops(mode: TransportMode, tripIds: Collection<String>): List<TripStopRow>
 }
+
+/** The times are in seconds from the start of the service day. */
+data class TripStopRow(
+    val tripId: String,
+    val stopId: String,
+    val sequence: Int,
+    val arrival: Int?,
+    val departure: Int?,
+)
 
 data class DepartureRow(
     val tripId: String,

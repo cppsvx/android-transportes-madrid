@@ -1,17 +1,25 @@
 package com.vxmad.transport.core.data.di
 
+import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.DepartureRepository
 import com.vxmad.transport.core.data.FeedStatusRepository
+import com.vxmad.transport.core.data.LiveDepartureRepository
 import com.vxmad.transport.core.data.RouteRepository
 import com.vxmad.transport.core.data.StopRepository
 import com.vxmad.transport.core.data.TransportModeRepository
 import com.vxmad.transport.core.data.cache.TransitDatabase
 import com.vxmad.transport.core.data.feed.FeedImporter
 import com.vxmad.transport.core.data.feed.FeedUpdater
+import com.vxmad.transport.core.data.realtime.GtfsRealTimeSource
+import com.vxmad.transport.core.data.realtime.RealTimeSource
 import com.vxmad.transport.core.data.refresh.FeedRefresher
 import com.vxmad.transport.core.data.refresh.FeedWorkerFactory
 import com.vxmad.transport.core.network.FileDownloader
 import com.vxmad.transport.core.network.HttpFileDownloader
+import com.vxmad.transport.core.network.HttpTextFetcher
+import com.vxmad.transport.core.network.TextFetcher
+import com.vxmad.transport.core.network.gtfsrt.GtfsRtClient
+import com.vxmad.transport.core.network.gtfsrt.RenfeTripUpdates
 import kotlinx.coroutines.Dispatchers
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.singleOf
@@ -46,4 +54,17 @@ val dataModule = module {
     }
     single { FeedRefresher(androidContext()) }
     singleOf(::FeedWorkerFactory)
+
+    single<TextFetcher> { HttpTextFetcher() }
+    single<RealTimeSource> {
+        GtfsRealTimeSource(
+            mode = TransportMode.CERCANIAS,
+            updates = RenfeTripUpdates(GtfsRtClient(fetcher = get())),
+            dao = get(),
+            clock = get(),
+            dispatcher = Dispatchers.IO,
+        )
+    }
+    // Only Cercanías has real time without a key (docs/DECISIONS.md, D11).
+    single { LiveDepartureRepository(timetable = get(), sources = listOf(get()), clock = get()) }
 }
