@@ -1,0 +1,117 @@
+package com.vxmad.transport.core.data.feed
+
+import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.data.FeedStatusRepository
+import com.vxmad.transport.core.data.TestClock
+import com.vxmad.transport.core.data.gtfsZip
+import com.vxmad.transport.core.data.inMemoryDatabase
+import com.vxmad.transport.core.data.testTables
+import com.vxmad.transport.core.network.FileDownloader
+import com.vxmad.transport.core.network.FileVersion
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.io.IOException
+import kotlin.time.Duration.Companion.days
+
+@RunWith(RobolectricTestRunner::class)
+class FeedUpdaterTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val database = inMemoryDatabase()
+    private val clock = TestClock()
+    private val statuses = FeedStatusRepository(database.feedDao(), clock)
+
+    /** What the fake server has. Null if there is no connection. */
+    private var content: ByteArray? = gtfsZip(testTables)
+    private val version = FileVersion("v1", null)
+    private val downloader = FileDownloader { _, target, known, _ ->
+        val bytes = content ?: throw IOException("No connection")
+        version.takeIf { it != known }?.also { target.writeBytes(bytes) }
+    }
+
+    /** Lazy because the folder does not exist until the test starts. */
+    private val updater by lazy {
+        FeedUpdater(
+            downloader = downloader,
+            importer = FeedImporter(database, clock, Dispatchers.IO),
+            feedDao = database.feedDao(),
+            directory = folder.root,
+            clock = clock,
+            dispatcher = Dispatchers.IO,
+        )
+    }
+
+    @After
+    fun closeDatabase() = database.close()
+
+    @Test
+    fun `downloads and imports the feed, and deletes the file`() = runBlocking {
+        updater.update(TransitFeed.CERCANIAS)
+
+        assertEquals(3, stopCount())
+        assertEquals(clock.now, status().updatedAt)
+        assertFalse(status().isStale)
+        assertEquals(emptyList<String>(), folder.root.list()?.toList())
+    }
+
+    @Test
+    fun `without a new version it only updates the date`() = runBlocking {
+        updater.update(TransitFeed.CERCANIAS)
+        val snapshotId = database.feedDao().find(TransportMode.CERCANIAS)?.snapshotId
+        clock.now += 10.days
+        assertTrue(status().isStale)
+
+        updater.update(TransitFeed.CERCANIAS)
+
+        assertEquals(clock.now, status().updatedAt)
+        assertFalse(status().isStale)
+        assertEquals(snapshotId, database.feedDao().find(TransportMode.CERCANIAS)?.snapshotId)
+    }
+
+    @Test
+    fun `without a connection the data is still there, but stale`() = runBlocking {
+        updater.update(TransitFeed.CERCANIAS)
+        val updatedAt = status().updatedAt
+        content = null
+
+        assertTrue(updateFails())
+
+        assertEquals(3, stopCount())
+        assertTrue(status().isStale)
+        assertTrue(status().hasLastUpdateFailed)
+        assertEquals(updatedAt, status().updatedAt)
+    }
+
+    @Test
+    fun `a first download that fails is retried from the start`() = runBlocking {
+        content = "not a zip".toByteArray()
+        assertTrue(updateFails())
+        assertTrue(status().hasLastUpdateFailed)
+        assertNull(status().updatedAt)
+
+        content = gtfsZip(testTables)
+        updater.update(TransitFeed.CERCANIAS)
+
+        assertFalse(status().hasLastUpdateFailed)
+        assertEquals(3, stopCount())
+    }
+
+    private suspend fun updateFails() =
+        runCatching { updater.update(TransitFeed.CERCANIAS) }.exceptionOrNull() is IOException
+
+    private suspend fun status() = statuses.status(TransportMode.CERCANIAS).first()
+
+    private suspend fun stopCount() = database.timetableDao().observeStops(TransportMode.CERCANIAS).first().size
+}

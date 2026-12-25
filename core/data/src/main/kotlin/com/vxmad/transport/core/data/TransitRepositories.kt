@@ -1,0 +1,104 @@
+package com.vxmad.transport.core.data
+
+import com.vxmad.transport.core.common.Cached
+import com.vxmad.transport.core.common.Route
+import com.vxmad.transport.core.common.ScheduledDeparture
+import com.vxmad.transport.core.common.Stop
+import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.data.cache.DepartureRow
+import com.vxmad.transport.core.data.cache.RouteEntity
+import com.vxmad.transport.core.data.cache.StopEntity
+import com.vxmad.transport.core.data.cache.TimetableDao
+import com.vxmad.transport.core.data.feed.bit
+import com.vxmad.transport.core.data.feed.madridTimeZone
+import com.vxmad.transport.core.network.gtfs.GtfsTime
+import com.vxmad.transport.core.network.gtfs.gtfsOrigin
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Duration
+import kotlin.time.Instant
+
+// One repository per kind of data. They read only what is saved on the phone, so they work without
+// a connection. Each value comes with the status of its feed, and a new one is sent after an update.
+
+class StopRepository(private val dao: TimetableDao, private val feeds: FeedStatusRepository) {
+    /** Every stop of [mode], by name. Empty if nothing was downloaded yet. */
+    fun stops(mode: TransportMode): Flow<Cached<List<Stop>>> =
+        feeds.withStatus(mode, dao.observeStops(mode).map { stops -> stops.map { it.toStop(mode) } })
+
+    /** The value is null if the stop is not in the timetable. */
+    fun stop(mode: TransportMode, id: String): Flow<Cached<Stop?>> =
+        feeds.withStatus(mode, dao.observeStop(mode, id).map { it?.toStop(mode) })
+
+    private fun StopEntity.toStop(mode: TransportMode) = Stop(
+        mode = mode,
+        id = stopId,
+        code = code,
+        name = name,
+        description = description,
+        latitude = latitude,
+        longitude = longitude,
+        isWheelchairAccessible = isWheelchairAccessible,
+    )
+}
+
+class RouteRepository(private val dao: TimetableDao, private val feeds: FeedStatusRepository) {
+    /** Every route of [mode], in the order of the operator. Empty if nothing was downloaded yet. */
+    fun routes(mode: TransportMode): Flow<Cached<List<Route>>> =
+        feeds.withStatus(mode, dao.observeRoutes(mode).map { routes -> routes.map { it.toRoute(mode) } })
+}
+
+class DepartureRepository(private val dao: TimetableDao, private val feeds: FeedStatusRepository) {
+    /** What leaves from a stop, according to the timetable, from [from] until [duration] later. */
+    fun departures(
+        mode: TransportMode,
+        stopId: String,
+        from: Instant,
+        duration: Duration,
+    ): Flow<Cached<List<ScheduledDeparture>>> {
+        val until = from + duration
+        // A trip that started yesterday can still be running after midnight.
+        val firstDay = from.toLocalDateTime(madridTimeZone).date.minus(1, DateTimeUnit.DAY)
+        val lastDay = until.toLocalDateTime(madridTimeZone).date
+        val days = generateSequence(firstDay) { it.plus(1, DateTimeUnit.DAY) }.takeWhile { it <= lastDay }.toList()
+        val departuresByDay = days.map { day ->
+            dao.observeDepartures(
+                mode = mode,
+                stopId = stopId,
+                day = day.toEpochDays(),
+                dayOfWeek = day.dayOfWeek.bit,
+                from = day.secondsUntil(from),
+                until = day.secondsUntil(until),
+            ).map { rows -> rows.map { it.toDeparture(mode, day) } }
+        }
+        val departures = combine(departuresByDay) { lists -> lists.flatMap { it }.sortedBy { it.time } }
+        return feeds.withStatus(mode, departures)
+    }
+
+    private fun LocalDate.secondsUntil(time: Instant) = (time - gtfsOrigin(madridTimeZone)).inWholeSeconds
+
+    private fun DepartureRow.toDeparture(mode: TransportMode, day: LocalDate) = ScheduledDeparture(
+        tripId = tripId,
+        serviceDay = day,
+        route = route.toRoute(mode),
+        destination = destination,
+        directionId = directionId,
+        stopSequence = sequence,
+        time = GtfsTime(time).on(day, madridTimeZone),
+    )
+}
+
+private fun RouteEntity.toRoute(mode: TransportMode) = Route(
+    mode = mode,
+    id = routeId,
+    shortName = shortName,
+    longName = longName,
+    colour = colour,
+    textColour = textColour,
+)

@@ -1,0 +1,93 @@
+package com.vxmad.transport.core.data.cache
+
+import androidx.room.Dao
+import androidx.room.Embedded
+import androidx.room.Query
+import com.vxmad.transport.core.common.TransportMode
+import kotlinx.coroutines.flow.Flow
+
+/** Reads the current snapshot of each feed: the rows whose keys are in the range of `feeds.snapshotId`. */
+@Dao
+interface TimetableDao {
+    @Query(
+        """
+        SELECT stops.* FROM feeds
+        JOIN stops ON stops.key >= feeds.snapshotId * $KEYS_PER_SNAPSHOT
+            AND stops.key < (feeds.snapshotId + 1) * $KEYS_PER_SNAPSHOT
+        WHERE feeds.mode = :mode
+        ORDER BY stops.name, stops.stopId
+        """,
+    )
+    fun observeStops(mode: TransportMode): Flow<List<StopEntity>>
+
+    @Query(
+        """
+        SELECT stops.* FROM feeds
+        JOIN stops ON stops.stopId = :stopId
+            AND stops.key >= feeds.snapshotId * $KEYS_PER_SNAPSHOT
+            AND stops.key < (feeds.snapshotId + 1) * $KEYS_PER_SNAPSHOT
+        WHERE feeds.mode = :mode
+        """,
+    )
+    fun observeStop(mode: TransportMode, stopId: String): Flow<StopEntity?>
+
+    @Query(
+        """
+        SELECT routes.* FROM feeds
+        JOIN routes ON routes.key >= feeds.snapshotId * $KEYS_PER_SNAPSHOT
+            AND routes.key < (feeds.snapshotId + 1) * $KEYS_PER_SNAPSHOT
+        WHERE feeds.mode = :mode
+        ORDER BY routes.key
+        """,
+    )
+    fun observeRoutes(mode: TransportMode): Flow<List<RouteEntity>>
+
+    /**
+     * The departures from a stop of the trips that belong to [day], between two times of that day.
+     *
+     * [dayOfWeek] is the bit of the day in [ServiceEntity.daysOfWeek]. An exception for that day
+     * decides; without one, the week does.
+     */
+    @Query(
+        """
+        SELECT trips.tripId, trips.directionId, pattern_stops.sequence,
+            trips.startTime + pattern_stops.departureOffset AS time,
+            COALESCE(trips.headsign, last_stops.name) AS destination,
+            routes.*
+        FROM feeds
+        JOIN stops ON stops.stopId = :stopId
+            AND stops.key >= feeds.snapshotId * $KEYS_PER_SNAPSHOT
+            AND stops.key < (feeds.snapshotId + 1) * $KEYS_PER_SNAPSHOT
+        JOIN pattern_stops ON pattern_stops.stopKey = stops.key AND pattern_stops.isBoardable
+        JOIN trips ON trips.patternKey = pattern_stops.patternKey
+            AND trips.startTime >= :from - pattern_stops.departureOffset
+            AND trips.startTime < :until - pattern_stops.departureOffset
+        JOIN services ON services.key = trips.serviceKey
+        JOIN routes ON routes.key = trips.routeKey
+        LEFT JOIN stops AS last_stops ON last_stops.key = trips.lastStopKey
+        WHERE feeds.mode = :mode AND COALESCE(
+            (SELECT isAdded FROM service_exceptions WHERE serviceKey = services.key AND day = :day),
+            (services.daysOfWeek & :dayOfWeek) != 0 AND :day BETWEEN services.firstDay AND services.lastDay
+        )
+        ORDER BY time, trips.key
+        """,
+    )
+    fun observeDepartures(
+        mode: TransportMode,
+        stopId: String,
+        day: Long,
+        dayOfWeek: Int,
+        from: Long,
+        until: Long,
+    ): Flow<List<DepartureRow>>
+}
+
+data class DepartureRow(
+    val tripId: String,
+    val directionId: Int?,
+    val sequence: Int,
+    /** In seconds from the start of the service day. */
+    val time: Int,
+    val destination: String?,
+    @Embedded val route: RouteEntity,
+)

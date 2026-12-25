@@ -91,3 +91,26 @@ Technical choices already taken (or deliberately deferred), and why. A task may 
 - If the F14-T1 spike shows that on-device planning is not viable, F14 waits. It does not bring in a server.
 
 **Revisit when** on-device import misses the F02-T3 limits, or EMT real time becomes a must-have.
+
+## D12 · How timetables are stored on the phone, and the limits of the import — 2026-12-25
+
+**Context.** F02-T3 imports the raw feeds on the phone (D11). As they come, EMT alone has 2.2 million stop times.
+
+**Limits**, set before building it. For each feed, on a mid-range phone, without counting the download: at most **60 seconds** and **128 MB** of Java memory in use. For Renfe and EMT together, a database of at most **60 MB**.
+
+**Chosen.**
+
+- **Patterns instead of stop times.** Most trips repeat the stops and the running times of another one. Each different sequence is stored once, with times relative to the start of the trip, and a trip is a pattern plus a start time. In the feeds of 2026-12-25, EMT goes from 2,219,132 rows to 239,652, interurban from 1,430,139 to 121,352 and Renfe in Madrid from 501,221 to 2,900.
+- **Snapshots.** Each import writes its rows under a new snapshot number, in batches. One small transaction makes it the current one, and only then are the old rows deleted. A failed or interrupted import changes nothing that the app reads.
+- **A bad feed does not replace a good one.** The import is rejected if the feed has no trips, does not cover today, or more than 1 % of its rows are malformed.
+- **A file of its own.** The cache is `transit.db`, in the folder that Android does not back up, because it can be downloaded again. Favourites and settings (F05, F21) must go in another file.
+
+**Measured** on 2026-12-25 on a moto g86 5G, with a debug build (`RealFeedsImportTest`):
+
+| Feed | Import | Java memory | Database so far |
+|---|--:|--:|--:|
+| Renfe | 13 s | 49 MB | 3 MB |
+| EMT | 27 s | 44 MB | 20 MB |
+| Interurban | 43 s | 42 MB | 40 MB |
+
+The limits are met, so D9 stays deferred. While a feed is replaced, its old and new rows are both there, so the database needs more space for a moment.

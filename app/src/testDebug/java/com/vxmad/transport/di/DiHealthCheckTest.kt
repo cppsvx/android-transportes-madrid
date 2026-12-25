@@ -1,17 +1,22 @@
 package com.vxmad.transport.di
 
 import androidx.lifecycle.ViewModel
+import androidx.test.core.app.ApplicationProvider
 import com.vxmad.transport.TransportModesViewModel
 import com.vxmad.transport.core.common.TransportMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
+import org.robolectric.RobolectricTestRunner
 
+@RunWith(RobolectricTestRunner::class)
 class DiHealthCheckTest {
     private class ClearableViewModel : ViewModel() {
         var isCleared = false
@@ -27,12 +32,17 @@ class DiHealthCheckTest {
     private class CycleA(val b: CycleB)
     private class CycleB(val a: CycleA)
 
-    private fun report(module: Module) =
-        resolveAllBindings(koinApplication { modules(module) }.koin)
+    private fun koin(module: Module) = koinApplication {
+        androidContext(ApplicationProvider.getApplicationContext())
+        modules(module)
+    }.koin
+
+    /** Without the bindings of [androidContext], which are always there. */
+    private fun report(module: Module) = resolveAllBindings(koinApplication { modules(module) }.koin)
 
     @Test
     fun `every binding of the app resolves`() {
-        val report = report(appModule)
+        val report = resolveAllBindings(koin(appModule))
 
         assertEquals(emptyMap<String, Throwable>(), report.failures)
         assertTrue(report.bindingCount > 0)
@@ -40,9 +50,7 @@ class DiHealthCheckTest {
 
     @Test
     fun `the repository is injected into the ViewModel`() {
-        val koin = koinApplication { modules(appModule) }.koin
-
-        assertEquals(TransportMode.entries, koin.get<TransportModesViewModel>().modes)
+        assertEquals(TransportMode.entries, koin(appModule).get<TransportModesViewModel>().modes)
     }
 
     @Test

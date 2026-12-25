@@ -16,5 +16,8 @@ kotlin {
 }
 
 dependencies {
+    // The shared models use its types.
+    api(libs.kotlinx.datetime)
+
     testImplementation(libs.junit)
 }

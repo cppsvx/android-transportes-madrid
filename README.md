@@ -2,7 +2,7 @@
 
 An Android app (`com.vxmad.transport`) that reproduces the useful part of **Madrid MBC** (Madrid Metro Bus Cercanías, `com.greenlionsoft.free.madrid`): real-time departures for Metro, Cercanías, EMT bus and interurban buses, a journey planner, stop maps, favourites, home-screen widgets, and city services (bike sharing, parking, fares, weather). Open data first: GTFS/GBFS feeds from the operators and open-data portals, not scraped private APIs. It runs only on the phone, with no backend of its own ([D11](docs/DECISIONS.md)). Live times depend on each operator's open data: Cercanías has them, EMT starts with schedules only.
 
-Status: **project skeleton (F00) and design system (F01) finished; 9 of 93 tasks done.** The app opens with four tabs: Home lists the four transport modes, and Map, Planner and Favourites are placeholders. It shows no transport data yet. The data pipeline (F02) has started: its feeds are verified and it can read their timetables. The [roadmap](docs/ROADMAP.md) breaks the app into **26 features (F00–F25) and 93 tasks**, grouped by level from the foundations (project modules + a data pipeline) to release readiness. Three of those tasks need a server and are deferred. The first milestone is Cercanías end to end.
+Status: **project skeleton (F00) and design system (F01) finished; 10 of 93 tasks done.** The app opens with four tabs: Home lists the four transport modes, and Map, Planner and Favourites are placeholders. It shows no transport data yet. The data pipeline (F02) has started: its feeds are verified, and it can read their timetables and keep them on the phone. The [roadmap](docs/ROADMAP.md) breaks the app into **26 features (F00–F25) and 93 tasks**, grouped by level from the foundations (project modules + a data pipeline) to release readiness. Three of those tasks need a server and are deferred. The first milestone is Cercanías end to end.
 
 What we learned from the reference app is summarised in [docs/REFERENCE_FINDINGS.md](docs/REFERENCE_FINDINGS.md). The full analysis stays on the author's machine in `docs/analysis/`, which Git ignores.
 
@@ -60,6 +60,7 @@ Built with AGP 9.5.3, Kotlin 2.5.0 and the Gradle wrapper (9.6.0), whose daemon 
 | `./gradlew assembleDebug` | Builds the debug APK |
 | `./gradlew detekt testDebugUnitTest` | Static analysis and unit tests |
 | `./gradlew :app:connectedDebugAndroidTest` | Navigation tests; needs a phone or emulator |
+| `./gradlew :core:data:connectedDebugAndroidTest` | Imports the real feeds and checks the time, memory and size limits; needs a phone and about 110 MB of data |
 | `./gradlew :tools:feeds:run` | Checks the real feeds and updates [DATA_SOURCES.md](docs/DATA_SOURCES.md); needs the network |
 
 No API keys are needed yet. When one is, it goes in `secrets.properties`, which Git ignores; see [secrets.properties.example](secrets.properties.example). Versioning, the secret check and other build details are in the F00 card of [FEATURES_DONE.md](docs/FEATURES_DONE.md).

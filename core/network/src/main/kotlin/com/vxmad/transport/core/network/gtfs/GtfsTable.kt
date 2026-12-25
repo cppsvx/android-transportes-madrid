@@ -34,7 +34,14 @@ internal object GtfsTypes {
     }
 
     private fun degrees(limit: Double) = GtfsType(GtfsProblem::InvalidNumber) { text ->
-        text.toDoubleOrNull()?.takeIf { it in -limit..limit }
+        parseDouble(text)?.takeIf { it >= -limit && it <= limit }
+    }
+
+    /** Faster than `toDoubleOrNull`, which checks the text first. The largest table has millions of numbers. */
+    private fun parseDouble(text: String): Double? = try {
+        text.toDouble()
+    } catch (_: NumberFormatException) {
+        null
     }
 }
 

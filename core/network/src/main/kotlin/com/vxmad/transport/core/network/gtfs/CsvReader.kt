@@ -49,7 +49,7 @@ internal class CsvReader(input: InputStream) {
         return false
     }
 
-    fun isBlank(cell: Int): Boolean = (cellStart(cell) until cellEnds[cell]).all(::isSpace)
+    fun isBlank(cell: Int): Boolean = isBlank(cellStart(cell), cellEnds[cell])
 
     /** The value of a cell, without the spaces around it. */
     fun text(cell: Int): String {
@@ -58,6 +58,11 @@ internal class CsvReader(input: InputStream) {
         while (start < end && isSpace(start)) start++
         while (end > start && isSpace(end - 1)) end--
         return String(row, start, end - start, Charsets.UTF_8)
+    }
+
+    private fun isBlank(start: Int, end: Int): Boolean {
+        for (index in start until end) if (!isSpace(index)) return false
+        return true
     }
 
     private fun cellStart(cell: Int) = if (cell == 0) 0 else cellEnds[cell - 1]
@@ -72,7 +77,9 @@ internal class CsvReader(input: InputStream) {
         line++
         while (true) {
             val byte = bytes.next()
+            // The most common case goes first.
             when {
+                byte > COMMA -> append(byte)
                 byte == END_OF_FILE || byte == LINE_BREAK -> break
                 byte == QUOTE -> readQuote()
                 byte == COMMA && !isQuoteOpen -> endCell()
@@ -84,7 +91,7 @@ internal class CsvReader(input: InputStream) {
 
     private fun readQuote() {
         when {
-            !isQuoteOpen && (cellStart(cellCount) until rowSize).all(::isSpace) -> isQuoteOpen = true
+            !isQuoteOpen && isBlank(cellStart(cellCount), rowSize) -> isQuoteOpen = true
 
             // Not at the start of the value, so it is part of the text.
             !isQuoteOpen -> append(QUOTE)
@@ -120,5 +127,9 @@ private class ByteReader(private val input: InputStream) {
         return if (limit <= 0) END_OF_FILE else buffer[position].toInt() and BYTE_MASK
     }
 
-    fun next(): Int = peek().also { position++ }
+    fun next(): Int {
+        // Almost always there is a byte ready, and this runs for each byte of the file.
+        if (position < limit) return buffer[position++].toInt() and BYTE_MASK
+        return peek().also { position++ }
+    }
 }

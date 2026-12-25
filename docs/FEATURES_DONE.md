@@ -23,14 +23,14 @@ Card format:
 - **Notes:**
   - `:core:common` and `:core:network` are pure Kotlin/JVM modules (D1); the others are Android libraries.
   - `minSdk` and `compileSdk` are set once in `settings.gradle.kts`. The Android Gradle Plugin version there must match `agp` in `libs.versions.toml`.
-  - Kotlin is 2.5.0, kotlinx-serialization 1.13.0 and `compileSdk` 37.1, which Compose 1.13 needs. No module uses Room, WorkManager, kotlinx-datetime or KSP yet: they were compiled in a temporary test with Kotlin 2.2.10, not with 2.5.0.
+  - Kotlin is 2.5.0, kotlinx-serialization 1.13.0 and `compileSdk` 37.1, which Compose 1.13 needs. Room, KSP and kotlinx-datetime are in use since F02.
   - New Koin modules must be included in `appModule` (`:app`). The feature modules are empty until their features start.
   - The DI health check lives in the `debug` source set of `:app`; `release` has an empty version. It crashes the app at startup and names every broken binding. `DiHealthCheckTest` runs the same check on `appModule` without a device.
   - The check creates every binding without parameters, so a binding that needs runtime parameters (including `SavedStateHandle`) is reported as broken. Extend the check when the first one appears.
   - Routes and tabs are in `TopLevelDestination.kt`, the graph in `TransportNavHost.kt` and the bottom bar in `TransportApp.kt` (`:app`).
   - Deep links are `transportemadrid://app/home|map|planner|favourites`. The manifest has no intent filter for them, so other apps and web pages cannot open them by link; widgets and notifications can, with an explicit intent. `MainActivity` is `singleTask`: there is only one, and a link that arrives while the app is open is followed in place.
   - A tab is highlighted only while its own screen is showing. The first detail screen opened inside a tab needs a nested graph per tab to keep the tab highlighted.
-  - `DiHealthCheckTest` has no Android context. The first binding that needs one will need a fake or Robolectric there.
+  - `DiHealthCheckTest` runs on Robolectric, because the database needs an Android context.
   - **Static analysis:** `./gradlew detekt` checks every Kotlin file, build scripts included, with the ktlint rules. Exceptions to the defaults are in `config/detekt/detekt.yml`. It uses an alpha of detekt 2, because detekt 1 does not work with AGP 9; move to the stable release when there is one.
   - **Unit tests:** every module has JUnit. `:core:map`, `:core:network`, `:transit:kit` and the feature modules other than Metro have no logic yet, so they have no tests either. The root `testDebugUnitTest` task runs the tests of the JVM modules and of `build-logic`; a new JVM module must be added there.
   - **Version:** tag `v1.2.3` gives `versionCode` 10203 and `versionName` 1.2.3. Later commits keep the code and get a name like `1.2.3-4-gabc1234`, so tag before every upload to Play. There are no tags yet, so the app is `0.0.0-g<hash>` with code 1. Tags with a suffix (`v1.0.0-rc1`) are ignored. CI must fetch the tags.
@@ -62,9 +62,9 @@ Card format:
 
 ## F02 · Data pipeline: feeds, cache, refresh
 - **Level:** 1
-- **In progress:** F02-T1 and T2 done on 2026-12-25
-- **What it does:** nothing the user can see yet. A script checks every feed the app plans to use, and writes in [DATA_SOURCES.md](DATA_SOURCES.md) whether it works, what it contains and under which licence. A parser reads the timetables that the operators publish as GTFS.
-- **How to verify:** run `./gradlew :tools:feeds:run` (needs the network, about half a minute). It ends well, with every feed `VERIFIED` except F10 (`BROKEN`) and F17c (`UNLICENSED`), and updates the tables of DATA_SOURCES.md and the texts in `docs/licenses`. `./gradlew :tools:feeds:test` runs its tests without the network. For the parser, run `./gradlew :core:network:test`; its fixtures are in `src/test/resources/gtfs`.
+- **In progress:** F02-T1 to T3 done on 2026-12-25
+- **What it does:** nothing the user can see yet. A script checks every feed the app plans to use, and writes in [DATA_SOURCES.md](DATA_SOURCES.md) whether it works, what it contains and under which licence. A parser reads the timetables that the operators publish as GTFS, and a database keeps them on the phone, so stops, routes and scheduled departures can be read without a connection.
+- **How to verify:** run `./gradlew :tools:feeds:run` (needs the network, about half a minute). It ends well, with every feed `VERIFIED` except F10 (`BROKEN`) and F17c (`UNLICENSED`), and updates the tables of DATA_SOURCES.md and the texts in `docs/licenses`. `./gradlew :tools:feeds:test` runs its tests without the network. For the parser, run `./gradlew :core:network:test`; its fixtures are in `src/test/resources/gtfs`. For the cache, run `./gradlew :core:data:testDebugUnitTest`. To import the real feeds on a phone and check the limits of [D12](DECISIONS.md), run `./gradlew :core:data:connectedDebugAndroidTest` (about 110 MB of data and two minutes) and look at the Logcat tag `RealFeedsImport`. If the test process crashes, Gradle can still say `BUILD SUCCESSFUL`, so check that the tag has lines.
 - **Notes:**
   - The script is the module `:tools:feeds`. It is a JVM program for developers: no other module depends on it, so it is not in the APK.
   - "Every row has a verified URL and licence" is not possible for two feeds. The Metro timetable is not published now, and BiciBinRivas has no licence. They are flagged, with the next step in DATA_SOURCES.md.
@@ -76,3 +76,12 @@ Card format:
   - The rows of a trip, and those of a shape, must be together in the file. GTFS does not promise it, but the three real feeds do it. If one stops doing it, the import fails with `GtfsException.NotGrouped` instead of mixing up trips.
   - The parser gives `frequencies.txt` as it is. Whether to expand it depends on the feed: EMT's must not be expanded (DATA_SOURCES.md, row F12).
   - It was compared once with another program on the real feeds of 2026-12-25: the same routes, trips, stops and stop times, and no rejected rows.
+  - **Cache:** `TransitDatabase` (`:core:data`, package `cache`). How it stores the timetables, and why, is in [D12](DECISIONS.md). `TransitFeed` lists the feeds; Metro has none.
+  - `FeedUpdater.update(feed)` downloads a feed, if the server has a new version, and imports it. Nothing calls it yet: that is F02-T4.
+  - There is a repository for each kind of data: `StopRepository`, `RouteRepository` and `DepartureRepository`. They give a `Flow` of `Cached`: the value and the `FeedStatus` of its feed. The models are in `:core:common`.
+  - Data is stale if the last update failed, if it is older than three refresh intervals, or if its timetable has ended. The status is worked out when the data is read or changes, not as time passes.
+  - `DepartureRepository` gives only scheduled times. It leaves out the last stop of each trip, and stops where the vehicle only lets people off.
+  - A stop without an exact time in the feed gives no departures. None of the three feeds has any now.
+  - Departures of a station do not include those of its platforms (`parent_station`). None of the three feeds uses it now; Metro may.
+  - The tests of `:core:data`, and `DiHealthCheckTest` in `:app`, use Robolectric with Android 16 (`robolectric.properties`), and download it the first time.
+  - The database schema is exported to `core/data/schemas`. A change needs a new version and a migration.

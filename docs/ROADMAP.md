@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **only on the phone, with no backend** ([D11](DECISIONS.md)), so three server tasks are deferred: F02-T7, F02-T8 and F14-T5. 9 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **only on the phone, with no backend** ([D11](DECISIONS.md)), so three server tasks are deferred: F02-T7, F02-T8 and F14-T5. 10 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -93,7 +93,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 
 | ID | Feature | Size | Tasks | Done |
 |---|---|:-:|:-:|:-:|
-| F02 | Data pipeline: feeds, cache, refresh | L | 8 | 2 |
+| F02 | Data pipeline: feeds, cache, refresh | L | 8 | 3 |
 | F03 | Stop and station search | M | 3 | |
 | F04 | Stop detail: live departures | L | 4 | |
 | F05 | Favourites | S | 2 | |
@@ -214,10 +214,11 @@ Goal: one pipeline that downloads, parses, caches and refreshes every feed, so a
   - Do: pure-Kotlin streaming GTFS (stops, routes, trips, stop_times, shapes, calendar, calendar_dates, frequencies) parser to immutable models, with a filter so unwanted routes are never kept in memory; kotlinx-datetime for time; unit tests with small fixture CSVs.
   - Done when: the parser reads the fixtures and rejects malformed rows with named errors; no Android imports.
   - Done: 2026-12-25. `GtfsReader` in `:core:network`; it also read the real Renfe, EMT and interurban feeds without rejecting a row. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
-- [ ] **F02-T3 · Cache and repositories** — `Phone` · deps: F02-T2
+- [x] **F02-T3 · Cache and repositories** — `Phone` · deps: F02-T2
   - Do: Room schema for static data, a `TransitRepository` per data domain (stops, routes, departures), staleness metadata per feed.
   - Do also: import feeds in batches in the background, Madrid routes only for Renfe, and swap the new data in only when the import succeeds. Set limits for import time, memory and database size before starting.
   - Done when: a repository returns cached data offline and marks it stale, and importing the real Renfe and EMT feeds on a mid-range phone stays within those limits.
+  - Done: 2026-12-25. Renfe takes 13 s and EMT 27 s, with less than 50 MB of memory and a database of 20 MB for both; the limits are in [D12](DECISIONS.md). Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [ ] **F02-T4 · Refresh scheduler** — `Phone` · deps: F02-T3
   - Do: WorkManager periodic sync per feed respecting each feed's published cadence; exponential backoff on failure; "last updated" exposed to the UI layer.
   - Done when: killing and restarting the app keeps the schedule, and a failed fetch shows the stale badge.
@@ -604,7 +605,7 @@ Goal: everything a store release needs that no feature covers. F25-T1 is worth d
   - Do: Play App Signing with an upload key of at least 2048-bit RSA, stored outside the repo with a backup.
   - Done when: a signed release bundle builds and no key is in Git.
 - [ ] **F25-T4 · Backup rules** — `Phone` · deps: F05-T1
-  - Do: fill in `backup_rules.xml` and `data_extraction_rules.xml`: back up favourites and settings, exclude the transit cache.
+  - Do: fill in `backup_rules.xml` and `data_extraction_rules.xml`: back up favourites and settings. The transit cache is already out of the backup ([D12](DECISIONS.md)).
   - Done when: a backup and restore keeps favourites and re-downloads the cache.
 - [ ] **F25-T5 · Performance budgets** — `Phone` · deps: F04-T2, F07-T1
   - Do: set budgets for cold start, scrolling, database size and download size; add a macrobenchmark and a baseline profile.
