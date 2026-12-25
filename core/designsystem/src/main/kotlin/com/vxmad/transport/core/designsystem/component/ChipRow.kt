@@ -4,12 +4,17 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import com.vxmad.transport.core.designsystem.R
 import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
@@ -29,13 +34,29 @@ fun ChipRow(
         horizontalArrangement = Arrangement.spacedBy(Spacing.small),
     ) {
         labels.forEachIndexed { index, label ->
+            val selected = index == selectedIndex
             FilterChip(
-                selected = index == selectedIndex,
+                selected = selected,
                 onClick = { onChipClick(index) },
                 label = { Text(text = label) },
+                leadingIcon = if (selected) {
+                    { SelectedIcon() }
+                } else {
+                    null
+                },
             )
         }
     }
+}
+
+/** Marks the selected chip without relying on colour. TalkBack already says that it is selected. */
+@Composable
+private fun SelectedIcon() {
+    Icon(
+        painter = painterResource(R.drawable.designsystem_ic_check),
+        contentDescription = null,
+        modifier = Modifier.size(FilterChipDefaults.IconSize),
+    )
 }
 
 @ThemePreviews

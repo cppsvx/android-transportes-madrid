@@ -28,12 +28,12 @@ abstract class CheckCommittedSecretsTask : DefaultTask() {
     fun check() {
         val root = repository.get().asFile
         val keysFile = root.resolve(BuildKeys.FILE_NAME)
-        val knownSecrets = if (keysFile.isFile) BuildKeys(keysFile.readText()).values else emptySet()
+        val knownSecrets = if (keysFile.isFile) BuildKeys(keysFile.readBytes().decodeText()).values else emptySet()
         val scanner = SecretScanner(knownSecrets)
 
         val problems = trackedFiles().flatMap { path ->
             val file = root.resolve(path)
-            val content = if (file.isFile) scanner.checkContent(path, file.readText()) else emptyList()
+            val content = if (file.isFile) scanner.checkContent(path, file.readBytes().decodeText()) else emptyList()
             listOfNotNull(scanner.checkName(path)) + content
         }
         if (problems.isNotEmpty()) {

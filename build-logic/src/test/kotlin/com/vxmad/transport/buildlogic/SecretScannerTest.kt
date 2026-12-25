@@ -40,6 +40,27 @@ class SecretScannerTest {
     }
 
     @Test
+    fun `a secret is found in every encoding that PowerShell writes`() {
+        val secretLine = "key=my-known-secret"
+        val littleEndianMark = byteArrayOf(0xFF.toByte(), 0xFE.toByte())
+        val text = "año\r\n$secretLine\r\n"
+        val files = mapOf(
+            "UTF-8" to text.toByteArray(),
+            "UTF-16 little endian" to littleEndianMark + text.toByteArray(Charsets.UTF_16LE),
+            "UTF-16 big endian" to text.toByteArray(Charsets.UTF_16),
+            "UTF-16 added to UTF-8" to "first line\n".toByteArray() + secretLine.toByteArray(Charsets.UTF_16LE),
+        )
+
+        files.forEach { (encoding, bytes) ->
+            assertEquals(
+                encoding,
+                listOf("f:2: a value from secrets.properties"),
+                scanner.checkContent("f", bytes.decodeText()),
+            )
+        }
+    }
+
+    @Test
     fun `ordinary text and very short values are not reported`() {
         assertEquals(emptyList<String>(), scanner.checkContent("f", "a short text"))
     }

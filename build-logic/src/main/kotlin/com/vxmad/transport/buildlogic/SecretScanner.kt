@@ -1,5 +1,19 @@
 package com.vxmad.transport.buildlogic
 
+/**
+ * The text of a file in UTF-8 or UTF-16, which is what `>` writes in Windows PowerShell 5.1.
+ *
+ * `>>` adds UTF-16 to files in any encoding, without a mark. Read as UTF-8, that is ordinary text with
+ * a null after each ASCII character, so the nulls are removed.
+ */
+internal fun ByteArray.decodeText(): String {
+    val charset = if (startsWith(0xFF, 0xFE) || startsWith(0xFE, 0xFF)) Charsets.UTF_16 else Charsets.UTF_8
+    return toString(charset).replace("\u0000", "")
+}
+
+private fun ByteArray.startsWith(first: Int, second: Int): Boolean =
+    size >= 2 && this[0] == first.toByte() && this[1] == second.toByte()
+
 /** Finds secrets in files that Git tracks. Its messages never contain the secret itself. */
 class SecretScanner(knownSecrets: Set<String>) {
     private val searchableSecrets = knownSecrets.filter { it.length >= MIN_SECRET_LENGTH }

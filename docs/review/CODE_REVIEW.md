@@ -272,6 +272,31 @@ Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f00--project-skeleton-modules-di-na
 - **Prove it:** the standard check passes, and `assembleRelease` fails when a tracked file holds a value from `secrets.properties` (steps in the F00 card). If `secrets.properties` already exists, keep its content; undo the test file and the `git add` afterwards.
 - **Look at:** secrets never printed in messages; the secret check hooked to every release build; version codes always growing; detekt exceptions still needed; the release APK opens on a phone, not only builds (sign a copy with the debug key).
 
+### F01 — Design system and theme
+
+Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f01--design-system-and-theme). Decisions: D3.
+
+**F01-T1 · Theme tokens** — `dd949e3`
+
+- **Files:** the [theme](../../core/designsystem/src/main/kotlin/com/vxmad/transport/core/designsystem/theme) package (`Theme`, `ColorSchemes`, `ModeColors`, `ModeSurface`, `Shapes`, `Spacing`, `ThemePreviews`), the `*ThemePreview.kt` file in `src/debug` of each feature module, [themes.xml](../../app/src/main/res/values/themes.xml)
+- **Tests:** `ModeColorsTest`: contrast of the accents in both themes
+- **Prove it:** render the preview of each feature module in light and dark; open the app with the dark theme on.
+- **Look at:** Metro's border on light surfaces; new accents added to `ModeColorsTest`; the window background at a cold start, which comes from `themes.xml` and not from Compose.
+
+**F01-T2 · Typography** — `4612ead`
+
+- **Files:** [Typography.kt](../../core/designsystem/src/main/kotlin/com/vxmad/transport/core/designsystem/theme/Typography.kt), `res/font/jost.ttf`, [jost-OFL.txt](../../core/designsystem/src/main/assets/licenses/jost-OFL.txt)
+- **Tests:** none; previews only
+- **Prove it:** render the 200 % preview of `Typography.kt`; the release APK contains `assets/licenses/jost-OFL.txt`.
+- **Look at:** accents and "ñ" not cut; every weight in use is declared in the font family.
+
+**F01-T3 · Component kit** — `85131bb`
+
+- **Files:** the [component](../../core/designsystem/src/main/kotlin/com/vxmad/transport/core/designsystem/component) package, `strings.xml` in `values` and `values-en` of `:core:designsystem`
+- **Tests:** none; previews only
+- **Prove it:** render every preview in light and dark; open them on a phone at 200 % text with `PreviewActivity` (command in the F01 card).
+- **Look at:** the first screen that uses each component: states inside something that scrolls, and a way to refresh without pulling.
+
 ---
 
 ## Known issues
@@ -282,11 +307,12 @@ Problems that already exist, so a review can tell old from new. Each one has a c
 - **Fixed issue:** remove its row and write its code in the [Review log](#review-log), in the row of the review that found it. Start the commit message with the task ID and include the code: `F00-T4 · Fix KI-01: …`.
 - Codes never change and are never used again.
 
-**Next free code: KI-03**
+**Next free code: KI-05**
 
 | Code | Found | Where | Issue | Severity |
 |---|---|---|---|---|
-| KI-01 | 2026-12-24 | `CheckCommittedSecretsTask.kt:36` (F00-T4) | Tracked files are always read as UTF-8, so a secret in a UTF-16 file (what `>` writes in Windows PowerShell 5.1) is not found and the release build passes | Medium |
+
+No open issues.
 
 Not issues, because they are planned or documented: empty feature modules, placeholder tabs, backup rules (F25-T4), no CI (F25-T1), no signing (F25-T3), alpha version of detekt.
 
@@ -350,5 +376,6 @@ One row per review, newest first. Findings that stay open go to [Known issues](#
 
 | Date | Task or feature | Reviewed at | Verdict | Findings (C/H/M/L) | Notes |
 |---|---|---|---|---|---|
-| 2026-12-24 | F00 (T1–T4) | `a351fa9` | Approved with follow-ups | 0/0/1/1 | Second review, after the fixes. Every "Done when" was checked again, on a phone with API 37; the release build opens its four tabs. KI-01 (medium, T4) is open. KI-02 (low, T3: the tab label "Favoritos" broke mid-word at 200 % text) was fixed the same day |
+| 2026-12-25 | F01 (T1–T3) | `85131bb` | Approved with follow-ups | 0/0/1/1 | Every "Done when" was checked, with previews and on a phone with API 37. KI-03 (medium, T1: white window at a cold start in the dark theme) and KI-04 (low, T3: selected chip hard to tell apart) were fixed the same day. The release build was built but not opened |
+| 2026-12-24 | F00 (T1–T4) | `a351fa9` | Approved with follow-ups | 0/0/1/1 | Second review, after the fixes. Every "Done when" was checked again, on a phone with API 37; the release build opens its four tabs. KI-01 (medium, T4: secrets in UTF-16 files were not found) was fixed on 2026-12-25. KI-02 (low, T3: the tab label "Favoritos" broke mid-word at 200 % text) was fixed the same day |
 | 2026-12-24 | F00 (T1–T4) | `93c5fd5` | Changes needed | 1/0/2/1 | Release build crashed at startup because of `packageScope` (T4). All fixed the same day, and also the lint error and warnings that were already known, which are not counted. Checked on a phone with API 37 |
