@@ -41,12 +41,14 @@ Card format:
 
 ## F01 · Design system and theme
 - **Level:** 0
-- **Done:** in progress (tasks: F01-T1)
-- **What it does:** the app has its own colours, in a light and a dark theme that follow the phone's setting, and one accent colour per transport mode.
-- **How to verify:** run `./gradlew detekt testDebugUnitTest assembleDebug`. In Android Studio, open the previews of `ModeSurface.kt` (`:core:designsystem`) and of the `*ThemePreview.kt` file in `src/debug` of each feature module: each one has a light and a dark version. On a phone, change the theme with `adb shell cmd uimode night yes` (back with `no`) and open the app.
+- **Done:** in progress (tasks: F01-T1, T2)
+- **What it does:** the app has its own colours, in a light and a dark theme that follow the phone's setting, one accent colour per transport mode, and its own typeface, Jost.
+- **How to verify:** run `./gradlew detekt testDebugUnitTest assembleDebug`. In Android Studio, open the previews of `ModeSurface.kt` (`:core:designsystem`) and of the `*ThemePreview.kt` file in `src/debug` of each feature module: each one has a light and a dark version. On a phone, change the theme with `adb shell cmd uimode night yes` (back with `no`) and open the app. For the type scale, open the previews of `Typography.kt`: one of them shows every style at 200 %.
 - **Notes:**
   - Tokens are in the `theme` package of `:core:designsystem`: `MaterialTheme.colorScheme`, `MaterialTheme.shapes`, `MaterialTheme.modeColors` and `Spacing`. Wrap previews in `TransporteMadridTheme` and annotate them with `@ThemePreviews`.
   - The theme does not use dynamic colour (the colours of the wallpaper), so that the accents always contrast with the surfaces around them. `ModeColorsTest` checks those contrasts in both themes.
   - Metro is white, so it needs a border on light backgrounds. `ModeSurface` draws it.
   - The roadmap gives no colour for interurban buses; they are green, like the real ones.
+  - The font is the variable `Jost[wght].ttf` of the Google Fonts repository (135 KB), under the SIL Open Font License 1.1, which allows embedding it if the licence goes with it: it is in `assets/licenses/jost-OFL.txt`. Regular, medium and bold are available; add other weights in `Typography.kt`.
+  - Jost looks smaller than Roboto, so the title, body and label sizes are up to 2 sp larger than those of Material 3.
   - `:core:designsystem` exposes Material 3 and the preview annotations with `api`. A module with UI only needs the Compose plugin, `buildFeatures.compose` and this module.

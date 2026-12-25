@@ -15,6 +15,7 @@ fun TransporteMadridTheme(
     CompositionLocalProvider(LocalModeColors provides if (darkTheme) DarkModeColors else LightModeColors) {
         MaterialTheme(
             colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
+            typography = TransportTypography,
             shapes = TransportShapes,
             content = content,
         )
