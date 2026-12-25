@@ -4,8 +4,8 @@ import com.vxmad.transport.core.common.LiveDeparture
 import com.vxmad.transport.core.common.LiveDepartures
 import com.vxmad.transport.core.common.RealTimeState
 import com.vxmad.transport.core.common.TransportMode
-import com.vxmad.transport.core.data.feed.TransitFeed
 import com.vxmad.transport.core.data.realtime.GtfsRealTimeSource
+import com.vxmad.transport.core.feeds.TransitFeed
 import com.vxmad.transport.core.network.gtfsrt.GtfsRtClient
 import com.vxmad.transport.core.network.gtfsrt.TripUpdateFeed
 import kotlinx.coroutines.Dispatchers

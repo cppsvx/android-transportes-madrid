@@ -5,8 +5,8 @@ import com.vxmad.transport.core.common.FeedStatus
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.cache.FeedDao
 import com.vxmad.transport.core.data.cache.FeedEntity
-import com.vxmad.transport.core.data.feed.TransitFeed
-import com.vxmad.transport.core.data.feed.madridTimeZone
+import com.vxmad.transport.core.feeds.TransitFeed
+import com.vxmad.transport.core.feeds.madridTimeZone
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged

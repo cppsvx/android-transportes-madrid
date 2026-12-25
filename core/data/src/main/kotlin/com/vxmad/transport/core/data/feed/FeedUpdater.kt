@@ -1,7 +1,9 @@
 package com.vxmad.transport.core.data.feed
 
 import android.database.sqlite.SQLiteException
+import android.util.Log
 import com.vxmad.transport.core.data.cache.FeedDao
+import com.vxmad.transport.core.feeds.TransitFeed
 import com.vxmad.transport.core.network.FileDownloader
 import com.vxmad.transport.core.network.FileVersion
 import com.vxmad.transport.core.network.gtfs.gtfsFiles
@@ -15,8 +17,14 @@ import java.io.IOException
 import java.util.zip.ZipFile
 import kotlin.time.Clock
 
-/** Brings the saved data of a feed up to date. */
+private const val TAG = "FeedUpdater"
+
+/**
+ * Brings the saved data of a feed up to date: with its published snapshot, or with the files of the
+ * operator if there is no good one (docs/DECISIONS.md, D13).
+ */
 class FeedUpdater internal constructor(
+    private val snapshots: PublishedSnapshots,
     private val downloader: FileDownloader,
     private val importer: FeedImporter,
     private val feedDao: FeedDao,
@@ -34,7 +42,7 @@ class FeedUpdater internal constructor(
      */
     suspend fun update(feed: TransitFeed) = mutex.withLock {
         try {
-            downloadAndImport(feed)
+            if (!updateFromSnapshot(feed)) downloadAndImport(feed)
         } catch (e: IOException) {
             feedDao.markFailed(feed.mode)
             throw e
@@ -44,6 +52,19 @@ class FeedUpdater internal constructor(
             throw IOException("Cannot save the feed", e)
         }
     }
+
+    /** Returns false if there is no good snapshot. */
+    private suspend fun updateFromSnapshot(feed: TransitFeed): Boolean =
+        try {
+            snapshots.update(feed)
+            true
+        } catch (e: IOException) {
+            Log.w(TAG, "No snapshot of $feed, trying its operator", e)
+            false
+        } catch (e: SQLiteException) {
+            Log.w(TAG, "Cannot read the snapshot of $feed, trying its operator", e)
+            false
+        }
 
     private suspend fun downloadAndImport(feed: TransitFeed) {
         val file = File(directory, "${feed.name}.zip")

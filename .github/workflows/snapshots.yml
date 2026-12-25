@@ -1,0 +1,36 @@
+# Publishes the timetables that the app downloads (docs/DECISIONS.md, D13).
+#
+# If a feed is missing, expired or has too many mistakes, the run fails, but the others are
+# published. The app then uses the feed of the operator, once the old snapshot is 2 days old.
+name: Snapshots
+
+on:
+  schedule:
+    # After Renfe's file, which changes at about 03:00 UTC.
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: snapshots
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: Make the snapshots
+        run: bash ./gradlew :tools:snapshots:run
+      - name: Publish those that are good
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash tools/snapshots/publish.sh tools/snapshots/build/snapshots

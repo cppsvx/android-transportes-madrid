@@ -56,7 +56,7 @@ Technical choices already taken (or deliberately deferred), and why. A task may 
 
 **Chosen.** The opposite as a product stance: GTFS static data (stops, routes, shapes, calendars) is always cached with staleness metadata; GTFS-RT is a transient overlay. Every screen renders stale-but-useful data offline (F23). This is where we beat the reference app.
 
-## D9 · Prebuilt static snapshots instead of raw GTFS on the phone — DEFERRED 2026-12-24 by D11
+## D9 · Prebuilt static snapshots instead of raw GTFS on the phone — DEFERRED 2026-12-24 by D11, taken up again 2026-12-26 by D13
 
 **Context.** The feeds are large once unzipped: `stop_times.txt` is about 100 MB for EMT, 107 MB for interurban buses and 272 MB for Renfe (national). See [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -114,3 +114,27 @@ Technical choices already taken (or deliberately deferred), and why. A task may 
 | Interurban | 43 s | 42 MB | 40 MB |
 
 The limits are met, so D9 stays deferred. While a feed is replaced, its old and new rows are both there, so the database needs more space for a moment.
+
+## D13 · Prebuilt snapshots, with the operators as the fallback — 2026-12-26
+
+**Supersedes** the deferral of D9 in D11 and D12. The rest of D11 stays: no server of ours, no keys, and F02-T8 and F14-T5 are still deferred.
+
+**Context.** The import on the phone meets its limits, but each update downloads up to 74 MB and works for up to 43 seconds. Already converted, the three feeds go from about 110 MB to less than 9 MB.
+
+**Chosen.**
+
+- **A daily job in GitHub Actions** (`.github/workflows/snapshots.yml`) runs `:tools:snapshots`, and uploads the result to the release `snapshots-v1` of this repository. There is nothing to host or pay, and no key.
+- **Two files per mode.** The snapshot is a SQLite file compressed with gzip, and its name has part of its checksum. The manifest is a small JSON with the name, the SHA-256, the dates it covers, the source, the attribution and the licence.
+- **The same code on both sides.** `:core:feeds` turns GTFS into rows, with the checks of D12, for the phone and for the job. The app copies the rows into its cache as one more import, so a failed one changes nothing.
+- **The operators are the fallback.** The app imports the raw feed, as before, if the snapshot is missing, has a bad checksum, does not cover today, or was last checked more than 2 days ago. If the job stops one day, the app still works.
+- **One release per format.** Changing the tables needs a new `SNAPSHOT_FORMAT` and a new release name, so that installed apps keep theirs.
+
+**Trade-off.** We redistribute the data, so each manifest has the attribution and the licence, and says that the data was processed. The checksum finds damaged files; it does not protect against somebody who can change the repository, because the manifest is in the same place.
+
+**Measured** on 2026-12-26 on the moto g86 5G, with a debug build (`RealSnapshotsImportTest`, with the files copied to the phone, so without the network):
+
+| Feed | Raw download | Snapshot | Raw import | Snapshot import |
+|---|--:|--:|--:|--:|
+| Renfe | 15.6 MB | 0.5 MB | 13 s | 1.8 s |
+| EMT | 20.9 MB | 4.2 MB | 27 s | 6.1 s |
+| Interurban | 74 MB | 4.0 MB | 43 s | 3.9 s |

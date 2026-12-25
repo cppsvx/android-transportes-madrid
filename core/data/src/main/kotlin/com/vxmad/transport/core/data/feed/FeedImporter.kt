@@ -4,21 +4,24 @@ import androidx.room.withTransaction
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.cache.FeedEntity
 import com.vxmad.transport.core.data.cache.SnapshotEntity
-import com.vxmad.transport.core.data.cache.SnapshotKeys
 import com.vxmad.transport.core.data.cache.TransitDatabase
+import com.vxmad.transport.core.feeds.SnapshotKeys
+import com.vxmad.transport.core.feeds.TransitFeed
+import com.vxmad.transport.core.feeds.madridTimeZone
+import com.vxmad.transport.core.feeds.writeSnapshot
 import com.vxmad.transport.core.network.FileVersion
 import com.vxmad.transport.core.network.gtfs.GtfsFiles
-import com.vxmad.transport.core.network.gtfs.GtfsReader
+import com.vxmad.transport.core.network.snapshot.SnapshotManifest
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.todayIn
+import java.io.File
 import java.io.IOException
 import kotlin.time.Clock
-
-private const val MAX_REJECTED_PERCENT = 1
-private const val PERCENT = 100
+import kotlin.time.Instant
 
 /** The tables with rows of a snapshot, and the column with their key. */
 private val snapshotTables = mapOf(
@@ -31,31 +34,54 @@ private val snapshotTables = mapOf(
     "shapes" to "key",
 )
 
-/** The feed was read, but it is not good enough to replace the data that the app has. */
-class UnusableFeedException(message: String) : IOException(message)
-
 /**
- * Saves a GTFS feed as a new snapshot, and makes it the current one only when it is complete
+ * Saves a feed as a new snapshot, and makes it the current one only when it is complete
  * (docs/DECISIONS.md, D12). Until then the app keeps reading the previous one.
+ *
+ * Its functions throw an [IOException] if the feed cannot be used. The previous data is then still
+ * there. Two imports of the same feed cannot run at once: each one deletes the unfinished ones.
  */
 internal class FeedImporter(
     private val database: TransitDatabase,
     private val clock: Clock,
     private val dispatcher: CoroutineDispatcher,
 ) {
-    /**
-     * Throws an [IOException] if the feed cannot be used. The previous data is then still there.
-     *
-     * Two imports of the same feed cannot run at once: each one deletes the unfinished ones.
-     */
-    suspend fun import(feed: TransitFeed, files: GtfsFiles, version: FileVersion) = withContext(dispatcher) {
+    /** Imports the GTFS files of the operator. */
+    suspend fun import(feed: TransitFeed, files: GtfsFiles, version: FileVersion) =
+        replaceSnapshot(feed, version, updatedAt = clock.now()) { snapshotId, checkActive ->
+            val cancellableFiles = GtfsFiles { table ->
+                files.open(table)?.let { CancellableInputStream(it, checkActive) }
+            }
+            val today = clock.todayIn(madridTimeZone)
+            writeSnapshot(feed, cancellableFiles, snapshotId, database.snapshotDao(), today).last
+        }
+
+    /** Imports a published snapshot, which was checked before publishing it. */
+    suspend fun importSnapshot(feed: TransitFeed, file: File, manifest: SnapshotManifest) =
+        replaceSnapshot(
+            feed,
+            FileVersion(etag = manifest.sha256, lastModified = null),
+            updatedAt = manifest.publishedAt,
+        ) { snapshotId, checkActive ->
+            copySnapshot(file, snapshotId, database.snapshotDao(), checkActive)
+            manifest.lastDay
+        }
+
+    /** [write] saves the rows of the snapshot with the number it gets, and returns the last day of the timetable. */
+    private suspend fun replaceSnapshot(
+        feed: TransitFeed,
+        version: FileVersion,
+        updatedAt: Instant,
+        write: (snapshotId: Long, checkActive: () -> Unit) -> LocalDate,
+    ) = withContext(dispatcher) {
+        val context = currentCoroutineContext()
         val previousId = database.feedDao().find(feed.mode)?.snapshotId ?: 0
         // Leftovers of an import that was interrupted.
         deleteSnapshotsExcept(feed.mode, previousId)
 
         val snapshotId = database.snapshotDao().create(SnapshotEntity(mode = feed.mode))
         val lastDay = try {
-            write(feed, files, snapshotId)
+            write(snapshotId, context::ensureActive).also { context.ensureActive() }
         } catch (e: IOException) {
             deleteSnapshotsExcept(feed.mode, previousId)
             throw e
@@ -64,46 +90,13 @@ internal class FeedImporter(
             FeedEntity(
                 mode = feed.mode,
                 snapshotId = snapshotId,
-                updatedAt = clock.now().toEpochMilliseconds(),
-                lastDay = lastDay,
+                updatedAt = updatedAt.toEpochMilliseconds(),
+                lastDay = lastDay.toEpochDays(),
                 etag = version.etag,
                 lastModified = version.lastModified,
             ),
         )
         deleteSnapshotsExcept(feed.mode, snapshotId)
-    }
-
-    /** Returns the last day of the timetable. */
-    private suspend fun write(feed: TransitFeed, files: GtfsFiles, snapshotId: Long): Long? {
-        val context = currentCoroutineContext()
-        val writer = SnapshotWriter(SnapshotKeys(snapshotId), database.snapshotDao(), feed.expandsFrequencies)
-        var rejectedCount = 0
-        val cancellableFiles = GtfsFiles { table ->
-            files.open(table)?.let { CancellableInputStream(it, context::ensureActive) }
-        }
-        GtfsReader(cancellableFiles, feed.keepRoute) { rejectedCount++ }.read(writer)
-        writer.finish()
-        context.ensureActive()
-        findProblem(writer, rejectedCount)?.let { throw UnusableFeedException(it) }
-        return writer.lastDay?.toEpochDays()
-    }
-
-    private fun findProblem(writer: SnapshotWriter, rejectedCount: Int): String? {
-        val today = clock.todayIn(madridTimeZone)
-        val firstDay = writer.firstDay
-        val lastDay = writer.lastDay
-        val totalCount = writer.rowCount.toLong() + rejectedCount
-        return when {
-            rejectedCount.toLong() * PERCENT > totalCount * MAX_REJECTED_PERCENT ->
-                "$rejectedCount malformed rows of $totalCount"
-
-            !writer.hasTrips -> "No trips"
-
-            firstDay == null || lastDay == null || today !in firstDay..lastDay ->
-                "It covers from $firstDay to $lastDay, without $today"
-
-            else -> null
-        }
     }
 
     private suspend fun deleteSnapshotsExcept(mode: TransportMode, currentId: Long) {

@@ -1,4 +1,4 @@
-package com.vxmad.transport.core.data.feed
+package com.vxmad.transport.core.feeds
 
 import com.vxmad.transport.core.common.TransportMode
 import kotlinx.datetime.TimeZone
@@ -6,14 +6,15 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 
 /** The time zone of every feed: their times are local times of Madrid. */
-internal val madridTimeZone = TimeZone.of("Europe/Madrid")
+val madridTimeZone = TimeZone.of("Europe/Madrid")
 
 /** A Renfe route in Madrid. The feed has the whole country. */
 private const val RENFE_MADRID_PREFIX = "10"
 
 /**
- * The timetables that the app downloads. Each one is a row of docs/DATA_SOURCES.md, where its
- * licence and its problems are. Metro has none: its operator does not publish it now.
+ * The timetables of the app, and where their operators publish them. Each one is a row of
+ * docs/DATA_SOURCES.md, where its licence and its problems are. Metro has none: its operator does
+ * not publish it now.
  */
 enum class TransitFeed(
     val mode: TransportMode,

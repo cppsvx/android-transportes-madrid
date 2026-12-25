@@ -4,10 +4,18 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.feeds.PatternStopEntity
+import com.vxmad.transport.core.feeds.RouteEntity
+import com.vxmad.transport.core.feeds.ServiceEntity
+import com.vxmad.transport.core.feeds.ServiceExceptionEntity
+import com.vxmad.transport.core.feeds.ShapeEntity
+import com.vxmad.transport.core.feeds.SnapshotRows
+import com.vxmad.transport.core.feeds.StopEntity
+import com.vxmad.transport.core.feeds.TripEntity
 
 /** Writes snapshots. The inserts block, because the parser that feeds them does too. */
 @Dao
-interface SnapshotDao {
+interface SnapshotDao : SnapshotRows {
     @Insert
     suspend fun create(snapshot: SnapshotEntity): Long
 
@@ -18,23 +26,23 @@ interface SnapshotDao {
     suspend fun delete(id: Long)
 
     @Insert
-    fun insertRoutes(routes: List<RouteEntity>)
+    override fun insertRoutes(routes: List<RouteEntity>)
 
     @Insert
-    fun insertStops(stops: List<StopEntity>)
+    override fun insertStops(stops: List<StopEntity>)
 
     @Insert
-    fun insertServices(services: List<ServiceEntity>)
+    override fun insertServices(services: List<ServiceEntity>)
 
     @Insert
-    fun insertServiceExceptions(exceptions: List<ServiceExceptionEntity>)
+    override fun insertServiceExceptions(exceptions: List<ServiceExceptionEntity>)
 
     @Insert
-    fun insertPatternStops(stops: List<PatternStopEntity>)
+    override fun insertPatternStops(stops: List<PatternStopEntity>)
 
     @Insert
-    fun insertTrips(trips: List<TripEntity>)
+    override fun insertTrips(trips: List<TripEntity>)
 
     @Insert
-    fun insertShapes(shapes: List<ShapeEntity>)
+    override fun insertShapes(shapes: List<ShapeEntity>)
 }

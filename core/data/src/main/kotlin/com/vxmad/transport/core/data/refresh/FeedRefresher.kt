@@ -11,7 +11,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.vxmad.transport.core.common.TransportMode
-import com.vxmad.transport.core.data.feed.TransitFeed
+import com.vxmad.transport.core.feeds.TransitFeed
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll

@@ -9,8 +9,8 @@ import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.vxmad.transport.core.data.feed.FeedUpdater
-import com.vxmad.transport.core.data.feed.TransitFeed
-import com.vxmad.transport.core.data.feed.UnusableFeedException
+import com.vxmad.transport.core.feeds.TransitFeed
+import com.vxmad.transport.core.feeds.UnusableFeedException
 import com.vxmad.transport.core.network.gtfs.GtfsException
 import java.io.IOException
 

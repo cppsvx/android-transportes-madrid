@@ -1,8 +1,8 @@
 # TransporteMadrid
 
-An Android app (`com.vxmad.transport`) that reproduces the useful part of **Madrid MBC** (Madrid Metro Bus Cercanías, `com.greenlionsoft.free.madrid`): real-time departures for Metro, Cercanías, EMT bus and interurban buses, a journey planner, stop maps, favourites, home-screen widgets, and city services (bike sharing, parking, fares, weather). Open data first: GTFS/GBFS feeds from the operators and open-data portals, not scraped private APIs. It runs only on the phone, with no backend of its own ([D11](docs/DECISIONS.md)). Live times depend on each operator's open data: Cercanías has them, EMT starts with schedules only.
+An Android app (`com.vxmad.transport`) that reproduces the useful part of **Madrid MBC** (Madrid Metro Bus Cercanías, `com.greenlionsoft.free.madrid`): real-time departures for Metro, Cercanías, EMT bus and interurban buses, a journey planner, stop maps, favourites, home-screen widgets, and city services (bike sharing, parking, fares, weather). Open data first: GTFS/GBFS feeds from the operators and open-data portals, not scraped private APIs. It runs on the phone, with no server of its own ([D11](docs/DECISIONS.md)); a daily GitHub Actions job prepares smaller copies of the timetables ([D13](docs/DECISIONS.md)). Live times depend on each operator's open data: Cercanías has them, EMT starts with schedules only.
 
-Status: **project skeleton (F00) and design system (F01) finished; 13 of 93 tasks done.** The app opens with four tabs: Home lists the four transport modes and when their timetables were updated, and Map, Planner and Favourites are placeholders. It shows no departures yet. The data pipeline (F02) is in progress: the app downloads the timetables of Cercanías, EMT and the interurban buses, keeps them on the phone and updates them by itself. It can also read the real time of Cercanías and the bike stations, which no screen shows yet. The [roadmap](docs/ROADMAP.md) breaks the app into **26 features (F00–F25) and 93 tasks**, grouped by level from the foundations (project modules + a data pipeline) to release readiness. Three of those tasks need a server and are deferred. The first milestone is Cercanías end to end.
+Status: **project skeleton (F00) and design system (F01) finished; 13 of 93 tasks done.** The app opens with four tabs: Home lists the four transport modes and when their timetables were updated, and Map, Planner and Favourites are placeholders. It shows no departures yet. The data pipeline (F02) is in progress: the app downloads the timetables of Cercanías, EMT and the interurban buses, keeps them on the phone and updates them by itself. It can also read the real time of Cercanías and the bike stations, which no screen shows yet. The [roadmap](docs/ROADMAP.md) breaks the app into **26 features (F00–F25) and 93 tasks**, grouped by level from the foundations (project modules + a data pipeline) to release readiness. Two of those tasks need a server and are deferred. The first milestone is Cercanías end to end.
 
 What we learned from the reference app is summarised in [docs/REFERENCE_FINDINGS.md](docs/REFERENCE_FINDINGS.md). The full analysis stays on the author's machine in `docs/analysis/`, which Git ignores.
 
@@ -33,21 +33,23 @@ Deliberately **not planned** (see [roadmap §Not planned](docs/ROADMAP.md#featur
 
 ## Modules
 
-The reference app keeps its feature logic in shared Kotlin Multiplatform modules (`com.boira.univ` is a generic transit UI kit: stop times, favourites, routes list, stops map). We adopt the same decomposition from day one, but as plain Android modules (`:core:common` and `:core:network` are pure Kotlin/JVM) — the KMP split is a later decision ([DECISIONS D1](docs/DECISIONS.md#d1--native-android-with-compose-not-yet-kotlin-multiplatform--2026-12)), not a starting constraint.
+The reference app keeps its feature logic in shared Kotlin Multiplatform modules (`com.boira.univ` is a generic transit UI kit: stop times, favourites, routes list, stops map). We adopt the same decomposition from day one, but as plain Android modules (`:core:common`, `:core:feeds` and `:core:network` are pure Kotlin/JVM) — the KMP split is a later decision ([DECISIONS D1](docs/DECISIONS.md#d1--native-android-with-compose-not-yet-kotlin-multiplatform--2026-12)), not a starting constraint.
 
-F00-T1 created every module except `:tools:feeds`; the last column is the feature that fills it.
+F00-T1 created every module except `:core:feeds` and those of `:tools`; the last column is the feature that fills it.
 
 | Module | What it holds | Filled by |
 |---|---|---|
 | `:app` | Phone screens, DI wiring, navigation graph | F00-T1 |
 | `:core:common` | Shared models, result types, logging | F00-T1 |
 | `:core:data` | Room cache, repositories, update scheduling, favourites | F02 |
+| `:core:feeds` | The timetable feeds, and how GTFS becomes the rows of the cache; shared with `:tools:snapshots` | F02 |
 | `:core:network` | HTTP clients: GTFS, GTFS-RT, GBFS, weather | F02 |
 | `:core:designsystem` | Theme tokens, type scale, component kit | F01 |
 | `:core:map` | Map composable and its layers (stops, shapes, my-location) | F07 |
 | `:transit:kit` | The reusable UI: departures list, routes list, stop detail, stop map — parameterised by mode | F04 |
 | `:feature:metro`, `:feature:cercanias`, `:feature:bus`, `:feature:planner`, `:feature:bikes`, `:feature:city`, `:feature:widgets` | One feature per module, each consuming `:transit:kit` | F10+ |
 | `:tools:feeds` | Program for developers that checks the feeds; not part of the app | F02-T1 |
+| `:tools:snapshots` | Program for the daily job that prepares the timetables; not part of the app | F02-T7 |
 
 Rule of thumb from the reference app: the mode-specific code stays thin (Metro 18 classes, Cercanías 9); everything shared lives in the kit. Keep it that way or the bus feature becomes a copy-paste of the metro one.
 
@@ -60,8 +62,9 @@ Built with AGP 9.5.3, Kotlin 2.5.0 and the Gradle wrapper (9.6.0), whose daemon 
 | `./gradlew assembleDebug` | Builds the debug APK |
 | `./gradlew detekt testDebugUnitTest` | Static analysis and unit tests |
 | `./gradlew :app:connectedDebugAndroidTest` | Navigation tests; needs a phone or emulator |
-| `./gradlew :core:data:connectedDebugAndroidTest` | Imports the real feeds and checks the time, memory and size limits; needs a phone and about 110 MB of data |
+| `./gradlew :core:data:connectedDebugAndroidTest` | Imports the real feeds and the published snapshots, and checks the time, memory and size limits; needs a phone and about 120 MB of data. The snapshots test fails until they are published |
 | `./gradlew :tools:feeds:run` | Checks the real feeds and updates [DATA_SOURCES.md](docs/DATA_SOURCES.md); needs the network |
+| `./gradlew :tools:snapshots:run` | Makes the timetable snapshots in `tools/snapshots/build/snapshots`, without publishing them; needs the network |
 
 No API keys are needed yet. When one is, it goes in `secrets.properties`, which Git ignores; see [secrets.properties.example](secrets.properties.example). Versioning, the secret check and other build details are in the F00 card of [FEATURES_DONE.md](docs/FEATURES_DONE.md).
 

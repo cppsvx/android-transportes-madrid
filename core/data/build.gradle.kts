@@ -25,8 +25,10 @@ dependencies {
     api(project(":core:common"))
     api(libs.kotlinx.coroutines.core)
 
+    implementation(project(":core:feeds"))
     implementation(project(":core:network"))
 
+    implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.room.ktx)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.work.runtime)
@@ -34,6 +36,8 @@ dependencies {
     implementation(libs.koin.android)
     ksp(libs.androidx.room.compiler)
 
+    // Its files are what the app has to read.
+    testImplementation(project(":tools:snapshots"))
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.work.testing)
     testImplementation(libs.junit)

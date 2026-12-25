@@ -6,11 +6,11 @@ import com.vxmad.transport.core.common.ScheduledDeparture
 import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.cache.DepartureRow
-import com.vxmad.transport.core.data.cache.RouteEntity
-import com.vxmad.transport.core.data.cache.StopEntity
 import com.vxmad.transport.core.data.cache.TimetableDao
-import com.vxmad.transport.core.data.feed.bit
-import com.vxmad.transport.core.data.feed.madridTimeZone
+import com.vxmad.transport.core.feeds.RouteEntity
+import com.vxmad.transport.core.feeds.StopEntity
+import com.vxmad.transport.core.feeds.bit
+import com.vxmad.transport.core.feeds.madridTimeZone
 import com.vxmad.transport.core.network.gtfs.GtfsTime
 import com.vxmad.transport.core.network.gtfs.gtfsOrigin
 import kotlinx.coroutines.flow.Flow

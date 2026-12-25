@@ -4,8 +4,8 @@ import com.vxmad.transport.core.common.LiveDeparture
 import com.vxmad.transport.core.common.ScheduledDeparture
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.cache.TimetableDao
-import com.vxmad.transport.core.data.feed.madridTimeZone
 import com.vxmad.transport.core.data.toRoute
+import com.vxmad.transport.core.feeds.madridTimeZone
 import com.vxmad.transport.core.network.gtfs.GtfsStopTime
 import com.vxmad.transport.core.network.gtfs.GtfsTime
 import com.vxmad.transport.core.network.gtfs.GtfsTripTimes

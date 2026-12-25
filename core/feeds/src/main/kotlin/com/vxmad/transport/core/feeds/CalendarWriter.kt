@@ -1,32 +1,25 @@
-package com.vxmad.transport.core.data.feed
+package com.vxmad.transport.core.feeds
 
-import com.vxmad.transport.core.data.cache.KeyMap
-import com.vxmad.transport.core.data.cache.ServiceEntity
-import com.vxmad.transport.core.data.cache.ServiceExceptionEntity
-import com.vxmad.transport.core.data.cache.SnapshotDao
-import com.vxmad.transport.core.data.cache.SnapshotKeys
 import com.vxmad.transport.core.network.gtfs.GtfsCalendar
 import com.vxmad.transport.core.network.gtfs.GtfsCalendarDate
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 
 /** The bit of a day in [ServiceEntity.daysOfWeek]. */
-internal val DayOfWeek.bit get() = 1 shl ordinal
+val DayOfWeek.bit get() = 1 shl ordinal
 
 /** Writes the services, which say on which days the trips run. */
-internal class CalendarWriter(keys: SnapshotKeys, dao: SnapshotDao) {
+internal class CalendarWriter(keys: SnapshotKeys, rows: SnapshotRows) {
     private val serviceKeys = KeyMap(keys.counter())
-    private val services = Batch(dao::insertServices)
-    private val exceptions = Batch(dao::insertServiceExceptions)
+    private val services = Batch(rows::insertServices)
+    private val exceptions = Batch(rows::insertServiceExceptions)
 
     /** Services in use that `calendar.txt` does not have. They run only on the days of `calendar_dates.txt`. */
     private val servicesWithoutCalendar = HashSet<String>()
     private val exceptionDays = HashSet<Pair<String, LocalDate>>()
 
     /** The first and last days when a service can run, or null if there are none. */
-    var firstDay: LocalDate? = null
-        private set
-    var lastDay: LocalDate? = null
+    var days: TimetableDays? = null
         private set
 
     /** Call it before giving the calendar of the service. */
@@ -58,8 +51,8 @@ internal class CalendarWriter(keys: SnapshotKeys, dao: SnapshotDao) {
     }
 
     private fun extendTo(day: LocalDate) {
-        firstDay = minOf(firstDay ?: day, day)
-        lastDay = maxOf(lastDay ?: day, day)
+        val known = days ?: TimetableDays(day, day)
+        days = TimetableDays(minOf(known.first, day), maxOf(known.last, day))
     }
 
     fun finish() {

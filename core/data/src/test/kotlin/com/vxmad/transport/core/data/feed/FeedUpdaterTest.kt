@@ -5,7 +5,9 @@ import com.vxmad.transport.core.data.FeedStatusRepository
 import com.vxmad.transport.core.data.TestClock
 import com.vxmad.transport.core.data.gtfsZip
 import com.vxmad.transport.core.data.inMemoryDatabase
+import com.vxmad.transport.core.data.publishedSnapshots
 import com.vxmad.transport.core.data.testTables
+import com.vxmad.transport.core.feeds.TransitFeed
 import com.vxmad.transport.core.network.FileDownloader
 import com.vxmad.transport.core.network.FileVersion
 import kotlinx.coroutines.Dispatchers
@@ -44,6 +46,7 @@ class FeedUpdaterTest {
     /** Lazy because the folder does not exist until the test starts. */
     private val updater by lazy {
         FeedUpdater(
+            snapshots = database.publishedSnapshots(folder.root, clock),
             downloader = downloader,
             importer = FeedImporter(database, clock, Dispatchers.IO),
             feedDao = database.feedDao(),

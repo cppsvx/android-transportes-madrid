@@ -16,10 +16,11 @@ import com.vxmad.transport.core.data.FeedStatusRepository
 import com.vxmad.transport.core.data.TestClock
 import com.vxmad.transport.core.data.feed.FeedImporter
 import com.vxmad.transport.core.data.feed.FeedUpdater
-import com.vxmad.transport.core.data.feed.TransitFeed
 import com.vxmad.transport.core.data.gtfsZip
 import com.vxmad.transport.core.data.inMemoryDatabase
+import com.vxmad.transport.core.data.publishedSnapshots
 import com.vxmad.transport.core.data.testTables
+import com.vxmad.transport.core.feeds.TransitFeed
 import com.vxmad.transport.core.network.FileDownloader
 import com.vxmad.transport.core.network.FileVersion
 import kotlinx.coroutines.Dispatchers
@@ -55,8 +56,9 @@ class FeedRefresherTest {
             FileVersion(null, null)
         }
         val importer = FeedImporter(database, clock, Dispatchers.IO)
+        val snapshots = database.publishedSnapshots(folder.root, clock)
         FeedWorkerFactory(
-            FeedUpdater(downloader, importer, database.feedDao(), folder.root, clock, Dispatchers.IO),
+            FeedUpdater(snapshots, downloader, importer, database.feedDao(), folder.root, clock, Dispatchers.IO),
         )
     }
     private val workManager by lazy { WorkManager.getInstance(context) }

@@ -1,16 +1,12 @@
-package com.vxmad.transport.core.data.feed
+package com.vxmad.transport.core.feeds
 
-import com.vxmad.transport.core.data.cache.KeyMap
-import com.vxmad.transport.core.data.cache.PatternStopEntity
-import com.vxmad.transport.core.data.cache.SnapshotDao
-import com.vxmad.transport.core.data.cache.SnapshotKeys
 import com.vxmad.transport.core.network.gtfs.GtfsStopTime
 
 /** Writes each different sequence of stops and times once. */
-internal class PatternWriter(keys: SnapshotKeys, private val stopKeys: KeyMap, dao: SnapshotDao) {
+internal class PatternWriter(keys: SnapshotKeys, private val stopKeys: KeyMap, output: SnapshotRows) {
     private val patternKeys = keys.counter()
     private val rowKeys = keys.counter()
-    private val rows = Batch(dao::insertPatternStops)
+    private val rows = Batch(output::insertPatternStops)
     private val patterns = HashMap<List<PatternStop>, Long>()
 
     /** Returns the key of the pattern of a trip that starts at [start], in seconds. */

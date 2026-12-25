@@ -6,6 +6,8 @@ import com.vxmad.transport.core.data.gtfsFiles
 import com.vxmad.transport.core.data.import
 import com.vxmad.transport.core.data.inMemoryDatabase
 import com.vxmad.transport.core.data.testTables
+import com.vxmad.transport.core.feeds.TransitFeed
+import com.vxmad.transport.core.feeds.UnusableFeedException
 import com.vxmad.transport.core.network.FileVersion
 import com.vxmad.transport.core.network.gtfs.GtfsException
 import com.vxmad.transport.core.network.gtfs.GtfsFiles

@@ -10,6 +10,8 @@ import com.vxmad.transport.core.data.TransportModeRepository
 import com.vxmad.transport.core.data.cache.TransitDatabase
 import com.vxmad.transport.core.data.feed.FeedImporter
 import com.vxmad.transport.core.data.feed.FeedUpdater
+import com.vxmad.transport.core.data.feed.PublishedSnapshots
+import com.vxmad.transport.core.data.feed.SNAPSHOTS_URL
 import com.vxmad.transport.core.data.realtime.GtfsRealTimeSource
 import com.vxmad.transport.core.data.realtime.RealTimeSource
 import com.vxmad.transport.core.data.refresh.FeedRefresher
@@ -20,6 +22,7 @@ import com.vxmad.transport.core.network.HttpTextFetcher
 import com.vxmad.transport.core.network.TextFetcher
 import com.vxmad.transport.core.network.gtfsrt.GtfsRtClient
 import com.vxmad.transport.core.network.gtfsrt.RenfeTripUpdates
+import com.vxmad.transport.core.network.snapshot.SnapshotClient
 import kotlinx.coroutines.Dispatchers
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.singleOf
@@ -43,7 +46,18 @@ val dataModule = module {
     single<FileDownloader> { HttpFileDownloader() }
     single { FeedImporter(database = get(), clock = get(), dispatcher = Dispatchers.IO) }
     single {
+        PublishedSnapshots(
+            client = SnapshotClient(fetcher = get(), downloader = get(), baseUrl = SNAPSHOTS_URL),
+            importer = get(),
+            feedDao = get(),
+            directory = File(androidContext().cacheDir, "feeds"),
+            clock = get(),
+            dispatcher = Dispatchers.IO,
+        )
+    }
+    single {
         FeedUpdater(
+            snapshots = get(),
             downloader = get(),
             importer = get(),
             feedDao = get(),

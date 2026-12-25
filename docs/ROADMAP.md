@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **only on the phone, with no backend** ([D11](DECISIONS.md)), so three server tasks are deferred: F02-T7, F02-T8 and F14-T5. 13 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone, with no server of ours** ([D11](DECISIONS.md)), so two server tasks are deferred: F02-T8 and F14-T5. The only help from outside is a daily job that prepares the timetables ([D13](DECISIONS.md)). 13 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -40,7 +40,7 @@ Feature and task numbers never change.
 |---|---|
 | `Phone` | Verify on a phone or emulator |
 | `JVM` | Pure Kotlin module; verify with unit tests only |
-| `Phone+Backend` | Needs a small server piece plus the phone client that uses it. All of these are deferred by D11 |
+| `Phone+Backend` | Needs a small server piece plus the phone client that uses it. All of these are deferred by D11, except F02-T7 (D13) |
 
 **Size** is a rough estimate for one experienced Android developer:
 
@@ -231,9 +231,10 @@ Goal: one pipeline that downloads, parses, caches and refreshes every feed, so a
   - Do: GBFS discovery + station status + free-bike count client (used later by F17), pure Kotlin with fixtures.
   - Done when: the BiciMAD GBFS feed (or its verified replacement) parses into station models in tests.
   - Done: 2026-12-26. `GbfsClient` in `:core:network`; it also read the live systems of BiciMAD (682 stations) and Bibo (39). Details in [FEATURES_DONE.md](FEATURES_DONE.md).
-- [ ] **F02-T7 · Prebuilt static snapshots (DEFERRED)** — `Phone+Backend` · deps: F02-T2
-  - Do: only if [D9](DECISIONS.md) is taken up again: a scheduled CI job that downloads each feed, filters it (Renfe: Madrid only), and publishes one small versioned SQLite file per mode with checksum, validity dates and attribution. The app downloads snapshots instead of raw GTFS.
+- [ ] **F02-T7 · Prebuilt static snapshots** — `Phone+Backend` · deps: F02-T2
+  - Do ([D13](DECISIONS.md)): a scheduled CI job that downloads each feed, filters it (Renfe: Madrid only), and publishes one small versioned SQLite file per mode with checksum, validity dates and attribution. The app downloads snapshots instead of raw GTFS.
   - Done when: the app loads a published snapshot, rejects a bad checksum, and the job fails visibly when a feed is missing or expired.
+  - Built: 2026-12-26. `:tools:snapshots`, the workflow `snapshots.yml` and the download in the app. Real snapshots made on a PC load on a phone, and the tests cover the checksum and the bad feeds. **Left to finish it:** push, run the workflow, and load a published snapshot on a phone. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [ ] **F02-T8 · EMT real-time proxy (DEFERRED)** — `Phone+Backend` · deps: F02-T1
   - Do: only if [D10](DECISIONS.md) is taken up again: a small service that holds the EMT key, caches arrivals per stop for a few seconds and rate-limits callers.
   - Done when: the phone gets arrivals for a real stop, the APK contains no key, and repeated requests hit the cache.
@@ -649,7 +650,8 @@ Found in the reference app, deliberately left out (with reasons — revisit only
 | A feed's licence forbids redistribution or commercial use | A mode cannot ship | F02-T1 verifies **before** any screen is built; attribution built into the design system; drop or replace the mode if needed |
 | No current Metro feed (the known CRTM link still returned 403 on 2026-12-25) | Metro cannot ship with schedules, only its lines and stations (row F10b) | Contact CRTM (opendata@crtm.es) early; build the other modes first |
 | BiciMAD (probably) and Open-Meteo allow only non-commercial use | Ads or subscriptions would break their terms | Keep the app free and without ads; before changing that, ask EMT and find another weather source |
-| Raw feeds are too big for phones (`stop_times.txt`: about 100 MB for EMT and for interurban, 272 MB for Renfe) | Slow first run, large storage use | Streaming import with filters and set limits (F02-T3); if it misses them, reopen [D9](DECISIONS.md) |
+| Raw feeds are too big for phones (`stop_times.txt`: about 100 MB for EMT and for interurban, 272 MB for Renfe) | Slow first run, large storage use | Small prebuilt snapshots (F02-T7, [D13](DECISIONS.md)); without one, streaming import with filters and set limits (F02-T3) |
+| The daily job of the snapshots stops (GitHub turns off the schedule of a public repository after 60 days without activity) | Larger downloads and slower updates | After 2 days the app uses the feeds of the operators; a failed run is red in GitHub Actions |
 | EMT has no real time without a server | Weaker than rival apps on the busiest bus network | Label times as scheduled; consider letting users enter their own EMT key ([D10](DECISIONS.md)) |
 | Real time does not exist for a mode (none found for Metro and interurban) | No live countdowns | Scheduled fallback with an explicit "no live data" badge (F12-T4 pattern for all modes) |
 | Operator changes or kills a public endpoint | Silent breakage | Run the verification script (`:tools:feeds:run`) before each data task and release; stale detection is a first-class UI state |

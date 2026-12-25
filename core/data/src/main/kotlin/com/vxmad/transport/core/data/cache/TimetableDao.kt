@@ -4,6 +4,10 @@ import androidx.room.Dao
 import androidx.room.Embedded
 import androidx.room.Query
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.feeds.KEYS_PER_SNAPSHOT
+import com.vxmad.transport.core.feeds.RouteEntity
+import com.vxmad.transport.core.feeds.ServiceEntity
+import com.vxmad.transport.core.feeds.StopEntity
 import kotlinx.coroutines.flow.Flow
 
 /** Reads the current snapshot of each feed: the rows whose keys are in the range of `feeds.snapshotId`. */

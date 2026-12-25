@@ -35,6 +35,7 @@ tasks.register("testDebugUnitTest") {
         ":core:common:test",
         ":core:network:test",
         ":tools:feeds:test",
+        ":tools:snapshots:test",
         gradle.includedBuild("build-logic").task(":test"),
     )
 }

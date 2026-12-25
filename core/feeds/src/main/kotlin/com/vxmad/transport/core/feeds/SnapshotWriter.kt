@@ -1,13 +1,6 @@
-package com.vxmad.transport.core.data.feed
+package com.vxmad.transport.core.feeds
 
 import com.vxmad.transport.core.common.PolylineEncoder
-import com.vxmad.transport.core.data.cache.KeyMap
-import com.vxmad.transport.core.data.cache.RouteEntity
-import com.vxmad.transport.core.data.cache.ShapeEntity
-import com.vxmad.transport.core.data.cache.SnapshotDao
-import com.vxmad.transport.core.data.cache.SnapshotKeys
-import com.vxmad.transport.core.data.cache.StopEntity
-import com.vxmad.transport.core.data.cache.TripEntity
 import com.vxmad.transport.core.network.gtfs.GtfsCalendar
 import com.vxmad.transport.core.network.gtfs.GtfsCalendarDate
 import com.vxmad.transport.core.network.gtfs.GtfsFrequency
@@ -17,26 +10,25 @@ import com.vxmad.transport.core.network.gtfs.GtfsShape
 import com.vxmad.transport.core.network.gtfs.GtfsStop
 import com.vxmad.transport.core.network.gtfs.GtfsTrip
 import com.vxmad.transport.core.network.gtfs.GtfsTripTimes
-import kotlinx.datetime.LocalDate
 
 /**
  * Turns a GTFS feed into the rows of one snapshot, and writes them in batches. Call [finish] at the end.
  *
  * It keeps in memory the trips until their times arrive, and the different patterns.
  */
-internal class SnapshotWriter(keys: SnapshotKeys, dao: SnapshotDao, private val expandsFrequencies: Boolean) :
+internal class SnapshotWriter(keys: SnapshotKeys, rows: SnapshotRows, private val expandsFrequencies: Boolean) :
     GtfsHandler {
     private val routeKeys = KeyMap(keys.counter())
     private val stopKeys = KeyMap(keys.counter())
     private val shapeKeys = KeyMap(keys.counter())
     private val tripKeys = keys.counter()
 
-    private val routes = Batch(dao::insertRoutes)
-    private val stops = Batch(dao::insertStops)
-    private val trips = Batch(dao::insertTrips)
-    private val shapes = Batch(dao::insertShapes)
-    private val patterns = PatternWriter(keys, stopKeys, dao)
-    private val calendar = CalendarWriter(keys, dao)
+    private val routes = Batch(rows::insertRoutes)
+    private val stops = Batch(rows::insertStops)
+    private val trips = Batch(rows::insertTrips)
+    private val shapes = Batch(rows::insertShapes)
+    private val patterns = PatternWriter(keys, stopKeys, rows)
+    private val calendar = CalendarWriter(keys, rows)
 
     private val pendingTrips = HashMap<String, GtfsTrip>()
     private val frequencies = HashMap<String, MutableList<GtfsFrequency>>()
@@ -48,8 +40,7 @@ internal class SnapshotWriter(keys: SnapshotKeys, dao: SnapshotDao, private val 
     var hasTrips = false
         private set
 
-    val firstDay: LocalDate? get() = calendar.firstDay
-    val lastDay: LocalDate? get() = calendar.lastDay
+    val days: TimetableDays? get() = calendar.days
 
     override fun onRoute(route: GtfsRoute) {
         rowCount++

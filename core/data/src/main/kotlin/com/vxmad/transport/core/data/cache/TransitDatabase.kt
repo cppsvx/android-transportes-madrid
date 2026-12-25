@@ -4,6 +4,13 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import com.vxmad.transport.core.feeds.PatternStopEntity
+import com.vxmad.transport.core.feeds.RouteEntity
+import com.vxmad.transport.core.feeds.ServiceEntity
+import com.vxmad.transport.core.feeds.ServiceExceptionEntity
+import com.vxmad.transport.core.feeds.ShapeEntity
+import com.vxmad.transport.core.feeds.StopEntity
+import com.vxmad.transport.core.feeds.TripEntity
 import java.io.File
 
 /**

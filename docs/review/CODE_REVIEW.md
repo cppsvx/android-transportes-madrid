@@ -117,7 +117,7 @@ The first block is the project's [definition of done](../ROADMAP.md#definition-o
 **Does it respect the architecture?**
 
 - [ ] Module dependencies follow [D3](../DECISIONS.md): `:feature:*` uses `:transit:kit` and `:core:*`, the kit uses only `:core:*`, and **no feature depends on another feature**.
-- [ ] `:core:common` and `:core:network` have no Android imports ([D1](../DECISIONS.md)). Pure logic can be tested without a device.
+- [ ] `:core:common`, `:core:feeds` and `:core:network` have no Android imports ([D1](../DECISIONS.md)). Pure logic can be tested without a device.
 - [ ] Code shared by several modes is in `:transit:kit`; the mode modules stay thin.
 - [ ] New Koin modules are included in `appModule`; new JVM modules are added to the root `testDebugUnitTest` task.
 - [ ] New dependencies are in `libs.versions.toml`, are needed, and collect no data ([D6](../DECISIONS.md)).

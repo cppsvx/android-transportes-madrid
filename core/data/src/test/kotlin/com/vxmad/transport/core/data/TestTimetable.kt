@@ -4,11 +4,17 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.vxmad.transport.core.data.cache.TransitDatabase
 import com.vxmad.transport.core.data.feed.FeedImporter
-import com.vxmad.transport.core.data.feed.TransitFeed
+import com.vxmad.transport.core.data.feed.PublishedSnapshots
+import com.vxmad.transport.core.feeds.TransitFeed
+import com.vxmad.transport.core.network.FileDownloader
 import com.vxmad.transport.core.network.FileVersion
+import com.vxmad.transport.core.network.TextFetcher
 import com.vxmad.transport.core.network.gtfs.GtfsFiles
+import com.vxmad.transport.core.network.snapshot.SnapshotClient
 import kotlinx.coroutines.Dispatchers
 import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.IOException
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlin.time.Clock
@@ -87,6 +93,21 @@ fun gtfsZip(tables: Map<String, String>): ByteArray {
     }
     return bytes.toByteArray()
 }
+
+/** By default nothing is published, so the app uses the files of the operators. */
+internal fun TransitDatabase.publishedSnapshots(
+    directory: File,
+    clock: Clock,
+    fetcher: TextFetcher = TextFetcher { throw IOException("HTTP 404") },
+    downloader: FileDownloader = FileDownloader { _, _, _, _ -> throw IOException("HTTP 404") },
+) = PublishedSnapshots(
+    client = SnapshotClient(fetcher, downloader, baseUrl = "https://example.org"),
+    importer = FeedImporter(this, clock, Dispatchers.IO),
+    feedDao = feedDao(),
+    directory = directory,
+    clock = clock,
+    dispatcher = Dispatchers.IO,
+)
 
 internal suspend fun TransitDatabase.import(
     tables: Map<String, String> = testTables,

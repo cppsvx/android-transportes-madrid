@@ -80,6 +80,8 @@ A reading of the published terms, not legal advice. The full texts are in [licen
 - **Parking (Madrid city council):** CC BY 4.0, so attribution is required.
 - **Open-Meteo:** the free service is for **non-commercial use only**, which excludes apps with advertising or subscriptions, and allows fewer than 10,000 requests a day. Attribution is required (CC BY 4.0).
 
+The snapshots of F11, F12 and F13 that we publish ([D13](DECISIONS.md)) are processed copies. The manifest of each one has its attribution, its licence, the source with its date, and what was changed. If a condition above changes, update `SnapshotBuilder.kt` too.
+
 BiciMAD and Open-Meteo therefore depend on the app staying free, without ads or subscriptions. If that changes, both need another agreement first.
 
 ## Non-feed data (authored in-repo)
@@ -90,7 +92,7 @@ BiciMAD and Open-Meteo therefore depend on the app staying free, without ads or 
 
 ## Backend fallback (deferred)
 
-**Not in use.** The app runs only on the phone ([D11](DECISIONS.md)). A mode with no usable feed is left out, and a mode whose real time needs a key ships with schedules only. This section is kept for the day that decision is revisited.
+**Not in use.** The app has no server ([D11](DECISIONS.md)); the timetable snapshots ([D13](DECISIONS.md)) are only files. A mode with no usable feed is left out, and a mode whose real time needs a key ships with schedules only. This section is kept for the day that decision is revisited.
 
 If a mode has no usable feed (or its real time needs a key that cannot ship in a public APK), the fallback is a thin proxy — the reference app's entire backend is a handful of Google Cloud Functions over the same public data (`madridTransitFunctionRtEmt`, `multiplanner3`, `autocomplete`). Rules for any proxy we build:
 

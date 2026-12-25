@@ -14,7 +14,7 @@ import com.vxmad.transport.core.data.LiveDepartureRepository
 import com.vxmad.transport.core.data.StopRepository
 import com.vxmad.transport.core.data.cache.TransitDatabase
 import com.vxmad.transport.core.data.feed.FeedImporter
-import com.vxmad.transport.core.data.feed.TransitFeed
+import com.vxmad.transport.core.feeds.TransitFeed
 import com.vxmad.transport.core.network.FileVersion
 import com.vxmad.transport.core.network.HttpFileDownloader
 import com.vxmad.transport.core.network.HttpTextFetcher

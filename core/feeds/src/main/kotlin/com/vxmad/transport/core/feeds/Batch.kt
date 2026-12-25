@@ -1,4 +1,4 @@
-package com.vxmad.transport.core.data.feed
+package com.vxmad.transport.core.feeds
 
 private const val BATCH_SIZE = 1_000
 
