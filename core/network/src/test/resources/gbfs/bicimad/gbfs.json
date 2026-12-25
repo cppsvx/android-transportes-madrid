@@ -1,0 +1,8 @@
+{"last_updated":1798240983,"ttl":15,"data":{
+"en":{"feeds":[
+{"name":"station_information","url":"bicimad/en/station_information"},
+{"name":"station_status","url":"bicimad/en/station_status"}]},
+"es":{"feeds":[
+{"name":"gbfs_versions","url":"bicimad/gbfs_versions"},
+{"name":"station_information","url":"bicimad/station_information.json"},
+{"name":"station_status","url":"bicimad/station_status.json"}]}}}
