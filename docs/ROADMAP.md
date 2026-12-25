@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **only on the phone, with no backend** ([D11](DECISIONS.md)), so three server tasks are deferred: F02-T7, F02-T8 and F14-T5. 6 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **only on the phone, with no backend** ([D11](DECISIONS.md)), so three server tasks are deferred: F02-T7, F02-T8 and F14-T5. 7 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -87,7 +87,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 | ID | Feature | Size | Tasks | Done |
 |---|---|:-:|:-:|:-:|
 | F00 | Project skeleton: modules, DI, navigation | M | 4 | ✓ |
-| F01 | Design system and theme | S | 3 | 2 |
+| F01 | Design system and theme | S | 3 | ✓ |
 
 **Level 1 — Transit data core**
 
@@ -194,9 +194,10 @@ Goal: tokens and components so feature tasks never style ad hoc. Evidence: the r
   - Do: a type scale; pick one open-licence font (Jost is OFL — check before embedding) with sizes from small to display.
   - Done when: text scales to 200 % without clipping in previews.
   - Done: 2026-12-25. Jost, checked to be OFL 1.1, as one variable font file with its licence in the APK. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
-- [ ] **F01-T3 · Component kit** — `Phone` · deps: F01-T1, F01-T2
+- [x] **F01-T3 · Component kit** — `Phone` · deps: F01-T1, F01-T2
   - Do: list cell, chip row, section header, empty/error/loading state composables, refresh indicator, badge (for alerts).
   - Done when: each component has a preview in light and dark, and the error state offers a retry.
+  - Done: 2026-12-25. Eight components in the `component` package of `:core:designsystem`; no screen uses them yet. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 
 ### Level 1 — Transit data core
 

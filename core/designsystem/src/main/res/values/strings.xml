@@ -1,0 +1,9 @@
+<resources>
+    <string name="designsystem_loading">Cargando</string>
+    <string name="designsystem_retry">Reintentar</string>
+    <plurals name="designsystem_alerts">
+        <item quantity="one">%d aviso</item>
+        <item quantity="many">%d avisos</item>
+        <item quantity="other">%d avisos</item>
+    </plurals>
+</resources>
