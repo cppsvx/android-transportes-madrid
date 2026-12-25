@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **only on the phone, with no backend** ([D11](DECISIONS.md)), so three server tasks are deferred: F02-T7, F02-T8 and F14-T5. 7 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **only on the phone, with no backend** ([D11](DECISIONS.md)), so three server tasks are deferred: F02-T7, F02-T8 and F14-T5. 8 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -93,7 +93,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 
 | ID | Feature | Size | Tasks | Done |
 |---|---|:-:|:-:|:-:|
-| F02 | Data pipeline: feeds, cache, refresh | L | 8 | |
+| F02 | Data pipeline: feeds, cache, refresh | L | 8 | 1 |
 | F03 | Stop and station search | M | 3 | |
 | F04 | Stop detail: live departures | L | 4 | |
 | F05 | Favourites | S | 2 | |
@@ -206,9 +206,10 @@ Goal: tokens and components so feature tasks never style ad hoc. Evidence: the r
 
 Goal: one pipeline that downloads, parses, caches and refreshes every feed, so all mode features are screens on top. Evidence: the reference app keeps **no meaningful offline DB** (its Room schemas belong to the data SDKs, not to transit) — every screen is API-live. We do better: cache static data, treat real time as ephemeral. See [DATA_SOURCES.md](DATA_SOURCES.md) for feeds and licences; a task here verifies each one.
 
-- [ ] **F02-T1 · Feed verification report** — `JVM` · deps: F00-T1
+- [x] **F02-T1 · Feed verification report** — `JVM` · deps: F00-T1
   - Do: download each feed listed in DATA_SOURCES.md with a script, record: URL, licence text, update cadence, coverage, whether real time exists. Write the result back into DATA_SOURCES.md and flag dead or unlicensed feeds.
   - Done when: every row in DATA_SOURCES.md has a verified URL, licence and date, tested by the script in the repo.
+  - Done: 2026-12-25. `./gradlew :tools:feeds:run` checks 11 feeds: 9 are verified and 2 are flagged, the Metro timetable (dead link) and BiciBinRivas (no licence). Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [ ] **F02-T2 · GTFS models and parser** — `JVM` · deps: F02-T1
   - Do: pure-Kotlin streaming GTFS (stops, routes, trips, stop_times, shapes, calendar, calendar_dates, frequencies) parser to immutable models, with a filter so unwanted routes are never kept in memory; kotlinx-datetime for time; unit tests with small fixture CSVs.
   - Done when: the parser reads the fixtures and rejects malformed rows with named errors; no Android imports.
@@ -350,7 +351,7 @@ Each mode is a thin screen over the kit plus its feed ingest. Evidence: in the r
 **Level 3** · **Size M**
 
 - [ ] **F10-T1 · Metro feed ingest** — `Phone` · deps: F02-T4, DATA F10
-  - Do: load the verified Metro feed (DATA_SOURCES.md row F10) through the F02 pipeline; nightly refresh. **Blocked until a current feed is found:** the known CRTM link returned 403 on 2026-12-24.
+  - Do: load the verified Metro feed (DATA_SOURCES.md row F10) through the F02 pipeline; nightly refresh. **Blocked until CRTM provides a current feed:** the known link still returned 403 on 2026-12-25. Row F10b has stations and lines, without times.
   - Done when: Madrid metro network is in the cache with stations and routes.
 - [ ] **F10-T2 · Metro screen** — `Phone` · deps: F10-T1, F04-T2
   - Do: Metro tab: line list with current incidents, station search, tap-through to stop detail.
@@ -484,7 +485,7 @@ Goal: stations with free bikes/docks, favourites, map. Evidence: the reference a
   - Do: stations on the map with availability colouring, list mode sorted by distance.
   - Done when: a station near the test device shows plausible availability.
 - [ ] **F17-T3 · Other operators** — `Phone` · deps: F17-T1, DATA F17
-  - Do: add Bibo and BiciBinRivas via their verified feeds/APIs behind the same `GenericBikeStation` model.
+  - Do: add Bibo and BiciBinRivas via their verified feeds/APIs behind the same `GenericBikeStation` model. BiciBinRivas publishes no licence: get permission first, or leave it out.
   - Done when: all three operators render in one map with per-operator styling.
 - [ ] **F17-T4 · Favourite stations** — `Phone` · deps: F17-T2, F05-T1
   - Do: star stations; show them on Home with availability.
@@ -641,11 +642,12 @@ Found in the reference app, deliberately left out (with reasons — revisit only
 | Risk | Impact | Mitigation |
 |---|---|---|
 | A feed's licence forbids redistribution or commercial use | A mode cannot ship | F02-T1 verifies **before** any screen is built; attribution built into the design system; drop or replace the mode if needed |
-| No current Metro feed (the known CRTM link returned 403 on 2026-12-24) | Metro cannot ship, not even with schedules | Contact CRTM (opendata@crtm.es) early; build the other modes first |
+| No current Metro feed (the known CRTM link still returned 403 on 2026-12-25) | Metro cannot ship with schedules, only its lines and stations (row F10b) | Contact CRTM (opendata@crtm.es) early; build the other modes first |
+| BiciMAD (probably) and Open-Meteo allow only non-commercial use | Ads or subscriptions would break their terms | Keep the app free and without ads; before changing that, ask EMT and find another weather source |
 | Raw feeds are too big for phones (`stop_times.txt`: about 100 MB for EMT and for interurban, 272 MB for Renfe) | Slow first run, large storage use | Streaming import with filters and set limits (F02-T3); if it misses them, reopen [D9](DECISIONS.md) |
 | EMT has no real time without a server | Weaker than rival apps on the busiest bus network | Label times as scheduled; consider letting users enter their own EMT key ([D10](DECISIONS.md)) |
-| Real time does not exist for a mode (Metro and interurban not confirmed) | No live countdowns | Scheduled fallback with an explicit "no live data" badge (F12-T4 pattern for all modes) |
-| Operator changes or kills a public endpoint | Silent breakage | Feed verification script runs in F02-T4's scheduler; stale detection is a first-class UI state |
+| Real time does not exist for a mode (none found for Metro and interurban) | No live countdowns | Scheduled fallback with an explicit "no live data" badge (F12-T4 pattern for all modes) |
+| Operator changes or kills a public endpoint | Silent breakage | Run the verification script (`:tools:feeds:run`) before each data task and release; stale detection is a first-class UI state |
 | Madrid-only scope traps | Reuse elsewhere is hard | Mode-agnostic kit (`:transit:kit`) and feed-per-row DATA_SOURCES make a second city a data task, not a code task |
 | Planner engine choice (F14-T1) blocks M3 | Milestone slip | On-device spike is time-boxed; the fake-engine UI flow (F14-T2) proceeds in parallel |
 

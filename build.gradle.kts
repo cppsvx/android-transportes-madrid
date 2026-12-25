@@ -32,6 +32,7 @@ tasks.register("testDebugUnitTest") {
     dependsOn(
         ":core:common:test",
         ":core:network:test",
+        ":tools:feeds:test",
         gradle.includedBuild("build-logic").task(":test"),
     )
 }

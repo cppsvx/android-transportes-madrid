@@ -57,3 +57,17 @@ Card format:
   - The loading, empty and error states do not scroll by themselves. Put them inside something that does.
   - TalkBack users cannot pull to refresh: a screen with `RefreshableContent` also needs a button or similar.
   - `:core:designsystem` exposes Material 3 and the preview annotations with `api`. A module with UI only needs the Compose plugin, `buildFeatures.compose` and this module.
+
+---
+
+## F02 · Data pipeline: feeds, cache, refresh
+- **Level:** 1
+- **In progress:** F02-T1 done on 2026-12-25
+- **What it does:** nothing the user can see yet. A script checks every feed the app plans to use, and writes in [DATA_SOURCES.md](DATA_SOURCES.md) whether it works, what it contains and under which licence.
+- **How to verify:** run `./gradlew :tools:feeds:run` (needs the network, about half a minute). It ends well, with every feed `VERIFIED` except F10 (`BROKEN`) and F17c (`UNLICENSED`), and updates the tables of DATA_SOURCES.md and the texts in `docs/licenses`. `./gradlew :tools:feeds:test` runs its tests without the network.
+- **Notes:**
+  - The script is the module `:tools:feeds`. It is a JVM program for developers: no other module depends on it, so it is not in the APK.
+  - "Every row has a verified URL and licence" is not possible for two feeds. The Metro timetable is not published now, and BiciBinRivas has no licence. They are flagged, with the next step in DATA_SOURCES.md.
+  - The licence of BiciMAD is contradictory, and Open-Meteo is only for non-commercial use. Both are marked `VERIFIED` because their terms were read, but they depend on the app having no ads or subscriptions.
+  - `GtfsSummary` only counts rows and reads dates. The real parser is F02-T2.
+  - The script does not run by itself. Run it before a task that uses a feed; CI (F25-T1) could run it on a schedule.

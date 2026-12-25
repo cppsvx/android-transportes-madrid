@@ -2,7 +2,7 @@
 
 An Android app (`com.vxmad.transport`) that reproduces the useful part of **Madrid MBC** (Madrid Metro Bus Cercanías, `com.greenlionsoft.free.madrid`): real-time departures for Metro, Cercanías, EMT bus and interurban buses, a journey planner, stop maps, favourites, home-screen widgets, and city services (bike sharing, parking, fares, weather). Open data first: GTFS/GBFS feeds from the operators and open-data portals, not scraped private APIs. It runs only on the phone, with no backend of its own ([D11](docs/DECISIONS.md)). Live times depend on each operator's open data: Cercanías has them, EMT starts with schedules only.
 
-Status: **project skeleton (F00) and design system (F01) finished; 7 of 93 tasks done.** The app opens with four tabs: Home lists the four transport modes, and Map, Planner and Favourites are placeholders. It shows no transport data yet. Next comes the data pipeline (F02). The [roadmap](docs/ROADMAP.md) breaks the app into **26 features (F00–F25) and 93 tasks**, grouped by level from the foundations (project modules + a data pipeline) to release readiness. Three of those tasks need a server and are deferred. The first milestone is Cercanías end to end.
+Status: **project skeleton (F00) and design system (F01) finished; 8 of 93 tasks done.** The app opens with four tabs: Home lists the four transport modes, and Map, Planner and Favourites are placeholders. It shows no transport data yet. The data pipeline (F02) has started: its feeds are verified. The [roadmap](docs/ROADMAP.md) breaks the app into **26 features (F00–F25) and 93 tasks**, grouped by level from the foundations (project modules + a data pipeline) to release readiness. Three of those tasks need a server and are deferred. The first milestone is Cercanías end to end.
 
 What we learned from the reference app is summarised in [docs/REFERENCE_FINDINGS.md](docs/REFERENCE_FINDINGS.md). The full analysis stays on the author's machine in `docs/analysis/`, which Git ignores.
 
@@ -35,7 +35,7 @@ Deliberately **not planned** (see [roadmap §Not planned](docs/ROADMAP.md#featur
 
 The reference app keeps its feature logic in shared Kotlin Multiplatform modules (`com.boira.univ` is a generic transit UI kit: stop times, favourites, routes list, stops map). We adopt the same decomposition from day one, but as plain Android modules (`:core:common` and `:core:network` are pure Kotlin/JVM) — the KMP split is a later decision ([DECISIONS D1](docs/DECISIONS.md#d1--native-android-with-compose-not-yet-kotlin-multiplatform--2026-12)), not a starting constraint.
 
-F00-T1 created every module; the last column is the feature that fills it.
+F00-T1 created every module except `:tools:feeds`; the last column is the feature that fills it.
 
 | Module | What it holds | Filled by |
 |---|---|---|
@@ -47,6 +47,7 @@ F00-T1 created every module; the last column is the feature that fills it.
 | `:core:map` | Map composable and its layers (stops, shapes, my-location) | F07 |
 | `:transit:kit` | The reusable UI: departures list, routes list, stop detail, stop map — parameterised by mode | F04 |
 | `:feature:metro`, `:feature:cercanias`, `:feature:bus`, `:feature:planner`, `:feature:bikes`, `:feature:city`, `:feature:widgets` | One feature per module, each consuming `:transit:kit` | F10+ |
+| `:tools:feeds` | Program for developers that checks the feeds; not part of the app | F02-T1 |
 
 Rule of thumb from the reference app: the mode-specific code stays thin (Metro 18 classes, Cercanías 9); everything shared lives in the kit. Keep it that way or the bus feature becomes a copy-paste of the metro one.
 
@@ -59,6 +60,7 @@ Built with AGP 9.5.3, Kotlin 2.5.0 and the Gradle wrapper (9.6.0), whose daemon 
 | `./gradlew assembleDebug` | Builds the debug APK |
 | `./gradlew detekt testDebugUnitTest` | Static analysis and unit tests |
 | `./gradlew :app:connectedDebugAndroidTest` | Navigation tests; needs a phone or emulator |
+| `./gradlew :tools:feeds:run` | Checks the real feeds and updates [DATA_SOURCES.md](docs/DATA_SOURCES.md); needs the network |
 
 No API keys are needed yet. When one is, it goes in `secrets.properties`, which Git ignores; see [secrets.properties.example](secrets.properties.example). Versioning, the secret check and other build details are in the F00 card of [FEATURES_DONE.md](docs/FEATURES_DONE.md).
 
@@ -84,18 +86,19 @@ Task card format (see [ROADMAP](docs/ROADMAP.md) for the full catalogue):
 
 ## Data sources
 
-Every data feature starts from a feed, and **licence terms matter more than format**. The catalogue of feeds, their licences and what is still unverified lives in [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md). Before implementing any task that touches data (F02, F10–F14, F17, F18, F20), read its row there.
+Every data feature starts from a feed, and **licence terms matter more than format**. The catalogue of feeds, their licences and their problems lives in [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md). Before implementing any task that touches data (F02, F10–F14, F17, F18, F20), read its row there.
 
 | Transport | Feed | Status |
 |---|---|---|
 | EMT bus | GTFS; real time through a keyed API | static works; real time left out for now (needs a personal key) |
-| Metro de Madrid | GTFS (CRTM) | **known link returns 403**; no current feed found |
+| Metro de Madrid | GTFS (CRTM) | **known link returns 403**; only lines and stations are available, without times |
 | Cercanías (Renfe) | GTFS + GTFS-RT | both work, no key |
-| CRTM interurban buses | GTFS (CRTM) | static works; real time not checked |
-| BiciMAD | GBFS | works, no key; licence not checked |
-| Bibo / BiciBinRivas | GBFS or public API | not checked |
+| CRTM interurban buses | GTFS (CRTM) | static works; no real time found |
+| BiciMAD | GBFS | works, no key; probably only for non-commercial use |
+| Bibo (Boadilla) | GBFS | works, no key |
+| BiciBinRivas | GBFS | works, but **has no licence** |
 
-Checked by hand on 2026-12-24. Task F02-T1 replaces this with a repeatable script.
+Checked on 2026-12-25 with `./gradlew :tools:feeds:run`. Parking and weather are in the catalogue too.
 
 If a feed turns out to be unusable (no real time, licence too restrictive, dead endpoint), the app shows schedules only, or leaves that mode out. See [roadmap §Risks](docs/ROADMAP.md#risks-data-licences-and-feeds).
 
