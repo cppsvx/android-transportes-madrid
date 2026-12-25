@@ -12,8 +12,6 @@ import com.vxmad.transport.core.network.gtfs.GtfsReader
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.todayIn
 import java.io.IOException
@@ -45,35 +43,34 @@ internal class FeedImporter(
     private val clock: Clock,
     private val dispatcher: CoroutineDispatcher,
 ) {
-    /** One import at a time, because of the memory they need. */
-    private val mutex = Mutex()
+    /**
+     * Throws an [IOException] if the feed cannot be used. The previous data is then still there.
+     *
+     * Two imports of the same feed cannot run at once: each one deletes the unfinished ones.
+     */
+    suspend fun import(feed: TransitFeed, files: GtfsFiles, version: FileVersion) = withContext(dispatcher) {
+        val previousId = database.feedDao().find(feed.mode)?.snapshotId ?: 0
+        // Leftovers of an import that was interrupted.
+        deleteSnapshotsExcept(feed.mode, previousId)
 
-    /** Throws an [IOException] if the feed cannot be used. The previous data is then still there. */
-    suspend fun import(feed: TransitFeed, files: GtfsFiles, version: FileVersion) = mutex.withLock {
-        withContext(dispatcher) {
-            val previousId = database.feedDao().find(feed.mode)?.snapshotId ?: 0
-            // Leftovers of an import that was interrupted.
+        val snapshotId = database.snapshotDao().create(SnapshotEntity(mode = feed.mode))
+        val lastDay = try {
+            write(feed, files, snapshotId)
+        } catch (e: IOException) {
             deleteSnapshotsExcept(feed.mode, previousId)
-
-            val snapshotId = database.snapshotDao().create(SnapshotEntity(mode = feed.mode))
-            val lastDay = try {
-                write(feed, files, snapshotId)
-            } catch (e: IOException) {
-                deleteSnapshotsExcept(feed.mode, previousId)
-                throw e
-            }
-            database.feedDao().save(
-                FeedEntity(
-                    mode = feed.mode,
-                    snapshotId = snapshotId,
-                    updatedAt = clock.now().toEpochMilliseconds(),
-                    lastDay = lastDay,
-                    etag = version.etag,
-                    lastModified = version.lastModified,
-                ),
-            )
-            deleteSnapshotsExcept(feed.mode, snapshotId)
+            throw e
         }
+        database.feedDao().save(
+            FeedEntity(
+                mode = feed.mode,
+                snapshotId = snapshotId,
+                updatedAt = clock.now().toEpochMilliseconds(),
+                lastDay = lastDay,
+                etag = version.etag,
+                lastModified = version.lastModified,
+            ),
+        )
+        deleteSnapshotsExcept(feed.mode, snapshotId)
     }
 
     /** Returns the last day of the timetable. */

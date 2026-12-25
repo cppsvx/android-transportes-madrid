@@ -7,6 +7,8 @@ import com.vxmad.transport.core.network.FileVersion
 import com.vxmad.transport.core.network.gtfs.gtfsFiles
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
@@ -23,11 +25,14 @@ class FeedUpdater internal constructor(
     private val clock: Clock,
     private val dispatcher: CoroutineDispatcher,
 ) {
+    /** One feed at a time: an import needs much memory, and the user can ask for one during another. */
+    private val mutex = Mutex()
+
     /**
      * Downloads and imports the feed, if there is a new version. Throws an [IOException] if it
      * cannot; the previous data is still there, marked as stale.
      */
-    suspend fun update(feed: TransitFeed) {
+    suspend fun update(feed: TransitFeed) = mutex.withLock {
         try {
             downloadAndImport(feed)
         } catch (e: IOException) {

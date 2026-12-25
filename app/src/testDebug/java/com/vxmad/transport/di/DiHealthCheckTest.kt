@@ -50,7 +50,7 @@ class DiHealthCheckTest {
 
     @Test
     fun `the repository is injected into the ViewModel`() {
-        assertEquals(TransportMode.entries, koin(appModule).get<TransportModesViewModel>().modes)
+        assertEquals(TransportMode.entries, koin(appModule).get<TransportModesViewModel>().modes.value.map { it.mode })
     }
 
     @Test

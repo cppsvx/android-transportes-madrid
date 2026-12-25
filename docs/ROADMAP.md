@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **only on the phone, with no backend** ([D11](DECISIONS.md)), so three server tasks are deferred: F02-T7, F02-T8 and F14-T5. 10 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **only on the phone, with no backend** ([D11](DECISIONS.md)), so three server tasks are deferred: F02-T7, F02-T8 and F14-T5. 11 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -93,7 +93,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 
 | ID | Feature | Size | Tasks | Done |
 |---|---|:-:|:-:|:-:|
-| F02 | Data pipeline: feeds, cache, refresh | L | 8 | 3 |
+| F02 | Data pipeline: feeds, cache, refresh | L | 8 | 4 |
 | F03 | Stop and station search | M | 3 | |
 | F04 | Stop detail: live departures | L | 4 | |
 | F05 | Favourites | S | 2 | |
@@ -219,9 +219,10 @@ Goal: one pipeline that downloads, parses, caches and refreshes every feed, so a
   - Do also: import feeds in batches in the background, Madrid routes only for Renfe, and swap the new data in only when the import succeeds. Set limits for import time, memory and database size before starting.
   - Done when: a repository returns cached data offline and marks it stale, and importing the real Renfe and EMT feeds on a mid-range phone stays within those limits.
   - Done: 2026-12-25. Renfe takes 13 s and EMT 27 s, with less than 50 MB of memory and a database of 20 MB for both; the limits are in [D12](DECISIONS.md). Details in [FEATURES_DONE.md](FEATURES_DONE.md).
-- [ ] **F02-T4 · Refresh scheduler** — `Phone` · deps: F02-T3
+- [x] **F02-T4 · Refresh scheduler** — `Phone` · deps: F02-T3
   - Do: WorkManager periodic sync per feed respecting each feed's published cadence; exponential backoff on failure; "last updated" exposed to the UI layer.
   - Done when: killing and restarting the app keeps the schedule, and a failed fetch shows the stale badge.
+  - Done: 2026-12-26. `FeedRefresher` updates Cercanías and EMT every day and the interurban buses every week, over Wi-Fi; Home shows the last update, the badge and a button to try again. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [ ] **F02-T5 · Real-time client** — `Phone` · deps: F02-T3
   - Do: a source-agnostic `RealTimeSource` interface that returns a `LiveDeparture` model (scheduled + predicted + delay + cancelled), plus a GTFS-RT implementation tested against Renfe Cercanías. EMT has no real time for now (D11), so a mode without a source must fall back to its schedule.
   - Done when: unit tests cover trip-update matching, additions and cancellations; the Renfe feed returns live predictions in the app.

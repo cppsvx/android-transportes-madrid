@@ -1,6 +1,7 @@
 <resources>
     <string name="designsystem_loading">Loading</string>
     <string name="designsystem_retry">Retry</string>
+    <string name="designsystem_stale">Out of date</string>
     <plurals name="designsystem_alerts">
         <item quantity="one">%d alert</item>
         <item quantity="other">%d alerts</item>

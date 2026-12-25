@@ -4,6 +4,15 @@
     <string name="mode_cercanias">Cercanías</string>
     <string name="mode_emt_bus">Autobús EMT</string>
     <string name="mode_interurban_bus">Autobús interurbano</string>
+    <string name="timetable_unavailable">Horarios no disponibles: el operador no los publica</string>
+    <string name="timetable_missing">Los horarios se descargarán cuando haya wifi</string>
+    <string name="timetable_missing_failed">No se han podido descargar los horarios</string>
+    <string name="timetable_updated">Horarios actualizados: %s</string>
+    <string name="timetable_updated_failed">No se han podido actualizar los horarios. Son del %s</string>
+    <string name="timetable_waiting">Esperando una conexión…</string>
+    <string name="timetable_updating">Actualizando los horarios…</string>
+    <!-- %s is a transport mode, such as Cercanías. -->
+    <string name="timetable_refresh">Actualizar %s</string>
     <string name="tab_home">Inicio</string>
     <string name="tab_map">Mapa</string>
     <string name="tab_planner">Rutas</string>

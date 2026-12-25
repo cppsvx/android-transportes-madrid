@@ -3,6 +3,14 @@
     <string name="mode_cercanias">Cercanías</string>
     <string name="mode_emt_bus">EMT bus</string>
     <string name="mode_interurban_bus">Interurban bus</string>
+    <string name="timetable_unavailable">No timetable: the operator does not publish it</string>
+    <string name="timetable_missing">The timetable will be downloaded over Wi-Fi</string>
+    <string name="timetable_missing_failed">The timetable could not be downloaded</string>
+    <string name="timetable_updated">Timetable updated: %s</string>
+    <string name="timetable_updated_failed">The timetable could not be updated. It is from %s</string>
+    <string name="timetable_waiting">Waiting for a connection…</string>
+    <string name="timetable_updating">Updating the timetable…</string>
+    <string name="timetable_refresh">Update %s</string>
     <string name="tab_home">Home</string>
     <string name="tab_map">Map</string>
     <string name="tab_planner">Planner</string>

@@ -52,7 +52,7 @@ Card format:
   - The roadmap gives no colour for interurban buses; they are green, like the real ones.
   - The font is the variable `Jost[wght].ttf` of the Google Fonts repository (135 KB), under the SIL Open Font License 1.1, which allows embedding it if the licence goes with it: it is in `assets/licenses/jost-OFL.txt`. Regular, medium and bold are available; add other weights in `Typography.kt`.
   - Jost looks smaller than Roboto, so the title, body and label sizes are up to 2 sp larger than those of Material 3.
-  - The components are `ListCell`, `ChipRow`, `SectionHeader`, `LoadingState`, `EmptyState`, `ErrorState`, `RefreshableContent` and `AlertBadge`. No screen uses them yet, and they have no automated tests: only previews.
+  - The components are `ListCell`, `ChipRow`, `SectionHeader`, `LoadingState`, `EmptyState`, `ErrorState`, `RefreshableContent`, `AlertBadge` and, since F02-T4, `StaleBadge`. Home uses `ListCell` and `StaleBadge`; no screen uses the others yet. They have no automated tests: only previews.
   - `ErrorState` always has a retry button: `onRetry` is a required parameter.
   - The loading, empty and error states do not scroll by themselves. Put them inside something that does.
   - TalkBack users cannot pull to refresh: a screen with `RefreshableContent` also needs a button or similar.
@@ -62,9 +62,9 @@ Card format:
 
 ## F02 · Data pipeline: feeds, cache, refresh
 - **Level:** 1
-- **In progress:** F02-T1 to T3 done on 2026-12-25
-- **What it does:** nothing the user can see yet. A script checks every feed the app plans to use, and writes in [DATA_SOURCES.md](DATA_SOURCES.md) whether it works, what it contains and under which licence. A parser reads the timetables that the operators publish as GTFS, and a database keeps them on the phone, so stops, routes and scheduled departures can be read without a connection.
-- **How to verify:** run `./gradlew :tools:feeds:run` (needs the network, about half a minute). It ends well, with every feed `VERIFIED` except F10 (`BROKEN`) and F17c (`UNLICENSED`), and updates the tables of DATA_SOURCES.md and the texts in `docs/licenses`. `./gradlew :tools:feeds:test` runs its tests without the network. For the parser, run `./gradlew :core:network:test`; its fixtures are in `src/test/resources/gtfs`. For the cache, run `./gradlew :core:data:testDebugUnitTest`. To import the real feeds on a phone and check the limits of [D12](DECISIONS.md), run `./gradlew :core:data:connectedDebugAndroidTest` (about 110 MB of data and two minutes) and look at the Logcat tag `RealFeedsImport`. If the test process crashes, Gradle can still say `BUILD SUCCESSFUL`, so check that the tag has lines.
+- **In progress:** F02-T1 to T3 done on 2026-12-25, F02-T4 on 2026-12-26
+- **What it does:** the app downloads the timetables of Cercanías, EMT and the interurban buses by itself, over Wi-Fi, and keeps them up to date. Home says when each one was last updated. If an update fails, it shows an "Out of date" badge and a button to try again. No screen shows the departures yet. Behind it, a script checks every feed the app plans to use, and writes in [DATA_SOURCES.md](DATA_SOURCES.md) whether it works, what it contains and under which licence. A parser reads the timetables that the operators publish as GTFS, and a database keeps them on the phone, so stops, routes and scheduled departures can be read without a connection.
+- **How to verify:** run `./gradlew :tools:feeds:run` (needs the network, about half a minute). It ends well, with every feed `VERIFIED` except F10 (`BROKEN`) and F17c (`UNLICENSED`), and updates the tables of DATA_SOURCES.md and the texts in `docs/licenses`. `./gradlew :tools:feeds:test` runs its tests without the network. For the parser, run `./gradlew :core:network:test`; its fixtures are in `src/test/resources/gtfs`. For the cache, run `./gradlew :core:data:testDebugUnitTest`. To import the real feeds on a phone and check the limits of [D12](DECISIONS.md), run `./gradlew :core:data:connectedDebugAndroidTest` (about 110 MB of data and two minutes) and look at the Logcat tag `RealFeedsImport`. If the test process crashes, Gradle can still say `BUILD SUCCESSFUL`, so check that the tag has lines. For the updates, open the app on Wi-Fi: Home shows "Updating the timetable…" and then the time, and the Logcat tag `FeedRefresh` has a line per feed. `adb shell dumpsys jobscheduler com.vxmad.transport` lists the three jobs; after `adb shell am force-stop com.vxmad.transport` and opening the app, they are there again with the same times. To see the badge, use an emulator with root: block the network with `iptables -I OUTPUT -p tcp --dport 443 -j REJECT`, move the clock forward a day, and stop and open the app.
 - **Notes:**
   - The script is the module `:tools:feeds`. It is a JVM program for developers: no other module depends on it, so it is not in the APK.
   - "Every row has a verified URL and licence" is not possible for two feeds. The Metro timetable is not published now, and BiciBinRivas has no licence. They are flagged, with the next step in DATA_SOURCES.md.
@@ -77,7 +77,7 @@ Card format:
   - The parser gives `frequencies.txt` as it is. Whether to expand it depends on the feed: EMT's must not be expanded (DATA_SOURCES.md, row F12).
   - It was compared once with another program on the real feeds of 2026-12-25: the same routes, trips, stops and stop times, and no rejected rows.
   - **Cache:** `TransitDatabase` (`:core:data`, package `cache`). How it stores the timetables, and why, is in [D12](DECISIONS.md). `TransitFeed` lists the feeds; Metro has none.
-  - `FeedUpdater.update(feed)` downloads a feed, if the server has a new version, and imports it. Nothing calls it yet: that is F02-T4.
+  - `FeedUpdater.update(feed)` downloads a feed, if the server has a new version, and imports it. It does one feed at a time.
   - There is a repository for each kind of data: `StopRepository`, `RouteRepository` and `DepartureRepository`. They give a `Flow` of `Cached`: the value and the `FeedStatus` of its feed. The models are in `:core:common`.
   - Data is stale if the last update failed, if it is older than three refresh intervals, or if its timetable has ended. The status is worked out when the data is read or changes, not as time passes.
   - `DepartureRepository` gives only scheduled times. It leaves out the last stop of each trip, and stops where the vehicle only lets people off.
@@ -85,3 +85,11 @@ Card format:
   - Departures of a station do not include those of its platforms (`parent_station`). None of the three feeds uses it now; Metro may.
   - The tests of `:core:data`, and `DiHealthCheckTest` in `:app`, use Robolectric with Android 16 (`robolectric.properties`), and download it the first time.
   - The database schema is exported to `core/data/schemas`. A change needs a new version and a migration.
+  - **Updates:** `FeedRefresher` (`:core:data`, package `refresh`) has one periodic WorkManager job per feed, with the `refreshInterval` of `TransitFeed`. The jobs need a network without data limits, and enough battery and storage. `TransportApplication` schedules them each time it starts, which changes nothing if they exist.
+  - A failed update is tried again after 10 minutes, then 20, 40 and so on, up to 6 attempts; then it waits for the next period. A feed that cannot be read is not tried again until then.
+  - The button on Home makes one attempt, on any network, mobile data included. It appears only if the data is stale or missing.
+  - Without a connection the jobs wait instead of failing, so the badge appears when the data is three intervals old, not at once.
+  - Force-stopping an app removes its jobs from Android until it is opened again. WorkManager then restores them.
+  - WorkManager is started by `TransportApplication`, not by its own initializer, so that Koin can create the workers. A new worker needs an entry in `FeedWorkerFactory`, or a factory of its own.
+  - The three workers start together and wait for each other, and Android stops a job after 10 minutes. With the screen off, the first download took 5 minutes and 20 seconds in total on a moto g86. If a slower phone does not finish, the job runs again later, with less to wait for.
+  - The kill, the failed update, the retry and the texts at 200 % were checked on an Android 16 emulator, because the phone was locked. On the phone, only the first update was checked, in the background.

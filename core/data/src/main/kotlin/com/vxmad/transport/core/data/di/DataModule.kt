@@ -8,6 +8,8 @@ import com.vxmad.transport.core.data.TransportModeRepository
 import com.vxmad.transport.core.data.cache.TransitDatabase
 import com.vxmad.transport.core.data.feed.FeedImporter
 import com.vxmad.transport.core.data.feed.FeedUpdater
+import com.vxmad.transport.core.data.refresh.FeedRefresher
+import com.vxmad.transport.core.data.refresh.FeedWorkerFactory
 import com.vxmad.transport.core.network.FileDownloader
 import com.vxmad.transport.core.network.HttpFileDownloader
 import kotlinx.coroutines.Dispatchers
@@ -42,4 +44,6 @@ val dataModule = module {
             dispatcher = Dispatchers.IO,
         )
     }
+    single { FeedRefresher(androidContext()) }
+    singleOf(::FeedWorkerFactory)
 }
