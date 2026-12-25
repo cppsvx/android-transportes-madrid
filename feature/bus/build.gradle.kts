@@ -1,12 +1,18 @@
 plugins {
     alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.compose)
 }
 
 android {
     namespace = "com.vxmad.transport.feature.bus"
+
+    buildFeatures {
+        compose = true
+    }
 }
 
 dependencies {
+    implementation(project(":core:designsystem"))
     implementation(project(":transit:kit"))
 
     implementation(platform(libs.koin.bom))

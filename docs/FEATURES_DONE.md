@@ -32,7 +32,21 @@ Card format:
   - A tab is highlighted only while its own screen is showing. The first detail screen opened inside a tab needs a nested graph per tab to keep the tab highlighted.
   - `DiHealthCheckTest` has no Android context. The first binding that needs one will need a fake or Robolectric there.
   - **Static analysis:** `./gradlew detekt` checks every Kotlin file, build scripts included, with the ktlint rules. Exceptions to the defaults are in `config/detekt/detekt.yml`. It uses an alpha of detekt 2, because detekt 1 does not work with AGP 9; move to the stable release when there is one.
-  - **Unit tests:** every module has JUnit. `:core:designsystem`, `:core:map`, `:core:network`, `:transit:kit` and the feature modules other than Metro have no logic yet, so they have no tests either. The root `testDebugUnitTest` task runs the tests of the JVM modules and of `build-logic`; a new JVM module must be added there.
+  - **Unit tests:** every module has JUnit. `:core:map`, `:core:network`, `:transit:kit` and the feature modules other than Metro have no logic yet, so they have no tests either. The root `testDebugUnitTest` task runs the tests of the JVM modules and of `build-logic`; a new JVM module must be added there.
   - **Version:** tag `v1.2.3` gives `versionCode` 10203 and `versionName` 1.2.3. Later commits keep the code and get a name like `1.2.3-4-gabc1234`, so tag before every upload to Play. There are no tags yet, so the app is `0.0.0-g<hash>` with code 1. Tags with a suffix (`v1.0.0-rc1`) are ignored. CI must fetch the tags.
   - **Keys:** `secrets.properties` (ignored by Git) holds `debug.NAME` and `release.NAME`; see `secrets.properties.example`. No key is in use yet. A listed key that is missing is empty in debug and an error in release.
   - **Secret check:** `checkCommittedSecrets` runs before every release build of `:app`. It looks in the tracked files for the values of `secrets.properties`, some common key formats and keystore files. It does not look in the Git history.
+
+---
+
+## F01 · Design system and theme
+- **Level:** 0
+- **Done:** in progress (tasks: F01-T1)
+- **What it does:** the app has its own colours, in a light and a dark theme that follow the phone's setting, and one accent colour per transport mode.
+- **How to verify:** run `./gradlew detekt testDebugUnitTest assembleDebug`. In Android Studio, open the previews of `ModeSurface.kt` (`:core:designsystem`) and of the `*ThemePreview.kt` file in `src/debug` of each feature module: each one has a light and a dark version. On a phone, change the theme with `adb shell cmd uimode night yes` (back with `no`) and open the app.
+- **Notes:**
+  - Tokens are in the `theme` package of `:core:designsystem`: `MaterialTheme.colorScheme`, `MaterialTheme.shapes`, `MaterialTheme.modeColors` and `Spacing`. Wrap previews in `TransporteMadridTheme` and annotate them with `@ThemePreviews`.
+  - The theme does not use dynamic colour (the colours of the wallpaper), so that the accents always contrast with the surfaces around them. `ModeColorsTest` checks those contrasts in both themes.
+  - Metro is white, so it needs a border on light backgrounds. `ModeSurface` draws it.
+  - The roadmap gives no colour for interurban buses; they are green, like the real ones.
+  - `:core:designsystem` exposes Material 3 and the preview annotations with `api`. A module with UI only needs the Compose plugin, `buildFeatures.compose` and this module.

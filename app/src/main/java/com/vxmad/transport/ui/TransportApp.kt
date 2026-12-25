@@ -23,9 +23,10 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.vxmad.transport.core.designsystem.theme.ThemePreviews
+import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.navigation.TopLevelDestination
 import com.vxmad.transport.navigation.TransportNavHost
-import com.vxmad.transport.ui.theme.TransporteMadridTheme
 import kotlinx.coroutines.flow.Flow
 
 /** The app shell: the bottom bar and the screen of the selected tab. Follows the deep links in [newIntents]. */
@@ -94,7 +95,7 @@ private fun TabLabel(text: String) {
     )
 }
 
-@Preview
+@ThemePreviews
 @Preview(fontScale = 2f, widthDp = 360)
 @Composable
 private fun TransportBottomBarPreview() {

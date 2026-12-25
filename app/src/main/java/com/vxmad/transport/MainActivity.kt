@@ -5,8 +5,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.ui.TransportApp
-import com.vxmad.transport.ui.theme.TransporteMadridTheme
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 

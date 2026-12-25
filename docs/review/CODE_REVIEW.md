@@ -288,7 +288,7 @@ Problems that already exist, so a review can tell old from new. Each one has a c
 |---|---|---|---|---|
 | KI-01 | 2026-12-24 | `CheckCommittedSecretsTask.kt:36` (F00-T4) | Tracked files are always read as UTF-8, so a secret in a UTF-16 file (what `>` writes in Windows PowerShell 5.1) is not found and the release build passes | Medium |
 
-Not issues, because they are planned or documented: empty feature modules, placeholder tabs, template theme (F01), backup rules (F25-T4), no CI (F25-T1), no signing (F25-T3), alpha version of detekt.
+Not issues, because they are planned or documented: empty feature modules, placeholder tabs, backup rules (F25-T4), no CI (F25-T1), no signing (F25-T3), alpha version of detekt.
 
 **Baseline on 2026-12-24**, after the fixes of the F00 review: the standard check passes, `:app:lintDebug` finds nothing, and on a phone with API 37 the navigation tests pass and the release build opens its four tabs. Any lint result is therefore new, except newer versions published since then.
 
