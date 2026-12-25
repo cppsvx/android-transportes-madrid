@@ -62,12 +62,17 @@ Card format:
 
 ## F02 · Data pipeline: feeds, cache, refresh
 - **Level:** 1
-- **In progress:** F02-T1 done on 2026-12-25
-- **What it does:** nothing the user can see yet. A script checks every feed the app plans to use, and writes in [DATA_SOURCES.md](DATA_SOURCES.md) whether it works, what it contains and under which licence.
-- **How to verify:** run `./gradlew :tools:feeds:run` (needs the network, about half a minute). It ends well, with every feed `VERIFIED` except F10 (`BROKEN`) and F17c (`UNLICENSED`), and updates the tables of DATA_SOURCES.md and the texts in `docs/licenses`. `./gradlew :tools:feeds:test` runs its tests without the network.
+- **In progress:** F02-T1 and T2 done on 2026-12-25
+- **What it does:** nothing the user can see yet. A script checks every feed the app plans to use, and writes in [DATA_SOURCES.md](DATA_SOURCES.md) whether it works, what it contains and under which licence. A parser reads the timetables that the operators publish as GTFS.
+- **How to verify:** run `./gradlew :tools:feeds:run` (needs the network, about half a minute). It ends well, with every feed `VERIFIED` except F10 (`BROKEN`) and F17c (`UNLICENSED`), and updates the tables of DATA_SOURCES.md and the texts in `docs/licenses`. `./gradlew :tools:feeds:test` runs its tests without the network. For the parser, run `./gradlew :core:network:test`; its fixtures are in `src/test/resources/gtfs`.
 - **Notes:**
   - The script is the module `:tools:feeds`. It is a JVM program for developers: no other module depends on it, so it is not in the APK.
   - "Every row has a verified URL and licence" is not possible for two feeds. The Metro timetable is not published now, and BiciBinRivas has no licence. They are flagged, with the next step in DATA_SOURCES.md.
   - The licence of BiciMAD is contradictory, and Open-Meteo is only for non-commercial use. Both are marked `VERIFIED` because their terms were read, but they depend on the app having no ads or subscriptions.
-  - `GtfsSummary` only counts rows and reads dates. The real parser is F02-T2.
+  - `GtfsSummary` only counts rows and reads dates. The real parser is `GtfsReader`.
   - The script does not run by itself. Run it before a task that uses a feed; CI (F25-T1) could run it on a schedule.
+  - **Parser:** `GtfsReader` (`:core:network`, package `gtfs`) reads a feed as a stream and passes it to a `GtfsHandler`, one route, trip or stop at a time. `keepRoute` chooses the routes; the trips, stops, services and shapes of the others are skipped.
+  - A malformed row is left out and reported as a `GtfsRowError` with the table, the line and a `GtfsProblem`. A feed that cannot be used at all ends in a `GtfsException`.
+  - The rows of a trip, and those of a shape, must be together in the file. GTFS does not promise it, but the three real feeds do it. If one stops doing it, the import fails with `GtfsException.NotGrouped` instead of mixing up trips.
+  - The parser gives `frequencies.txt` as it is. Whether to expand it depends on the feed: EMT's must not be expanded (DATA_SOURCES.md, row F12).
+  - It was compared once with another program on the real feeds of 2026-12-25: the same routes, trips, stops and stop times, and no rejected rows.

@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **only on the phone, with no backend** ([D11](DECISIONS.md)), so three server tasks are deferred: F02-T7, F02-T8 and F14-T5. 8 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **only on the phone, with no backend** ([D11](DECISIONS.md)), so three server tasks are deferred: F02-T7, F02-T8 and F14-T5. 9 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -93,7 +93,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 
 | ID | Feature | Size | Tasks | Done |
 |---|---|:-:|:-:|:-:|
-| F02 | Data pipeline: feeds, cache, refresh | L | 8 | 1 |
+| F02 | Data pipeline: feeds, cache, refresh | L | 8 | 2 |
 | F03 | Stop and station search | M | 3 | |
 | F04 | Stop detail: live departures | L | 4 | |
 | F05 | Favourites | S | 2 | |
@@ -210,9 +210,10 @@ Goal: one pipeline that downloads, parses, caches and refreshes every feed, so a
   - Do: download each feed listed in DATA_SOURCES.md with a script, record: URL, licence text, update cadence, coverage, whether real time exists. Write the result back into DATA_SOURCES.md and flag dead or unlicensed feeds.
   - Done when: every row in DATA_SOURCES.md has a verified URL, licence and date, tested by the script in the repo.
   - Done: 2026-12-25. `./gradlew :tools:feeds:run` checks 11 feeds: 9 are verified and 2 are flagged, the Metro timetable (dead link) and BiciBinRivas (no licence). Details in [FEATURES_DONE.md](FEATURES_DONE.md).
-- [ ] **F02-T2 · GTFS models and parser** — `JVM` · deps: F02-T1
+- [x] **F02-T2 · GTFS models and parser** — `JVM` · deps: F02-T1
   - Do: pure-Kotlin streaming GTFS (stops, routes, trips, stop_times, shapes, calendar, calendar_dates, frequencies) parser to immutable models, with a filter so unwanted routes are never kept in memory; kotlinx-datetime for time; unit tests with small fixture CSVs.
   - Done when: the parser reads the fixtures and rejects malformed rows with named errors; no Android imports.
+  - Done: 2026-12-25. `GtfsReader` in `:core:network`; it also read the real Renfe, EMT and interurban feeds without rejecting a row. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [ ] **F02-T3 · Cache and repositories** — `Phone` · deps: F02-T2
   - Do: Room schema for static data, a `TransitRepository` per data domain (stops, routes, departures), staleness metadata per feed.
   - Do also: import feeds in batches in the background, Madrid routes only for Renfe, and swap the new data in only when the import succeeds. Set limits for import time, memory and database size before starting.
@@ -382,7 +383,7 @@ Each mode is a thin screen over the kit plus its feed ingest. Evidence: in the r
 Goal: the hardest mode: thousands of stops and high frequency. First version uses schedules only, and the UI says so ([D11](DECISIONS.md)). Evidence: EMT is the reference app's flagship (`madridTransitFunctionRtEmt`, EMT widget, four EMT screens).
 
 - [ ] **F12-T1 · EMT feed ingest** — `Phone` · deps: F02-T4
-  - Do: load the verified EMT GTFS through the pipeline, including `frequencies.txt`.
+  - Do: load the verified EMT GTFS through the pipeline. Do not expand its `frequencies.txt`: every departure is already a trip (DATA_SOURCES.md row F12).
   - Done when: EMT stops and routes are cached, and a real stop lists scheduled departures labelled "scheduled".
 - [ ] **F12-T2 · Bus stop detail polish** — `Phone` · deps: F12-T1, F04-T3
   - Do: distance-sorted stop list, stop code search, favourite-from-map.

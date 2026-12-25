@@ -178,7 +178,7 @@ Use the ones that apply.
 - [ ] Times beyond 24:00 belong to the previous service day. "Next departure" is right just before and after midnight.
 - [ ] Times are in the agency's zone (`Europe/Madrid`), not the phone's, and are right on the two days the clock changes.
 - [ ] `calendar_dates` exceptions apply, and services that exist only there are not lost.
-- [ ] `frequencies.txt` trips are expanded (EMT needs it).
+- [ ] `frequencies.txt` trips are expanded, except in feeds that already list every departure (EMT).
 - [ ] The parser copes with a BOM, quoted commas, columns in another order, missing optional files and blank fields.
 - [ ] Real time: cancelled, added and skipped trips are handled; an old feed is shown as stale, not as live; "scheduled" is never presented as live.
 

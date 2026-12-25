@@ -1,0 +1,4 @@
+service_id,date,exception_type
+FES,20261225,1
+LAB,20261225,2
+VAL,20261225,2

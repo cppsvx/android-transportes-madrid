@@ -1,0 +1,4 @@
+route_id,service_id,trip_id,trip_headsign,direction_id,shape_id
+10T0001C1,LAB,M1,       ,0,10_C1
+10T0001C1,FES,M2,Aeropuerto T4,,
+40T0002C1,VAL,V1,Gandia,0,40_C1

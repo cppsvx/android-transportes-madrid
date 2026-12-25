@@ -16,6 +16,9 @@ kotlin {
 }
 
 dependencies {
+    // The GTFS models use its types.
+    api(libs.kotlinx.datetime)
+
     implementation(project(":core:common"))
 
     testImplementation(libs.junit)

@@ -1,0 +1,4 @@
+shape_id,shape_pt_lat,shape_pt_lon,shape_pt_sequence
+40_C1,39.4665,-0.3771,1
+10_C1,40.4234,-3.6911,2
+10_C1,40.4065,-3.6909,1

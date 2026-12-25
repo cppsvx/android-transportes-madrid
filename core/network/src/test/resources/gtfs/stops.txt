@@ -1,0 +1,6 @@
+stop_id,stop_code,stop_name,stop_desc,stop_lat,stop_lon,parent_station,wheelchair_boarding
+18000,18000,Atocha,"Glorieta de Carlos V, 1",40.406528,-3.690863,EST1,1
+18001,,Recoletos,,40.423392,-3.691092,,2
+17000,,"Chamartín ""Clara Campoamor""",,40.472135,-3.682494,,
+65000,,Valencia Nord,,39.466526,-0.377098,,
+EST1,,Estación de Atocha,,40.4066,-3.6909,,
