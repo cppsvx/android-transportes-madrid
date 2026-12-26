@@ -390,9 +390,11 @@ Each mode is a thin screen over the kit plus its feed ingest. Evidence: in the r
 - [ ] **F10-T3 · Metro incidents** — `Phone` · deps: F10-T1, F16-T1
   - Do: show feed incidents as badges on lines and banners on affected stations.
   - Done when: an injected fixture incident appears and disappears with the feed.
+  - **Blocked** on 2026-12-26: no open source of the incidents of Metro was found ([DATA_SOURCES.md](DATA_SOURCES.md), F10b), and F16-T1, which it needs, is not built.
 - [ ] **F10-T4 · Real time for metro** — `Phone` · deps: F10-T1, F02-T5
   - Do: wire whichever metro real-time source F02-T1 verified (GTFS-RT or the operator's public API through a cache).
   - Done when: metro departures show delays on a live device.
+  - **Blocked** on 2026-12-26: F02-T1 found no real time of Metro, and a second search found none either. There is also no timetable to compare it with ([D16](DECISIONS.md)).
 
 #### F11 — Cercanías
 **Level 3** · **Size M**

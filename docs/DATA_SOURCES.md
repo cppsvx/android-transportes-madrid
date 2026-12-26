@@ -73,6 +73,7 @@ Checked by hand on 2026-12-25, unless another date is given.
 - **F18 Parking.** Car parks join the service voluntarily: about a third of them send free spaces. The others must be shown as "unknown", never as 0. The service is SOAP and needs one request per car park to read the free spaces.
 - **F20 Weather.** AEMET OpenData is out because it needs a key ([D11](DECISIONS.md)).
 - **Real time.** Only Cercanías has it without a key, and EMT with one. None was found for Metro or interurban buses in CRTM's catalogue.
+- **Incidents of Metro.** No open source was found on 2026-12-26: only the web and the app of Metro show them. CRTM's catalogue has a layer of closed entrances ("Accesos y Vestíbulos cerrados"), but it was last edited on 2020-04-06, so it must not be used.
 
 ### Licence conditions that affect the app
 

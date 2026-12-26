@@ -42,7 +42,7 @@ What is left of the work already started. The tasks that nobody has started are 
 
 **Waiting for others.**
 
-- [ ] Metro (F10): ask CRTM (opendata@crtm.es) for a current timetable. The known link returns 403, so the app has only the lines and stations.
+- [ ] Metro (F10): ask CRTM (opendata@crtm.es) for a current timetable. The known link returns 403, so the app has only the lines and stations. Ask also for the incidents (F10-T3) and the real time (F10-T4), which have no open source.
 - [ ] BiciMAD (F17): ask EMT which of its two licences is right.
 - [ ] BiciBinRivas (F17): ask the operator or the Rivas council for permission, because its data has no licence.
 

@@ -217,7 +217,7 @@ The risks specific to each feature, in addition to its "Done when" lines.
 | F07 Map | [D4](../DECISIONS.md) recorded with evidence; smooth with every stop; attribution visible; a map key, if any, is restricted; offline behaviour |
 | F08 Shapes | Point order; missing shapes; simplification keeps the ends; memory (interurban `shapes.txt` is 195 MB) |
 | F09 Location | Approximate-only, denied and "don't ask again"; location disabled; updates stop when the screen is not visible |
-| F10 Metro | A current, licensed feed exists (it was `BROKEN` on 2026-12-24); no invented data; attribution to CRTM |
+| F10 Metro | The network comes from F10b, without times (D16); no invented times, incidents or real time; attribution to CRTM |
 | F11 Cercanías | Madrid filter has no missing or foreign stations; stations on several lines; attribution to Renfe, CC BY 4.0 |
 | F12 EMT | Labelled as scheduled; frequencies; night buses across midnight; "Powered by EMT de Madrid"; no key in the APK |
 | F13 Interurban | Size of the feed on the phone; CRTM attribution with link and "raw or processed" note |

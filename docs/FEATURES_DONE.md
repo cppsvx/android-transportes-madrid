@@ -294,6 +294,7 @@ Card format:
 - **How to verify:** run `./gradlew :core:network:test :core:data:testDebugUnitTest :transit:kit:testDebugUnitTest`; the tests are in `CrtmMetroClientTest`, `StationNameTest`, `MetroImportTest`, `FeedUpdaterTest`, `LinesContentTest` and `SearchContentTest`. `NavigationShellTest`, on a device, opens Metro from Home and its search. By hand: open the app on Wi-Fi, and Home says "Lines and stations, without a timetable". Search for "plaza de españa": the first result has the lines 3 and 10. Then search for "laguna", open the line 6 and its map: it is a closed loop. Back in Home, tap Metro: there are 13 lines, from 1 to 12 and R, and each one opens. Tap the search and write "atocha": there are only stations of Metro.
 - **Notes:**
   - Why there are no times, and what to do when there are, is in [D16](DECISIONS.md).
+  - **Blocked:** the incidents (F10-T3) and the real time (F10-T4). No open source of them was found ([DATA_SOURCES.md](DATA_SOURCES.md)), so no code was written for them.
   - **Reading:** `CrtmMetroClient` (`:core:network`, package `crtm`) makes three requests, about 0.5 MB. `writeMetroNetwork` (`:core:feeds`) turns them into rows. If a station of a line is missing, nothing is changed.
   - The service gives no version, so it is a hash of the answers. If it is the same, the data is not imported again.
   - **Stations:** the records of a station, one for each line, are one stop if they have the same name. It says that it is accessible only if it is in all its lines.
