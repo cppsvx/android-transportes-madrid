@@ -203,7 +203,7 @@ Card format:
   - **Screen:** `RouteScreen` is in `:transit:kit`, package `route`. The hours are those of the first stop where almost every trip can be taken, which is not always the end of the line: on C10, half of the trains start after it.
   - The name of the line is that of the operator. Renfe has several per line, one for each route, so there it is the two ends of the main branch.
   - Two branches with the same ends also say one stop that only one of them has.
-  - `RouteScreen` has an optional `onShowOnMap`. While `:app` does not give it, there is no button for the map; F08 only has to pass it.
+  - The button for the map gives `onShowOnMap` the direction that is chosen, and opens the map of the line (F08).
   - There is no feed of Metro (F10): `RouteContentTest` shows its line 8, written by hand.
   - **Timetable of a stop:** `TimetableScreen` is in `:transit:kit`, package `timetable`. It opens on the type of day of today, without looking at holidays, and says which day the table is from. The trips that do not end where most of them do have a letter. The last stop of a direction has no clock, because nobody gets on there.
   - **Compared with the operators on 2026-12-26:**
@@ -244,12 +244,19 @@ Card format:
 
 ## F08 · Route shapes on the map
 - **Level:** 2
-- **In progress:** F08-T1 done on 2026-12-26
-- **What it does:** nothing that the user can see yet. The code that reads the path of a line, and leaves out the points that cannot be noticed at each zoom of the map, is ready for F08-T2.
-- **How to verify:** run `./gradlew :core:common:test`; the tests are in `PolylineDecoderTest` and `PathSimplifierTest`. Their fixture, `shapes/emt27.txt`, is the real path of EMT 27.
+- **In progress:** F08-T1 and F08-T2 done on 2026-12-26
+- **What it does:** the screen of a line has a button that opens its map, in the direction that was chosen. The map shows the way that the line follows over the streets or the rails, in the colour of its mode, with its stops. The user can change the direction, and a tap on a stop shows its next departures.
+- **How to verify:** run `./gradlew :core:common:test :core:data:testDebugUnitTest :core:map:testDebugUnitTest :transit:kit:testDebugUnitTest`; the tests are in `PolylineDecoderTest`, `PathSimplifierTest`, `LineDirectionTest`, `LineRepositoryTest`, `LineFeaturesTest` and `LineMapContentTest`. The fixture `shapes/emt27.txt` is the real path of EMT 27. By hand: search for "escorial", open the station, tap C8a and then the button of the map. Change the direction, zoom in and tap a stop.
 - **Notes:**
-  - `GtfsReader` reads `shapes.txt` since F02-T2, and the table `shapes` has each path as an encoded polyline since F02-T3. No DAO reads that table yet: F08-T2 has to add it.
+  - `GtfsReader` reads `shapes.txt` since F02-T2, and the table `shapes` has each path as an encoded polyline since F02-T3.
   - `decodePolyline` (`:core:common`) gives the points of a path. A text that is cut or is not a polyline throws an `IllegalArgumentException`.
   - `simplifiedForZoom` uses Douglas-Peucker, with a tolerance of half a dp at that zoom of MapLibre. It always keeps the first and the last point. EMT 27 has 290 points: 16 are left at zoom 10, 40 at 12, 84 at 14 and 165 at 16.
-  - A path simplified for one zoom shows the difference if it is seen from closer, so it has to be made again when the user zooms in.
+  - **Which path:** `lineDirections` gives each branch the path that most of its whole trips follow (`LineBranch.pathKey`). Short trips do not count, because their path does not reach the ends. `LineRepository.path` reads it, only for the map.
+  - **Map:** `LineMapScreen` (`:transit:kit`, package `map`) shows all the branches of a direction at once. `StopsMap` draws them if it receives `LinePaths`; then the stops are not in groups, because the groups would hide the path.
+  - The path has the colour of the mode, like the stops, and not that of the line. It has an outline for Metro, which is white (`LineLayers.kt`).
+  - The points are simplified once, for the nearest zoom of the map. For the zooms that are further away, MapLibre leaves out more by itself, so nothing has to be made again when the user zooms.
+  - If the operator does not publish the path of a branch, a banner says so, and the stops are still there. It is checked only in a test, because every trip has a path now.
+  - The map opens over the stop in the middle of the main branch. A long line does not fit in the screen until F08-T3.
+  - The path goes over the names of the streets.
+  - Checked on a moto g86 on 2026-12-26: the bus M1 of EMT in both directions, in the light theme, and Cercanías C8a in the dark one. No metro line has been drawn, because there is no feed (F10). Interurban lines were not opened.
   - In the snapshots of 2026-12-26 every trip has a path. The longest one has 6,112 points, in the interurban buses.

@@ -14,6 +14,7 @@ import androidx.navigation.toRoute
 import com.vxmad.transport.R
 import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.StopRef
+import com.vxmad.transport.transit.kit.map.LineMapScreen
 import com.vxmad.transport.transit.kit.map.MapScreen
 import com.vxmad.transport.transit.kit.route.RouteScreen
 import com.vxmad.transport.transit.kit.search.SearchScreen
@@ -115,13 +116,26 @@ private fun NavGraphBuilder.stopsAndLines(navController: NavHostController) {
         )
     }
     composable<LineRoute> { entry ->
+        val line = entry.toRoute<LineRoute>().toRef()
         RouteScreen(
-            route = entry.toRoute<LineRoute>().toRef(),
+            route = line,
             onBack = navController::navigateUp,
             onOpenStop = navController::openStop,
             onOpenTimetable = { timetable ->
                 navController.navigate(TimetableRoute(timetable)) { launchSingleTop = true }
             },
+            onShowOnMap = { directionId ->
+                navController.navigate(LineOnMapRoute(line, directionId)) { launchSingleTop = true }
+            },
+        )
+    }
+    composable<LineOnMapRoute> { entry ->
+        val line = entry.toRoute<LineOnMapRoute>()
+        LineMapScreen(
+            route = line.toRef(),
+            directionId = line.directionId,
+            onBack = navController::navigateUp,
+            onOpenRoute = navController::openLine,
         )
     }
     composable<TimetableRoute> { entry ->

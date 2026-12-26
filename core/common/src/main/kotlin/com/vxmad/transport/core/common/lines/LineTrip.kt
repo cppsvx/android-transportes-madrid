@@ -11,6 +11,8 @@ class LineTrip(
     val directionId: Int?,
     /** In seconds from the start of the service day. */
     val startTime: Int,
+    /** Identifies the path that it follows on the map. Null if the operator does not say. */
+    val pathKey: Long? = null,
 )
 
 /** The stops of a trip, in order. Many trips share one. */

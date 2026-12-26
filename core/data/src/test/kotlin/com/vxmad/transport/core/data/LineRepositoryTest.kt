@@ -1,5 +1,6 @@
 package com.vxmad.transport.core.data
 
+import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.common.lines.DayType
@@ -75,6 +76,23 @@ class LineRepositoryTest {
                 line.directions.map { it.branches.single().stopIds }.toSet(),
             )
         }
+    }
+
+    @Test
+    fun `gives the path of a branch, if the operator publishes it`() = runBlocking {
+        suspend fun path(mode: TransportMode) =
+            lines.path(checkNotNull(line("10T1", mode)).directions.single().branches.single())
+        database.import()
+        database.import(
+            testTables + ("trips.txt" to testTables.getValue("trips.txt").replace(",S1", ",")),
+            TransitFeed.EMT_BUS,
+        )
+
+        assertEquals(
+            listOf(GeoPoint(40.4065, -3.6909), GeoPoint(40.4721, -3.6825)),
+            path(TransportMode.CERCANIAS),
+        )
+        assertNull(path(TransportMode.EMT_BUS))
     }
 
     @Test

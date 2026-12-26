@@ -1,12 +1,15 @@
 package com.vxmad.transport.core.data
 
 import com.vxmad.transport.core.common.Cached
+import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.Route
 import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.common.decodePolyline
 import com.vxmad.transport.core.common.lines.DayTimetable
 import com.vxmad.transport.core.common.lines.DayType
+import com.vxmad.transport.core.common.lines.LineBranch
 import com.vxmad.transport.core.common.lines.LineDirection
 import com.vxmad.transport.core.common.lines.LineTrip
 import com.vxmad.transport.core.common.lines.ServiceDays
@@ -59,13 +62,20 @@ class LineRepository(
      * route is not in the timetable.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun <T : Any> line(ref: RouteRef, transform: (Line) -> T?): Flow<Cached<T?>> {
+    fun <T : Any> line(ref: RouteRef, transform: suspend (Line) -> T?): Flow<Cached<T?>> {
         val lines = dao.observeSnapshotId(ref.mode)
             .distinctUntilChanged()
-            .mapLatest { dao.findLine(ref.mode, ref.id)?.toLine(ref)?.let(transform) }
+            .mapLatest { dao.findLine(ref.mode, ref.id)?.toLine(ref)?.let { line -> transform(line) } }
             .flowOn(dispatcher)
         return feeds.withStatus(ref.mode, lines)
     }
+
+    /**
+     * The way of a branch over the ground, from its first stop to the last one. Null if the operator
+     * does not say it. Only the map needs it, so [line] does not read it.
+     */
+    suspend fun path(branch: LineBranch): List<GeoPoint>? =
+        branch.pathKey?.let { dao.findShape(it) }?.let(::decodePolyline)
 
     private fun LineRows.toLine(ref: RouteRef): Line {
         val route = routes.first { it.routeId == ref.id }.toRoute(ref.mode)
@@ -92,6 +102,7 @@ private fun LineRows.toTrips(): List<LineTrip> {
             days = days.getValue(trip.serviceKey),
             directionId = trip.directionId,
             startTime = trip.startTime,
+            pathKey = trip.shapeKey,
         )
     }
 }

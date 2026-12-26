@@ -45,7 +45,7 @@ import org.koin.core.parameter.parametersOf
 /**
  * A line of any mode: its directions, its hours and its stops.
  *
- * Without [onShowOnMap] there is no button for the map: it does not exist until F08.
+ * [onShowOnMap] receives the direction that is chosen. Without it there is no button for the map.
  */
 @Composable
 fun RouteScreen(
@@ -54,7 +54,7 @@ fun RouteScreen(
     onOpenStop: (StopRef) -> Unit,
     onOpenTimetable: (TimetableRef) -> Unit,
     modifier: Modifier = Modifier,
-    onShowOnMap: (() -> Unit)? = null,
+    onShowOnMap: ((directionId: Int) -> Unit)? = null,
     viewModel: RouteViewModel = koinViewModel { parametersOf(route) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -78,7 +78,7 @@ internal class RouteActions(
     val onOpenStop: (StopRef) -> Unit,
     val onOpenTimetable: (TimetableRef) -> Unit,
     val onUpdateTimetable: () -> Unit,
-    val onShowOnMap: (() -> Unit)?,
+    val onShowOnMap: ((directionId: Int) -> Unit)?,
 )
 
 @Composable
@@ -91,8 +91,10 @@ internal fun RouteContent(
     // The positions in the lists. A new timetable can have fewer.
     var chosenDirection by rememberSaveable { mutableIntStateOf(0) }
     var chosenBranch by rememberSaveable { mutableIntStateOf(0) }
+    val found = state as? RouteUiState.Found
+    val direction = found?.line?.directions?.let { it.getOrNull(chosenDirection) ?: it.first() }
     LazyColumn(modifier = modifier.fillMaxSize()) {
-        item { RouteHeader(mode, state as? RouteUiState.Found, actions) }
+        item { RouteHeader(mode, found?.line?.route, direction, actions) }
         when (state) {
             RouteUiState.Loading -> item { LoadingState() }
 
@@ -100,9 +102,8 @@ internal fun RouteContent(
 
             RouteUiState.NotFound -> item { EmptyState(message = stringResource(R.string.kit_line_not_found)) }
 
-            is RouteUiState.Found -> {
+            is RouteUiState.Found -> if (direction != null) {
                 val directions = state.line.directions
-                val direction = directions.getOrNull(chosenDirection) ?: directions.first()
                 val branch = direction.branches.getOrNull(chosenBranch) ?: direction.branches.first()
                 item { TimetableStatus(state.timetable, state.timetableRefresh, actions.onUpdateTimetable) }
                 item { LineName(state.line.route, direction.branches.first()) }
@@ -127,14 +128,14 @@ internal fun RouteContent(
 }
 
 @Composable
-private fun RouteHeader(mode: TransportMode, found: RouteUiState.Found?, actions: RouteActions) {
-    val lineName = found?.let { stringResource(R.string.kit_line, it.line.route.displayName) }
+private fun RouteHeader(mode: TransportMode, route: Route?, direction: DirectionUi?, actions: RouteActions) {
+    val lineName = route?.let { stringResource(R.string.kit_line, it.displayName) }
     ScreenHeader(
         title = lineName ?: stringResource(mode.nameRes),
         onBack = actions.onBack,
         action = {
-            if (lineName != null && actions.onShowOnMap != null) {
-                IconButton(onClick = actions.onShowOnMap) {
+            if (lineName != null && direction != null && actions.onShowOnMap != null) {
+                IconButton(onClick = { actions.onShowOnMap(direction.id) }) {
                     Icon(painterResource(R.drawable.kit_ic_place), stringResource(R.string.kit_show_on_map, lineName))
                 }
             }

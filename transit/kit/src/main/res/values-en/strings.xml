@@ -83,5 +83,6 @@
     <string name="kit_show_on_map">See %s on the map</string>
     <string name="kit_map">Map</string>
     <string name="kit_map_all">All</string>
+    <string name="kit_map_no_path">The operator does not publish the whole path of this line. The stops are in their places.</string>
     <string name="kit_map_unavailable">%s is not on the map yet: the operator does not publish the data</string>
 </resources>

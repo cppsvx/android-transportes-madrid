@@ -39,7 +39,7 @@ import com.vxmad.transport.transit.kit.accent
 import com.vxmad.transport.transit.kit.nameRes
 import org.koin.androidx.compose.koinViewModel
 
-private val stopRefSaver: Saver<StopRef?, Any> = listSaver(
+internal val stopRefSaver: Saver<StopRef?, Any> = listSaver(
     save = { stop -> stop?.let { listOf(it.mode.name, it.id) }.orEmpty() },
     restore = { (mode, id) -> StopRef(TransportMode.valueOf(mode), id) },
 )
@@ -83,7 +83,7 @@ fun MapScreen(
 }
 
 @Composable
-private fun mapColours() = MapColours(
+internal fun mapColours() = MapColours(
     modes = TransportMode.entries.associateWith { it.accent },
     // Not the primary colour, which is too similar to that of EMT.
     mixed = ModeAccent(MaterialTheme.colorScheme.inverseSurface, MaterialTheme.colorScheme.inverseOnSurface),

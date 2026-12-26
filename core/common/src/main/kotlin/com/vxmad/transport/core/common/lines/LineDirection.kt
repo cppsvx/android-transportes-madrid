@@ -39,7 +39,11 @@ class LineDirection internal constructor(
  * The stops of a way of the line, in order. A stop can be there twice, if the line makes a loop.
  * Some trips make only a part of it, or skip stops.
  */
-data class LineBranch(val stopIds: List<String>)
+data class LineBranch(
+    val stopIds: List<String>,
+    /** The path that most of its whole trips follow. Null if the operator does not say. */
+    val pathKey: Long? = null,
+)
 
 /** Puts together the trips of a line, which can be those of several routes, by direction. */
 fun lineDirections(trips: List<LineTrip>): List<LineDirection> {
@@ -78,8 +82,19 @@ private fun findBranches(trips: List<LineTrip>): List<LineBranch> {
     val tripCounts = trips.groupingBy { it.pattern.stopIds }.eachCount()
     return longest
         .sortedByDescending { branch -> tripCounts.filterKeys { it.isPartOf(branch) }.values.sum() }
-        .map(::LineBranch)
+        .map { LineBranch(it, pathKey = trips.mostUsedPath(it)) }
 }
+
+/** Only of the trips with all the [stopIds]: the path of a short one does not reach the ends. */
+private fun List<LineTrip>.mostUsedPath(stopIds: List<String>): Long? =
+    filter { it.pattern.stopIds == stopIds }
+        .mapNotNull { it.pathKey }
+        .groupingBy { it }
+        .eachCount()
+        .entries
+        // The keys only decide a tie, so that the result is always the same.
+        .minWithOrNull(compareByDescending<Map.Entry<Long, Int>> { it.value }.thenBy { it.key })
+        ?.key
 
 /** Whether [whole] has these stops in the same order, maybe with others in between. */
 private fun List<String>.isPartOf(whole: List<String>): Boolean {

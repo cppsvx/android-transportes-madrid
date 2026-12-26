@@ -35,14 +35,17 @@ import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import com.vxmad.transport.core.designsystem.R as DesignR
 
-/** The centre of the city, from the river to the M-30. */
-private val madrid = CameraPosition.Builder().target(LatLng(40.4168, -3.7038)).zoom(12.0).build()
+/** From the river to the M-30. */
+private const val CITY_ZOOM = 12.0
+
+/** The centre of the city. */
+private val madrid = CameraPosition.Builder().target(LatLng(40.4168, -3.7038)).zoom(CITY_ZOOM).build()
 
 /** Close enough to tell apart the two sides of a street. */
 private const val FOCUS_ZOOM = 16.0
 
 private const val MIN_ZOOM = 7.0
-private const val MAX_ZOOM = 18.0
+internal const val MAX_ZOOM = 18.0
 
 /** A surface with less light than this is dark. */
 private const val HALF = 0.5f
@@ -55,6 +58,9 @@ private val touchReach = 24.dp
  * zooms in. It remembers where the user was; the first time, it is over [focus], which has a ring, or
  * over the city.
  *
+ * With [line], the stops are those of a line, in order. They are drawn over its paths and not in groups,
+ * and the first time the map is over the one in the middle.
+ *
  * The stops are visible also without a connection, over a plain background. The background is light or
  * dark, like the theme.
  */
@@ -65,11 +71,16 @@ fun StopsMap(
     onStopClick: (StopRef) -> Unit,
     modifier: Modifier = Modifier,
     focus: Stop? = null,
+    line: LinePaths? = null,
 ) {
     // From the theme, and not from the phone, in case the app lets choose it one day.
     val background =
         if (MaterialTheme.colorScheme.surface.luminance() < HALF) MapBackground.DARK else MapBackground.LIGHT
-    var camera by rememberSaveable { mutableStateOf(focus?.let(::cameraOver) ?: madrid) }
+    val isLine = line != null
+    var camera by rememberSaveable {
+        val middle = if (isLine) stops.getOrNull(stops.size / 2) else null
+        mutableStateOf(focus?.let { cameraOver(it, FOCUS_ZOOM) } ?: middle?.let { cameraOver(it, CITY_ZOOM) } ?: madrid)
+    }
     val mapView = rememberMapView {
         camera(camera)
         minZoomPreference(MIN_ZOOM)
@@ -85,18 +96,23 @@ fun StopsMap(
     val map by produceState<MapLibreMap?>(null, mapView) { mapView.getMapAsync { value = it } }
 
     var attempt by remember { mutableIntStateOf(0) }
-    val loaded by produceState<LoadedStyle?>(null, map, background, colours, attempt) {
+    val loaded by produceState<LoadedStyle?>(null, map, background, colours, isLine, attempt) {
         value = null
         val icons = stopIcons(mapView.context, colours)
         value = map?.loadStyle(mapView, background) { hasBackground ->
-            withStops(colours, icons, hasFonts = hasBackground)
+            // Before the stops, which go over them.
+            withPaths(colours).withStops(colours, icons, hasFonts = hasBackground, areGrouped = !isLine)
         }
     }
-    LaunchedEffect(loaded, stops, focus) {
+    LaunchedEffect(loaded, stops, focus, line) {
         val style = loaded?.style ?: return@LaunchedEffect
         val features = withContext(Dispatchers.Default) { stops.toFeatures() }
+        val paths = withContext(Dispatchers.Default) { line?.toFeatures() }
         // The map library only works on the main thread, and the effects of a Compose test do not run there.
-        withContext(Dispatchers.Main.immediate) { style.showStops(features, listOfNotNull(focus).toFeatures()) }
+        withContext(Dispatchers.Main.immediate) {
+            style.showStops(features, listOfNotNull(focus).toFeatures())
+            paths?.let(style::showPaths)
+        }
     }
     MapListeners(map, onStopClick, onCameraIdle = { camera = it })
 
@@ -148,5 +164,5 @@ private fun MapListeners(
     }
 }
 
-private fun cameraOver(stop: Stop): CameraPosition =
-    CameraPosition.Builder().target(LatLng(stop.latitude, stop.longitude)).zoom(FOCUS_ZOOM).build()
+private fun cameraOver(stop: Stop, zoom: Double): CameraPosition =
+    CameraPosition.Builder().target(LatLng(stop.latitude, stop.longitude)).zoom(zoom).build()

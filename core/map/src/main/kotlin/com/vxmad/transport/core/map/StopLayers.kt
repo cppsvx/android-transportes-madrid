@@ -84,14 +84,17 @@ data class MapColours(val modes: Map<TransportMode, ModeAccent>, val mixed: Mode
  *
  * Without [hasFonts] the clusters have no number. If the style asked for a font that it cannot load, the
  * library would not draw the circles either.
+ *
+ * Without [areGrouped] there are no clusters, and every stop is visible from any zoom.
  */
 internal fun Style.Builder.withStops(
     colours: MapColours,
     icons: Map<String, Bitmap>,
     hasFonts: Boolean,
+    areGrouped: Boolean,
 ): Style.Builder {
     icons.forEach { (name, icon) -> withImage(name, icon) }
-    withSource(GeoJsonSource(STOPS, clusterOptions()))
+    withSource(GeoJsonSource(STOPS, if (areGrouped) clusterOptions() else GeoJsonOptions()))
     withSource(GeoJsonSource(FOCUS))
     withLayer(stopLayer(colours))
     withLayer(stopIconLayer())
@@ -203,7 +206,7 @@ private fun ofCluster(colours: MapColours, colour: (ModeAccent) -> Int): Express
     )
 }
 
-private fun byMode(mode: Expression, colours: MapColours, colour: (ModeAccent) -> Int): Expression =
+internal fun byMode(mode: Expression, colours: MapColours, colour: (ModeAccent) -> Int): Expression =
     Expression.match(
         mode,
         Expression.color(colour(colours.mixed)),
@@ -212,7 +215,7 @@ private fun byMode(mode: Expression, colours: MapColours, colour: (ModeAccent) -
             .toTypedArray(),
     )
 
-private fun byZoom(far: Float, near: Float): Expression = Expression.interpolate(
+internal fun byZoom(far: Float, near: Float): Expression = Expression.interpolate(
     Expression.linear(),
     Expression.zoom(),
     Expression.stop(FAR_ZOOM, far),

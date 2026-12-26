@@ -123,6 +123,8 @@
     <string name="kit_map">Mapa</string>
     <!-- The stops of every transport mode. -->
     <string name="kit_map_all">Todos</string>
+    <!-- In the map of a line. -->
+    <string name="kit_map_no_path">El operador no publica todo el recorrido de esta línea. Las paradas están en su sitio.</string>
     <!-- %s is a transport mode, such as Metro. -->
     <string name="kit_map_unavailable">%s todavía no está en el mapa: el operador no publica los datos</string>
 </resources>

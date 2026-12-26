@@ -64,8 +64,16 @@ class RouteContentTest {
         scrollTo("Barajas")
         compose.onNodeWithText("Barajas").performClick()
         assertEquals(listOf("stop Barajas"), clicks)
-        // There is no map yet.
-        compose.onNodeWithContentDescription("en el mapa", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `the map opens in the chosen direction`() {
+        show(previewFound(previewLine()))
+        compose.onNodeWithText("Hacia Cercedilla").performClick()
+
+        compose.onNodeWithContentDescription("Ver Línea C9 en el mapa").performClick()
+
+        assertEquals(listOf("map 1"), clicks)
     }
 
     @Test
@@ -143,7 +151,7 @@ class RouteContentTest {
                     onOpenStop = { clicks += "stop ${it.id}" },
                     onOpenTimetable = { clicks += "timetable ${it.directionId} ${it.stopId}" },
                     onUpdateTimetable = { clicks += "timetable" },
-                    onShowOnMap = null,
+                    onShowOnMap = { clicks += "map $it" },
                 ),
             )
         }

@@ -73,7 +73,7 @@ interface LineDao {
 
     @Query(
         """
-        SELECT serviceKey, patternKey, directionId, startTime FROM trips
+        SELECT serviceKey, patternKey, shapeKey, directionId, startTime FROM trips
         WHERE `key` BETWEEN :firstKey AND :lastKey AND routeKey IN (:routeKeys)
         """,
     )
@@ -99,6 +99,10 @@ interface LineDao {
 
     @Query("SELECT * FROM service_exceptions WHERE serviceKey IN (:serviceKeys)")
     suspend fun findExceptions(serviceKeys: List<Long>): List<ServiceExceptionEntity>
+
+    /** An encoded polyline. Null if a new snapshot has taken the place of the one of [key]. */
+    @Query("SELECT points FROM shapes WHERE `key` = :key")
+    suspend fun findShape(key: Long): String?
 }
 
 /** What the tables have about a line. */
@@ -114,6 +118,12 @@ class LineRows(
     val exceptions: List<ServiceExceptionEntity>,
 )
 
-data class LineTripRow(val serviceKey: Long, val patternKey: Long, val directionId: Int?, val startTime: Int)
+data class LineTripRow(
+    val serviceKey: Long,
+    val patternKey: Long,
+    val shapeKey: Long?,
+    val directionId: Int?,
+    val startTime: Int,
+)
 
 data class LineCallRow(val patternKey: Long, val stopKey: Long, val departureOffset: Int?, val isBoardable: Boolean)

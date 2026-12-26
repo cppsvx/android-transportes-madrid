@@ -143,18 +143,38 @@ class LineDirectionTest {
         assertEquals(setOf("A", "B"), lineDirections(trips(1, stops("A, B, C"))).single().boardableStopIds)
     }
 
+    @Test
+    fun `the path of a branch is the most used one of its whole trips`() {
+        val line = stops("A, B, C, D")
+        val branch = stops("A, B, X")
+        val direction = lineDirections(
+            trips(2, line, directionId = 0, pathKey = 1) +
+                trips(3, line, directionId = 0, pathKey = 2) +
+                // They are more, but they do not reach the end.
+                trips(9, stops("A, B, C"), directionId = 0, pathKey = 3) +
+                trips(4, branch, directionId = 0),
+        ).single()
+
+        assertEquals(listOf(LineBranch(line, pathKey = 2), LineBranch(branch, pathKey = null)), direction.branches)
+    }
+
     private val LineDirection.stops get() = branches.map { it.stopIds }
 
     private fun stops(names: String) = names.split(", ")
 
     private fun List<String>.between(first: String, last: String) = subList(indexOf(first), indexOf(last) + 1)
 
-    private fun trips(count: Int, stopIds: List<String>, directionId: Int? = null): List<LineTrip> {
+    private fun trips(
+        count: Int,
+        stopIds: List<String>,
+        directionId: Int? = null,
+        pathKey: Long? = null,
+    ): List<LineTrip> {
         val calls = stopIds.mapIndexed { index, id ->
             TripCall(id, departureOffset = index * 60, isBoardable = index < stopIds.lastIndex)
         }
         val pattern = TripPattern(calls)
-        return List(count) { LineTrip(pattern, everyMonday, directionId, startTime = it) }
+        return List(count) { LineTrip(pattern, everyMonday, directionId, startTime = it, pathKey) }
     }
 
     private val everyMonday = ServiceDays(setOf(DayOfWeek.MONDAY), LocalDate(2026, 12, 1), LocalDate(2027, 1, 31))

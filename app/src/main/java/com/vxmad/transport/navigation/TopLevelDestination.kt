@@ -43,6 +43,14 @@ data class LineRoute(val mode: String, val routeId: String) {
     fun toRef() = RouteRef(TransportMode.valueOf(mode), routeId)
 }
 
+/** The map of a line, in one direction. [mode] is as in [StopRoute]. */
+@Serializable
+data class LineOnMapRoute(val mode: String, val routeId: String, val directionId: Int) {
+    constructor(route: RouteRef, directionId: Int) : this(route.mode.name, route.id, directionId)
+
+    fun toRef() = RouteRef(TransportMode.valueOf(mode), routeId)
+}
+
 /** The timetable of a line at a stop. [mode] is as in [StopRoute]. */
 @Serializable
 data class TimetableRoute(val mode: String, val routeId: String, val directionId: Int, val stopId: String) {
