@@ -3,6 +3,7 @@ package com.vxmad.transport.core.map
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -14,11 +15,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.graphics.toColorInt
 import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.designsystem.component.BannerButton
@@ -40,6 +44,9 @@ private const val FOCUS_ZOOM = 16.0
 private const val MIN_ZOOM = 7.0
 private const val MAX_ZOOM = 18.0
 
+/** A surface with less light than this is dark. */
+private const val HALF = 0.5f
+
 /** Half of the smallest touch target: the circles are smaller than a finger. */
 private val touchReach = 24.dp
 
@@ -48,7 +55,8 @@ private val touchReach = 24.dp
  * zooms in. It remembers where the user was; the first time, it is over [focus], which has a ring, or
  * over the city.
  *
- * The stops are visible also without a connection, over a plain background.
+ * The stops are visible also without a connection, over a plain background. The background is light or
+ * dark, like the theme.
  */
 @Composable
 fun StopsMap(
@@ -58,6 +66,9 @@ fun StopsMap(
     modifier: Modifier = Modifier,
     focus: Stop? = null,
 ) {
+    // From the theme, and not from the phone, in case the app lets choose it one day.
+    val background =
+        if (MaterialTheme.colorScheme.surface.luminance() < HALF) MapBackground.DARK else MapBackground.LIGHT
     var camera by rememberSaveable { mutableStateOf(focus?.let(::cameraOver) ?: madrid) }
     val mapView = rememberMapView {
         camera(camera)
@@ -66,13 +77,17 @@ fun StopsMap(
         // The north is always up, and the map flat: turning it by accident only confuses.
         rotateGesturesEnabled(false)
         tiltGesturesEnabled(false)
+        foregroundLoadColor(background.colour.toColorInt())
+        // MapCredits says it better: always visible, and in the language of the user.
+        attributionEnabled(false)
+        logoEnabled(false)
     }
     val map by produceState<MapLibreMap?>(null, mapView) { mapView.getMapAsync { value = it } }
 
     var attempt by remember { mutableIntStateOf(0) }
-    val loaded by produceState<LoadedStyle?>(null, map, colours, attempt) {
+    val loaded by produceState<LoadedStyle?>(null, map, background, colours, attempt) {
         value = null
-        value = map?.loadStyle(mapView) { hasBackground -> withStops(colours, hasFonts = hasBackground) }
+        value = map?.loadStyle(mapView, background) { hasBackground -> withStops(colours, hasFonts = hasBackground) }
     }
     LaunchedEffect(loaded, stops, focus) {
         val style = loaded?.style ?: return@LaunchedEffect
@@ -89,6 +104,7 @@ fun StopsMap(
             modifier = Modifier.fillMaxSize(),
             update = { it.contentDescription = description },
         )
+        MapCredits(Modifier.align(Alignment.BottomEnd).padding(Spacing.extraSmall))
         if (loaded?.hasBackground == false) {
             WarningBanner(
                 message = stringResource(R.string.map_background_failed),

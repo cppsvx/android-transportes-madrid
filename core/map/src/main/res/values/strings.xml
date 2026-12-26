@@ -2,4 +2,8 @@
     <!-- What TalkBack reads on the map, whose stops it cannot read. -->
     <string name="map_description">Mapa de paradas. También puedes buscarlas por su nombre desde Inicio.</string>
     <string name="map_background_failed">No se ha podido cargar el fondo del mapa. Las paradas están en su sitio.</string>
+    <!-- The three go together, in this order: "OpenFreeMap © OpenMapTiles Datos de OpenStreetMap". -->
+    <string name="map_credit_openfreemap" translatable="false">OpenFreeMap</string>
+    <string name="map_credit_openmaptiles" translatable="false">© OpenMapTiles</string>
+    <string name="map_credit_openstreetmap">Datos de OpenStreetMap</string>
 </resources>

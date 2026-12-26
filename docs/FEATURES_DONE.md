@@ -217,9 +217,9 @@ Card format:
 
 ## F07 · Stops map
 - **Level:** 2
-- **In progress:** F07-T0 to T2 done on 2026-12-26
-- **What it does:** the Map tab shows the stops of every mode over the streets of Madrid, and the user can choose only one with the chips. The stops that are close together are a circle with their number; a tap on it zooms in. A tap on a stop opens a sheet with its lines and its next departures, in real time if there is any; a tap on a line opens it, and back returns to the sheet. In the search, each result has a button that shows it on the map, with a ring around it. Without a connection the stops are still in their places.
-- **How to verify:** run `./gradlew :core:map:testDebugUnitTest :transit:kit:testDebugUnitTest`; the tests are in `StopFeaturesTest` and `MapContentTest`. By hand: open Map, move it, tap a circle with a number until there are stops, and tap one. Then search for "recoletos" and tap the button of the map. For the plain background: `adb shell am force-stop com.vxmad.transport`, `adb shell run-as com.vxmad.transport rm files/mbgl-offline.db`, turn off the network and open Map. After 10 seconds at most there is a message with a button to try again.
+- **Done:** 2026-12-26 (tasks: F07-T0..T3)
+- **What it does:** the Map tab shows the stops of every mode over the streets of Madrid, and the user can choose only one with the chips. The stops that are close together are a circle with their number; a tap on it zooms in. A tap on a stop opens a sheet with its lines and its next departures, in real time if there is any; a tap on a line opens it, and back returns to the sheet. In the search, each result has a button that shows it on the map, with a ring around it. Without a connection the stops are still in their places. The map is light or dark, like the theme, and always says who makes it.
+- **How to verify:** run `./gradlew :core:map:testDebugUnitTest :transit:kit:testDebugUnitTest`; the tests are in `StopFeaturesTest`, `MapCreditsTest` and `MapContentTest`. By hand: open Map, move it, tap a circle with a number until there are stops, and tap one. Then search for "recoletos" and tap the button of the map. Change the theme with `adb shell cmd uimode night yes` (back with `no`). For the plain background: `adb shell am force-stop com.vxmad.transport`, `adb shell run-as com.vxmad.transport rm files/mbgl-offline.db`, turn off the network and open Map. After 10 seconds at most there is a message with a button to try again.
 - **Notes:**
   - Why MapLibre and OpenFreeMap, with the measurements, is in [D4](DECISIONS.md). The program of the spike was thrown away.
   - **Map:** `StopsMap` (`:core:map`) receives the stops and the colours, and knows nothing about the timetables. The stops are circles that the graphics card draws, not views.
@@ -228,6 +228,8 @@ Card format:
   - **Speed:** a Perfetto trace of 12 seconds dragging the map at zoom 12, with every mode, on 2026-12-26: 715 frames, 60 fps, 95 % of them within 19.7 ms of the previous one, and 5 late (the worst, 38 ms). Drawing a frame takes 2.8 ms of its thread, and 8.9 ms in the worst 1 %. It is a debug build on an emulator with the graphics card of the computer, so repeat it on a phone. To do it, record `gfx` and `sched` and look at the time between the `QueuePresentKHR` slices of the app.
   - The stops are found again when the finger is up to 24 dp away, because the circles are small. If there are several, the nearest one is opened.
   - It cannot be turned or tilted, so the north is always up.
+  - **Style:** `MapBackground` has the light and the dark one, which are "positron" and "dark" of OpenFreeMap. It follows the theme of the app, not the setting of the phone. The names of the dark one are too dark to read, so the app paints them again.
+  - **Credits:** `MapCredits` has the text that OpenFreeMap asks for, with links. It is over the map and not behind a button, so the logo and the "i" button of the library are off.
   - The library keeps the last areas of the map that it has shown, so those are visible without a connection.
   - The library asks for the location and for the state of the Wi-Fi in its manifest. `:app` removes them, because nothing uses them. F09 has to add the location again.
   - The servers of OpenFreeMap see the IP address of the phone and the area that it looks at. The privacy policy (F25) has to say it.

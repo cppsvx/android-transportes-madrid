@@ -7,16 +7,26 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
+import org.maplibre.android.style.layers.PropertyFactory.textColor
+import org.maplibre.android.style.layers.SymbolLayer
 import kotlin.coroutines.resume
 import kotlin.time.Duration.Companion.seconds
 
-/** The background map: streets, names and parks (docs/DECISIONS.md, D4). */
-internal const val STYLE_URL = "https://tiles.openfreemap.org/styles/positron"
+/**
+ * The background map: streets, names and parks (docs/DECISIONS.md, D4). [colour] is that of the ground,
+ * which is also seen while the background loads. [textColour] replaces that of its names, if they cannot
+ * be read well.
+ */
+internal enum class MapBackground(val url: String, val colour: String, val textColour: String? = null) {
+    LIGHT("https://tiles.openfreemap.org/styles/positron", "#f2f3f0"),
+    DARK("https://tiles.openfreemap.org/styles/dark", "#0c0c0c", textColour = "#a0a0a0"),
+    ;
 
-/** Only a plain colour, for when the background cannot be loaded: the stops do not need it. */
-private const val BLANK_STYLE =
-    """{"version":8,"sources":{},"layers":[{"id":"background","type":"background",""" +
-        """"paint":{"background-color":"#eeeeee"}}]}"""
+    /** Only a plain colour, for when the background cannot be loaded: the stops do not need it. */
+    val blankStyle: String
+        get() = """{"version":8,"sources":{},"layers":[{"id":"background","type":"background",""" +
+            """"paint":{"background-color":"$colour"}}]}"""
+}
 
 /** After it, the stops are shown without waiting for the background. */
 private val styleTimeout = 10.seconds
@@ -29,16 +39,25 @@ internal class LoadedStyle(val style: Style, val hasBackground: Boolean)
  */
 internal suspend fun MapLibreMap.loadStyle(
     mapView: MapView,
+    background: MapBackground,
     addLayers: Style.Builder.(hasBackground: Boolean) -> Style.Builder,
 ): LoadedStyle = withContext(Dispatchers.Main.immediate) {
-    val style = withTimeoutOrNull(styleTimeout) { load(mapView, Style.Builder().fromUri(STYLE_URL).addLayers(true)) }
+    val complete = Style.Builder().fromUri(background.url).addLayers(true)
+    val style = withTimeoutOrNull(styleTimeout) { load(mapView, complete) }
     if (style != null) {
+        background.textColour?.let(style::paintNames)
         LoadedStyle(style, hasBackground = true)
     } else {
-        val blank = load(mapView, Style.Builder().fromJson(BLANK_STYLE).addLayers(false))
+        val blank = load(mapView, Style.Builder().fromJson(background.blankStyle).addLayers(false))
         LoadedStyle(checkNotNull(blank) { "Wrong blank style" }, hasBackground = false)
     }
 }
+
+/** Changes the colour of the names of the background, but not that of the numbers of the clusters. */
+private fun Style.paintNames(colour: String) = layers
+    .filterIsInstance<SymbolLayer>()
+    .filter { it.sourceId != STOPS }
+    .forEach { it.setProperties(textColor(colour)) }
 
 /** Null if it fails. */
 private suspend fun MapLibreMap.load(mapView: MapView, builder: Style.Builder): Style? =

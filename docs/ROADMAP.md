@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 28 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 29 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -103,7 +103,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 
 | ID | Feature | Size | Tasks | Done |
 |---|---|:-:|:-:|:-:|
-| F07 | Stops map | M | 4 | 3 |
+| F07 | Stops map | M | 4 | ✓ |
 | F08 | Route shapes on the map | M | 3 | |
 | F09 | My location and nearby stops | S | 3 | |
 
@@ -331,9 +331,10 @@ Goal: all stops of a mode on one map. Evidence: `univ/ui/stopsmap` (22) plus the
   - Do: cluster at low zoom, per-mode marker styling with the F01 accents; keep 60 fps at zoom 12.
   - Done when: a GPU-profiled trace shows smooth panning with all modes on.
   - Done: 2026-12-26. A Perfetto trace has 60 fps at zoom 12 with every mode, on an emulator that uses the graphics card of the computer. It was not repeated on a phone. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
-- [ ] **F07-T3 · Map attribution and style** — `Phone` · deps: F07-T1
+- [x] **F07-T3 · Map attribution and style** — `Phone` · deps: F07-T1
   - Do: provider attribution, light/dark style following the theme.
   - Done when: attribution is visible in both themes.
+  - Done: 2026-12-26. Checked on an emulator in both themes, also with the text at 200 %. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 
 #### F08 — Route shapes on the map
 **Level 2** · **Size M**

@@ -1,4 +1,5 @@
 <resources>
     <string name="map_description">Map of stops. You can also search for them by name from Home.</string>
     <string name="map_background_failed">The background of the map could not be loaded. The stops are in their places.</string>
+    <string name="map_credit_openstreetmap">Data from OpenStreetMap</string>
 </resources>
