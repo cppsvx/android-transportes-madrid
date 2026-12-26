@@ -445,9 +445,10 @@ Goal: the hardest mode: thousands of stops and high frequency. It has real time 
   - Do: tab over the kit with its own accent; interurban stop search.
   - Done when: a Madrid–Alcalá route opens with schedules.
   - Done: 2026-12-26. Like Metro and Cercanías, it opens from its row in Home, not from a tab of its own. Checked on an emulator with the line 824, from the airport to Alcalá. The lines from Avenida de América to Alcalá (223, 227 and 229) are in the list, but CRTM gives no trips for them, and their screens say so. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
-- [ ] **F13-T3 · Integration with metro fare checks** — `Phone` · deps: F13-T1, F19-T1
+- [ ] **F13-T3 · Integration with metro fare checks** — `Phone` · deps: F13-T1, F19-T1, F19-T2
   - Do: flag which interurban trips are covered by the Abono CRTM/Metro (the reference app documents these overlaps).
   - Done when: covered routes show the pass badge linking to the fares screen.
+  - **Blocked** on 2026-12-26: the fares (F19-T1) and the screen that the badge opens (F19-T2) are not built.
 
 ### Level 4 — Planner
 
