@@ -1,5 +1,6 @@
 package com.vxmad.transport.core.map
 
+import android.graphics.Bitmap
 import android.graphics.Color
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.toArgb
@@ -13,6 +14,11 @@ import org.maplibre.android.style.layers.PropertyFactory.circleRadius
 import org.maplibre.android.style.layers.PropertyFactory.circleSortKey
 import org.maplibre.android.style.layers.PropertyFactory.circleStrokeColor
 import org.maplibre.android.style.layers.PropertyFactory.circleStrokeWidth
+import org.maplibre.android.style.layers.PropertyFactory.iconAllowOverlap
+import org.maplibre.android.style.layers.PropertyFactory.iconIgnorePlacement
+import org.maplibre.android.style.layers.PropertyFactory.iconImage
+import org.maplibre.android.style.layers.PropertyFactory.iconSize
+import org.maplibre.android.style.layers.PropertyFactory.symbolSortKey
 import org.maplibre.android.style.layers.PropertyFactory.textAllowOverlap
 import org.maplibre.android.style.layers.PropertyFactory.textColor
 import org.maplibre.android.style.layers.PropertyFactory.textField
@@ -26,6 +32,9 @@ import org.maplibre.geojson.FeatureCollection
 
 /** The layer of the stops that are on their own, and the source of all of them. */
 internal const val STOPS = "stops"
+
+/** The layer that takes the place of [STOPS] when the map is near. */
+internal const val STOP_ICONS = "stop-icons"
 internal const val CLUSTERS = "clusters"
 private const val CLUSTER_COUNTS = "cluster-counts"
 private const val FOCUS = "focus"
@@ -60,6 +69,10 @@ private const val COUNT_SIZE = 13f
 private const val FAR_ZOOM = 10
 private const val NEAR_ZOOM = 16
 
+/** From this zoom on, the stops have an icon. Before, they are too small for it. */
+private const val ICON_ZOOM = 14
+private const val SMALL_ICON = 0.75f
+
 private const val FOCUS_RING_WIDTH = 4f
 
 /** [mixed] is for the groups with stops of several modes, and for the ring of a stop. */
@@ -67,15 +80,21 @@ private const val FOCUS_RING_WIDTH = 4f
 data class MapColours(val modes: Map<TransportMode, ModeAccent>, val mixed: ModeAccent)
 
 /**
- * Adds the layers of the stops, which are empty until [showStops].
+ * Adds the layers of the stops, which are empty until [showStops]. [icons] are those of [stopIcons].
  *
  * Without [hasFonts] the clusters have no number. If the style asked for a font that it cannot load, the
  * library would not draw the circles either.
  */
-internal fun Style.Builder.withStops(colours: MapColours, hasFonts: Boolean): Style.Builder {
+internal fun Style.Builder.withStops(
+    colours: MapColours,
+    icons: Map<String, Bitmap>,
+    hasFonts: Boolean,
+): Style.Builder {
+    icons.forEach { (name, icon) -> withImage(name, icon) }
     withSource(GeoJsonSource(STOPS, clusterOptions()))
     withSource(GeoJsonSource(FOCUS))
     withLayer(stopLayer(colours))
+    withLayer(stopIconLayer())
     withLayer(clusterLayer(colours))
     if (hasFonts) withLayer(clusterCountLayer(colours))
     return withLayer(focusLayer(colours.mixed.container.toArgb()))
@@ -113,6 +132,30 @@ private fun stopLayer(colours: MapColours): CircleLayer {
             // The first modes have fewer stops, so they go over the others.
             circleSortKey(Expression.product(Expression.literal(-1), mode)),
         )
+        .apply { maxZoom = ICON_ZOOM.toFloat() }
+}
+
+private fun stopIconLayer(): SymbolLayer {
+    val mode = Expression.get(MODE_PROPERTY)
+    return SymbolLayer(STOP_ICONS, STOPS)
+        .withFilter(Expression.not(Expression.has(COUNT)))
+        .withProperties(
+            iconImage(Expression.concat(Expression.literal(STOP_ICON_PREFIX), Expression.toString(mode))),
+            iconSize(
+                Expression.interpolate(
+                    Expression.linear(),
+                    Expression.zoom(),
+                    Expression.stop(ICON_ZOOM, SMALL_ICON),
+                    Expression.stop(NEAR_ZOOM, 1f),
+                ),
+            ),
+            // Every stop is visible, and none hides the names of the streets.
+            iconAllowOverlap(true),
+            iconIgnorePlacement(true),
+            // The same order as in the circles.
+            symbolSortKey(Expression.product(Expression.literal(-1), mode)),
+        )
+        .apply { minZoom = ICON_ZOOM.toFloat() }
 }
 
 private fun clusterLayer(colours: MapColours) = CircleLayer(CLUSTERS, STOPS)

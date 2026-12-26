@@ -87,7 +87,10 @@ fun StopsMap(
     var attempt by remember { mutableIntStateOf(0) }
     val loaded by produceState<LoadedStyle?>(null, map, background, colours, attempt) {
         value = null
-        value = map?.loadStyle(mapView, background) { hasBackground -> withStops(colours, hasFonts = hasBackground) }
+        val icons = stopIcons(mapView.context, colours)
+        value = map?.loadStyle(mapView, background) { hasBackground ->
+            withStops(colours, icons, hasFonts = hasBackground)
+        }
     }
     LaunchedEffect(loaded, stops, focus) {
         val style = loaded?.style ?: return@LaunchedEffect

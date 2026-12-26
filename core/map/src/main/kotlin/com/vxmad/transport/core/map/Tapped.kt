@@ -21,7 +21,8 @@ internal sealed interface Tapped {
 internal fun MapLibreMap.tappedAt(place: LatLng, reach: Float): Tapped? {
     val touch = projection.toScreenLocation(place)
     val area = RectF(touch.x - reach, touch.y - reach, touch.x + reach, touch.y + reach)
-    val nearest = queryRenderedFeatures(area, STOPS, CLUSTERS).minByOrNull { distance(it, touch) } ?: return null
+    val nearest = queryRenderedFeatures(area, STOPS, STOP_ICONS, CLUSTERS)
+        .minByOrNull { distance(it, touch) } ?: return null
     val stop = nearest.toStopRef()
     val point = nearest.geometry() as? Point
     return when {
