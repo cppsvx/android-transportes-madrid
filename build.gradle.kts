@@ -34,6 +34,7 @@ tasks.register("testDebugUnitTest") {
     dependsOn(
         ":core:common:test",
         ":core:network:test",
+        ":server:emt-proxy:test",
         ":tools:feeds:test",
         ":tools:snapshots:test",
         gradle.includedBuild("build-logic").task(":test"),

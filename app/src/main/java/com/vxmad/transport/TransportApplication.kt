@@ -2,6 +2,7 @@ package com.vxmad.transport
 
 import android.app.Application
 import androidx.work.Configuration
+import com.vxmad.transport.core.data.di.EMT_PROXY_URL_PROPERTY
 import com.vxmad.transport.core.data.refresh.FeedRefresher
 import com.vxmad.transport.core.data.refresh.FeedWorkerFactory
 import com.vxmad.transport.di.appModule
@@ -26,6 +27,7 @@ class TransportApplication :
         super.onCreate()
         koin = startKoin {
             androidContext(this@TransportApplication)
+            properties(mapOf(EMT_PROXY_URL_PROPERTY to BuildConfig.EMT_PROXY_URL))
             modules(appModule)
         }.koin
         checkDiHealth(koin)

@@ -10,12 +10,18 @@ plugins {
 // Keys copied from secrets.properties to BuildConfig, by name. See secrets.properties.example.
 val buildConfigKeys = emptyList<String>()
 
+// It is public: the key of EMT is only in the proxy.
+val emtProxyUrl = providers.gradleProperty("emtProxyUrl").get().also {
+    require(it.isEmpty() || it.startsWith("https://")) { "emtProxyUrl must start with https://" }
+}
+
 android {
     namespace = "com.vxmad.transport"
 
     defaultConfig {
         applicationId = "com.vxmad.transport"
         targetSdk = 37
+        buildConfigField("String", "EMT_PROXY_URL", "\"$emtProxyUrl\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

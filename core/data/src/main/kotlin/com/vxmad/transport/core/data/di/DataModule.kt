@@ -12,6 +12,7 @@ import com.vxmad.transport.core.data.feed.FeedImporter
 import com.vxmad.transport.core.data.feed.FeedUpdater
 import com.vxmad.transport.core.data.feed.PublishedSnapshots
 import com.vxmad.transport.core.data.feed.SNAPSHOTS_URL
+import com.vxmad.transport.core.data.realtime.EmtRealTimeSource
 import com.vxmad.transport.core.data.realtime.GtfsRealTimeSource
 import com.vxmad.transport.core.data.realtime.RealTimeSource
 import com.vxmad.transport.core.data.refresh.FeedRefresher
@@ -20,15 +21,20 @@ import com.vxmad.transport.core.network.FileDownloader
 import com.vxmad.transport.core.network.HttpFileDownloader
 import com.vxmad.transport.core.network.HttpTextFetcher
 import com.vxmad.transport.core.network.TextFetcher
+import com.vxmad.transport.core.network.emt.EmtProxyClient
 import com.vxmad.transport.core.network.gtfsrt.GtfsRtClient
 import com.vxmad.transport.core.network.gtfsrt.RenfeTripUpdates
 import com.vxmad.transport.core.network.snapshot.SnapshotClient
 import kotlinx.coroutines.Dispatchers
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.singleOf
+import org.koin.core.scope.Scope
 import org.koin.dsl.module
 import java.io.File
 import kotlin.time.Clock
+
+/** The Koin property with the address of :server:emt-proxy. Without it, EMT has only its timetable. */
+const val EMT_PROXY_URL_PROPERTY = "emtProxyUrl"
 
 val dataModule = module {
     singleOf(::TransportModeRepository)
@@ -79,6 +85,17 @@ val dataModule = module {
             dispatcher = Dispatchers.IO,
         )
     }
-    // Only Cercanías has real time without a key (docs/DECISIONS.md, D11).
-    single { LiveDepartureRepository(timetable = get(), sources = listOf(get()), clock = get()) }
+    single {
+        LiveDepartureRepository(timetable = get(), sources = listOfNotNull(get(), emtSource()), clock = get())
+    }
+}
+
+private fun Scope.emtSource(): RealTimeSource? {
+    val url = getProperty(EMT_PROXY_URL_PROPERTY, "").ifEmpty { return null }
+    return EmtRealTimeSource(
+        client = EmtProxyClient(fetcher = get(), baseUrl = url),
+        dao = get(),
+        clock = get(),
+        dispatcher = Dispatchers.IO,
+    )
 }

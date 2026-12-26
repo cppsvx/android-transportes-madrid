@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone, with no server of ours** ([D11](DECISIONS.md)), so two server tasks are deferred: F02-T8 and F14-T5. The only help from outside is a daily job that prepares the timetables ([D13](DECISIONS.md)). 14 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 14 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -40,7 +40,7 @@ Feature and task numbers never change.
 |---|---|
 | `Phone` | Verify on a phone or emulator |
 | `JVM` | Pure Kotlin module; verify with unit tests only |
-| `Phone+Backend` | Needs a small server piece plus the phone client that uses it. All of these are deferred by D11, except F02-T7 (D13) |
+| `Phone+Backend` | Needs a small server piece plus the phone client that uses it. Deferred by D11, except F02-T7 (D13) and F02-T8 (D14) |
 
 **Size** is a rough estimate for one experienced Android developer:
 
@@ -235,9 +235,10 @@ Goal: one pipeline that downloads, parses, caches and refreshes every feed, so a
   - Do ([D13](DECISIONS.md)): a scheduled CI job that downloads each feed, filters it (Renfe: Madrid only), and publishes one small versioned SQLite file per mode with checksum, validity dates and attribution. The app downloads snapshots instead of raw GTFS.
   - Done when: the app loads a published snapshot, rejects a bad checksum, and the job fails visibly when a feed is missing or expired.
   - Done: 2026-12-26. The workflow `snapshots.yml` publishes the snapshots that `:tools:snapshots` makes. A phone downloaded and imported each published one in less than 7 seconds; the tests cover the checksum and the bad feeds. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
-- [ ] **F02-T8 · EMT real-time proxy (DEFERRED)** — `Phone+Backend` · deps: F02-T1
-  - Do: only if [D10](DECISIONS.md) is taken up again: a small service that holds the EMT key, caches arrivals per stop for a few seconds and rate-limits callers.
+- [ ] **F02-T8 · EMT real-time proxy** — `Phone+Backend` · deps: F02-T1
+  - Do ([D14](DECISIONS.md)): a small service that holds the EMT key, caches arrivals per stop for a few seconds and rate-limits callers.
   - Done when: the phone gets arrivals for a real stop, the APK contains no key, and repeated requests hit the cache.
+  - Built: 2026-12-26. `:server:emt-proxy` and `EmtRealTimeSource` in the app. A phone read a stop through the proxy, but from a stand-in for EMT. **Left to finish it:** a key of EMT, a place to run the proxy, and `RealTimeEmtTest` with both. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 
 #### F03 — Stop and station search
 **Level 1** · **Size M**
@@ -385,7 +386,7 @@ Each mode is a thin screen over the kit plus its feed ingest. Evidence: in the r
 #### F12 — EMT bus
 **Level 3** · **Size L**
 
-Goal: the hardest mode: thousands of stops and high frequency. First version uses schedules only, and the UI says so ([D11](DECISIONS.md)). Evidence: EMT is the reference app's flagship (`madridTransitFunctionRtEmt`, EMT widget, four EMT screens).
+Goal: the hardest mode: thousands of stops and high frequency. It has real time only if the proxy of F02-T8 is running ([D14](DECISIONS.md)); without it, it uses schedules only, and the UI says so. Evidence: EMT is the reference app's flagship (`madridTransitFunctionRtEmt`, EMT widget, four EMT screens).
 
 - [ ] **F12-T1 · EMT feed ingest** — `Phone` · deps: F02-T4
   - Do: load the verified EMT GTFS through the pipeline. Do not expand its `frequencies.txt`: every departure is already a trip (DATA_SOURCES.md row F12).
@@ -652,7 +653,7 @@ Found in the reference app, deliberately left out (with reasons — revisit only
 | BiciMAD (probably) and Open-Meteo allow only non-commercial use | Ads or subscriptions would break their terms | Keep the app free and without ads; before changing that, ask EMT and find another weather source |
 | Raw feeds are too big for phones (`stop_times.txt`: about 100 MB for EMT and for interurban, 272 MB for Renfe) | Slow first run, large storage use | Small prebuilt snapshots (F02-T7, [D13](DECISIONS.md)); without one, streaming import with filters and set limits (F02-T3) |
 | The daily job of the snapshots stops (GitHub turns off the schedule of a public repository after 60 days without activity) | Larger downloads and slower updates | After 2 days the app uses the feeds of the operators; a failed run is red in GitHub Actions |
-| EMT has no real time without a server | Weaker than rival apps on the busiest bus network | Label times as scheduled; consider letting users enter their own EMT key ([D10](DECISIONS.md)) |
+| EMT has no real time without a server | Weaker than rival apps on the busiest bus network | The proxy of F02-T8 ([D14](DECISIONS.md)); without it, label times as scheduled |
 | Real time does not exist for a mode (none found for Metro and interurban) | No live countdowns | Scheduled fallback with an explicit "no live data" badge (F12-T4 pattern for all modes) |
 | Operator changes or kills a public endpoint | Silent breakage | Run the verification script (`:tools:feeds:run`) before each data task and release; stale detection is a first-class UI state |
 | Madrid-only scope traps | Reuse elsewhere is hard | Mode-agnostic kit (`:transit:kit`) and feed-per-row DATA_SOURCES make a second city a data task, not a code task |

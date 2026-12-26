@@ -121,7 +121,7 @@ The first block is the project's [definition of done](../ROADMAP.md#definition-o
 - [ ] Code shared by several modes is in `:transit:kit`; the mode modules stay thin.
 - [ ] New Koin modules are included in `appModule`; new JVM modules are added to the root `testDebugUnitTest` task.
 - [ ] New dependencies are in `libs.versions.toml`, are needed, and collect no data ([D6](../DECISIONS.md)).
-- [ ] No server is needed ([D11](../DECISIONS.md)). A changed decision has a new entry that supersedes the old one.
+- [ ] The app works without any server of ours ([D11](../DECISIONS.md), [D13](../DECISIONS.md), [D14](../DECISIONS.md)). A changed decision has a new entry that supersedes the old one.
 
 **Is it safe and private?**
 

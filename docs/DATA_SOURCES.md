@@ -23,7 +23,7 @@ Status values:
 | F10 | Metro de Madrid, timetables | [CRTM GTFS](https://www.arcgis.com/sharing/rest/content/items/5c7f2951962540d69ffe8f640d94c246/data) | GTFS | none found | [CRTM licence](licenses/crtm.txt) | BROKEN 2026-12-25 |
 | F10b | Metro de Madrid, network only | [CRTM feature service](https://services5.arcgis.com/UxADft6QPcvFyDU1/arcgis/rest/services/M4_Red/FeatureServer) | ArcGIS JSON | none found | [CRTM licence](licenses/crtm.txt) | VERIFIED 2026-12-25 |
 | F11 | Cercanías / Renfe | Static: [GTFS zip](https://ssl.renfe.com/ftransit/Fichero_CER_FOMENTO/fomento_transit.zip). Real time: `https://gtfsrt.renfe.com/` + `trip_updates`, `vehicle_positions`, `alerts` | GTFS, GTFS-RT (`.json` / `.pb`) | **yes, no key**; every 20 s | [CC BY 4.0](licenses/cc-by-4.0.txt) and [Renfe terms](licenses/renfe.txt) | VERIFIED 2026-12-25 |
-| F12 | EMT Madrid bus | [GTFS zip](https://datos.emtmadrid.es/dataset/9b23259a-4491-494b-9695-36a7709b2c12/resource/3cba2058-9833-422c-a704-bf992d31d2ee/download/gtfs_emt.zip) | GTFS | not used: the EMT API needs a personal key ([D11](DECISIONS.md)) | [ODC-BY 1.0](licenses/odc-by-1.0.txt) and [EMT terms](licenses/emt.txt) | VERIFIED 2026-12-25 |
+| F12 | EMT Madrid bus | [GTFS zip](https://datos.emtmadrid.es/dataset/9b23259a-4491-494b-9695-36a7709b2c12/resource/3cba2058-9833-422c-a704-bf992d31d2ee/download/gtfs_emt.zip) | GTFS | only through our proxy: the EMT API needs a personal key ([D14](DECISIONS.md)) | [ODC-BY 1.0](licenses/odc-by-1.0.txt) and [EMT terms](licenses/emt.txt) | VERIFIED 2026-12-25 |
 | F13 | CRTM interurban buses | [CRTM GTFS](https://www.arcgis.com/sharing/rest/content/items/885399f83408473c8d815e40c5e702b7/data) | GTFS | none found | [CRTM licence](licenses/crtm.txt) | VERIFIED 2026-12-25 |
 | F17a | BiciMAD bikes | [GBFS](https://madrid.publicbikesystem.net/customer/gbfs/v2/gbfs.json) | GBFS 2.3 | yes, no key | Contradictory: [CC BY-NC](licenses/cc-by-nc-2.0.txt) in EMT's portal, [EMT terms](licenses/emt.txt) in the city's. Treat it as non-commercial | VERIFIED 2026-12-25 |
 | F17b | Bibo bikes (Boadilla del Monte) | [GBFS](https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_by/gbfs.json) | GBFS 2.3 | yes, no key | [CC0 1.0](licenses/cc0-1.0.txt) | VERIFIED 2026-12-25 |
@@ -59,14 +59,15 @@ Checked by hand on 2026-12-25, unless another date is given.
 - **F10b Metro network.** A fallback for F10 without times: stations, entrances, and the stops of each line in order. It is enough for a line list, station search and the map, not for departures. A station with several lines has several records.
 - **F11 Cercanías.** The feed is national. **Keep only the routes whose `route_id` starts with `10`:** they are 40 routes with 95 stops, all of them around Madrid, and no other route has a stop there. Some station codes differ from those in Renfe's own station list (Vallecas is 70005 in one and 70001 in the other), so do not join them by code. The calendar covers only about 30 days, so a phone that does not refresh for a month has no timetable.
 - **F11 real time.** Each trip update has only the arrival at the next stop, without the delay or the date. After midnight the dates are wrong (seen on 2026-12-26 at 00:31): every train has the service of the new day in its `trip_id`, also those that started the day before, and some times are 24 hours late. Match them by area, train number and line (`1058V75644C2` without `58V`) and by the nearest time. Each day has only one service, so this is not ambiguous.
-- **F12 EMT.** Almost every trip is in `frequencies.txt`, but **do not expand it**. Each departure is already a trip with its own times, and the table only repeats the average interval of its time band: the 84,801 trips in it are what those intervals give for the whole day (84,527). Expanding every trip would show 1.9 million departures, 23 times too many. EMT's own real time needs a personal key ([D11](DECISIONS.md)).
+- **F12 EMT.** Almost every trip is in `frequencies.txt`, but **do not expand it**. Each departure is already a trip with its own times, and the table only repeats the average interval of its time band: the 84,801 trips in it are what those intervals give for the whole day (84,527). Expanding every trip would show 1.9 million departures, 23 times too many. Lines `1` and `001` are different.
+- **F12 real time.** `POST /v2/transport/busemtmad/stops/{stop}/arrives/` of the [EMT API](https://apidocs.emtmadrid.es) gives the next buses of each line, with the seconds they will take (999999 if they are far away) but without the trip. It needs a key, so the app reads it through `:server:emt-proxy` ([D14](DECISIONS.md)). An account can make 25,000 calls a day, and a registered app 250,000 (read on 2026-12-26; not checked with a real key).
 - **F13 Interurban.** CRTM describes the content as "Datos parciales" (partial data), so some routes or times may be missing. `shapes.txt` is the largest table (195 MB on 2026-12-24). In 168 of the 57,090 trips a stop has an earlier time than the one before it, because of mistakes in the feed.
 - **F17a BiciMAD.** The two official portals give different licences for the same feed. EMT should be asked which one is right.
 - **F17b Bibo.** It is the system of Boadilla del Monte, run on nextbike.
 - **F17c BiciBinRivas.** Ask the operator or the Rivas council for permission before F17-T3.
 - **F18 Parking.** Car parks join the service voluntarily: about a third of them send free spaces. The others must be shown as "unknown", never as 0. The service is SOAP and needs one request per car park to read the free spaces.
-- **F20 Weather.** AEMET OpenData is out because it needs a key and we have no backend ([D11](DECISIONS.md)).
-- **Real time.** Only Cercanías has it without a key. None was found for Metro or interurban buses in CRTM's catalogue.
+- **F20 Weather.** AEMET OpenData is out because it needs a key ([D11](DECISIONS.md)).
+- **Real time.** Only Cercanías has it without a key, and EMT with one. None was found for Metro or interurban buses in CRTM's catalogue.
 
 ### Licence conditions that affect the app
 
@@ -90,9 +91,9 @@ BiciMAD and Open-Meteo therefore depend on the app staying free, without ads or 
 |---|---|---|---|
 | F19 | Fares and tariffs | Official operator tariff pages, transcribed into structured ES/EN data | The reference app shows the shape of the data: ticket types, zones, abono rules, validity. Re-transcribe from official pages; record a "checked on" date per entry. |
 
-## Backend fallback (deferred)
+## Backend fallback
 
-**Not in use.** The app has no server ([D11](DECISIONS.md)); the timetable snapshots ([D13](DECISIONS.md)) are only files. A mode with no usable feed is left out, and a mode whose real time needs a key ships with schedules only. This section is kept for the day that decision is revisited.
+The only proxy is the one of EMT real time ([D14](DECISIONS.md)); the timetable snapshots ([D13](DECISIONS.md)) are only files. A mode with no usable feed is left out.
 
 If a mode has no usable feed (or its real time needs a key that cannot ship in a public APK), the fallback is a thin proxy — the reference app's entire backend is a handful of Google Cloud Functions over the same public data (`madridTransitFunctionRtEmt`, `multiplanner3`, `autocomplete`). Rules for any proxy we build:
 

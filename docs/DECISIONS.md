@@ -66,7 +66,7 @@ Technical choices already taken (or deliberately deferred), and why. A task may 
 
 **Until then.** The app parses filtered GTFS on the device, and F02-T3 must prove that is fast enough on a mid-range phone.
 
-## D10 · Small proxy for EMT real time — DEFERRED 2026-12-24 by D11
+## D10 · Small proxy for EMT real time — DEFERRED 2026-12-24 by D11, taken up again 2026-12-26 by D14
 
 **Context.** EMT real time needs a personal key that must be kept confidential. A key inside an APK can be extracted, and our own rules forbid shipping one.
 
@@ -138,3 +138,22 @@ The limits are met, so D9 stays deferred. While a feed is replaced, its old and 
 | Renfe | 15.6 MB | 0.5 MB | 13 s | 1.8 s |
 | EMT | 20.9 MB | 4.2 MB | 27 s | 6.1 s |
 | Interurban | 74 MB | 4.0 MB | 43 s | 3.9 s |
+
+## D14 · A proxy for EMT real time, which the app can do without — 2026-12-26
+
+**Supersedes** the deferral of D10 in D11 and D13. F14-T5 (server planner) is still deferred.
+
+**Context.** EMT is the busiest network, and its real time needs a personal key that must stay secret.
+
+**Chosen.**
+
+- **A small program, `:server:emt-proxy`**, in Kotlin like the rest, with the HTTP server of the JDK and no framework. It is a container for any platform, so the choice of the platform stays open.
+- **It does one thing:** the next buses at a stop. It is not a way to the rest of the API of EMT. The answer has the attribution, as [DATA_SOURCES.md](DATA_SOURCES.md) asks.
+- **The key is only in environment variables** of the server. The APK has the address of the proxy (`emtProxyUrl` in `gradle.properties`), which is public.
+- **Limits.** An answer is kept for 15 seconds, a caller can make 60 requests a minute, and there is a maximum of calls to EMT per day, below the one of the account.
+- **Private.** It logs neither who asks nor for which stop. The address of the caller is in memory for a minute, only to count.
+- **The app does not need it.** Without an address, or if the proxy fails, EMT shows its timetable, as before.
+
+**Trade-off.** The proxy has no login, so anybody who finds its address can use it. The limits keep that from being serious, and a secret in the APK would not prevent it. The cache and the limits are in memory, so there must be only one instance.
+
+**To confirm with EMT.** Its terms ask to keep the key confidential and for exclusive use, and allow the data to be passed on. We take that to permit a proxy; ask mobilitylabs@emtmadrid.es before opening it to the public.
