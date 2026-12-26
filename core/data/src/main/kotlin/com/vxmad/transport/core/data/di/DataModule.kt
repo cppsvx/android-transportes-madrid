@@ -2,6 +2,7 @@ package com.vxmad.transport.core.data.di
 
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.DepartureRepository
+import com.vxmad.transport.core.data.FavouriteRepository
 import com.vxmad.transport.core.data.FeedStatusRepository
 import com.vxmad.transport.core.data.LiveDepartureRepository
 import com.vxmad.transport.core.data.RecentSearches
@@ -19,6 +20,7 @@ import com.vxmad.transport.core.data.realtime.GtfsRealTimeSource
 import com.vxmad.transport.core.data.realtime.RealTimeSource
 import com.vxmad.transport.core.data.refresh.FeedRefresher
 import com.vxmad.transport.core.data.refresh.FeedWorkerFactory
+import com.vxmad.transport.core.data.user.UserDatabase
 import com.vxmad.transport.core.network.FileDownloader
 import com.vxmad.transport.core.network.HttpFileDownloader
 import com.vxmad.transport.core.network.HttpTextFetcher
@@ -53,6 +55,10 @@ val dataModule = module {
 
     single { StopSearchRepository(modes = get(), stops = get(), dispatcher = Dispatchers.Default) }
     single { RecentSearches(androidContext(), Dispatchers.IO) }
+
+    single { UserDatabase.open(androidContext()) }
+    single { get<UserDatabase>().favouriteDao() }
+    singleOf(::FavouriteRepository)
 
     single<FileDownloader> { HttpFileDownloader() }
     single { FeedImporter(database = get(), clock = get(), dispatcher = Dispatchers.IO) }

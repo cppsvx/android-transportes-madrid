@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 16 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 17 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -96,7 +96,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 | F02 | Data pipeline: feeds, cache, refresh | L | 8 | 7 |
 | F03 | Stop and station search | M | 3 | 2 |
 | F04 | Stop detail: live departures | L | 4 | |
-| F05 | Favourites | S | 2 | |
+| F05 | Favourites | S | 2 | 1 |
 | F06 | Route (line) detail | M | 3 | |
 
 **Level 2 — Map**
@@ -280,9 +280,10 @@ Goal: the core screen of the whole app — what leaves from here and when. Evide
 
 Goal: star stops, routes and bike stations; they appear on Home. Evidence: `univ/ui/favorites` (37 classes).
 
-- [ ] **F05-T1 · Favourites store** — `Phone` · deps: F02-T3
+- [x] **F05-T1 · Favourites store** — `Phone` · deps: F02-T3
   - Do: Room table for favourites (type: stop/route/station, id, order), repository, toggles from anywhere.
   - Done when: a favourite survives restart and syncs across screens reactively.
+  - Done: 2026-12-26. `FavouriteRepository` in `:core:data`, with a database of its own, `user.db`. The first star is in the search (F03-T3). Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [ ] **F05-T2 · Home favourites** — `Phone` · deps: F05-T1, F04-T2
   - Do: Home screen shows favourited stops with their next departures inline; reorder by drag.
   - Done when: Home lists favourites with live countdowns and drag-reorder persists.

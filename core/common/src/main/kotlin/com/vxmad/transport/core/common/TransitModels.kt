@@ -16,7 +16,12 @@ data class Stop(
     val longitude: Double,
     /** Null if the operator does not say. */
     val isWheelchairAccessible: Boolean?,
-)
+) {
+    val ref get() = StopRef(mode, id)
+}
+
+/** What identifies a [Stop]. */
+data class StopRef(val mode: TransportMode, val id: String)
 
 /** A line. Some operators, such as Renfe, publish a line as several routes with the same [shortName]. */
 data class Route(

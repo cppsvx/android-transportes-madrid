@@ -133,3 +133,16 @@ Card format:
   - The last 8 searches are saved in the preferences file `searches`, apart from the timetables. A search is saved when the user presses the search key.
   - The Home tab is now a nested graph (`HomeGraph`), so it stays selected inside the search. Tapping the selected tab goes back to its first screen.
   - Checked on an Android 16 emulator with the real timetables. The kit has its own Robolectric tests.
+
+---
+
+## F05 · Favourites
+- **Level:** 1
+- **In progress:** F05-T1 done on 2026-12-26, before F04, because F03-T3 and F04-T2 need it
+- **What it does:** the app remembers the stops, routes and bike stations that the user stars. Home does not show them until F05-T2.
+- **How to verify:** run `./gradlew :core:data:testDebugUnitTest`; the tests are in `FavouriteRepositoryTest`.
+- **Notes:**
+  - `FavouriteRepository` (`:core:data`) gives the favourites as a `Flow`, so a star changes in every screen at once. `toggle` adds or removes one.
+  - They are in `UserDatabase` (package `user`, file `user.db`), not with the timetables, which can be deleted and downloaded again ([D12](DECISIONS.md)). A change of its tables always needs a migration.
+  - A favourite is only a type, a source (the mode) and an id. The stop can disappear from a new timetable: who shows the favourites has to cope with it.
+  - The order is saved, and a new favourite goes last. Changing the order is F05-T2, and starring bike stations is F17-T4.
