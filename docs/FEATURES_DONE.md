@@ -139,6 +139,19 @@ Card format:
 
 ---
 
+## F04 · Stop detail: live departures
+- **Level:** 1
+- **In progress:** F04-T1 done on 2026-12-26
+- **What it does:** nothing that the user can see yet. The logic that turns the departures of a stop into its panel is ready.
+- **How to verify:** run `./gradlew :core:common:test`; the tests are in the package `departures`.
+- **Notes:**
+  - **Panel:** `LiveDepartures.toBoard` (`:core:common`, package `departures`) groups by direction, line and destination, and leaves out what has already left. It is pure Kotlin, so the screen can call it again as time passes, without the network.
+  - A late vehicle stays until its predicted time. Cancelled departures stay until the time of the timetable, and do not take the place of the ones that run.
+  - Renfe publishes some lines as several routes with the same short name; they are one line in the panel.
+  - `countdown` rounds down to whole minutes, and from an hour on gives the time in the zone of the stop, not in that of the phone.
+
+---
+
 ## F05 · Favourites
 - **Level:** 1
 - **In progress:** F05-T1 done on 2026-12-26, before F04, because F03-T3 and F04-T2 need it
