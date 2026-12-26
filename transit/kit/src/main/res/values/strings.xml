@@ -97,6 +97,8 @@
     <string name="kit_timetable_time_to">%1$s hasta %2$s</string>
     <!-- Only for interurban buses. -->
     <string name="kit_timetable_mixed_days">Los datos del CRTM mezclan en muchas líneas los horarios de laborables, sábados y domingos. Algunas de estas salidas pueden no existir.</string>
+    <!-- The short form of kit_timetable_mixed_days, for the cards of the favourite stops. -->
+    <string name="kit_timetable_unconfirmed">Horario sin confirmar</string>
     <string name="kit_directions_all">Todas</string>
     <!-- %s is one or two destinations. -->
     <string name="kit_direction_to">Hacia %s</string>

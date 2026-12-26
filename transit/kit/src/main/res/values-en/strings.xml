@@ -65,6 +65,7 @@
     <string name="kit_timetable_mark">%1$s: ends at %2$s</string>
     <string name="kit_timetable_time_to">%1$s to %2$s</string>
     <string name="kit_timetable_mixed_days">In many lines, the data of CRTM mixes the timetables of weekdays, Saturdays and Sundays. Some of these departures may not exist.</string>
+    <string name="kit_timetable_unconfirmed">Unconfirmed timetable</string>
     <string name="kit_directions_all">All</string>
     <string name="kit_direction_to">To %s</string>
     <string name="kit_direction_to_more">To %1$s and %2$d more</string>

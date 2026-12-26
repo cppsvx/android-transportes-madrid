@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.vxmad.transport.core.common.StopRef
+import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.transit.kit.FavouriteButton
 import com.vxmad.transport.transit.kit.ModeBadge
@@ -121,6 +122,14 @@ private fun NextDepartures(favourite: FavouriteStop, departures: DeparturesUiSta
             text = pluralStringResource(R.plurals.kit_departures_none, hours, hours),
             modifier = Modifier.padding(horizontal = Spacing.medium, vertical = Spacing.small),
             style = MaterialTheme.typography.bodyMedium,
+        )
+    } else if (favourite.ref.mode == TransportMode.INTERURBAN_BUS) {
+        // The screen of the stop says why, with MixedDaysNote.
+        Text(
+            text = stringResource(R.string.kit_timetable_unconfirmed),
+            modifier = Modifier.padding(horizontal = Spacing.medium),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall,
         )
     }
     lines.forEach { DepartureRow(favourite.ref.mode, it, departures.now) }

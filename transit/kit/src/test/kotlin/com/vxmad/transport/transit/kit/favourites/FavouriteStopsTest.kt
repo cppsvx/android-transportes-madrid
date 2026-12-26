@@ -79,6 +79,22 @@ class FavouriteStopsTest {
     }
 
     @Test
+    fun `only the departures of interurban buses say that their timetable is not confirmed`() {
+        val stop = previewStop(TransportMode.INTERURBAN_BUS, "MONCLOA")
+        val bus = previewDepartures(departures = listOf(previewDeparture("641", "VALDEMORILLO", minutes = 3)))
+        show(listOf(previewFavourite(stop, bus)))
+        compose.onNodeWithText("Horario sin confirmar", substring = true).assertIsDisplayed()
+
+        favourites = listOf(atocha)
+        compose.onNodeWithText("Horario sin confirmar", substring = true).assertDoesNotExist()
+
+        // There is nothing to doubt.
+        favourites = listOf(previewFavourite(stop, previewDepartures(departures = emptyList())))
+        compose.onNodeWithText("MONCLOA").assertIsDisplayed()
+        compose.onNodeWithText("Horario sin confirmar", substring = true).assertDoesNotExist()
+    }
+
+    @Test
     fun `dragging a favourite down puts it after the others`() {
         show(listOf(atocha, sol, chamartin))
 
