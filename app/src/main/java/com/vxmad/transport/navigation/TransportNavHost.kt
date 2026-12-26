@@ -15,6 +15,7 @@ import com.vxmad.transport.R
 import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.feature.cercanias.CercaniasScreen
 import com.vxmad.transport.feature.metro.MetroScreen
 import com.vxmad.transport.transit.kit.map.LineMapScreen
 import com.vxmad.transport.transit.kit.map.MapScreen
@@ -81,18 +82,11 @@ private fun NavGraphBuilder.homeGraph(navController: NavHostController) {
                 onOpenStop = navController::openStop,
                 modeScreens = mapOf(
                     TransportMode.METRO to { navController.navigate(MetroRoute) { launchSingleTop = true } },
+                    TransportMode.CERCANIAS to { navController.navigate(CercaniasRoute) { launchSingleTop = true } },
                 ),
             )
         }
-        composable<MetroRoute> {
-            MetroScreen(
-                onBack = navController::navigateUp,
-                onSearch = {
-                    navController.navigate(SearchRoute(TransportMode.METRO)) { launchSingleTop = true }
-                },
-                onOpenLine = navController::openLine,
-            )
-        }
+        modes(navController)
         composable<SearchRoute> { entry ->
             SearchScreen(
                 onBack = navController::navigateUp,
@@ -110,6 +104,25 @@ private fun NavGraphBuilder.homeGraph(navController: NavHostController) {
         }
         nearbyStops(navController)
         stopsAndLines(navController)
+    }
+}
+
+/** The screens that open from the rows of the modes in Home. */
+private fun NavGraphBuilder.modes(navController: NavHostController) {
+    fun search(mode: TransportMode) = navController.navigate(SearchRoute(mode)) { launchSingleTop = true }
+    composable<MetroRoute> {
+        MetroScreen(
+            onBack = navController::navigateUp,
+            onSearch = { search(TransportMode.METRO) },
+            onOpenLine = navController::openLine,
+        )
+    }
+    composable<CercaniasRoute> {
+        CercaniasScreen(
+            onBack = navController::navigateUp,
+            onSearch = { search(TransportMode.CERCANIAS) },
+            onOpenLine = navController::openLine,
+        )
     }
 }
 

@@ -18,6 +18,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.vxmad.transport.core.common.Route
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.common.lines.lineNameOrder
 import com.vxmad.transport.core.designsystem.theme.ModeAccent
 import com.vxmad.transport.core.designsystem.theme.ModeSurface
 import com.vxmad.transport.core.designsystem.theme.Spacing
@@ -32,8 +33,18 @@ private const val LIGHT_LUMINANCE = 0.179f
 /** What people call the line. */
 internal val Route.displayName: String get() = shortName ?: longName ?: id
 
-/** Renfe publishes some lines as several routes with the same short name. */
-internal fun List<Route>.eachLineOnce() = distinctBy { it.displayName }
+/**
+ * Renfe publishes some lines as several routes with the same short name. The long name of each one is
+ * only one of its ways, so the line has none. They come in no order that people know, unlike those
+ * of the other operators.
+ */
+internal fun List<Route>.eachLineOnce(): List<Route> {
+    val lines = groupBy { it.displayName }.values.map { routes ->
+        routes.first().copy(longName = routes.map { it.longName }.distinct().singleOrNull())
+    }
+    val (cercanias, others) = lines.partition { it.mode == TransportMode.CERCANIAS }
+    return cercanias.sortedWith(compareBy(lineNameOrder) { it.displayName }) + others
+}
 
 /** The sign of a line, in its colour. TalkBack reads "Line C1". */
 @Composable

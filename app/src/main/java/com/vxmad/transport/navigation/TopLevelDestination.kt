@@ -29,6 +29,10 @@ data class SearchRoute(val mode: String? = null) {
 @Serializable
 data object MetroRoute
 
+/** The lines of Cercanías. */
+@Serializable
+data object CercaniasRoute
+
 /** The stops near the user. */
 @Serializable
 data object NearbyRoute

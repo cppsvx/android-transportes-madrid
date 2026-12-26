@@ -312,10 +312,14 @@ Card format:
 
 ## F11 · Cercanías
 - **Level:** 3
-- **In progress:** F11-T1 done on 2026-12-26
-- **What it does:** the app has the 95 stations and the 13 lines of Cercanías Madrid, with their timetables, and nothing of the other cities of the feed.
-- **How to verify:** with a device connected, run `./gradlew :core:data:connectedDebugAndroidTest`. `RealSnapshotsImportTest` downloads the published timetable and looks for Chamartín, Atocha, Aranjuez, Cercedilla and Guadalajara, with trains in the next 24 hours.
+- **In progress:** F11-T1 and F11-T2 done on 2026-12-26
+- **What it does:** the app has the 95 stations and the 13 lines of Cercanías Madrid, with their timetables, and nothing of the other cities of the feed. The row of Cercanías in Home opens the list of its lines, and from there a search that finds only its stations.
+- **How to verify:** with a device connected, run `./gradlew :core:data:connectedDebugAndroidTest`. `RealSnapshotsImportTest` downloads the published timetable and looks for Chamartín, Atocha, Aranjuez, Cercedilla and Guadalajara, with trains in the next 24 hours. The other tests are in `LineNameOrderTest`, `LinesContentTest` and `NavigationShellTest`. By hand: tap Cercanías in Home. The lines go from C1 to C10; each one opens with its hours and its stations, and the clock of a station opens its timetable.
 - **Notes:**
   - The pipeline of F02 already loaded this feed. F11-T1 only added the check with the real data.
   - The feed has no fare zones, so the app has none either.
   - The lines are C1, C2, C2c, C3, C4, C4a, C4b, C5, C7, C8a, C8b, C9 and C10. There is no C6.
+  - **Screen:** `CercaniasScreen` (`:feature:cercanias`) is `LinesScreen` of the kit with its mode, as in F10.
+  - The feed has C10 before C2, so `lineNameOrder` (`:core:common`, package `lines`) puts the lines in the order of their numbers. The other modes keep the order of the operator.
+  - Renfe names each route after only one way ("Principe Pio -Aeropuerto-T4"), so the list says "Line C1", and the ends are in the screen of the line.
+  - C2c says "No service" for every type of day: in the feed of 2026-12-26 it runs only on four days of January.

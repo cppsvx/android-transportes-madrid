@@ -97,15 +97,20 @@ class NavigationShellTest {
     }
 
     @Test
-    fun metroOpensFromHomeWithItsOwnSearch() {
+    fun metroOpensFromHomeWithItsOwnSearch() = assertOpensWithItsOwnSearch(KitR.string.kit_mode_metro)
+
+    @Test
+    fun cercaniasOpensFromHomeWithItsOwnSearch() = assertOpensWithItsOwnSearch(KitR.string.kit_mode_cercanias)
+
+    private fun assertOpensWithItsOwnSearch(@StringRes modeRes: Int) {
         launch()
-        val metro = context.getString(KitR.string.kit_mode_metro)
-        val searchInMetro = context.getString(KitR.string.kit_search_in, metro)
-        compose.onNodeWithText(metro).performClick()
+        val mode = context.getString(modeRes)
+        val searchInMode = context.getString(KitR.string.kit_search_in, mode)
+        compose.onNodeWithText(mode).performClick()
         tab(R.string.tab_home).assertIsSelected()
 
-        compose.onNodeWithContentDescription(searchInMetro).performClick()
-        compose.onNodeWithText(searchInMetro).assertIsDisplayed()
+        compose.onNodeWithContentDescription(searchInMode).performClick()
+        compose.onNodeWithText(searchInMode).assertIsDisplayed()
 
         tab(R.string.tab_home).performClick()
         assertScreen(R.string.tab_home, KitR.string.kit_mode_metro)

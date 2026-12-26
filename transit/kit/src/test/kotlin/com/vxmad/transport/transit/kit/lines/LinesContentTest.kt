@@ -83,6 +83,16 @@ class LinesContentTest {
         assertEquals(LinesUiState.NoLines(true), linesState(Cached(emptyList(), status), RefreshState.RUNNING))
     }
 
+    @Test
+    fun `the lines of Cercanías are in order, without the name of only one way`() {
+        val routes = listOf("C10" to "Villalba - T4", "C2" to "Atocha - Parla", "C2" to "Parla - Atocha")
+            .mapIndexed { id, (name, way) -> previewRoute(name, null).copy(id = "$id", longName = way) }
+
+        val lines = (linesState(Cached(routes, status), RefreshState.IDLE) as LinesUiState.Found).lines
+
+        assertEquals(listOf("C2" to null, "C10" to "Villalba - T4"), lines.map { it.shortName to it.longName })
+    }
+
     private fun show(state: LinesUiState) = compose.setContent {
         TransporteMadridTheme {
             LinesContent(
