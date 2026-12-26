@@ -30,7 +30,7 @@ What is left of the work already started. The tasks that nobody has started are 
 
 **To finish F06-T3 (timetable of a stop).** The screen is ready, and Cercanías and EMT match the official timetables.
 
-- [ ] Interurban buses: the feed of CRTM mixes weekdays, Saturdays and Sundays ([F13](docs/DATA_SOURCES.md)), so the app shows departures that do not exist, with a warning. Tell CRTM (opendata@crtm.es), and decide if these buses stay in the app until it is fixed.
+- [ ] Interurban buses: the feed of CRTM mixes weekdays, Saturdays and Sundays ([F13](docs/DATA_SOURCES.md)), so the app shows departures that do not exist. They stay in the app, with a warning, until it is fixed. Tell CRTM (opendata@crtm.es).
 - [ ] Metro: compare it when there is a feed (F10).
 
 **To check in tasks that are done.**

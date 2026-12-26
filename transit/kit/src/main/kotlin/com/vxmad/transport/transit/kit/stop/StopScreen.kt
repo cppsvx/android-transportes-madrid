@@ -36,6 +36,7 @@ import com.vxmad.transport.transit.kit.departures.departuresPeriod
 import com.vxmad.transport.transit.kit.departures.previewDepartures
 import com.vxmad.transport.transit.kit.nameRes
 import com.vxmad.transport.transit.kit.previewStop
+import com.vxmad.transport.transit.kit.timetable.MixedDaysNote
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -122,7 +123,7 @@ private fun LazyListScope.departures(
         item { DirectionChips(directions, found.directionId, actions.onSelectDirection) }
     }
     val lines = departures.board.lines(found.directionId)
-    if (lines.isEmpty()) item { NoDepartures() }
+    item { if (lines.isEmpty()) NoDepartures() else MixedDaysNote(mode) }
     items(lines) { DepartureRow(mode, it, departures.now) }
 }
 

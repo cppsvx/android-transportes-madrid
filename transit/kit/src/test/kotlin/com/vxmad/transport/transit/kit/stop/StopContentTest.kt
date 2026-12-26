@@ -142,6 +142,29 @@ class StopContentTest {
     }
 
     @Test
+    fun `only the departures of interurban buses warn that their data mixes the types of day`() {
+        val busStop = previewStop(TransportMode.INTERURBAN_BUS, "MONCLOA", "17480")
+        val bus = listOf(previewDeparture("641", "VALDEMORILLO", minutes = 3))
+        var shownStop by mutableStateOf(busStop)
+        var departures by mutableStateOf(previewDepartures(RealTimeState.UNSUPPORTED, bus))
+        compose.setContent {
+            TransporteMadridTheme {
+                Content(departures, StopUiState.Found(shownStop, isFavourite = false, RefreshState.IDLE))
+            }
+        }
+        val warning = compose.onNodeWithText("Los datos del CRTM mezclan", substring = true)
+        warning.assertIsDisplayed()
+
+        shownStop = stop
+        warning.assertDoesNotExist()
+
+        // There is nothing to doubt.
+        shownStop = busStop
+        departures = previewDepartures(RealTimeState.UNSUPPORTED, emptyList())
+        warning.assertDoesNotExist()
+    }
+
+    @Test
     fun `the header has the code, the accessibility and the lines, which open`() {
         val busStop = previewStop(TransportMode.INTERURBAN_BUS, "MONCLOA", "17480")
         // Two routes of the same line.
