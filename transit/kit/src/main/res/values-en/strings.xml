@@ -85,7 +85,7 @@
     <string name="kit_map_all">All</string>
     <string name="kit_map_no_path">The operator does not publish the whole path of this line. The stops are in their places.</string>
     <string name="kit_map_unavailable">%s is not on the map yet: the operator does not publish the data</string>
-    <string name="kit_map_my_location">Go to my location</string>
+    <string name="kit_map_follow">Follow my location</string>
     <string name="kit_location_searching">Looking for your location…</string>
     <string name="kit_location_why_title">Your location</string>
     <string name="kit_location_why">It is used to show where you are on the map and which stops are near you. The app does not save it or send it. The server of the map only receives which area you are looking at.</string>

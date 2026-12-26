@@ -31,6 +31,7 @@ import com.vxmad.transport.core.designsystem.theme.ModeAccent
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.core.map.MapColours
+import com.vxmad.transport.core.map.MyLocation
 import com.vxmad.transport.core.map.StopsMap
 import com.vxmad.transport.transit.kit.DataAttribution
 import com.vxmad.transport.transit.kit.NoStops
@@ -51,7 +52,7 @@ internal val stopRefSaver: Saver<StopRef?, Any> = listSaver(
 
 /**
  * The stops of every mode on a map, or those of the mode that the user chooses. A tap on one shows its
- * next departures. A button takes the map to where the user is.
+ * next departures. If the user allows it, they are on the map too, and a button makes the map follow them.
  *
  * With [focus], the map opens over that stop, only with its mode, and [onBack] returns to the screen that asked for it.
  */
@@ -69,9 +70,10 @@ fun MapScreen(
     LaunchedEffect(mode) { viewModel.show(mode?.let(::listOf) ?: TransportMode.entries) }
 
     val access = rememberLocationAccess()
-    var isLocating by rememberSaveable { mutableStateOf(false) }
-    val location = rememberLocation(access.permission, isNeeded = isLocating)
-    val problem = if (isLocating) locationProblem(access, location) else null
+    var isFollowing by rememberSaveable { mutableStateOf(false) }
+    val location = rememberLocation(access.permission, isNeeded = true)
+    // Only if the user wants to use the location.
+    val problem = if (isFollowing) locationProblem(access, location) else null
 
     MapContent(
         state = state,
@@ -80,7 +82,7 @@ fun MapScreen(
         onDownload = viewModel::downloadStops,
         modifier = modifier,
         onBack = onBack,
-        notice = { if (problem != null) LocationProblemBanner(problem, onDismiss = { isLocating = false }) },
+        notice = { if (problem != null) LocationProblemBanner(problem, onDismiss = { isFollowing = false }) },
     ) { stops ->
         StopsMap(
             stops = stops,
@@ -88,13 +90,17 @@ fun MapScreen(
             onStopClick = { openStop = it },
             modifier = Modifier.fillMaxSize(),
             focus = remember(stops, focus) { focus?.let { stops.find { stop -> stop.ref == it } } },
-            goTo = (location as? LocationState.Found)?.location?.place,
-            onArrive = { isLocating = false },
+            me = MyLocation(
+                location = (location as? LocationState.Found)?.location,
+                isFollowed = isFollowing,
+                onLeave = { isFollowing = false },
+            ),
         ) {
-            MyLocationButton(
-                isSearching = location == LocationState.Searching,
+            FollowButton(
+                isFollowing = isFollowing && location is LocationState.Found,
+                isSearching = isFollowing && location == LocationState.Searching,
                 onClick = {
-                    isLocating = true
+                    isFollowing = true
                     if (!access.permission.isGranted) access.request()
                 },
             )

@@ -24,7 +24,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.graphics.toColorInt
-import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.designsystem.component.BannerButton
@@ -61,7 +60,7 @@ private val touchReach = 24.dp
  * With [line], the stops are those of a line, in order. They are drawn over its paths and not in groups,
  * and the first time the map shows the whole line. A button does it again.
  *
- * It goes to [goTo] when it is not null, and then calls [onArrive]. [buttons] are in a corner, over the map.
+ * With [me], it shows where the user is. [buttons] are in a corner, over the map.
  *
  * The stops are visible also without a connection, over a plain background. The background is light or
  * dark, like the theme.
@@ -74,8 +73,7 @@ fun StopsMap(
     modifier: Modifier = Modifier,
     focus: Stop? = null,
     line: LinePaths? = null,
-    goTo: GeoPoint? = null,
-    onArrive: () -> Unit = {},
+    me: MyLocation? = null,
     buttons: @Composable () -> Unit = {},
 ) {
     // From the theme, and not from the phone, in case the app lets choose it one day.
@@ -88,7 +86,6 @@ fun StopsMap(
 
     val bounds = remember(stops, line) { line?.boundsWith(stops) }
     FrameLineOnce(map, bounds)
-    GoTo(map, goTo, onArrive)
 
     var attempt by remember { mutableIntStateOf(0) }
     val loaded by produceState<LoadedStyle?>(null, map, background, colours, isLine, attempt) {
@@ -109,6 +106,7 @@ fun StopsMap(
             paths?.let(style::showPaths)
         }
     }
+    MyLocationLayer(map, loaded?.style, me)
     MapListeners(map, onStopClick, onCameraIdle = { camera = it })
 
     val description = stringResource(R.string.map_description)

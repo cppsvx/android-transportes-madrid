@@ -202,4 +202,4 @@ The limits are met, so D9 stays deferred. While a feed is replaced, its old and 
 
 **Ruled out.** Google Play services: one more library that collects data, and it does not work on phones without Google.
 
-**Trade-off.** Before Android 12, the first location can take longer indoors.
+**Trade-off.** Before Android 12, the first location can take longer indoors. And on phones with Google, the fused provider of Android is usually the one of Google: the app adds nothing of theirs, but it does not choose who finds the location.

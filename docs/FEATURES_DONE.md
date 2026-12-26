@@ -267,14 +267,16 @@ Card format:
 
 ## F09 · My location and nearby stops
 - **Level:** 2
-- **In progress:** F09-T1 done on 2026-12-26
-- **What it does:** a button of the Map tab takes the map to where the user is. The first time, Android asks for the permission. If the user says no, or the location of the phone is off, a message says so, with a button to solve it in the settings and another one to go on without location, moving the map by hand.
-- **How to verify:** run `./gradlew :core:data:testDebugUnitTest :transit:kit:testDebugUnitTest`; the tests are in `LocationRepositoryTest` and `LocationAccessTest`. By hand, on an emulator: set a place with `adb emu geo fix -3.6883 40.4065` (the longitude goes first), open Map and tap the button in the corner. Say no; tap it again, and the app explains why it asks. Say no again, and from then on Android does not ask: the message leads to the settings. To start again: `adb shell pm reset-permissions com.vxmad.transport`. To turn off the location of the phone: `adb shell cmd location set-location-enabled false` (back with `true`).
+- **In progress:** F09-T1 and F09-T2 done on 2026-12-26
+- **What it does:** the Map tab shows where the user is with a blue dot, if they allow it. A button takes the map there and makes it follow them, until they drag it. The first time, Android asks for the permission. If the user says no, or the location of the phone is off, a message says so, with a button to solve it in the settings and another one to go on without location, moving the map by hand.
+- **How to verify:** run `./gradlew :core:data:testDebugUnitTest :transit:kit:testDebugUnitTest`; the tests are in `LocationRepositoryTest` and `LocationAccessTest`. By hand, on an emulator: set a place with `adb emu geo fix -3.6883 40.4065` (the longitude goes first), open Map and tap the button in the corner. Say no; tap it again, and the app explains why it asks. Say no again, and from then on Android does not ask: the message leads to the settings. To start again: `adb shell pm reset-permissions com.vxmad.transport`. To turn off the location of the phone: `adb shell cmd location set-location-enabled false` (back with `true`). To follow a walk, tap the button and repeat `geo fix` with near places; then drag the map, and tap the button again.
 - **Notes:**
   - **Permission:** `rememberLocationAccess` (`:transit:kit`, package `location`) asks only when the user taps the button. The approximate location is enough.
   - Android does not say whether the user refused for ever or only closed the dialog. So after any refusal the message offers the settings, and the button of the map asks again if Android allows it.
   - **Location:** `LocationRepository` (`:core:data`, package `location`) uses the location service of Android, without those of Google ([D15](DECISIONS.md)). It notices when the user turns the location of the phone on or off.
-  - The phone looks for the location only while the screen that needs it is visible.
+  - The phone looks for the location only while the screen that needs it is visible. To check it: `adb shell dumpsys location`, which says when the app asks for it and when it stops.
+  - **On the map:** `MyLocationLayer` (`:core:map`) uses the location layer of MapLibre, but gives it the location: the library does not look for it. The circle around the dot is the possible error; the dot is grey if the location is old.
+  - With the permission given, the dot is always on the map. `FollowButton` is filled while the map follows the user. Zooming with two fingers does not stop it; dragging, or tapping a group of stops, does.
   - The location is not saved, sent or logged. But the map downloads the streets around it, so the server of OpenFreeMap sees that area. The dialog says it, and the privacy policy (F25) has to say it too.
   - The map of a line (F08) does not have the button.
-  - Checked on an Android 16 emulator: both refusals, the permission given from the settings, and the location of the phone off and on.
+  - Checked on an Android 16 emulator: both refusals, the permission given from the settings, the location of the phone off and on, and following a walk in both themes. It was not tried on a phone in the street.

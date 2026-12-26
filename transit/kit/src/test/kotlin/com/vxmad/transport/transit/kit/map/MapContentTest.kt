@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -125,6 +126,21 @@ class MapContentTest {
         compose.onNode(hasText("Aeropuerto T4") and hasText("3 min")).assertIsDisplayed()
         compose.onNodeWithContentDescription("Madrid-Recoletos, favorita").performClick()
         assertEquals(listOf("favourite"), clicks)
+    }
+
+    @Test
+    fun `the button says whether the map follows the user, or is looking for them`() {
+        var isFollowing by mutableStateOf(false)
+        var isSearching by mutableStateOf(true)
+        compose.setContent {
+            TransporteMadridTheme { FollowButton(isFollowing, isSearching, onClick = { isFollowing = true }) }
+        }
+        compose.onNodeWithContentDescription("Buscando tu ubicación…").assertIsNotSelected()
+
+        isSearching = false
+        compose.onNodeWithContentDescription("Seguir mi ubicación").assertIsNotSelected().performClick()
+
+        compose.onNodeWithContentDescription("Seguir mi ubicación").assertIsSelected()
     }
 
     private fun show(state: MapUiState) = compose.setContent {

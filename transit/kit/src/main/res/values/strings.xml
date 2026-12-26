@@ -127,7 +127,7 @@
     <string name="kit_map_no_path">El operador no publica todo el recorrido de esta línea. Las paradas están en su sitio.</string>
     <!-- %s is a transport mode, such as Metro. -->
     <string name="kit_map_unavailable">%s todavía no está en el mapa: el operador no publica los datos</string>
-    <string name="kit_map_my_location">Ir a mi ubicación</string>
+    <string name="kit_map_follow">Seguir mi ubicación</string>
     <string name="kit_location_searching">Buscando tu ubicación…</string>
     <string name="kit_location_why_title">Tu ubicación</string>
     <string name="kit_location_why">Sirve para situarte en el mapa y ver las paradas que tienes cerca. La app no la guarda ni la envía. El servidor del mapa solo recibe qué zona estás viendo.</string>
