@@ -326,3 +326,13 @@ Card format:
   - **Stations:** `stationsByLine` (`:transit:kit`, package `lines`) puts each station under every line that serves it, so Atocha is there 9 times. They are those of any day, also the last ones of a line. They are read only when the list is shown.
   - `LinesScreen` has that list if it receives `onOpenStop`. Metro does not use it.
   - Checked on an Android 16 emulator with the real data, in the light theme.
+
+---
+
+## F12 · EMT bus
+- **Level:** 3
+- **In progress:** F12-T1 done on 2026-12-26
+- **What it does:** the app has the 4,923 stops and the 238 lines of EMT, with their timetables. Without the proxy of its real time ([D14](DECISIONS.md)), a stop says that its times are those of the timetable.
+- **How to verify:** with a device connected, run `./gradlew :core:data:connectedDebugAndroidTest`. `RealSnapshotsImportTest` downloads the published timetable and looks at the stop 72. By hand: search for "cibeles casa" and open the stop 72.
+- **Notes:**
+  - The pipeline of F02 already loaded this feed. F12-T1 only added the check with the real data: no trip leaves twice on the same day, which would happen if `frequencies.txt` were expanded.

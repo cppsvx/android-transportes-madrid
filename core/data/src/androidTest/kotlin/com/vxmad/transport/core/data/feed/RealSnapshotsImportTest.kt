@@ -6,9 +6,11 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.vxmad.transport.core.common.RealTimeState
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.DepartureRepository
 import com.vxmad.transport.core.data.FeedStatusRepository
+import com.vxmad.transport.core.data.LiveDepartureRepository
 import com.vxmad.transport.core.data.RouteRepository
 import com.vxmad.transport.core.data.StopRepository
 import com.vxmad.transport.core.data.cache.TransitDatabase
@@ -113,6 +115,31 @@ class RealSnapshotsImportTest {
         assertEquals(setOf("C1", "C2", "C3", "C4", "C4a", "C4b", "C5", "C7", "C10"), linesOfAtocha)
         val far = stops.filterNot { it.latitude in 39.9..41.0 && it.longitude in -4.5..-3.0 }
         assertEquals("Stations of other cities", emptyList<String>(), far.map { it.name })
+    }
+
+    /** Without the proxy of its real time, a stop of EMT has the departures of the timetable, and says so. */
+    @Test
+    fun emtHasTheTimetableOfItsStops() = runBlocking {
+        snapshots.update(TransitFeed.EMT_BUS)
+        val feeds = FeedStatusRepository(database.feedDao(), Clock.System)
+        val stops = StopRepository(database.timetableDao(), feeds).stops(TransportMode.EMT_BUS).first().value
+        val lines = RouteRepository(database.timetableDao(), feeds).routes(TransportMode.EMT_BUS).first().value
+        Log.i(TAG, "EMT: ${stops.size} stops, ${lines.size} lines")
+        assertTrue("${stops.size} stops", stops.size > 4_000)
+        assertTrue("${lines.size} lines", lines.size > 200)
+
+        val timetable = DepartureRepository(database.timetableDao(), feeds)
+        val cibeles = LiveDepartureRepository(timetable, sources = emptyList(), Clock.System)
+            .departures(TransportMode.EMT_BUS, "72", 24.hours).first().value
+        assertEquals(RealTimeState.UNSUPPORTED, cibeles.realTime)
+        assertTrue("Nothing leaves from Cibeles", cibeles.departures.isNotEmpty())
+        assertTrue("Something is predicted", cibeles.departures.all { it.predicted == null })
+        // If frequencies.txt were expanded, the same trip would leave many times.
+        val repeated = cibeles.departures.groupBy { it.tripId to it.scheduled }.filterValues { it.size > 1 }
+        assertEquals("Repeated trips", emptySet<Any>(), repeated.keys)
+        val busesPerTrip = cibeles.departures.groupBy { it.tripId }.maxOf { it.value.size }
+        // The same trip can leave today and tomorrow.
+        assertTrue("A trip leaves $busesPerTrip times", busesPerTrip <= 2)
     }
 
     private companion object {
