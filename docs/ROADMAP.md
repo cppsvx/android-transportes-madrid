@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 19 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 20 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -95,7 +95,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 |---|---|:-:|:-:|:-:|
 | F02 | Data pipeline: feeds, cache, refresh | L | 8 | 7 |
 | F03 | Stop and station search | M | 3 | ✓ |
-| F04 | Stop detail: live departures | L | 4 | 1 |
+| F04 | Stop detail: live departures | L | 4 | 2 |
 | F05 | Favourites | S | 2 | 1 |
 | F06 | Route (line) detail | M | 3 | |
 
@@ -267,9 +267,10 @@ Goal: the core screen of the whole app — what leaves from here and when. Evide
   - Do: merge scheduled + real-time departures per stop and direction, filter past trips, group by route, handle cancellations and "no data".
   - Done when: unit tests cover delay, cancellation, missing prediction and timezone edges.
   - Done: 2026-12-26. `toBoard` and `countdown` in `:core:common`; no screen uses them until F04-T2. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
-- [ ] **F04-T2 · Departures list UI** — `Phone` · deps: F04-T1, F05-T1, F01-T3, F11-T1
+- [x] **F04-T2 · Departures list UI** — `Phone` · deps: F04-T1, F05-T1, F01-T3, F11-T1
   - Do: the kit composable: route badge, destination, countdown ("3 min", "12:40"), delays struck through, alert icon, pull-to-refresh with last-updated.
   - Done when: a real Cercanías station renders live data, offline shows stale data with a banner.
+  - Done: 2026-12-26. Checked on an emulator with Madrid-Atocha and the real feed of Renfe, but at night, without trains to predict: see the pending checks in the README. F11-T1 is not ticked: F02 already downloads the timetable that this needs. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [ ] **F04-T3 · Direction switching** — `Phone` · deps: F04-T2
   - Do: tabs or segmented control per direction when the feed provides it; remembered per stop.
   - Done when: switching direction swaps departures and survives restart.

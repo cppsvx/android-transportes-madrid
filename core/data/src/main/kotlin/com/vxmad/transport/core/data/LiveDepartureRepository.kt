@@ -64,7 +64,8 @@ class LiveDepartureRepository(
     ): LiveDepartures {
         if (source == null) return withoutRealTime(scheduled, RealTimeState.UNSUPPORTED, period)
         return try {
-            LiveDepartures(source.liveDepartures(stopId, scheduled).during(period), RealTimeState.LIVE)
+            val answer = source.liveDepartures(stopId, scheduled)
+            LiveDepartures(answer.departures.during(period), RealTimeState.LIVE, answer.updatedAt)
         } catch (e: IOException) {
             Log.w(TAG, "No real time of ${source.mode}", e)
             withoutRealTime(scheduled, RealTimeState.UNAVAILABLE, period)

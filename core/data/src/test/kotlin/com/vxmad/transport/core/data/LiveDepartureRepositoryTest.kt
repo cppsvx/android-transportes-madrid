@@ -142,8 +142,11 @@ class LiveDepartureRepositoryTest {
         live("18001")
         trips = null
 
+        val answeredAt = clock.now
         clock.now += 1.minutes
-        assertEquals(3.minutes, live("18001").departures.first().delay)
+        val live = live("18001")
+        assertEquals(3.minutes, live.departures.first().delay)
+        assertEquals(answeredAt, live.updatedAt)
 
         clock.now += 5.minutes
         assertEquals(

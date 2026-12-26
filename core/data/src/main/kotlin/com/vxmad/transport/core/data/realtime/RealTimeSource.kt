@@ -4,6 +4,7 @@ import com.vxmad.transport.core.common.LiveDeparture
 import com.vxmad.transport.core.common.ScheduledDeparture
 import com.vxmad.transport.core.common.TransportMode
 import java.io.IOException
+import kotlin.time.Instant
 
 /** Where the real time of a mode comes from. A mode without one has only its timetable. */
 interface RealTimeSource {
@@ -15,5 +16,8 @@ interface RealTimeSource {
      *
      * Throws an [IOException] if there is no real time now.
      */
-    suspend fun liveDepartures(stopId: String, scheduled: List<ScheduledDeparture>): List<LiveDeparture>
+    suspend fun liveDepartures(stopId: String, scheduled: List<ScheduledDeparture>): RealTimeAnswer
 }
+
+/** [updatedAt] is when the operator made the predictions, not when the phone read them. */
+class RealTimeAnswer(val departures: List<LiveDeparture>, val updatedAt: Instant)

@@ -63,7 +63,7 @@ Card format:
 ## F02 · Data pipeline: feeds, cache, refresh
 - **Level:** 1
 - **In progress:** F02-T1 to T3 done on 2026-12-25, F02-T4 to T7 on 2026-12-26. F02-T8 is built, but it has no key of EMT and is not running anywhere
-- **What it does:** the app downloads the timetables of Cercanías, EMT and the interurban buses by itself, over Wi-Fi, and keeps them up to date. Home says when each one was last updated. If an update fails, it shows an "Out of date" badge and a button to try again. No screen shows the departures yet. Behind it, a script checks every feed the app plans to use, and writes in [DATA_SOURCES.md](DATA_SOURCES.md) whether it works, what it contains and under which licence. A parser reads the timetables that the operators publish as GTFS, and a database keeps them on the phone, so stops, routes and scheduled departures can be read without a connection. For Cercanías, those departures can also have real time: delays, cancellations and added trains.
+- **What it does:** the app downloads the timetables of Cercanías, EMT and the interurban buses by itself, over Wi-Fi, and keeps them up to date. Home says when each one was last updated. If an update fails, it shows an "Out of date" badge and a button to try again. Behind it, a script checks every feed the app plans to use, and writes in [DATA_SOURCES.md](DATA_SOURCES.md) whether it works, what it contains and under which licence. A parser reads the timetables that the operators publish as GTFS, and a database keeps them on the phone, so stops, routes and scheduled departures can be read without a connection. For Cercanías, those departures can also have real time: delays, cancellations and added trains.
 - **How to verify:** run `./gradlew :tools:feeds:run` (needs the network, about half a minute). It ends well, with every feed `VERIFIED` except F10 (`BROKEN`) and F17c (`UNLICENSED`), and updates the tables of DATA_SOURCES.md and the texts in `docs/licenses`. `./gradlew :tools:feeds:test` runs its tests without the network. For the parser, run `./gradlew :core:network:test`; its fixtures are in `src/test/resources/gtfs`. For the cache, run `./gradlew :core:data:testDebugUnitTest`. To import the real feeds on a phone and check the limits of [D12](DECISIONS.md), run `./gradlew :core:data:connectedDebugAndroidTest` (about 110 MB of data and two minutes) and look at the Logcat tag `RealFeedsImport`. If the test process crashes, Gradle can still say `BUILD SUCCESSFUL`, so check that the tag has lines. For the updates, open the app on Wi-Fi: Home shows "Updating the timetable…" and then the time, and the Logcat tag `FeedRefresh` has a line per feed. `adb shell dumpsys jobscheduler com.vxmad.transport` lists the three jobs; after `adb shell am force-stop com.vxmad.transport` and opening the app, they are there again with the same times. To see the badge, use an emulator with root: block the network with `iptables -I OUTPUT -p tcp --dport 443 -j REJECT`, move the clock forward a day, and stop and open the app. For real time, run `./gradlew :core:data:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.vxmad.transport.core.data.realtime.RealTimeRenfeTest"` while there are trains, and look at the Logcat tag `RealTimeRenfe`: it has the next live train of each station and its delay.
 - **Notes:**
   - The script is the module `:tools:feeds`. It is a JVM program for developers: no other module depends on it, so it is not in the APK.
@@ -99,7 +99,7 @@ Card format:
   - Around midnight Renfe gives trips the service of the wrong day, and some times are a day late. `RenfeTripUpdates` corrects it by matching the number of the train and the time (DATA_SOURCES.md, row F11).
   - Trains more than 2 hours late are not found. Trips of `frequencies.txt` cannot be matched, and Cercanías has none.
   - The check with real trains was made at 00:37, with 16 trains running and only one that still had stops left at the end; it had its prediction. Repeat it in the daytime, with more trains. Renfe had no cancelled or added trains then, so those are checked only with fixtures.
-  - No screen uses it yet: that is F04.
+  - The screen of a stop uses it since F04-T2.
   - **Bikes:** `GbfsClient` (`:core:network`, package `gbfs`) reads GBFS 2: `discover`, and then the stations, their status and the number of free bikes. They are separate because the stations change rarely and the status every few seconds; `LiveValue.timeToLive` says how long to wait. It has no Koin binding until F17 uses it.
   - BiciMAD counts apart the bikes left next to a full station (`num_bikes_overflow`); they are not in `bikesAvailable`. It publishes no free bikes, so their count is null and not 0.
   - **Snapshots (F02-T7):** the design is in [D13](DECISIONS.md). `:tools:snapshots` makes the files, `tools/snapshots/publish.sh` uploads them, and `PublishedSnapshots` (`:core:data`, package `feed`) downloads them. `FeedUpdater` tries it first, and the feed of the operator if it fails; the Logcat tag `FeedUpdater` says why.
@@ -132,7 +132,7 @@ Card format:
   - It shows up to 20 stops of each mode. The search starts 200 ms after the last letter, and a new letter cancels it.
   - The last 8 searches are saved in the preferences file `searches`, apart from the timetables. A search is saved when the user presses the search key; when they open a result, the name of the stop is saved instead.
   - **Actions:** `SearchScreen` has an optional `onShowOnMap`. While `:app` does not give it, there is no button for the map; F07-T1 only has to pass it.
-  - `StopScreen` (package `stop`) has the name, the mode and the star. F04 fills it.
+  - `StopScreen` (package `stop`) is described in F04.
   - `StopViewModel` is the first binding with a parameter. The DI health check gives an example of each one (`sampleParameters`); a new type of parameter must be added there.
   - The Home tab is now a nested graph (`HomeGraph`), so it stays selected inside the search. Tapping the selected tab goes back to its first screen.
   - Checked on an Android 16 emulator with the real timetables. The kit has its own Robolectric tests.
@@ -141,14 +141,23 @@ Card format:
 
 ## F04 · Stop detail: live departures
 - **Level:** 1
-- **In progress:** F04-T1 done on 2026-12-26
-- **What it does:** nothing that the user can see yet. The logic that turns the departures of a stop into its panel is ready.
-- **How to verify:** run `./gradlew :core:common:test`; the tests are in the package `departures`.
+- **In progress:** F04-T1 and T2 done on 2026-12-26
+- **What it does:** a stop shows what leaves in the next 6 hours: each line with its colour, its destination, how long until the next one, and the times of the next three. A time that has changed is struck through next to the new one, and so is a cancelled one. An icon marks what is real time. The screen updates by itself while it is visible, and also by pulling it down or with a button. Without a connection it shows the timetable, with a warning.
+- **How to verify:** run `./gradlew :core:common:test :transit:kit:testDebugUnitTest`. By hand: search for "atocha" and open the Cercanías station. It says "Real time from" and the time. Turn off the network and refresh: after a few minutes at most, a banner says that there is no real time, and the times of the timetable are still there. Turn it on and pull down: the banner goes away.
 - **Notes:**
   - **Panel:** `LiveDepartures.toBoard` (`:core:common`, package `departures`) groups by direction, line and destination, and leaves out what has already left. It is pure Kotlin, so the screen can call it again as time passes, without the network.
   - A late vehicle stays until its predicted time. Cancelled departures stay until the time of the timetable, and do not take the place of the ones that run.
   - Renfe publishes some lines as several routes with the same short name; they are one line in the panel.
   - `countdown` rounds down to whole minutes, and from an hour on gives the time in the zone of the stop, not in that of the phone.
+  - **Screen:** the rows are in `:transit:kit`, package `departures`, to use them again in Home, the map and the modes. `StopScreen` puts them together.
+  - `departuresStates` decides what is shown. During a refresh the old real time stays until the new one arrives, and every 10 seconds the panel is made again, so that the minutes go down.
+  - The network is used only while the screen is visible, and five seconds more, so that turning the phone does not start again.
+  - "Real time from" is when the operator made the predictions (`LiveDepartures.updatedAt`), not when the phone read them. The predictions of Renfe are used for up to 5 minutes without a connection, so the banner can take that long.
+  - The colour of a line is that of the operator, but not the colour of its text: white on the yellow of C5 cannot be read. The badge uses black or white, whichever contrasts more.
+  - `DepartureRow` has an `alertCount`, which is 0 until F16.
+  - If the timetable is out of date, there is another banner, with a button to update it. If it was never downloaded, the screen offers it.
+  - The dates of "Timetable updated" are in the time zone of the phone, as on Home; the departures are always in Madrid time.
+  - **Not checked yet:** a real late train. The screen was opened at night, and Renfe had no trains. Delays, cancellations and added trains are checked only with fixtures.
 
 ---
 

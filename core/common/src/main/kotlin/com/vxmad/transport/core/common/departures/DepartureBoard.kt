@@ -11,7 +11,16 @@ data class DepartureBoard(
     /** One for each direction that the feed gives. Only one, with a null id, if it gives none. Empty at night. */
     val directions: List<DirectionDepartures>,
     val realTime: RealTimeState,
-)
+) {
+    /** The lines that leave in a direction, or in any if it is null or nothing leaves in it now. */
+    fun lines(directionId: Int? = null): List<LineDepartures> {
+        val chosen = directions.find { it.directionId == directionId } ?: return allLines()
+        return chosen.lines
+    }
+
+    /** A line without direction is in all of them, but here only once. */
+    private fun allLines() = directions.flatMap { it.lines }.distinct().sortedBy { it.departures.first().time }
+}
 
 /** The lines that leave in one direction, the first one to leave first. */
 data class DirectionDepartures(

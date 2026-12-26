@@ -1,34 +1,46 @@
 package com.vxmad.transport.transit.kit.stop
 
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vxmad.transport.core.common.RealTimeState
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.data.refresh.RefreshState
 import com.vxmad.transport.core.designsystem.component.EmptyState
 import com.vxmad.transport.core.designsystem.component.ListCell
 import com.vxmad.transport.core.designsystem.component.LoadingState
+import com.vxmad.transport.core.designsystem.component.RefreshableContent
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.transit.kit.DataAttribution
 import com.vxmad.transport.transit.kit.FavouriteButton
 import com.vxmad.transport.transit.kit.ModeBadge
+import com.vxmad.transport.transit.kit.NoStops
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.ScreenHeader
+import com.vxmad.transport.transit.kit.departures.DepartureRow
+import com.vxmad.transport.transit.kit.departures.DeparturesStatus
+import com.vxmad.transport.transit.kit.departures.DeparturesUiState
+import com.vxmad.transport.transit.kit.departures.departuresPeriod
+import com.vxmad.transport.transit.kit.departures.previewDepartures
 import com.vxmad.transport.transit.kit.nameRes
 import com.vxmad.transport.transit.kit.previewStop
 import com.vxmad.transport.transit.kit.stopDetails
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-/** A stop or station of any mode. */
+/** A stop or station of any mode, and what leaves from it. */
 @Composable
 fun StopScreen(
     stop: StopRef,
@@ -37,60 +49,112 @@ fun StopScreen(
     viewModel: StopViewModel = koinViewModel { parametersOf(stop) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val departures by viewModel.departures.collectAsStateWithLifecycle()
     StopContent(
         mode = stop.mode,
         state = state,
-        onBack = onBack,
-        onToggleFavourite = viewModel::toggleFavourite,
+        departures = departures,
+        actions = StopActions(
+            onBack = onBack,
+            onToggleFavourite = viewModel::toggleFavourite,
+            onRefresh = viewModel::refreshDepartures,
+            onUpdateTimetable = viewModel::updateTimetable,
+        ),
         modifier = modifier,
     )
 }
 
 @Composable
-private fun StopContent(
+internal fun StopContent(
     mode: TransportMode,
     state: StopUiState,
-    onBack: () -> Unit,
-    onToggleFavourite: () -> Unit,
+    departures: DeparturesUiState?,
+    actions: StopActions,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        val found = state as? StopUiState.Found
-        ScreenHeader(
-            title = found?.stop?.name ?: stringResource(mode.nameRes),
-            onBack = onBack,
-            action = {
-                if (found != null) FavouriteButton(found.stop.name, found.isFavourite, onToggleFavourite)
-            },
-        )
-        when (state) {
-            StopUiState.Loading -> LoadingState()
-
-            StopUiState.NotFound -> EmptyState(message = stringResource(R.string.kit_stop_not_found))
-
-            is StopUiState.Found -> {
-                ListCell(
-                    title = stringResource(mode.nameRes),
-                    subtitle = stopDetails(state.stop),
-                    leading = { ModeBadge(mode) },
-                )
-                EmptyState(message = stringResource(R.string.kit_stop_no_departures_yet))
+    val listState = rememberLazyListState()
+    val content = @Composable {
+        LazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
+            item { StopHeader(mode, state as? StopUiState.Found, actions) }
+            when (state) {
+                StopUiState.Loading -> item { LoadingState() }
+                is StopUiState.NoTimetable -> item { NoStops(state.isDownloading, actions.onUpdateTimetable) }
+                StopUiState.NotFound -> item { EmptyState(message = stringResource(R.string.kit_stop_not_found)) }
+                is StopUiState.Found -> departures(state, departures, actions)
             }
+            item { DataAttribution(listOf(mode)) }
         }
-        DataAttribution(listOf(mode))
     }
+    if (state is StopUiState.Found && departures != null) {
+        RefreshableContent(departures.isRefreshing, actions.onRefresh, modifier) { content() }
+    } else {
+        Box(modifier) { content() }
+    }
+}
+
+@Composable
+private fun StopHeader(mode: TransportMode, found: StopUiState.Found?, actions: StopActions) {
+    ScreenHeader(
+        title = found?.stop?.name ?: stringResource(mode.nameRes),
+        onBack = actions.onBack,
+        action = {
+            if (found != null) FavouriteButton(found.stop.name, found.isFavourite, actions.onToggleFavourite)
+        },
+    )
+}
+
+private fun LazyListScope.departures(
+    found: StopUiState.Found,
+    departures: DeparturesUiState?,
+    actions: StopActions,
+) {
+    val mode = found.stop.mode
+    item {
+        ListCell(
+            title = stringResource(mode.nameRes),
+            subtitle = stopDetails(found.stop),
+            leading = { ModeBadge(mode) },
+        )
+    }
+    if (departures == null) {
+        item { LoadingState() }
+        return
+    }
+    item { DeparturesStatus(departures, found.timetableRefresh, actions.onRefresh, actions.onUpdateTimetable) }
+    val lines = departures.board.lines()
+    if (lines.isEmpty()) item { NoDepartures() }
+    items(lines) { DepartureRow(mode, it, departures.now) }
+}
+
+@Composable
+private fun NoDepartures() {
+    val hours = departuresPeriod.inWholeHours.toInt()
+    EmptyState(message = pluralStringResource(R.plurals.kit_departures_none, hours, hours))
 }
 
 @ThemePreviews
 @Composable
-private fun StopContentPreview() {
+private fun LiveStopPreview() = StopPreview(previewDepartures())
+
+@ThemePreviews
+@Composable
+private fun OfflineStopPreview() =
+    StopPreview(previewDepartures(RealTimeState.UNAVAILABLE, isTimetableStale = true))
+
+@ThemePreviews
+@Composable
+private fun EmptyStopPreview() = StopPreview(previewDepartures(departures = emptyList()))
+
+@Composable
+private fun StopPreview(departures: DeparturesUiState) {
+    val stop = previewStop(TransportMode.CERCANIAS, "Madrid-Atocha Cercanías")
     TransporteMadridTheme {
         Surface {
             StopContent(
-                mode = TransportMode.EMT_BUS,
-                state = StopUiState.Found(previewStop(TransportMode.EMT_BUS, "Prado - Atocha", "81"), true),
-                onBack = {},
-                onToggleFavourite = {},
+                mode = stop.mode,
+                state = StopUiState.Found(stop, isFavourite = true, RefreshState.IDLE),
+                departures = departures,
+                actions = StopActions({}, {}, {}, {}),
             )
         }
     }

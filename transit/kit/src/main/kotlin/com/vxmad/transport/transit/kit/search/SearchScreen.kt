@@ -26,13 +26,13 @@ import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.designsystem.component.EmptyState
-import com.vxmad.transport.core.designsystem.component.ErrorState
 import com.vxmad.transport.core.designsystem.component.ListCell
 import com.vxmad.transport.core.designsystem.component.LoadingState
 import com.vxmad.transport.core.designsystem.component.SectionHeader
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.transit.kit.DataAttribution
+import com.vxmad.transport.transit.kit.NoStops
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.nameRes
 import com.vxmad.transport.transit.kit.previewStop
@@ -104,18 +104,6 @@ internal fun SearchContent(
                 results(state.stops, favourites, actions)
             }
         }
-    }
-}
-
-@Composable
-private fun NoStops(isDownloading: Boolean, onDownload: () -> Unit) {
-    if (isDownloading) {
-        Column {
-            LoadingState()
-            EmptyState(message = stringResource(R.string.kit_search_downloading))
-        }
-    } else {
-        ErrorState(message = stringResource(R.string.kit_search_no_stops), onRetry = onDownload)
     }
 }
 

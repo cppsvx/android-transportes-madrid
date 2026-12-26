@@ -1,6 +1,5 @@
 package com.vxmad.transport.core.data.realtime
 
-import com.vxmad.transport.core.common.LiveDeparture
 import com.vxmad.transport.core.common.ScheduledDeparture
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.cache.TimetableDao
@@ -44,11 +43,12 @@ internal class GtfsRealTimeSource(
     private var lastFeed: RealTimeFeed? = null
     private var lastRequest = Instant.DISTANT_PAST
 
-    override suspend fun liveDepartures(stopId: String, scheduled: List<ScheduledDeparture>): List<LiveDeparture> {
+    override suspend fun liveDepartures(stopId: String, scheduled: List<ScheduledDeparture>): RealTimeAnswer {
         val feed = currentFeed()
         val timetable = readTimetable(feed, scheduled)
         return withContext(dispatcher) {
-            TripUpdateMatcher(feed, timetable, madridTimeZone, updates::tripKey).match(stopId, scheduled)
+            val matcher = TripUpdateMatcher(feed, timetable, madridTimeZone, updates::tripKey)
+            RealTimeAnswer(matcher.match(stopId, scheduled), feed.timestamp)
         }
     }
 

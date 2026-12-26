@@ -21,7 +21,39 @@
     <!-- %s is the number on the sign of the stop. -->
     <string name="kit_stop_code">Parada %s</string>
     <string name="kit_stop_not_found">Esta parada ya no está en los horarios del operador</string>
-    <string name="kit_stop_no_departures_yet">Aquí verás las próximas salidas. Todavía no está disponible.</string>
+    <!-- %s is the number or code of a line, such as C1. It is what TalkBack reads. -->
+    <string name="kit_line">Línea %s</string>
+    <string name="kit_departure_unknown_destination">Destino sin confirmar</string>
+    <string name="kit_departure_now">Ahora</string>
+    <string name="kit_departure_minutes">%d min</string>
+    <!-- What TalkBack reads instead of "3 min". -->
+    <plurals name="kit_departure_minutes_spoken">
+        <item quantity="one">En %d minuto</item>
+        <item quantity="many">En %d minutos</item>
+        <item quantity="other">En %d minutos</item>
+    </plurals>
+    <string name="kit_departure_cancelled">Cancelado</string>
+    <!-- What TalkBack reads for a time that is struck through. The first one is the new time. -->
+    <string name="kit_departure_time_changed_spoken">%1$s en vez de %2$s</string>
+    <string name="kit_departure_time_cancelled_spoken">%s cancelado</string>
+    <string name="kit_live">Tiempo real</string>
+    <!-- %s is a time, such as 12:40. -->
+    <string name="kit_live_updated">Tiempo real de las %s</string>
+    <string name="kit_live_loading">Buscando el tiempo real…</string>
+    <string name="kit_live_unsupported">Son las horas del horario, sin tiempo real</string>
+    <string name="kit_live_unavailable">Ahora no hay tiempo real. Son las horas del horario, y puede haber retrasos.</string>
+    <!-- %s is a date and a time. -->
+    <string name="kit_timetable_updated">Horario actualizado: %s</string>
+    <string name="kit_timetable_stale">El horario puede estar desactualizado.</string>
+    <string name="kit_timetable_waiting">El horario se actualizará cuando haya conexión.</string>
+    <string name="kit_timetable_updating">Actualizando el horario…</string>
+    <string name="kit_timetable_update">Actualizar el horario</string>
+    <string name="kit_departures_refresh">Actualizar las salidas</string>
+    <plurals name="kit_departures_none">
+        <item quantity="one">No hay salidas en la próxima hora</item>
+        <item quantity="many">No hay salidas en las próximas %d horas</item>
+        <item quantity="other">No hay salidas en las próximas %d horas</item>
+    </plurals>
     <!-- %s is the name of a stop. It is what TalkBack reads on the star, before saying if it is on. -->
     <string name="kit_favourite">%s, favorita</string>
     <!-- %s is the name of a stop. -->

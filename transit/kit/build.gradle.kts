@@ -20,6 +20,7 @@ dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:data"))
     implementation(project(":core:designsystem"))
+    implementation(project(":core:feeds"))
     implementation(project(":core:map"))
 
     implementation(libs.androidx.lifecycle.runtime.compose)

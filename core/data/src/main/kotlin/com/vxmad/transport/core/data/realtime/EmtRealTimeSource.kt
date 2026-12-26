@@ -1,6 +1,5 @@
 package com.vxmad.transport.core.data.realtime
 
-import com.vxmad.transport.core.common.LiveDeparture
 import com.vxmad.transport.core.common.ScheduledDeparture
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.cache.TimetableDao
@@ -28,13 +27,14 @@ internal class EmtRealTimeSource(
     override val mode = TransportMode.EMT_BUS
 
     /** The proxy keeps the answers for some seconds, so nothing is kept here. */
-    override suspend fun liveDepartures(stopId: String, scheduled: List<ScheduledDeparture>): List<LiveDeparture> =
+    override suspend fun liveDepartures(stopId: String, scheduled: List<ScheduledDeparture>): RealTimeAnswer =
         withContext(dispatcher) {
             val answer = client.arrivals(stopId)
             if ((clock.now() - answer.updatedAt).absoluteValue > maxAge) {
                 throw IOException("The real time of $mode is from ${answer.updatedAt}")
             }
             val routes = dao.observeRoutes(mode).first().associate { it.shortName.orEmpty() to it.toRoute(mode) }
-            EmtArrivalMatcher(routes, madridTimeZone).match(answer.arrivals, scheduled)
+            val departures = EmtArrivalMatcher(routes, madridTimeZone).match(answer.arrivals, scheduled)
+            RealTimeAnswer(departures, answer.updatedAt)
         }
 }

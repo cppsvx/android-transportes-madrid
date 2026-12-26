@@ -15,7 +15,32 @@
     <string name="kit_search_downloading">Downloading the stops…</string>
     <string name="kit_stop_code">Stop %s</string>
     <string name="kit_stop_not_found">This stop is no longer in the timetable of the operator</string>
-    <string name="kit_stop_no_departures_yet">You will see the next departures here. Not available yet.</string>
+    <string name="kit_line">Line %s</string>
+    <string name="kit_departure_unknown_destination">Destination not confirmed</string>
+    <string name="kit_departure_now">Now</string>
+    <string name="kit_departure_minutes">%d min</string>
+    <plurals name="kit_departure_minutes_spoken">
+        <item quantity="one">In %d minute</item>
+        <item quantity="other">In %d minutes</item>
+    </plurals>
+    <string name="kit_departure_cancelled">Cancelled</string>
+    <string name="kit_departure_time_changed_spoken">%1$s instead of %2$s</string>
+    <string name="kit_departure_time_cancelled_spoken">%s cancelled</string>
+    <string name="kit_live">Real time</string>
+    <string name="kit_live_updated">Real time from %s</string>
+    <string name="kit_live_loading">Looking for real time…</string>
+    <string name="kit_live_unsupported">These are the timetable times, without real time</string>
+    <string name="kit_live_unavailable">There is no real time now. These are the timetable times, and there may be delays.</string>
+    <string name="kit_timetable_updated">Timetable updated: %s</string>
+    <string name="kit_timetable_stale">The timetable may be out of date.</string>
+    <string name="kit_timetable_waiting">The timetable will be updated when there is a connection.</string>
+    <string name="kit_timetable_updating">Updating the timetable…</string>
+    <string name="kit_timetable_update">Update the timetable</string>
+    <string name="kit_departures_refresh">Refresh the departures</string>
+    <plurals name="kit_departures_none">
+        <item quantity="one">No departures in the next hour</item>
+        <item quantity="other">No departures in the next %d hours</item>
+    </plurals>
     <string name="kit_favourite">%s, favourite</string>
     <string name="kit_show_on_map">See %s on the map</string>
 </resources>

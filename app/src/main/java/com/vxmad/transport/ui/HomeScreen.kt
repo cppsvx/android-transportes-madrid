@@ -1,6 +1,5 @@
 package com.vxmad.transport.ui
 
-import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,7 +16,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -36,6 +34,7 @@ import com.vxmad.transport.core.designsystem.component.StaleBadge
 import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
+import com.vxmad.transport.transit.kit.formatDateAndTime
 import com.vxmad.transport.transit.kit.nameRes
 import org.koin.androidx.compose.koinViewModel
 import kotlin.time.Instant
@@ -135,7 +134,7 @@ private fun timetableText(state: ModeUiState): String? = when (state.refresh) {
 
 @Composable
 private fun timetableText(status: FeedStatus): String {
-    val date = status.updatedAt?.let { formatDate(it) }
+    val date = status.updatedAt?.let { formatDateAndTime(it) }
     val hasFailed = status.hasLastUpdateFailed
     return when {
         date == null && hasFailed -> stringResource(R.string.timetable_missing_failed)
@@ -144,13 +143,6 @@ private fun timetableText(status: FeedStatus): String {
         else -> stringResource(R.string.timetable_updated, date)
     }
 }
-
-@Composable
-private fun formatDate(time: Instant): String = DateUtils.formatDateTime(
-    LocalContext.current,
-    time.toEpochMilliseconds(),
-    DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_MONTH,
-)
 
 @ThemePreviews
 @Composable

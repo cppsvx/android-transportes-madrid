@@ -136,6 +136,20 @@ class DepartureBoardTest {
     }
 
     @Test
+    fun `gives the lines of one direction, or of all in order and without repeating them`() {
+        val board = board(
+            departure("27", "Embajadores", 6, direction = 0),
+            departure("27", "Plaza Castilla", 4, direction = 1),
+            departure(null, null, 5, direction = null, routeId = null),
+        )
+        val all = listOf("27 Plaza Castilla [4]", "null null [5]", "27 Embajadores [6]")
+
+        assertEquals(all, board.lines().map(::describe))
+        assertEquals(listOf("null null [5]", "27 Embajadores [6]"), board.lines(0).map(::describe))
+        assertEquals("nothing leaves in it", all, board.lines(7).map(::describe))
+    }
+
+    @Test
     fun `without departures there are no directions, and the state of real time is kept`() {
         val board = LiveDepartures(emptyList(), RealTimeState.UNAVAILABLE).toBoard(now, maxPerLine = 3)
 

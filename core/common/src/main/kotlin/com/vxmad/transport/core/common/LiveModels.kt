@@ -64,4 +64,9 @@ enum class RealTimeState {
 }
 
 /** The next departures from a stop, by [LiveDeparture.time]. */
-data class LiveDepartures(val departures: List<LiveDeparture>, val realTime: RealTimeState)
+data class LiveDepartures(
+    val departures: List<LiveDeparture>,
+    val realTime: RealTimeState,
+    /** When the operator made its predictions. Null unless [realTime] is [RealTimeState.LIVE]. */
+    val updatedAt: Instant? = null,
+)
