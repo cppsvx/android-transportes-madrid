@@ -29,6 +29,8 @@ class StopSearchIndex(stops: Collection<Stop>) {
             .map { (stop, _) -> Entry(stop) }
     }
 
+    val isEmpty get() = entries.isEmpty()
+
     /**
      * The best [limitPerMode] stops of each mode for [query], the best ones first. A mode without
      * results is not in the map. A query without letters or numbers finds nothing.

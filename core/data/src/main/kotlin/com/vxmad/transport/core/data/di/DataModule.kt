@@ -4,8 +4,10 @@ import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.DepartureRepository
 import com.vxmad.transport.core.data.FeedStatusRepository
 import com.vxmad.transport.core.data.LiveDepartureRepository
+import com.vxmad.transport.core.data.RecentSearches
 import com.vxmad.transport.core.data.RouteRepository
 import com.vxmad.transport.core.data.StopRepository
+import com.vxmad.transport.core.data.StopSearchRepository
 import com.vxmad.transport.core.data.TransportModeRepository
 import com.vxmad.transport.core.data.cache.TransitDatabase
 import com.vxmad.transport.core.data.feed.FeedImporter
@@ -48,6 +50,9 @@ val dataModule = module {
     singleOf(::StopRepository)
     singleOf(::RouteRepository)
     singleOf(::DepartureRepository)
+
+    single { StopSearchRepository(modes = get(), stops = get(), dispatcher = Dispatchers.Default) }
+    single { RecentSearches(androidContext(), Dispatchers.IO) }
 
     single<FileDownloader> { HttpFileDownloader() }
     single { FeedImporter(database = get(), clock = get(), dispatcher = Dispatchers.IO) }

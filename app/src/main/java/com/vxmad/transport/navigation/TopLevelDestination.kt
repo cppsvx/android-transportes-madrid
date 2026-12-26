@@ -5,8 +5,15 @@ import androidx.annotation.StringRes
 import com.vxmad.transport.R
 import kotlinx.serialization.Serializable
 
+/** The Home tab: [HomeRoute], where it starts, and the screens that open from it. */
+@Serializable
+data object HomeGraph
+
 @Serializable
 data object HomeRoute
+
+@Serializable
+data object SearchRoute
 
 @Serializable
 data object MapRoute
@@ -19,11 +26,12 @@ data object FavouritesRoute
 
 /** The tabs of the bottom bar, in display order. */
 enum class TopLevelDestination(
+    /** The graph of the tab, or its only screen. */
     val route: Any,
     @param:StringRes val labelRes: Int,
     @param:DrawableRes val iconRes: Int,
 ) {
-    HOME(HomeRoute, R.string.tab_home, R.drawable.ic_home),
+    HOME(HomeGraph, R.string.tab_home, R.drawable.ic_home),
     MAP(MapRoute, R.string.tab_map, R.drawable.ic_map),
     PLANNER(PlannerRoute, R.string.tab_planner, R.drawable.ic_planner),
     FAVOURITES(FavouritesRoute, R.string.tab_favourites, R.drawable.ic_favourites),

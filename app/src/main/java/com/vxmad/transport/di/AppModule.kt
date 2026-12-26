@@ -9,6 +9,7 @@ import com.vxmad.transport.feature.city.di.cityModule
 import com.vxmad.transport.feature.metro.di.metroModule
 import com.vxmad.transport.feature.planner.di.plannerModule
 import com.vxmad.transport.feature.widgets.di.widgetsModule
+import com.vxmad.transport.transit.kit.di.transitKitModule
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
@@ -22,6 +23,7 @@ val appModule = module {
         cityModule,
         metroModule,
         plannerModule,
+        transitKitModule,
         widgetsModule,
     )
     viewModelOf(::TransportModesViewModel)

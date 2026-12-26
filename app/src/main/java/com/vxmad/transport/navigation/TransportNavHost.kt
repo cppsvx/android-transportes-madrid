@@ -4,11 +4,14 @@ import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.navigation
 import androidx.navigation.navDeepLink
 import com.vxmad.transport.R
+import com.vxmad.transport.transit.kit.search.SearchScreen
 import com.vxmad.transport.ui.HomeScreen
 import com.vxmad.transport.ui.PlaceholderScreen
 import kotlinx.coroutines.flow.Flow
@@ -25,12 +28,8 @@ fun TransportNavHost(
     newIntents: Flow<Intent>,
     modifier: Modifier = Modifier,
 ) {
-    NavHost(navController = navController, startDestination = HomeRoute, modifier = modifier) {
-        composable<HomeRoute>(
-            deepLinks = listOf(navDeepLink<HomeRoute>(basePath = "$DEEP_LINK_BASE/home")),
-        ) {
-            HomeScreen()
-        }
+    NavHost(navController = navController, startDestination = HomeGraph, modifier = modifier) {
+        homeGraph(navController)
         composable<MapRoute>(
             deepLinks = listOf(navDeepLink<MapRoute>(basePath = "$DEEP_LINK_BASE/map")),
         ) {
@@ -60,6 +59,19 @@ fun TransportNavHost(
             // With both flags Navigation follows the link in place; with only NEW_TASK it restarts the activity.
             val inPlace = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             navController.handleDeepLink(Intent(intent).addFlags(inPlace))
+        }
+    }
+}
+
+private fun NavGraphBuilder.homeGraph(navController: NavHostController) {
+    navigation<HomeGraph>(startDestination = HomeRoute) {
+        composable<HomeRoute>(
+            deepLinks = listOf(navDeepLink<HomeRoute>(basePath = "$DEEP_LINK_BASE/home")),
+        ) {
+            HomeScreen(onSearchClick = { navController.navigate(SearchRoute) { launchSingleTop = true } })
+        }
+        composable<SearchRoute> {
+            SearchScreen(onBack = navController::navigateUp)
         }
     }
 }

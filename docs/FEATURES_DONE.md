@@ -119,11 +119,17 @@ Card format:
 
 ## F03 · Stop and station search
 - **Level:** 1
-- **In progress:** F03-T1 done on 2026-12-26
-- **What it does:** nothing visible yet. Behind it, an index finds the stops of every mode by the words of their name or address, without a connection.
-- **How to verify:** run `./gradlew :core:common:test`; the tests are in `StopSearchIndexTest`.
+- **In progress:** F03-T1 and T2 done on 2026-12-26
+- **What it does:** a button on Home opens the search. It finds the stops and stations of every mode while the user types, by the words of their name or address, without a connection. The results are in a group per mode, and each one has the badge of its mode and its number. Without a text, it shows the last searches.
+- **How to verify:** run `./gradlew :core:common:test :core:data:testDebugUnitTest :transit:kit:testDebugUnitTest`. By hand: when Home says that the timetables are updated, tap the search button and type "atocha". Press the search key of the keyboard, clear the text, and the search is in the list.
 - **Notes:**
   - **Index:** `StopSearchIndex` (`:core:common`, package `search`) is pure Kotlin. Every word typed must be the start of a word of the stop. Accents, capital letters and the order do not matter, and "n" finds "ñ".
   - The operators shorten many names (`PZA.`, `EST.`, `PºEXTREMADURA`). The table of abbreviations is in `SearchWord.kt`; each one matches its long form, and the other way round. Words such as "de" or "la" are ignored if there are others.
   - The order is: the same name, names that start with the text, other names, and then addresses. Inside each group, the Spanish alphabet.
   - Only the interurban buses have addresses (`stop_desc`) now. Searching by the number of the stop is F12-T2.
+  - **Screen:** `SearchScreen` and its ViewModel are in `:transit:kit`, package `search`. `:app` only has the button and the route. The names, badges and attributions of the modes are in the kit too.
+  - With real data there are no Metro stops, because there is no feed (F10). `SearchContentTest` covers Metro, Cercanías and EMT with fixtures.
+  - It shows up to 20 stops of each mode. The search starts 200 ms after the last letter, and a new letter cancels it.
+  - The last 8 searches are saved in the preferences file `searches`, apart from the timetables. A search is saved when the user presses the search key.
+  - The Home tab is now a nested graph (`HomeGraph`), so it stays selected inside the search. Tapping the selected tab goes back to its first screen.
+  - Checked on an Android 16 emulator with the real timetables. The kit has its own Robolectric tests.

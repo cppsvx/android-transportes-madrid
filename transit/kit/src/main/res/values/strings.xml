@@ -1,0 +1,23 @@
+<resources>
+    <string name="kit_mode_metro">Metro</string>
+    <string name="kit_mode_cercanias">Cercanías</string>
+    <string name="kit_mode_emt_bus">Autobús EMT</string>
+    <string name="kit_mode_interurban_bus">Autobús interurbano</string>
+    <string name="kit_mode_metro_short" translatable="false">M</string>
+    <string name="kit_mode_cercanias_short" translatable="false">C</string>
+    <string name="kit_mode_emt_bus_short" translatable="false">EMT</string>
+    <string name="kit_mode_interurban_bus_short" translatable="false">INT</string>
+    <string name="kit_attribution_renfe">Origen de los datos: Renfe Operadora (CC BY 4.0). Datos procesados</string>
+    <string name="kit_attribution_emt">Powered by EMT de Madrid. Datos procesados</string>
+    <string name="kit_attribution_crtm">Powered by CRTM. Datos procesados</string>
+    <string name="kit_back">Volver</string>
+    <string name="kit_search_hint">Buscar parada o estación</string>
+    <string name="kit_search_clear">Borrar el texto</string>
+    <string name="kit_search_recent">Búsquedas recientes</string>
+    <!-- %s is the text that the user typed. -->
+    <string name="kit_search_no_results">Ninguna parada coincide con «%s»</string>
+    <string name="kit_search_no_stops">Todavía no se han descargado las paradas. Puedes descargarlas ahora si tienes conexión.</string>
+    <string name="kit_search_downloading">Descargando las paradas…</string>
+    <!-- %s is the number on the sign of the stop. -->
+    <string name="kit_stop_code">Parada %s</string>
+</resources>

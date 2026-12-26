@@ -1,0 +1,68 @@
+package com.vxmad.transport.transit.kit
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
+import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.designsystem.theme.Spacing
+import com.vxmad.transport.core.designsystem.theme.ThemePreviews
+import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
+
+/** What the licence of a source asks to show. The conditions are in docs/DATA_SOURCES.md. */
+private enum class Source(@param:StringRes val textRes: Int, val url: String) {
+    RENFE(R.string.kit_attribution_renfe, "https://data.renfe.com"),
+    EMT(R.string.kit_attribution_emt, "https://www.emtmadrid.es"),
+    CRTM(R.string.kit_attribution_crtm, "https://www.crtm.es"),
+}
+
+private val TransportMode.source: Source
+    get() = when (this) {
+        TransportMode.CERCANIAS -> Source.RENFE
+        TransportMode.EMT_BUS -> Source.EMT
+        TransportMode.METRO, TransportMode.INTERURBAN_BUS -> Source.CRTM
+    }
+
+/** Credits the operators of [modes]. Every screen with their data must have it. */
+@Composable
+internal fun DataAttribution(modes: Collection<TransportMode>, modifier: Modifier = Modifier) {
+    val linkStyles = TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline))
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(Spacing.medium),
+        verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall),
+    ) {
+        modes.map { it.source }.distinct().forEach { source ->
+            val text = stringResource(source.textRes)
+            Text(
+                text = buildAnnotatedString {
+                    withLink(LinkAnnotation.Url(source.url, linkStyles)) { append(text) }
+                },
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun DataAttributionPreview() {
+    TransporteMadridTheme {
+        Surface { DataAttribution(TransportMode.entries) }
+    }
+}

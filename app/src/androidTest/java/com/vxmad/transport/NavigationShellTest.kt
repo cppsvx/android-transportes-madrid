@@ -21,6 +21,7 @@ import org.junit.Assert.assertSame
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.vxmad.transport.transit.kit.R as KitR
 
 @RunWith(AndroidJUnit4::class)
 class NavigationShellTest {
@@ -36,7 +37,7 @@ class NavigationShellTest {
     @Test
     fun everyTabOpensItsScreen() {
         launch()
-        assertScreen(R.string.tab_home, R.string.mode_metro)
+        assertScreen(R.string.tab_home, KitR.string.kit_mode_metro)
 
         tab(R.string.tab_map).performClick()
         assertScreen(R.string.tab_map, R.string.placeholder_map)
@@ -48,7 +49,7 @@ class NavigationShellTest {
         assertScreen(R.string.tab_favourites, R.string.placeholder_favourites)
 
         tab(R.string.tab_home).performClick()
-        assertScreen(R.string.tab_home, R.string.mode_metro)
+        assertScreen(R.string.tab_home, KitR.string.kit_mode_metro)
     }
 
     @Test
@@ -69,7 +70,7 @@ class NavigationShellTest {
         assertScreen(R.string.tab_favourites, R.string.placeholder_favourites)
 
         pressBack()
-        assertScreen(R.string.tab_home, R.string.mode_metro)
+        assertScreen(R.string.tab_home, KitR.string.kit_mode_metro)
 
         pressBackUnconditionally()
         compose.waitUntil(timeoutMillis = 5_000) {
@@ -78,9 +79,26 @@ class NavigationShellTest {
     }
 
     @Test
+    fun theSearchStaysInsideHome() {
+        launch()
+        compose.onNodeWithText(context.getString(R.string.home_search)).performClick()
+        assertScreen(R.string.tab_home, KitR.string.kit_search_hint)
+
+        // Another tab keeps the search open, and Home returns to it.
+        tab(R.string.tab_map).performClick()
+        assertScreen(R.string.tab_map, R.string.placeholder_map)
+        tab(R.string.tab_home).performClick()
+        assertScreen(R.string.tab_home, KitR.string.kit_search_hint)
+
+        // Tapping the open tab goes back to its first screen.
+        tab(R.string.tab_home).performClick()
+        assertScreen(R.string.tab_home, KitR.string.kit_mode_metro)
+    }
+
+    @Test
     fun deepLinksOpenTheirTab() {
         val screens = mapOf(
-            "home" to (R.string.tab_home to R.string.mode_metro),
+            "home" to (R.string.tab_home to KitR.string.kit_mode_metro),
             "map" to (R.string.tab_map to R.string.placeholder_map),
             "planner" to (R.string.tab_planner to R.string.placeholder_planner),
             "favourites" to (R.string.tab_favourites to R.string.placeholder_favourites),
@@ -115,7 +133,7 @@ class NavigationShellTest {
         assertScreen(R.string.tab_map, R.string.placeholder_map)
 
         pressBack()
-        assertScreen(R.string.tab_home, R.string.mode_metro)
+        assertScreen(R.string.tab_home, KitR.string.kit_mode_metro)
     }
 
     /** Starts the app again from outside, and checks that the activity already open receives it. */

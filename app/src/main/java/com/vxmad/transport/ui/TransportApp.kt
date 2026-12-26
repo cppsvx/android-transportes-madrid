@@ -19,6 +19,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -37,7 +39,7 @@ fun TransportApp(
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentTab = TopLevelDestination.entries.find { tab ->
-        backStackEntry?.destination?.hasRoute(tab.route::class) == true
+        backStackEntry?.destination?.hierarchy?.any { it.hasRoute(tab.route::class) } == true
     }
 
     Scaffold(
@@ -45,7 +47,9 @@ fun TransportApp(
         bottomBar = {
             TransportBottomBar(
                 currentTab = currentTab,
-                onTabClick = navController::navigateToTab,
+                onTabClick = { tab ->
+                    if (tab == currentTab) navController.popToStartOf(tab) else navController.navigateToTab(tab)
+                },
             )
         },
     ) { innerPadding ->
@@ -59,7 +63,14 @@ fun TransportApp(
     }
 }
 
-/** Keeps at most Home plus one tab on the back stack, so back returns to Home and then exits. */
+/** Closes the screens that were opened inside the tab, if there are any. */
+private fun NavHostController.popToStartOf(tab: TopLevelDestination) {
+    val destination = graph.findNode(tab.route)
+    val start = if (destination is NavGraph) destination.findStartDestination() else destination
+    if (start != null) popBackStack(start.id, inclusive = false)
+}
+
+/** Keeps at most Home, with its screens saved, plus one tab on the back stack: back returns to Home and then exits. */
 private fun NavHostController.navigateToTab(tab: TopLevelDestination) {
     navigate(tab.route) {
         popUpTo(graph.findStartDestination().id) { saveState = true }

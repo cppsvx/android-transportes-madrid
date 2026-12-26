@@ -1,12 +1,15 @@
 package com.vxmad.transport.ui
 
 import android.text.format.DateUtils
-import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -15,8 +18,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vxmad.transport.ModeUiState
@@ -30,22 +36,30 @@ import com.vxmad.transport.core.designsystem.component.StaleBadge
 import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
+import com.vxmad.transport.transit.kit.nameRes
 import org.koin.androidx.compose.koinViewModel
 import kotlin.time.Instant
 
-/** Lists the transport modes, and the state of their timetables, until their features exist. */
+/** Leads to the search, and lists the transport modes and the state of their timetables. */
 @Composable
 fun HomeScreen(
+    onSearchClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TransportModesViewModel = koinViewModel(),
 ) {
     val modes by viewModel.modes.collectAsStateWithLifecycle()
-    TransportModeList(modes = modes, onRefresh = viewModel::refresh, modifier = modifier)
+    HomeContent(
+        modes = modes,
+        onSearchClick = onSearchClick,
+        onRefresh = viewModel::refresh,
+        modifier = modifier,
+    )
 }
 
 @Composable
-private fun TransportModeList(
+private fun HomeContent(
     modes: List<ModeUiState>,
+    onSearchClick: () -> Unit,
     onRefresh: (TransportMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -62,8 +76,30 @@ private fun TransportModeList(
                 .semantics { heading() },
             style = MaterialTheme.typography.headlineMedium,
         )
+        SearchButton(onClick = onSearchClick, modifier = Modifier.padding(Spacing.medium))
         modes.forEach { state ->
             TransportModeRow(state = state, onRefresh = { onRefresh(state.mode) })
+        }
+    }
+}
+
+/** Looks like the field of the search screen, which it opens. */
+@Composable
+private fun SearchButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics { role = Role.Button },
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Row(
+            modifier = Modifier.padding(Spacing.medium),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
+        ) {
+            Icon(painterResource(R.drawable.ic_search), contentDescription = null)
+            Text(text = stringResource(R.string.home_search), style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
@@ -116,28 +152,20 @@ private fun formatDate(time: Instant): String = DateUtils.formatDateTime(
     DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_MONTH,
 )
 
-@get:StringRes
-private val TransportMode.nameRes: Int
-    get() = when (this) {
-        TransportMode.METRO -> R.string.mode_metro
-        TransportMode.CERCANIAS -> R.string.mode_cercanias
-        TransportMode.EMT_BUS -> R.string.mode_emt_bus
-        TransportMode.INTERURBAN_BUS -> R.string.mode_interurban_bus
-    }
-
 @ThemePreviews
 @Composable
-private fun TransportModeListPreview() {
+private fun HomeContentPreview() {
     val updated = Instant.parse("2026-12-25T11:30:00Z")
     TransporteMadridTheme {
         Surface {
-            TransportModeList(
+            HomeContent(
                 modes = listOf(
                     previewState(TransportMode.METRO, updatedAt = null, refresh = RefreshState.UNAVAILABLE),
                     previewState(TransportMode.CERCANIAS, updatedAt = updated),
                     previewState(TransportMode.EMT_BUS, updatedAt = updated, hasFailed = true),
                     previewState(TransportMode.INTERURBAN_BUS, updatedAt = null, refresh = RefreshState.RUNNING),
                 ),
+                onSearchClick = {},
                 onRefresh = {},
             )
         }

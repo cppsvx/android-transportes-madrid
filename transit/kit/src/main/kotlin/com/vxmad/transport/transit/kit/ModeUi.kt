@@ -1,0 +1,83 @@
+package com.vxmad.transport.transit.kit
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.designsystem.theme.ModeAccent
+import com.vxmad.transport.core.designsystem.theme.ModeSurface
+import com.vxmad.transport.core.designsystem.theme.Spacing
+import com.vxmad.transport.core.designsystem.theme.ThemePreviews
+import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
+import com.vxmad.transport.core.designsystem.theme.modeColors
+
+@get:StringRes
+val TransportMode.nameRes: Int
+    get() = when (this) {
+        TransportMode.METRO -> R.string.kit_mode_metro
+        TransportMode.CERCANIAS -> R.string.kit_mode_cercanias
+        TransportMode.EMT_BUS -> R.string.kit_mode_emt_bus
+        TransportMode.INTERURBAN_BUS -> R.string.kit_mode_interurban_bus
+    }
+
+@get:StringRes
+private val TransportMode.shortNameRes: Int
+    get() = when (this) {
+        TransportMode.METRO -> R.string.kit_mode_metro_short
+        TransportMode.CERCANIAS -> R.string.kit_mode_cercanias_short
+        TransportMode.EMT_BUS -> R.string.kit_mode_emt_bus_short
+        TransportMode.INTERURBAN_BUS -> R.string.kit_mode_interurban_bus_short
+    }
+
+internal val TransportMode.accent: ModeAccent
+    @Composable get() = with(MaterialTheme.modeColors) {
+        when (this@accent) {
+            TransportMode.METRO -> metro
+            TransportMode.CERCANIAS -> cercanias
+            TransportMode.EMT_BUS -> emtBus
+            TransportMode.INTERURBAN_BUS -> interurbanBus
+        }
+    }
+
+/** A short sign of a mode. TalkBack reads its whole name. */
+@Composable
+internal fun ModeBadge(mode: TransportMode, modifier: Modifier = Modifier) {
+    val name = stringResource(mode.nameRes)
+    ModeSurface(mode.accent, modifier = modifier.clearAndSetSemantics { contentDescription = name }) {
+        Text(
+            text = stringResource(mode.shortNameRes),
+            modifier = Modifier
+                .widthIn(min = 40.dp)
+                .padding(horizontal = Spacing.extraSmall, vertical = Spacing.extraSmall),
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.labelLarge,
+        )
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun ModeBadgePreview() {
+    TransporteMadridTheme {
+        Surface {
+            Column(
+                modifier = Modifier.padding(Spacing.medium),
+                verticalArrangement = Arrangement.spacedBy(Spacing.small),
+            ) {
+                TransportMode.entries.forEach { ModeBadge(it) }
+            }
+        }
+    }
+}

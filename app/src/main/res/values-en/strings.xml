@@ -1,8 +1,5 @@
 <resources>
-    <string name="mode_metro">Metro</string>
-    <string name="mode_cercanias">Cercanías</string>
-    <string name="mode_emt_bus">EMT bus</string>
-    <string name="mode_interurban_bus">Interurban bus</string>
+    <string name="home_search">Search for a stop or station</string>
     <string name="timetable_unavailable">No timetable: the operator does not publish it</string>
     <string name="timetable_missing">The timetable will be downloaded over Wi-Fi</string>
     <string name="timetable_missing_failed">The timetable could not be downloaded</string>
