@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 37 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 38 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -270,7 +270,7 @@ Goal: the core screen of the whole app — what leaves from here and when. Evide
 - [x] **F04-T2 · Departures list UI** — `Phone` · deps: F04-T1, F05-T1, F01-T3, F11-T1
   - Do: the kit composable: route badge, destination, countdown ("3 min", "12:40"), delays struck through, alert icon, pull-to-refresh with last-updated.
   - Done when: a real Cercanías station renders live data, offline shows stale data with a banner.
-  - Done: 2026-12-26. Checked on an emulator with Madrid-Atocha and the real feed of Renfe, but at night, without trains to predict: see the pending checks in the README. F11-T1 is not ticked: F02 already downloads the timetable that this needs. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
+  - Done: 2026-12-26. Checked on an emulator with Madrid-Atocha and the real feed of Renfe, but at night, without trains to predict: see the pending checks in the README. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [x] **F04-T3 · Direction switching** — `Phone` · deps: F04-T2
   - Do: tabs or segmented control per direction when the feed provides it; remembered per stop.
   - Done when: switching direction swaps departures and survives restart.
@@ -399,9 +399,10 @@ Each mode is a thin screen over the kit plus its feed ingest. Evidence: in the r
 #### F11 — Cercanías
 **Level 3** · **Size M**
 
-- [ ] **F11-T1 · Cercanías feed ingest** — `Phone` · deps: F02-T4
+- [x] **F11-T1 · Cercanías feed ingest** — `Phone` · deps: F02-T4
   - Do: load the verified Renfe/Cercanías Madrid feed (DATA_SOURCES row F11); handle its quirks (zone data if present).
   - Done when: Cercanías stations in Chamartín, Atocha and three outer stops are in the cache.
+  - Done: 2026-12-26. F02 already loaded the feed; this task checks it on an emulator with the real data: 95 stations and 13 lines. The feed has no fare zones. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [ ] **F11-T2 · Cercanías screen** — `Phone` · deps: F11-T1, F04-T2
   - Do: Cercanías tab over the kit: station search, line/group list, stop detail.
   - Done when: C-1..C-10 groups list their stations with schedules.

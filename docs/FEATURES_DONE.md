@@ -307,3 +307,15 @@ Card format:
   - `SearchRoute` has an optional mode, which limits the search to it.
   - Every mode has a feed now, so the state "the operator publishes nothing" was removed from Home and from the map.
   - Checked on an Android 16 emulator with the real data: the search, Plaza de España, line 10 in the light theme, line 6 and its map in the dark one, and the list of lines in both.
+
+---
+
+## F11 · Cercanías
+- **Level:** 3
+- **In progress:** F11-T1 done on 2026-12-26
+- **What it does:** the app has the 95 stations and the 13 lines of Cercanías Madrid, with their timetables, and nothing of the other cities of the feed.
+- **How to verify:** with a device connected, run `./gradlew :core:data:connectedDebugAndroidTest`. `RealSnapshotsImportTest` downloads the published timetable and looks for Chamartín, Atocha, Aranjuez, Cercedilla and Guadalajara, with trains in the next 24 hours.
+- **Notes:**
+  - The pipeline of F02 already loaded this feed. F11-T1 only added the check with the real data.
+  - The feed has no fare zones, so the app has none either.
+  - The lines are C1, C2, C2c, C3, C4, C4a, C4b, C5, C7, C8a, C8b, C9 and C10. There is no C6.

@@ -6,8 +6,10 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.DepartureRepository
 import com.vxmad.transport.core.data.FeedStatusRepository
+import com.vxmad.transport.core.data.RouteRepository
 import com.vxmad.transport.core.data.StopRepository
 import com.vxmad.transport.core.data.cache.TransitDatabase
 import com.vxmad.transport.core.feeds.TransitFeed
@@ -21,6 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -78,6 +81,34 @@ class RealSnapshotsImportTest {
             assertTrue("$feed took $time", time <= 60.seconds)
             assertTrue("No departures of $feed", departureCount > 0)
         }
+    }
+
+    /** The feed has the whole country: only Madrid is saved, and nothing of it is missing. */
+    @Test
+    fun cercaniasHasTheStationsOfMadrid() = runBlocking {
+        snapshots.update(TransitFeed.CERCANIAS)
+        val feeds = FeedStatusRepository(database.feedDao(), Clock.System)
+        val stops = StopRepository(database.timetableDao(), feeds).stops(TransportMode.CERCANIAS).first().value
+        val routes = RouteRepository(database.timetableDao(), feeds)
+        val departures = DepartureRepository(database.timetableDao(), feeds)
+        val stations = mapOf(
+            "17000" to "Madrid-Chamartín-Clara Campoamor",
+            "18000" to "Madrid-Atocha Cercanías",
+            "60200" to "Aranjuez",
+            "12006" to "Cercedilla",
+            "70200" to "Guadalajara",
+        )
+
+        assertEquals(stations, stops.filter { it.id in stations }.associate { it.id to it.name })
+        stations.forEach { (id, name) ->
+            val leaving = departures.departures(TransportMode.CERCANIAS, id, Clock.System.now(), 24.hours).first().value
+            assertTrue("Nothing leaves from $name", leaving.isNotEmpty())
+        }
+        val lines = routes.routes(TransportMode.CERCANIAS).first().value.mapNotNull { it.shortName }.toSet()
+        Log.i(TAG, "Cercanías: ${stops.size} stations, lines $lines")
+        assertTrue("Lines are missing: $lines", lines.containsAll(listOf(1, 2, 3, 4, 5, 7, 9, 10).map { "C$it" }))
+        val far = stops.filterNot { it.latitude in 39.9..41.0 && it.longitude in -4.5..-3.0 }
+        assertEquals("Stations of other cities", emptyList<String>(), far.map { it.name })
     }
 
     private companion object {
