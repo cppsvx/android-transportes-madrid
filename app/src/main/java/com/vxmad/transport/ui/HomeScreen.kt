@@ -2,12 +2,16 @@ package com.vxmad.transport.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -27,57 +31,69 @@ import com.vxmad.transport.ModeUiState
 import com.vxmad.transport.R
 import com.vxmad.transport.TransportModesViewModel
 import com.vxmad.transport.core.common.FeedStatus
+import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.refresh.RefreshState
 import com.vxmad.transport.core.designsystem.component.ListCell
+import com.vxmad.transport.core.designsystem.component.SectionHeader
 import com.vxmad.transport.core.designsystem.component.StaleBadge
 import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
+import com.vxmad.transport.transit.kit.favourites.rememberFavouriteStops
 import com.vxmad.transport.transit.kit.formatDateAndTime
 import com.vxmad.transport.transit.kit.nameRes
 import org.koin.androidx.compose.koinViewModel
 import kotlin.time.Instant
 
-/** Leads to the search, and lists the transport modes and the state of their timetables. */
+/** Leads to the search, and has the favourite stops, the transport modes and the state of their timetables. */
 @Composable
 fun HomeScreen(
     onSearchClick: () -> Unit,
+    onOpenStop: (StopRef) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TransportModesViewModel = koinViewModel(),
 ) {
     val modes by viewModel.modes.collectAsStateWithLifecycle()
+    val listState = rememberLazyListState()
     HomeContent(
         modes = modes,
+        favourites = rememberFavouriteStops(listState, onOpenStop),
         onSearchClick = onSearchClick,
         onRefresh = viewModel::refresh,
         modifier = modifier,
+        listState = listState,
     )
 }
 
 @Composable
 private fun HomeContent(
     modes: List<ModeUiState>,
+    favourites: LazyListScope.() -> Unit,
     onSearchClick: () -> Unit,
     onRefresh: (TransportMode) -> Unit,
     modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState(),
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(vertical = Spacing.medium),
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        state = listState,
+        contentPadding = PaddingValues(vertical = Spacing.medium),
     ) {
-        Text(
-            text = stringResource(R.string.tab_home),
-            modifier = Modifier
-                .padding(horizontal = Spacing.medium)
-                .semantics { heading() },
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        SearchButton(onClick = onSearchClick, modifier = Modifier.padding(Spacing.medium))
-        modes.forEach { state ->
-            TransportModeRow(state = state, onRefresh = { onRefresh(state.mode) })
+        item {
+            Text(
+                text = stringResource(R.string.tab_home),
+                modifier = Modifier
+                    .padding(horizontal = Spacing.medium)
+                    .semantics { heading() },
+                style = MaterialTheme.typography.headlineMedium,
+            )
+        }
+        item { SearchButton(onClick = onSearchClick, modifier = Modifier.padding(Spacing.medium)) }
+        favourites()
+        item { SectionHeader(stringResource(R.string.home_timetables)) }
+        items(modes, key = { it.mode.name }) { state ->
+            Column { TransportModeRow(state = state, onRefresh = { onRefresh(state.mode) }) }
         }
     }
 }
@@ -157,6 +173,7 @@ private fun HomeContentPreview() {
                     previewState(TransportMode.EMT_BUS, updatedAt = updated, hasFailed = true),
                     previewState(TransportMode.INTERURBAN_BUS, updatedAt = null, refresh = RefreshState.RUNNING),
                 ),
+                favourites = {},
                 onSearchClick = {},
                 onRefresh = {},
             )

@@ -12,6 +12,7 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import com.vxmad.transport.R
+import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.transit.kit.route.RouteScreen
 import com.vxmad.transport.transit.kit.search.SearchScreen
 import com.vxmad.transport.transit.kit.stop.StopScreen
@@ -67,17 +68,18 @@ fun TransportNavHost(
 }
 
 private fun NavGraphBuilder.homeGraph(navController: NavHostController) {
+    val openStop = { stop: StopRef -> navController.navigate(StopRoute(stop)) { launchSingleTop = true } }
     navigation<HomeGraph>(startDestination = HomeRoute) {
         composable<HomeRoute>(
             deepLinks = listOf(navDeepLink<HomeRoute>(basePath = "$DEEP_LINK_BASE/home")),
         ) {
-            HomeScreen(onSearchClick = { navController.navigate(SearchRoute) { launchSingleTop = true } })
+            HomeScreen(
+                onSearchClick = { navController.navigate(SearchRoute) { launchSingleTop = true } },
+                onOpenStop = openStop,
+            )
         }
         composable<SearchRoute> {
-            SearchScreen(
-                onBack = navController::navigateUp,
-                onOpenStop = { stop -> navController.navigate(StopRoute(stop)) { launchSingleTop = true } },
-            )
+            SearchScreen(onBack = navController::navigateUp, onOpenStop = openStop)
         }
         composable<StopRoute> { entry ->
             StopScreen(

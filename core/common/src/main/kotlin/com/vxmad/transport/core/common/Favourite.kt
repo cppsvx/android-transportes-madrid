@@ -9,6 +9,12 @@ data class Favourite(
     val source: String,
     val id: String,
 ) {
+    /** Null if it is not a stop, or its mode is not known. */
+    fun toStopRef(): StopRef? {
+        if (type != FavouriteType.STOP) return null
+        return TransportMode.entries.find { it.name == source }?.let { StopRef(it, id) }
+    }
+
     companion object {
         fun of(stop: StopRef) = Favourite(FavouriteType.STOP, stop.mode.name, stop.id)
     }

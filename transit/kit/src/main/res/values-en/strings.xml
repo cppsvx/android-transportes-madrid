@@ -54,5 +54,10 @@
         <item quantity="other">No departures in the next %d hours</item>
     </plurals>
     <string name="kit_favourite">%s, favourite</string>
+    <string name="kit_favourite_stops">Favourite stops</string>
+    <string name="kit_favourite_stops_none">Search for a stop and star it to see its next departures here.</string>
+    <string name="kit_favourite_no_timetable">The timetables have not been downloaded yet</string>
+    <string name="kit_favourite_move_up">Move up</string>
+    <string name="kit_favourite_move_down">Move down</string>
     <string name="kit_show_on_map">See %s on the map</string>
 </resources>

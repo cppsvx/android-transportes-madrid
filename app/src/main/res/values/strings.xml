@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name" translatable="false">TransporteMadrid</string>
     <string name="home_search">Buscar parada o estación</string>
+    <string name="home_timetables">Horarios</string>
     <string name="timetable_unavailable">Horarios no disponibles: el operador no los publica</string>
     <string name="timetable_missing">Los horarios se descargarán cuando haya wifi</string>
     <string name="timetable_missing_failed">No se han podido descargar los horarios</string>

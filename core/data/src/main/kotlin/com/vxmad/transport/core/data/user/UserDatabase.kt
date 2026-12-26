@@ -9,6 +9,8 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
+import androidx.room.Update
+import com.vxmad.transport.core.common.Favourite
 import com.vxmad.transport.core.common.FavouriteType
 import kotlinx.coroutines.flow.Flow
 
@@ -20,6 +22,8 @@ data class FavouriteEntity(
     /** The favourites are shown from the lowest to the highest. There can be gaps. */
     val position: Int,
 )
+
+internal fun FavouriteEntity.toFavourite() = Favourite(type, source, itemId)
 
 @Dao
 interface FavouriteDao {
@@ -33,6 +37,24 @@ interface FavouriteDao {
             insert(FavouriteEntity(type, source, itemId, position = (lastPosition() ?: 0) + 1))
         }
     }
+
+    /**
+     * Puts [order] in that order, in the places that they have now between them. The favourites that
+     * are not in it stay where they are, and what is no longer a favourite is ignored.
+     */
+    @Transaction
+    suspend fun reorder(order: List<Favourite>) {
+        val saved = findAll().associateBy { it.toFavourite() }
+        val moved = order.distinct().mapNotNull(saved::get)
+        val positions = moved.map { it.position }.sorted()
+        update(moved.zip(positions) { favourite, position -> favourite.copy(position = position) })
+    }
+
+    @Query("SELECT * FROM favourites")
+    suspend fun findAll(): List<FavouriteEntity>
+
+    @Update
+    suspend fun update(favourites: List<FavouriteEntity>)
 
     @Insert
     suspend fun insert(favourite: FavouriteEntity)

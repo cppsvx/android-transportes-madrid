@@ -72,6 +72,12 @@
     </plurals>
     <!-- %s is the name of a stop. It is what TalkBack reads on the star, before saying if it is on. -->
     <string name="kit_favourite">%s, favorita</string>
+    <string name="kit_favourite_stops">Paradas favoritas</string>
+    <string name="kit_favourite_stops_none">Busca una parada y márcala con la estrella para ver aquí sus próximas salidas.</string>
+    <string name="kit_favourite_no_timetable">Todavía no se han descargado los horarios</string>
+    <!-- What TalkBack offers instead of dragging. -->
+    <string name="kit_favourite_move_up">Mover hacia arriba</string>
+    <string name="kit_favourite_move_down">Mover hacia abajo</string>
     <!-- %s is the name of a stop. -->
     <string name="kit_show_on_map">Ver %s en el mapa</string>
 </resources>

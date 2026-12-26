@@ -171,11 +171,18 @@ Card format:
 
 ## F05 · Favourites
 - **Level:** 1
-- **In progress:** F05-T1 done on 2026-12-26, before F04, because F03-T3 and F04-T2 need it
-- **What it does:** the app remembers the stops, routes and bike stations that the user stars. Home does not show them until F05-T2.
-- **How to verify:** run `./gradlew :core:data:testDebugUnitTest`; the tests are in `FavouriteRepositoryTest`.
+- **Done:** 2026-12-26 (tasks: F05-T1..T2)
+- **What it does:** the app remembers the stops that the user stars. Home shows them with the next departures of the first three lines, which update by themselves, and a tap opens the stop. The user can drag them by their handle to change the order, which is saved.
+- **How to verify:** run `./gradlew :core:data:testDebugUnitTest :transit:kit:testDebugUnitTest`; the tests are in `FavouriteRepositoryTest` and `FavouriteStopsTest`. By hand: star three or four stops in the search and go back to Home. Drag the first one down, and hold it at the bottom edge: the list scrolls. Stop the app with `adb shell am force-stop com.vxmad.transport` and open it: the order is the same. In airplane mode, a banner says that there is no real time.
 - **Notes:**
   - `FavouriteRepository` (`:core:data`) gives the favourites as a `Flow`, so a star changes in every screen at once. `toggle` adds or removes one.
   - They are in `UserDatabase` (package `user`, file `user.db`), not with the timetables, which can be deleted and downloaded again ([D12](DECISIONS.md)). A change of its tables always needs a migration.
   - A favourite is only a type, a source (the mode) and an id. The stop can disappear from a new timetable: who shows the favourites has to cope with it.
-  - The order is saved, and a new favourite goes last. Changing the order is F05-T2, and starring bike stations is F17-T4.
+  - A new favourite goes last. Routes and bike stations can be saved, but nothing stars them yet: bike stations are F17-T4.
+  - **Home:** `rememberFavouriteStops` (`:transit:kit`, package `favourites`) gives the section, and `HomeScreen` puts it in its list. Home is a lazy list since then.
+  - Each stop shows only the direction chosen in its own screen, if there is one.
+  - The network is used only while Home is visible. All the stops of Cercanías share one download; with the proxy (F02-T8), each EMT stop would be a request.
+  - `ReorderState` has the logic of the drag. The order is saved when the finger is lifted. `FavouriteRepository.reorder` moves only the favourites that it receives, so those that are not stops keep their places.
+  - TalkBack users have the actions "Move up" and "Move down" on each stop instead of the handle. They are tested, but not tried with TalkBack on.
+  - A stop that is no longer in the timetable stays, says so, and has a star to remove it, because its screen has none.
+  - The Favourites tab is still a placeholder: no task of the roadmap fills it.
