@@ -114,3 +114,16 @@ Card format:
   - To check the proxy, run `./gradlew :server:emt-proxy:test`: it starts the whole proxy with a fake EMT, and covers the cache, the expired token, the limits and the wrong key.
   - **Not checked yet:** a real key. Without one, EMT gives HTTP 401 and the code 80 for a bad token, and HTTP 405 and the code 84 for a bad login; the successful answers come from its documentation. It is not known what it answers for a stop without buses: if its code is not 00, the app shows the timetable as if there were no real time. Look at that, and at whether the names of the lines and the destinations are those of the timetable. The container image has not been built either.
   - The virtual stations of Bibo say that they have 0 free docks because they have no docks, not because they are full.
+
+---
+
+## F03 · Stop and station search
+- **Level:** 1
+- **In progress:** F03-T1 done on 2026-12-26
+- **What it does:** nothing visible yet. Behind it, an index finds the stops of every mode by the words of their name or address, without a connection.
+- **How to verify:** run `./gradlew :core:common:test`; the tests are in `StopSearchIndexTest`.
+- **Notes:**
+  - **Index:** `StopSearchIndex` (`:core:common`, package `search`) is pure Kotlin. Every word typed must be the start of a word of the stop. Accents, capital letters and the order do not matter, and "n" finds "ñ".
+  - The operators shorten many names (`PZA.`, `EST.`, `PºEXTREMADURA`). The table of abbreviations is in `SearchWord.kt`; each one matches its long form, and the other way round. Words such as "de" or "la" are ignored if there are others.
+  - The order is: the same name, names that start with the text, other names, and then addresses. Inside each group, the Spanish alphabet.
+  - Only the interurban buses have addresses (`stop_desc`) now. Searching by the number of the stop is F12-T2.
