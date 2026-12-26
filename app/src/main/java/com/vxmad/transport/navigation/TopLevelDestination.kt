@@ -3,6 +3,7 @@ package com.vxmad.transport.navigation
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.vxmad.transport.R
+import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
@@ -18,6 +19,22 @@ data object HomeRoute
 
 @Serializable
 data object SearchRoute
+
+/** The stops near the user. */
+@Serializable
+data object NearbyRoute
+
+/** The map to choose the place of a [NearPlaceRoute]. */
+@Serializable
+data object PlaceOnMapRoute
+
+/** The stops near a place of the map. The location of the user never goes in a route: Android saves them. */
+@Serializable
+data class NearPlaceRoute(val latitude: Double, val longitude: Double) {
+    constructor(place: GeoPoint) : this(place.latitude, place.longitude)
+
+    fun toPoint() = GeoPoint(latitude, longitude)
+}
 
 /** [mode] is the name of a [TransportMode], so that the route has only plain texts. */
 @Serializable

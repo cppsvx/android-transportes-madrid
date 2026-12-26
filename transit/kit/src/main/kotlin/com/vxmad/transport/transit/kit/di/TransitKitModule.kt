@@ -3,6 +3,7 @@ package com.vxmad.transport.transit.kit.di
 import com.vxmad.transport.transit.kit.favourites.FavouriteStopsViewModel
 import com.vxmad.transport.transit.kit.map.LineMapViewModel
 import com.vxmad.transport.transit.kit.map.MapViewModel
+import com.vxmad.transport.transit.kit.nearby.NearbyViewModel
 import com.vxmad.transport.transit.kit.route.RouteViewModel
 import com.vxmad.transport.transit.kit.search.SearchViewModel
 import com.vxmad.transport.transit.kit.stop.StopViewModel
@@ -15,6 +16,7 @@ val transitKitModule = module {
     viewModelOf(::SearchViewModel)
     viewModelOf(::FavouriteStopsViewModel)
     viewModelOf(::MapViewModel)
+    viewModelOf(::NearbyViewModel)
     // The StopRef, the RouteRef and the TimetableRef are parameters.
     viewModelOf(::StopViewModel)
     viewModelOf(::RouteViewModel)

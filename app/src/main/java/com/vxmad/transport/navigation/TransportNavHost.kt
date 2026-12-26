@@ -16,6 +16,7 @@ import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.transit.kit.map.LineMapScreen
 import com.vxmad.transport.transit.kit.map.MapScreen
+import com.vxmad.transport.transit.kit.nearby.NearbyScreen
 import com.vxmad.transport.transit.kit.route.RouteScreen
 import com.vxmad.transport.transit.kit.search.SearchScreen
 import com.vxmad.transport.transit.kit.stop.StopScreen
@@ -74,6 +75,7 @@ private fun NavGraphBuilder.homeGraph(navController: NavHostController) {
         ) {
             HomeScreen(
                 onSearchClick = { navController.navigate(SearchRoute) { launchSingleTop = true } },
+                onNearbyClick = { navController.navigate(NearbyRoute) { launchSingleTop = true } },
                 onOpenStop = navController::openStop,
             )
         }
@@ -91,7 +93,35 @@ private fun NavGraphBuilder.homeGraph(navController: NavHostController) {
                 onBack = navController::navigateUp,
             )
         }
+        nearbyStops(navController)
         stopsAndLines(navController)
+    }
+}
+
+/** The stops near the user, or near a place that they choose on a map. */
+private fun NavGraphBuilder.nearbyStops(navController: NavHostController) {
+    val chooseOnMap = { navController.navigate(PlaceOnMapRoute) { launchSingleTop = true } }
+    composable<NearbyRoute> {
+        NearbyScreen(
+            onBack = navController::navigateUp,
+            onOpenStop = navController::openStop,
+            onChooseOnMap = chooseOnMap,
+        )
+    }
+    composable<PlaceOnMapRoute> {
+        MapScreen(
+            onOpenRoute = navController::openLine,
+            onBack = navController::navigateUp,
+            onChoosePlace = { place -> navController.navigate(NearPlaceRoute(place)) { launchSingleTop = true } },
+        )
+    }
+    composable<NearPlaceRoute> { entry ->
+        NearbyScreen(
+            onBack = navController::navigateUp,
+            onOpenStop = navController::openStop,
+            onChooseOnMap = chooseOnMap,
+            place = entry.toRoute<NearPlaceRoute>().toPoint(),
+        )
     }
 }
 

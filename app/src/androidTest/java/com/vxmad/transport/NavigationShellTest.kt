@@ -96,6 +96,18 @@ class NavigationShellTest {
     }
 
     @Test
+    fun theNearbyStopsOfAPlaceStayInsideHome() {
+        launch()
+        compose.onNodeWithText(context.getString(KitR.string.kit_nearby)).performClick()
+        // It is there with the location and without it.
+        compose.onNodeWithText(context.getString(KitR.string.kit_nearby_choose)).performClick()
+        assertScreen(R.string.tab_home, KitR.string.kit_nearby_choose_title)
+
+        pressBack()
+        assertScreen(R.string.tab_home, KitR.string.kit_nearby_choose)
+    }
+
+    @Test
     fun deepLinksOpenTheirTab() {
         val screens = mapOf(
             "home" to (R.string.tab_home to KitR.string.kit_mode_metro),

@@ -10,7 +10,8 @@ import com.vxmad.transport.core.data.FavouriteRepository
 import com.vxmad.transport.core.data.RecentSearches
 import com.vxmad.transport.core.data.StopSearchRepository
 import com.vxmad.transport.core.data.refresh.FeedRefresher
-import com.vxmad.transport.core.data.refresh.RefreshState
+import com.vxmad.transport.transit.kit.downloadAll
+import com.vxmad.transport.transit.kit.isDownloading
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -21,7 +22,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
@@ -60,7 +60,7 @@ class SearchViewModel(
     private val query = MutableStateFlow("")
 
     val state: StateFlow<SearchUiState> =
-        searchStates(query, repository.index, recents.texts, isDownloading(), Dispatchers.Default).stateIn(
+        searchStates(query, repository.index, recents.texts, refresher.isDownloading(), Dispatchers.Default).stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
             initialValue = SearchUiState.Loading,
@@ -85,12 +85,7 @@ class SearchViewModel(
         viewModelScope.launch { favouriteRepository.toggle(Favourite.of(stop.ref)) }
     }
 
-    /** The user asks for it, so it does not wait for Wi-Fi. */
-    fun downloadStops() = TransportMode.entries.forEach(refresher::refreshNow)
-
-    private fun isDownloading(): Flow<Boolean> =
-        combine(TransportMode.entries.map(refresher::state)) { states -> RefreshState.RUNNING in states }
-            .distinctUntilChanged()
+    fun downloadStops() = refresher.downloadAll()
 }
 
 /** A new [query] cancels the search of the previous one. */

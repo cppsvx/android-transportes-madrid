@@ -1,5 +1,7 @@
 package com.vxmad.transport.ui
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -45,11 +47,16 @@ import com.vxmad.transport.transit.kit.formatDateAndTime
 import com.vxmad.transport.transit.kit.nameRes
 import org.koin.androidx.compose.koinViewModel
 import kotlin.time.Instant
+import com.vxmad.transport.transit.kit.R as KitR
 
-/** Leads to the search, and has the favourite stops, the transport modes and the state of their timetables. */
+/**
+ * Leads to the search and the nearby stops, and has the favourite stops, the transport modes and the state
+ * of their timetables.
+ */
 @Composable
 fun HomeScreen(
     onSearchClick: () -> Unit,
+    onNearbyClick: () -> Unit,
     onOpenStop: (StopRef) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TransportModesViewModel = koinViewModel(),
@@ -60,6 +67,7 @@ fun HomeScreen(
         modes = modes,
         favourites = rememberFavouriteStops(listState, onOpenStop),
         onSearchClick = onSearchClick,
+        onNearbyClick = onNearbyClick,
         onRefresh = viewModel::refresh,
         modifier = modifier,
         listState = listState,
@@ -71,6 +79,7 @@ private fun HomeContent(
     modes: List<ModeUiState>,
     favourites: LazyListScope.() -> Unit,
     onSearchClick: () -> Unit,
+    onNearbyClick: () -> Unit,
     onRefresh: (TransportMode) -> Unit,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
@@ -89,7 +98,12 @@ private fun HomeContent(
                 style = MaterialTheme.typography.headlineMedium,
             )
         }
-        item { SearchButton(onClick = onSearchClick, modifier = Modifier.padding(Spacing.medium)) }
+        item {
+            Column(Modifier.padding(Spacing.medium), verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+                HomeButton(R.string.home_search, R.drawable.ic_search, onSearchClick)
+                HomeButton(KitR.string.kit_nearby, KitR.drawable.kit_ic_my_location, onNearbyClick)
+            }
+        }
         favourites()
         item { SectionHeader(stringResource(R.string.home_timetables)) }
         items(modes, key = { it.mode.name }) { state ->
@@ -98,12 +112,12 @@ private fun HomeContent(
     }
 }
 
-/** Looks like the field of the search screen, which it opens. */
+/** Looks like the field of the search screen. */
 @Composable
-private fun SearchButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun HomeButton(@StringRes textRes: Int, @DrawableRes iconRes: Int, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .semantics { role = Role.Button },
         shape = MaterialTheme.shapes.large,
@@ -113,8 +127,8 @@ private fun SearchButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             modifier = Modifier.padding(Spacing.medium),
             horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
         ) {
-            Icon(painterResource(R.drawable.ic_search), contentDescription = null)
-            Text(text = stringResource(R.string.home_search), style = MaterialTheme.typography.bodyLarge)
+            Icon(painterResource(iconRes), contentDescription = null)
+            Text(text = stringResource(textRes), style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
@@ -175,6 +189,7 @@ private fun HomeContentPreview() {
                 ),
                 favourites = {},
                 onSearchClick = {},
+                onNearbyClick = {},
                 onRefresh = {},
             )
         }

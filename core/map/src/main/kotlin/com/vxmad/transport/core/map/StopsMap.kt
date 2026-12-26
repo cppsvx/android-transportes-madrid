@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.graphics.toColorInt
+import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.designsystem.component.BannerButton
@@ -61,6 +62,7 @@ private val touchReach = 24.dp
  * and the first time the map shows the whole line. A button does it again.
  *
  * With [me], it shows where the user is. [buttons] are in a corner, over the map.
+ * With [onChoosePlace], the user can choose the centre of the map.
  *
  * The stops are visible also without a connection, over a plain background. The background is light or
  * dark, like the theme.
@@ -74,6 +76,7 @@ fun StopsMap(
     focus: Stop? = null,
     line: LinePaths? = null,
     me: MyLocation? = null,
+    onChoosePlace: ((GeoPoint) -> Unit)? = null,
     buttons: @Composable () -> Unit = {},
 ) {
     // From the theme, and not from the phone, in case the app lets choose it one day.
@@ -116,10 +119,12 @@ fun StopsMap(
             modifier = Modifier.fillMaxSize(),
             update = { it.contentDescription = description },
         )
+        if (onChoosePlace != null) CentreCross(Modifier.align(Alignment.Center))
         Column(Modifier.align(Alignment.BottomEnd), horizontalAlignment = Alignment.End) {
             Column(Modifier.padding(horizontal = Spacing.small), horizontalAlignment = Alignment.End) {
                 buttons()
                 if (bounds != null) FitLineButton(map, bounds)
+                if (onChoosePlace != null) ChoosePlaceButton(map, onChoosePlace)
             }
             MapCredits(Modifier.padding(Spacing.extraSmall))
         }

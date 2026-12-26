@@ -1,5 +1,6 @@
 package com.vxmad.transport.transit.kit.map
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.StopRef
@@ -55,6 +57,7 @@ internal val stopRefSaver: Saver<StopRef?, Any> = listSaver(
  * next departures. If the user allows it, they are on the map too, and a button makes the map follow them.
  *
  * With [focus], the map opens over that stop, only with its mode, and [onBack] returns to the screen that asked for it.
+ * With [onChoosePlace], the map is to choose a place, which is its centre.
  */
 @Composable
 fun MapScreen(
@@ -62,6 +65,7 @@ fun MapScreen(
     modifier: Modifier = Modifier,
     focus: StopRef? = null,
     onBack: (() -> Unit)? = null,
+    onChoosePlace: ((GeoPoint) -> Unit)? = null,
     viewModel: MapViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -81,6 +85,7 @@ fun MapScreen(
         onSelectMode = { mode = it },
         onDownload = viewModel::downloadStops,
         modifier = modifier,
+        titleRes = if (onChoosePlace != null) R.string.kit_nearby_choose_title else R.string.kit_map,
         onBack = onBack,
         notice = { if (problem != null) LocationProblemBanner(problem, onDismiss = { isFollowing = false }) },
     ) { stops ->
@@ -95,6 +100,7 @@ fun MapScreen(
                 isFollowed = isFollowing,
                 onLeave = { isFollowing = false },
             ),
+            onChoosePlace = onChoosePlace,
         ) {
             FollowButton(
                 isFollowing = isFollowing && location is LocationState.Found,
@@ -127,13 +133,14 @@ internal fun MapContent(
     onSelectMode: (TransportMode?) -> Unit,
     onDownload: () -> Unit,
     modifier: Modifier = Modifier,
+    @StringRes titleRes: Int = R.string.kit_map,
     onBack: (() -> Unit)? = null,
     notice: @Composable () -> Unit = {},
     map: @Composable (List<Stop>) -> Unit,
 ) {
     val options = listOf(null) + TransportMode.entries
     Column(modifier = modifier.fillMaxSize()) {
-        if (onBack != null) ScreenHeader(title = stringResource(R.string.kit_map), onBack = onBack)
+        if (onBack != null) ScreenHeader(title = stringResource(titleRes), onBack = onBack)
         ChipRow(
             labels = options.map { stringResource(it?.nameRes ?: R.string.kit_map_all) },
             selectedIndex = options.indexOf(mode),

@@ -140,4 +140,14 @@
     <string name="kit_location_open_settings">Dar permiso en los ajustes</string>
     <string name="kit_location_turn_on">Activar la ubicación</string>
     <string name="kit_location_go_on">Seguir sin ubicación</string>
+    <string name="kit_nearby">Paradas cercanas</string>
+    <string name="kit_nearby_ask">Para ver las paradas que tienes cerca, la app necesita tu ubicación. No la guarda ni la envía. También puedes elegir un sitio en el mapa.</string>
+    <string name="kit_nearby_use_location">Usar mi ubicación</string>
+    <string name="kit_nearby_choose">Elegir un sitio en el mapa</string>
+    <string name="kit_nearby_choose_title">Mueve el mapa hasta el sitio</string>
+    <string name="kit_nearby_straight_line">Las distancias son en línea recta</string>
+    <string name="kit_nearby_approximate">La app solo conoce tu ubicación aproximada, que puede fallar en más de un kilómetro.</string>
+    <string name="kit_nearby_precise">Dar la ubicación precisa en los ajustes</string>
+    <string name="kit_distance_metres">%d m</string>
+    <string name="kit_distance_kilometres">%.1f km</string>
 </resources>

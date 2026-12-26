@@ -97,4 +97,14 @@
     <string name="kit_location_open_settings">Give permission in the settings</string>
     <string name="kit_location_turn_on">Turn on the location</string>
     <string name="kit_location_go_on">Go on without location</string>
+    <string name="kit_nearby">Nearby stops</string>
+    <string name="kit_nearby_ask">To see the stops near you, the app needs your location. It does not save it or send it. You can also choose a place on the map.</string>
+    <string name="kit_nearby_use_location">Use my location</string>
+    <string name="kit_nearby_choose">Choose a place on the map</string>
+    <string name="kit_nearby_choose_title">Move the map to the place</string>
+    <string name="kit_nearby_straight_line">The distances are in a straight line</string>
+    <string name="kit_nearby_approximate">The app only knows your approximate location, which can be wrong by more than a kilometre.</string>
+    <string name="kit_nearby_precise">Give the precise location in the settings</string>
+    <string name="kit_distance_metres">%d m</string>
+    <string name="kit_distance_kilometres">%.1f km</string>
 </resources>
