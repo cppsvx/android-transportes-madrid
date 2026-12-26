@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone, with no server of ours** ([D11](DECISIONS.md)), so two server tasks are deferred: F02-T8 and F14-T5. The only help from outside is a daily job that prepares the timetables ([D13](DECISIONS.md)). 13 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone, with no server of ours** ([D11](DECISIONS.md)), so two server tasks are deferred: F02-T8 and F14-T5. The only help from outside is a daily job that prepares the timetables ([D13](DECISIONS.md)). 14 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -93,7 +93,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 
 | ID | Feature | Size | Tasks | Done |
 |---|---|:-:|:-:|:-:|
-| F02 | Data pipeline: feeds, cache, refresh | L | 8 | 6 |
+| F02 | Data pipeline: feeds, cache, refresh | L | 8 | 7 |
 | F03 | Stop and station search | M | 3 | |
 | F04 | Stop detail: live departures | L | 4 | |
 | F05 | Favourites | S | 2 | |
@@ -231,10 +231,10 @@ Goal: one pipeline that downloads, parses, caches and refreshes every feed, so a
   - Do: GBFS discovery + station status + free-bike count client (used later by F17), pure Kotlin with fixtures.
   - Done when: the BiciMAD GBFS feed (or its verified replacement) parses into station models in tests.
   - Done: 2026-12-26. `GbfsClient` in `:core:network`; it also read the live systems of BiciMAD (682 stations) and Bibo (39). Details in [FEATURES_DONE.md](FEATURES_DONE.md).
-- [ ] **F02-T7 · Prebuilt static snapshots** — `Phone+Backend` · deps: F02-T2
+- [x] **F02-T7 · Prebuilt static snapshots** — `Phone+Backend` · deps: F02-T2
   - Do ([D13](DECISIONS.md)): a scheduled CI job that downloads each feed, filters it (Renfe: Madrid only), and publishes one small versioned SQLite file per mode with checksum, validity dates and attribution. The app downloads snapshots instead of raw GTFS.
   - Done when: the app loads a published snapshot, rejects a bad checksum, and the job fails visibly when a feed is missing or expired.
-  - Built: 2026-12-26. `:tools:snapshots`, the workflow `snapshots.yml` and the download in the app. Real snapshots made on a PC load on a phone, and the tests cover the checksum and the bad feeds. **Left to finish it:** push, run the workflow, and load a published snapshot on a phone. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
+  - Done: 2026-12-26. The workflow `snapshots.yml` publishes the snapshots that `:tools:snapshots` makes. A phone downloaded and imported each published one in less than 7 seconds; the tests cover the checksum and the bad feeds. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [ ] **F02-T8 · EMT real-time proxy (DEFERRED)** — `Phone+Backend` · deps: F02-T1
   - Do: only if [D10](DECISIONS.md) is taken up again: a small service that holds the EMT key, caches arrivals per stop for a few seconds and rate-limits callers.
   - Done when: the phone gets arrivals for a real stop, the APK contains no key, and repeated requests hit the cache.
