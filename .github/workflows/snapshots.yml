@@ -8,6 +8,14 @@ on:
   schedule:
     # After Renfe's file, which changes at about 03:00 UTC.
     - cron: "17 4 * * *"
+  # A change in how they are made is published at once.
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/snapshots.yml
+      - core/feeds/**
+      - core/network/src/main/**
+      - tools/snapshots/**
   workflow_dispatch:
 
 permissions:
