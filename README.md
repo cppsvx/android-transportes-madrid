@@ -8,12 +8,36 @@ What we learned from the reference app is summarised in [docs/REFERENCE_FINDINGS
 
 ## Contents
 
+- [Pending](#pending)
 - [What it will do](#what-it-will-do)
 - [Modules](#modules)
 - [Build and run](#build-and-run)
 - [How to take a task](#how-to-take-a-task)
 - [Data sources](#data-sources)
 - [Documentation](#documentation)
+
+## Pending
+
+What is left of the work already started. The tasks that nobody has started are in the [roadmap](docs/ROADMAP.md#open-tasks).
+
+**To finish F02-T8 (EMT real time).** The code is ready; without these steps EMT has only its timetable.
+
+- [ ] Register an app in [MobilityLabs](https://mobilitylabs.emtmadrid.es) to get a key. Never write it in the repository.
+- [ ] Ask EMT (mobilitylabs@emtmadrid.es) if its terms allow a public proxy.
+- [ ] Run the proxy on a computer with the real key, and `RealTimeEmtTest` on a phone ([steps](server/emt-proxy/README.md#run-it-on-a-computer)). Look at what EMT answers for a stop without buses, and at whether its lines and destinations are those of the timetable.
+- [ ] Build the container image, which has never been built, and choose where to run it, with HTTPS and only one instance.
+- [ ] Write the address of the proxy in `emtProxyUrl`, in `gradle.properties`, and tick the task.
+
+**To check in tasks that are done.**
+
+- [ ] F02-T5: run `RealTimeRenfeTest` in the daytime. It was only run after midnight, with few trains and none cancelled or added.
+- [ ] F02-T7: look at the second run of the workflow "Snapshots", which is the first one that replaces published files.
+
+**Waiting for others.**
+
+- [ ] Metro (F10): ask CRTM (opendata@crtm.es) for a current timetable. The known link returns 403.
+- [ ] BiciMAD (F17): ask EMT which of its two licences is right.
+- [ ] BiciBinRivas (F17): ask the operator or the Rivas council for permission, because its data has no licence.
 
 ## What it will do
 
