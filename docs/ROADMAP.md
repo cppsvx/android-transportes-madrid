@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 23 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 24 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -97,7 +97,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 | F03 | Stop and station search | M | 3 | ✓ |
 | F04 | Stop detail: live departures | L | 4 | ✓ |
 | F05 | Favourites | S | 2 | ✓ |
-| F06 | Route (line) detail | M | 3 | |
+| F06 | Route (line) detail | M | 3 | 1 |
 
 **Level 2 — Map**
 
@@ -299,9 +299,10 @@ Goal: star stops, routes and bike stations; they appear on Home. Evidence: `univ
 
 Goal: one line end to end: its stops in order, first/last times, service alerts. Evidence: `univ/ui/routeslist` (28) and `univ/ui/routedetail`.
 
-- [ ] **F06-T1 · Route model and stop sequence** — `JVM` · deps: F02-T2
+- [x] **F06-T1 · Route model and stop sequence** — `JVM` · deps: F02-T2
   - Do: derive ordered stop lists per route+direction from trips/calendar; headway summary (first, last, frequency at noon).
   - Done when: tests produce the correct sequence for two real routes including branch lines.
+  - Done: 2026-12-26. `lineDirections` and `typicalTimetable` in `:core:common`, package `lines`, tested with C5, C8a and the interurban 632; no screen uses them until F06-T2. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [ ] **F06-T2 · Route detail screen** — `Phone` · deps: F06-T1, F04-T2
   - Do: header (route, operator, direction), vertical stop list with tap-through to stop detail, "show on map".
   - Done when: the screen renders a full metro line and a full bus line.

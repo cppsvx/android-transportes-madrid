@@ -186,3 +186,17 @@ Card format:
   - TalkBack users have the actions "Move up" and "Move down" on each stop instead of the handle. They are tested, but not tried with TalkBack on.
   - A stop that is no longer in the timetable stays, says so, and has a star to remove it, because its screen has none.
   - The Favourites tab is still a placeholder: no task of the roadmap fills it.
+
+---
+
+## F06 · Route (line) detail
+- **Level:** 1
+- **In progress:** F06-T1 done on 2026-12-26
+- **What it does:** nothing visible yet. The code that puts in order the stops of a line, and finds its timetable for each type of day, is ready for the screen.
+- **How to verify:** run `./gradlew :core:common:test`; the tests are in `LineDirectionTest` and `DayTimetableTest`.
+- **Notes:**
+  - **Directions:** `lineDirections` (`:core:common`, package `lines`) takes the trips of a line, which can be those of several routes. EMT and the interurban buses say the direction of each trip. Renfe does not, so it is found by comparing the order of the stops with the most used sequence.
+  - **Branches:** a sequence that is a part of a longer one (a short trip, or one that skips stops) is not a branch. Neither is one with the same stops in another order: the circular line FS2 has one for each place where a bus starts. In the feeds of 2026-12-25, every EMT line has one branch per direction, no Cercanías line has more than two, and 429 of the 659 directions of the interurban buses have one.
+  - Some interurban lines have up to 10 branches per direction (191, 197), with very few trips each. They are real.
+  - **Types of day:** weekday, Saturday and Sunday. `typicalTimetable` compares the days of a type in the next four weeks and takes the timetable that is repeated the most, so a holiday does not count as a weekday. If Fridays are different from the other weekdays, only the most common one is seen.
+  - The frequency at noon is the average from 11:00 to 13:00.
