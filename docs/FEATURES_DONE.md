@@ -212,3 +212,14 @@ Card format:
     - Interurban buses: **they do not match in many lines,** because the feed mixes the types of day ([DATA_SOURCES.md](DATA_SOURCES.md), F13). Line 424 at Legazpi has the weekdays and Saturdays of its [PDF](https://www.crtm.es/datos_lineas/horarios/8424H1.pdf), and one bus too many on Sundays (07:00). Line 641 at Moncloa is wrong on the three types of day, and 521 has far too many buses. `MixedDaysNote` warns about it in the line, in the timetable and in the next departures of a stop (F04). The cards of the favourite stops (F05) only say "Horario sin confirmar", because they are small.
     - Metro: not compared, because it has no feed.
   - Service alerts, which are in the goal of the feature, are F16-T3.
+
+---
+
+## F07 · Stops map
+- **Level:** 2
+- **In progress:** F07-T0 done on 2026-12-26
+- **What it does:** nothing visible yet. The map will use MapLibre, with the tiles of OpenFreeMap.
+- **How to verify:** read [D4](DECISIONS.md), which has the measurements and a screenshot with 1,000 markers.
+- **Notes:**
+  - The program of the spike was thrown away: it is not in the repository.
+  - It ran on an emulator, because no phone was connected.

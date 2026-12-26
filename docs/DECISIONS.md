@@ -26,11 +26,41 @@ Technical choices already taken (or deliberately deferred), and why. A task may 
 
 **Chosen.** The boundary is *dependency direction*, enforced in Gradle: feature modules depend on `:transit:kit`; the kit depends on `:core:*` only; no feature module depends on another feature module. Mode-specific code must stay thin (reference app: Metro 18 classes, Cercanías 9).
 
-## D4 · Map provider — DEFERRED, spike F07-T0
+## D4 · MapLibre with the tiles of OpenFreeMap — 2026-12-26
 
-**Context.** The reference app uses Google Maps (76+65 classes, no local engine; its map *data* comes from their own Cloud Run). Candidates for us: MapLibre (free style, no Play dependency), Google Maps SDK (least work, Play Services dependency), osmdroid (raster, offline-capable).
+**Context.** The reference app uses Google Maps (76+65 classes, no local engine; its map *data* comes from their own Cloud Run). Candidates for us: MapLibre, Google Maps SDK and osmdroid. The spike [F07-T0](ROADMAP.md#f07--stops-map) drew 1,000 markers over Madrid and moved the map in a circle for 10 seconds.
 
-**Chosen.** Nothing yet. [F07-T0](ROADMAP.md#f07--stops-map) is a time-boxed spike; the winner gets recorded here with evidence before F07-T1 starts.
+**Chosen.** MapLibre Native 13.8 (`android-sdk-vulkan-opengl`), with the map of [OpenFreeMap](https://openfreemap.org), which comes from OpenStreetMap.
+
+- **No key, account or limit of requests**, and commercial use is allowed. Nothing secret goes in the APK ([D11](#d11--phone-only-no-backend-at-first--2026-12-24)).
+- **The markers are layers of the map**, drawn by the graphics card, with clustering included. They cost almost nothing: see the table.
+- **The artifact with both Vulkan and OpenGL.** It uses Vulkan, and OpenGL on phones without it. The one with only Vulkan asks Play to hide the app from those phones, against [D7](#d7--minsdk-26--2026-12).
+
+**Ruled out.**
+
+- **Google Maps:** needs a key, a project with billing enabled and Google's services, and its SDK collects data from the phone (IP address, a pseudonymous identifier, how the map is used), against [D6](#d6--no-analytics-no-crash-reporting-no-ads--2026-12). For those reasons it was not run: there are no measurements of it.
+- **osmdroid:** it moved well, but its repository has been archived since 2024-11-20, its map is made of images (no dark style, blurry between zoom levels), and the tile server of OpenStreetMap forbids offline use.
+
+**Measured** on 2026-12-26 on an Android 16 emulator (NVIDIA RTX 4070), with a debug build. The first runs, just after starting the emulator, were slower (9 frames per second for MapLibre with OpenGL, 46 for osmdroid) and are not in the table; the rest are one run each. **Not measured on a phone:** none was connected.
+
+| Engine | Markers | Frames per second | Median | 95 % below |
+|---|--:|--:|--:|--:|
+| MapLibre, Vulkan and OpenGL (it used Vulkan) | 0 | 57 | 15.8 ms | 33.3 ms |
+| MapLibre, Vulkan and OpenGL (it used Vulkan) | 1,000 | 55 | 16.2 ms | 34.6 ms |
+| MapLibre, only OpenGL | 0 | 15 | 64.0 ms | 77.6 ms |
+| MapLibre, only OpenGL | 1,000 | 14 | 72.2 ms | 90.0 ms |
+| osmdroid | 1,000 | 55 | 16.7 ms | 33.3 ms |
+
+The frames of MapLibre are those of its own thread, and those of osmdroid are of the main thread, where it draws. OpenGL is slow in the emulator even without markers, so the emulator's translation of OpenGL is probably the reason, but only a phone without Vulkan can tell.
+
+![1,000 markers over Madrid, with MapLibre](images/F07-T0-maplibre-1000-markers.png)
+
+**Trade-off.**
+
+- **Size:** the two native libraries take about 24 MB per processor type, before compression. With an app bundle, each phone gets only its own.
+- **OpenFreeMap gives no guarantees** and can stop. The style is one address, so the provider can be changed without touching the rest, and the stops must be visible even without the background map.
+- **Privacy:** OpenFreeMap receives the IP address and which part of the map is seen. It says that it has no accounts and no cookies. The privacy policy (F25) must mention it.
+- **Permissions:** the library adds the location and Wi-Fi state ones to the manifest. The app removes them; F09 decides about location.
 
 ## D5 · Journey planner: on-device first, backend only if the spike fails — DEFERRED to F14-T1
 
