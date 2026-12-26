@@ -142,6 +142,39 @@ class RealSnapshotsImportTest {
         assertTrue("A trip leaves $busesPerTrip times", busesPerTrip <= 2)
     }
 
+    /** Lines in every direction from Madrid, each with its first stop there and one in the town where it goes. */
+    @Test
+    fun interurbanBusesJoinMadridWithItsTowns() = runBlocking {
+        snapshots.update(TransitFeed.INTERURBAN_BUS)
+        val feeds = FeedStatusRepository(database.feedDao(), Clock.System)
+        val stops = StopRepository(database.timetableDao(), feeds).stops(TransportMode.INTERURBAN_BUS).first().value
+        val routes = RouteRepository(database.timetableDao(), feeds)
+        val lines = routes.routes(TransportMode.INTERURBAN_BUS).first().value
+        val stopsOfRoutes = routes.stopsOfRoutes(TransportMode.INTERURBAN_BUS).first()
+        val withoutTrips = lines.filter { it.id !in stopsOfRoutes }.map { it.shortName }
+        Log.i(TAG, "Interurban: ${stops.size} stops, ${lines.size} lines, without trips $withoutTrips")
+        assertTrue("${stops.size} stops", stops.size > 6_000)
+        assertTrue("${lines.size} lines", lines.size > 300)
+        assertTrue("Lines without trips: $withoutTrips", withoutTrips.size < 30)
+
+        val timetable = DepartureRepository(database.timetableDao(), feeds)
+        val ends = mapOf(
+            "191" to listOf("par_8_17470", "par_8_12545"), // Plaza de Castilla, Buitrago
+            "423" to listOf("par_8_06165", "par_8_10999"), // Estación Sur, Aranjuez
+            "551" to listOf("par_8_50069", "par_8_18912"), // Cuatro Vientos, Cebreros
+            "664" to listOf("par_8_06002", "par_8_10185"), // Moncloa, San Lorenzo de El Escorial
+            "824" to listOf("par_8_3542", "par_8_12243"), // Airport, Alcalá de Henares
+        )
+        ends.forEach { (name, stopIds) ->
+            val line = lines.single { it.shortName == name }
+            assertTrue("$name does not join $stopIds", stopsOfRoutes.getValue(line.id).containsAll(stopIds))
+            val leaving = timetable
+                .departures(TransportMode.INTERURBAN_BUS, stopIds.first(), Clock.System.now(), 24.hours)
+                .first().value.filter { it.route.id == line.id }
+            assertTrue("$name does not leave from Madrid", leaving.isNotEmpty())
+        }
+    }
+
     private companion object {
         val copyingDownloader = FileDownloader { url, target, _, _ ->
             File(url).copyTo(target, overwrite = true)

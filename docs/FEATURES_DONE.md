@@ -343,7 +343,7 @@ Card format:
   - **Location:** the search looks for it only while there are results. With the permission already given, the order changes by itself. Without it, nothing is asked for until the user taps the button; if they say no, a message offers the settings, and the results are still there. The place is not saved or sent.
   - The favourite from the map was already done: the sheet of a stop has a star (F07-T1).
   - Checked on an Android 16 emulator: with and without permission, and a refusal.
-  - **Night lines:** no feed says which ones they are. `isNightLine` (`:core:common`, package `lines`) looks at when their trips start: never from 8:00 to 21:59, and some from 0:00 to 4:59. With the feeds of 2026-12-26 it finds exactly the 32 night lines of EMT, and 38 of the 40 of the interurban buses; N702 and N908 also have trips in the daytime there.
+  - **Night lines:** no feed says which ones they are. `isNightLine` (`:core:common`, package `lines`) looks at when their trips start: never from 8:00 to 21:59, and some from 0:00 to 4:59. With the feeds of 2026-12-26 it finds exactly the 32 night lines of EMT, and 38 of the 40 of the interurban buses; N702 and N908 have no trips there (F13).
   - `NightLines` (`:core:data`) reads the hours of a whole feed and remembers them until the next timetable, so there must be only one. It marks `Route.isNight`; the tables did not change.
   - **Across midnight:** EMT gives the whole night to the day when it starts (24:35 is 00:35 of the next day), and the interurban buses give each trip to its own day. `DepartureRepository` reads both days, so both work. Next to the hours of a line of EMT, a note says it.
   - **Holidays:** the feed adds the service of Sundays, but does not remove that of the night buses, so they ran twice. `addedServicesReplaceOthers` of `TransitFeed` corrects it when the snapshot is made. The published snapshots have it after the workflow "Snapshots" runs with this code.
@@ -352,3 +352,17 @@ Card format:
   - A request that blocks its thread cannot be stopped, so nobody waits for it more than 15 seconds. When the source works again, the next value is live.
   - If the clock of the phone is wrong by more than that, there is no real time.
   - The tests are in `LiveDepartureRepositoryTest`. By hand: open Madrid-Atocha, turn on the airplane mode, and wait. The real time of EMT was tested only with a fake proxy, because the real one is not running (F02-T8).
+
+---
+
+## F13 · CRTM interurban buses
+- **Level:** 3
+- **In progress:** F13-T1 done on 2026-12-26
+- **What it does:** the app has the 354 lines of the interurban buses and the 6,696 stops that they use, with their timetables.
+- **How to verify:** with a device connected, run `./gradlew :core:data:connectedDebugAndroidTest`. `RealSnapshotsImportTest` downloads the published timetable and looks at the lines 191 (Buitrago), 423 (Aranjuez), 551 (Cebreros), 664 (San Lorenzo de El Escorial) and 824 (Alcalá de Henares): each one stops in Madrid and in its town, and leaves from Madrid in the next 24 hours.
+- **Notes:**
+  - The pipeline of F02 already loaded this feed. F13-T1 only added the check with the real data.
+  - **Lines without trips:** CRTM publishes 19 lines without any trip, so they have no stops and no times: 223, 227 and 229 to Alcalá, 721 to Colmenar Viejo and others ([DATA_SOURCES.md](DATA_SOURCES.md), F13). The app has all the 57,090 trips of the feed, so they are not lost on the way.
+  - The feed has 8,408 stops; those that no trip uses are left out.
+  - **Size:** the published snapshot is 4 MB, and 16 MB when it is open. The emulator downloads and imports it in 3 seconds.
+  - Many timetables mix the types of day, and the app warns about it (F06-T3).
