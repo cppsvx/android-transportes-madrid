@@ -38,31 +38,53 @@ class MapContentTest {
 
     private val stop = previewStop(TransportMode.CERCANIAS, "Madrid-Recoletos")
     private val clicks = mutableListOf<String>()
-    private var mode by mutableStateOf(TransportMode.CERCANIAS)
+    private val found = MapUiState.Found(listOf(stop), listOf(TransportMode.CERCANIAS))
+    private var mode by mutableStateOf<TransportMode?>(null)
 
     @Test
     fun `the state depends on the stops, and on whether the operator publishes them`() {
         fun state(stops: List<Stop>, refresh: RefreshState) =
             mapState(Cached(stops, FeedStatus(TransportMode.METRO, null, false, isStale = false)), refresh)
 
-        assertEquals(MapUiState.Found(listOf(stop)), state(listOf(stop), RefreshState.RUNNING))
+        assertEquals(
+            MapUiState.Found(listOf(stop), listOf(TransportMode.METRO)),
+            state(listOf(stop), RefreshState.RUNNING),
+        )
         assertEquals(MapUiState.Unavailable(TransportMode.METRO), state(emptyList(), RefreshState.UNAVAILABLE))
         assertEquals(MapUiState.NoStops(isDownloading = true), state(emptyList(), RefreshState.RUNNING))
         assertEquals(MapUiState.NoStops(isDownloading = false), state(emptyList(), RefreshState.IDLE))
     }
 
     @Test
-    fun `it shows the stops of the chosen mode, and credits their operator`() {
-        show(MapUiState.Found(listOf(stop)))
+    fun `all the modes together show the stops that there are`() {
+        val bus = previewStop(TransportMode.EMT_BUS, "Cibeles")
+        val buses = MapUiState.Found(listOf(bus), listOf(TransportMode.EMT_BUS))
+        val metro = MapUiState.Unavailable(TransportMode.METRO)
+        val downloading = MapUiState.NoStops(isDownloading = true)
+        val missing = MapUiState.NoStops(isDownloading = false)
 
-        compose.onNodeWithText("Cercanías").assertIsSelected()
+        assertEquals(
+            MapUiState.Found(listOf(stop, bus), listOf(TransportMode.CERCANIAS, TransportMode.EMT_BUS)),
+            listOf(metro, found, buses, missing).together(),
+        )
+        assertEquals(downloading, listOf(metro, missing, downloading).together())
+        assertEquals(missing, listOf(metro, missing, missing).together())
+        // A mode on its own says why it has no stops.
+        assertEquals(metro, listOf(metro).together())
+    }
+
+    @Test
+    fun `it starts with every mode, lets choose one, and credits the operators of the stops`() {
+        show(found)
+
+        compose.onNodeWithText("Todos").assertIsSelected()
         compose.onNodeWithText("map with 1").assertIsDisplayed()
         compose.onNodeWithText("Renfe Operadora", substring = true).assertIsDisplayed()
 
         compose.onNodeWithText("Autobús EMT").performClick()
 
         compose.onNodeWithText("Autobús EMT").assertIsSelected()
-        compose.onNodeWithText("EMT de Madrid", substring = true).assertIsDisplayed()
+        assertEquals(TransportMode.EMT_BUS, mode)
     }
 
     @Test

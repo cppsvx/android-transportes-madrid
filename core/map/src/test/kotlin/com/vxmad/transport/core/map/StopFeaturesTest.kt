@@ -42,12 +42,10 @@ class StopFeaturesTest {
     }
 
     @Test
-    fun `something else on the map is not a stop`() {
-        val other = Feature.fromGeometry(Point.fromLngLat(0.0, 0.0))
-        assertNull(other.toStopRef())
+    fun `a cluster is not a stop`() {
+        val cluster = Feature.fromGeometry(Point.fromLngLat(0.0, 0.0))
+        cluster.addNumberProperty("point_count", 12)
 
-        other.addStringProperty("mode", "TRAM")
-        other.addStringProperty("stopId", "1")
-        assertNull(other.toStopRef())
+        assertNull(cluster.toStopRef())
     }
 }

@@ -5,11 +5,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -24,8 +26,10 @@ import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.designsystem.component.ChipRow
 import com.vxmad.transport.core.designsystem.component.EmptyState
 import com.vxmad.transport.core.designsystem.component.LoadingState
+import com.vxmad.transport.core.designsystem.theme.ModeAccent
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
+import com.vxmad.transport.core.map.MapColours
 import com.vxmad.transport.core.map.StopsMap
 import com.vxmad.transport.transit.kit.DataAttribution
 import com.vxmad.transport.transit.kit.NoStops
@@ -35,18 +39,16 @@ import com.vxmad.transport.transit.kit.accent
 import com.vxmad.transport.transit.kit.nameRes
 import org.koin.androidx.compose.koinViewModel
 
-/** The mode that is on the map until the user chooses another one. */
-private val firstMode = TransportMode.CERCANIAS
-
 private val stopRefSaver: Saver<StopRef?, Any> = listSaver(
     save = { stop -> stop?.let { listOf(it.mode.name, it.id) }.orEmpty() },
     restore = { (mode, id) -> StopRef(TransportMode.valueOf(mode), id) },
 )
 
 /**
- * The stops of a mode on a map. A tap on one shows its next departures.
+ * The stops of every mode on a map, or those of the mode that the user chooses. A tap on one shows its
+ * next departures.
  *
- * With [focus], the map opens over that stop, and [onBack] returns to the screen that asked for it.
+ * With [focus], the map opens over that stop, only with its mode, and [onBack] returns to the screen that asked for it.
  */
 @Composable
 fun MapScreen(
@@ -57,9 +59,9 @@ fun MapScreen(
     viewModel: MapViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var mode by rememberSaveable { mutableStateOf(focus?.mode ?: firstMode) }
+    var mode by rememberSaveable { mutableStateOf(focus?.mode) }
     var openStop by rememberSaveable(stateSaver = stopRefSaver) { mutableStateOf(null) }
-    LaunchedEffect(mode) { viewModel.show(mode) }
+    LaunchedEffect(mode) { viewModel.show(mode?.let(::listOf) ?: TransportMode.entries) }
 
     MapContent(
         state = state,
@@ -71,36 +73,47 @@ fun MapScreen(
     ) { stops ->
         StopsMap(
             stops = stops,
-            markers = TransportMode.entries.associateWith { it.accent },
+            colours = mapColours(),
             onStopClick = { openStop = it },
             modifier = Modifier.fillMaxSize(),
-            focus = stops.find { it.ref == focus },
+            focus = remember(stops, focus) { focus?.let { stops.find { stop -> stop.ref == it } } },
         )
     }
     openStop?.let { stop -> StopSheet(stop, onDismiss = { openStop = null }, onOpenRoute = onOpenRoute) }
 }
 
-/** [map] draws the stops. It is a parameter because the real one cannot run in previews and tests. */
+@Composable
+private fun mapColours() = MapColours(
+    modes = TransportMode.entries.associateWith { it.accent },
+    // Not the primary colour, which is too similar to that of EMT.
+    mixed = ModeAccent(MaterialTheme.colorScheme.inverseSurface, MaterialTheme.colorScheme.inverseOnSurface),
+)
+
+/**
+ * A null [mode] is all of them. [map] draws the stops; it is a parameter because the real one cannot run
+ * in previews and tests.
+ */
 @Composable
 internal fun MapContent(
     state: MapUiState,
-    mode: TransportMode,
-    onSelectMode: (TransportMode) -> Unit,
+    mode: TransportMode?,
+    onSelectMode: (TransportMode?) -> Unit,
     onDownload: () -> Unit,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     map: @Composable (List<Stop>) -> Unit,
 ) {
+    val options = listOf(null) + TransportMode.entries
     Column(modifier = modifier.fillMaxSize()) {
         if (onBack != null) ScreenHeader(title = stringResource(R.string.kit_map), onBack = onBack)
         ChipRow(
-            labels = TransportMode.entries.map { stringResource(it.nameRes) },
-            selectedIndex = mode.ordinal,
-            onChipClick = { onSelectMode(TransportMode.entries[it]) },
+            labels = options.map { stringResource(it?.nameRes ?: R.string.kit_map_all) },
+            selectedIndex = options.indexOf(mode),
+            onChipClick = { onSelectMode(options[it]) },
         )
         if (state is MapUiState.Found) {
             Box(modifier = Modifier.weight(1f)) { map(state.stops) }
-            DataAttribution(listOf(mode))
+            DataAttribution(state.modes)
         } else {
             Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                 NoMap(state, onDownload)

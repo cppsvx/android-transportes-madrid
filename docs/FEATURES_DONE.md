@@ -217,12 +217,15 @@ Card format:
 
 ## F07 · Stops map
 - **Level:** 2
-- **In progress:** F07-T0 and F07-T1 done on 2026-12-26
-- **What it does:** the Map tab shows the stops of a mode over the streets of Madrid, and the user chooses the mode with chips. A tap on a stop opens a sheet with its lines and its next departures, in real time if there is any; a tap on a line opens it, and back returns to the sheet. In the search, each result has a button that shows it on the map, with a ring around it. Without a connection the stops are still in their places.
-- **How to verify:** run `./gradlew :core:map:testDebugUnitTest :transit:kit:testDebugUnitTest`; the tests are in `StopFeaturesTest` and `MapContentTest`. By hand: open Map, move it and tap a Cercanías station. Then search for "recoletos" and tap the button of the map. For the plain background: `adb shell am force-stop com.vxmad.transport`, `adb shell run-as com.vxmad.transport rm files/mbgl-offline.db`, turn off the network and open Map. After 10 seconds at most there is a message with a button to try again.
+- **In progress:** F07-T0 to T2 done on 2026-12-26
+- **What it does:** the Map tab shows the stops of every mode over the streets of Madrid, and the user can choose only one with the chips. The stops that are close together are a circle with their number; a tap on it zooms in. A tap on a stop opens a sheet with its lines and its next departures, in real time if there is any; a tap on a line opens it, and back returns to the sheet. In the search, each result has a button that shows it on the map, with a ring around it. Without a connection the stops are still in their places.
+- **How to verify:** run `./gradlew :core:map:testDebugUnitTest :transit:kit:testDebugUnitTest`; the tests are in `StopFeaturesTest` and `MapContentTest`. By hand: open Map, move it, tap a circle with a number until there are stops, and tap one. Then search for "recoletos" and tap the button of the map. For the plain background: `adb shell am force-stop com.vxmad.transport`, `adb shell run-as com.vxmad.transport rm files/mbgl-offline.db`, turn off the network and open Map. After 10 seconds at most there is a message with a button to try again.
 - **Notes:**
   - Why MapLibre and OpenFreeMap, with the measurements, is in [D4](DECISIONS.md). The program of the spike was thrown away.
   - **Map:** `StopsMap` (`:core:map`) receives the stops and the colours, and knows nothing about the timetables. The stops are circles that the graphics card draws, not views.
+  - **Clusters:** the library groups the stops up to zoom 13. A cluster has the colour of its mode, or a neutral one if it has several; it knows it because it keeps the first and the last mode of its stops (`StopLayers.kt`). Trains are drawn over buses.
+  - The numbers use a font of the server of the map, so the plain background has clusters without a number.
+  - **Speed:** a Perfetto trace of 12 seconds dragging the map at zoom 12, with every mode, on 2026-12-26: 715 frames, 60 fps, 95 % of them within 19.7 ms of the previous one, and 5 late (the worst, 38 ms). Drawing a frame takes 2.8 ms of its thread, and 8.9 ms in the worst 1 %. It is a debug build on an emulator with the graphics card of the computer, so repeat it on a phone. To do it, record `gfx` and `sched` and look at the time between the `QueuePresentKHR` slices of the app.
   - The stops are found again when the finger is up to 24 dp away, because the circles are small. If there are several, the nearest one is opened.
   - It cannot be turned or tilted, so the north is always up.
   - The library keeps the last areas of the map that it has shown, so those are visible without a connection.
@@ -230,5 +233,5 @@ Card format:
   - The servers of OpenFreeMap see the IP address of the phone and the area that it looks at. The privacy policy (F25) has to say it.
   - **Screen:** `MapScreen` and `StopSheet` are in `:transit:kit`, package `map`. The sheet has the same content as `StopScreen`, from `stopItems`.
   - TalkBack cannot reach the circles. The map says so in its description, and that the stops can be searched by name.
-  - There is no feed of Metro (F10), so its chip only says that it is not on the map yet.
+  - There is no feed of Metro (F10), so its chip only says that it is not on the map yet. With "All", a mode without stops is left out without a message.
   - Everything was checked on an Android 16 emulator, because no phone was connected.

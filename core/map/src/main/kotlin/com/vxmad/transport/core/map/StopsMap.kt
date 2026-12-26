@@ -3,7 +3,6 @@ package com.vxmad.transport.core.map
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -16,17 +15,14 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.StopRef
-import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.designsystem.component.BannerButton
 import com.vxmad.transport.core.designsystem.component.WarningBanner
-import com.vxmad.transport.core.designsystem.theme.ModeAccent
 import com.vxmad.transport.core.designsystem.theme.Spacing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -48,15 +44,16 @@ private const val MAX_ZOOM = 18.0
 private val touchReach = 24.dp
 
 /**
- * A map with [stops], in the colours that [markers] has for each mode. It remembers where the user
- * was; the first time, it is over [focus], which has a ring, or over the city.
+ * A map with [stops]. The ones that are close together are a circle with their number, and a tap on it
+ * zooms in. It remembers where the user was; the first time, it is over [focus], which has a ring, or
+ * over the city.
  *
  * The stops are visible also without a connection, over a plain background.
  */
 @Composable
 fun StopsMap(
     stops: List<Stop>,
-    markers: Map<TransportMode, ModeAccent>,
+    colours: MapColours,
     onStopClick: (StopRef) -> Unit,
     modifier: Modifier = Modifier,
     focus: Stop? = null,
@@ -72,11 +69,10 @@ fun StopsMap(
     }
     val map by produceState<MapLibreMap?>(null, mapView) { mapView.getMapAsync { value = it } }
 
-    val focusColour = MaterialTheme.colorScheme.primary.toArgb()
     var attempt by remember { mutableIntStateOf(0) }
-    val loaded by produceState<LoadedStyle?>(null, map, markers, focusColour, attempt) {
+    val loaded by produceState<LoadedStyle?>(null, map, colours, attempt) {
         value = null
-        value = map?.loadStyle(mapView) { withStops(markers, focusColour) }
+        value = map?.loadStyle(mapView) { hasBackground -> withStops(colours, hasFonts = hasBackground) }
     }
     LaunchedEffect(loaded, stops, focus) {
         val style = loaded?.style ?: return@LaunchedEffect
@@ -115,9 +111,13 @@ private fun MapListeners(
     val reach = with(LocalDensity.current) { touchReach.toPx() }
     DisposableEffect(map, reach) {
         val onClick = MapLibreMap.OnMapClickListener { place ->
-            val stop = map?.stopAt(place, reach)
-            if (stop != null) currentOnStopClick(stop)
-            stop != null
+            val tapped = map?.tappedAt(place, reach)
+            when (tapped) {
+                is Tapped.OneStop -> currentOnStopClick(tapped.stop)
+                is Tapped.Cluster -> map.open(tapped)
+                null -> Unit
+            }
+            tapped != null
         }
         val onIdle = MapLibreMap.OnCameraIdleListener { map?.let { currentOnCameraIdle(it.cameraPosition) } }
         map?.addOnMapClickListener(onClick)

@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 
@@ -29,31 +29,46 @@ sealed interface MapUiState {
     /** No timetable was downloaded yet. */
     data class NoStops(val isDownloading: Boolean) : MapUiState
 
-    data class Found(val stops: List<Stop>) : MapUiState
+    /** [modes] are those of the stops, whose operators have to be credited. */
+    data class Found(val stops: List<Stop>, val modes: List<TransportMode>) : MapUiState
 }
 
 class MapViewModel(stops: StopRepository, private val refresher: FeedRefresher) : ViewModel() {
-    private val mode = MutableStateFlow<TransportMode?>(null)
+    private val modes = MutableStateFlow<List<TransportMode>>(emptyList())
 
-    /** The stops of the mode that was given to [show]. */
+    /** The stops of the modes that were given to [show]. */
     @OptIn(ExperimentalCoroutinesApi::class)
     val state: StateFlow<MapUiState> =
-        mode.filterNotNull()
-            .flatMapLatest { combine(stops.stops(it), refresher.state(it), ::mapState) }
+        modes.filter { it.isNotEmpty() }
+            .flatMapLatest { chosen ->
+                combine(chosen.map { combine(stops.stops(it), refresher.state(it), ::mapState) }) { states ->
+                    states.toList().together()
+                }
+            }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), MapUiState.Loading)
 
-    fun show(mode: TransportMode) {
-        this.mode.value = mode
+    fun show(modes: List<TransportMode>) {
+        this.modes.value = modes
     }
 
     /** The user asks for it, so it does not wait for Wi-Fi. */
-    fun downloadStops() {
-        mode.value?.let(refresher::refreshNow)
-    }
+    fun downloadStops() = modes.value.forEach(refresher::refreshNow)
 }
 
 internal fun mapState(stops: Cached<List<Stop>>, refresh: RefreshState): MapUiState = when {
-    stops.value.isNotEmpty() -> MapUiState.Found(stops.value)
+    stops.value.isNotEmpty() -> MapUiState.Found(stops.value, listOf(stops.status.mode))
     refresh == RefreshState.UNAVAILABLE -> MapUiState.Unavailable(stops.status.mode)
     else -> MapUiState.NoStops(isDownloading = refresh == RefreshState.RUNNING)
+}
+
+/** The state of several modes. If some have stops, the map shows those, and says nothing about the others. */
+internal fun List<MapUiState>.together(): MapUiState {
+    val found = filterIsInstance<MapUiState.Found>()
+    val missing = filterIsInstance<MapUiState.NoStops>()
+    return when {
+        size == 1 -> single()
+        found.isNotEmpty() -> MapUiState.Found(found.flatMap { it.stops }, found.flatMap { it.modes })
+        missing.isNotEmpty() -> MapUiState.NoStops(isDownloading = missing.any { it.isDownloading })
+        else -> first()
+    }
 }

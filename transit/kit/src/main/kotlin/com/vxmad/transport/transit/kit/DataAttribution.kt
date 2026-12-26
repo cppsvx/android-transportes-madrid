@@ -2,7 +2,7 @@ package com.vxmad.transport.transit.kit
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -40,10 +40,12 @@ private val TransportMode.source: Source
 @Composable
 internal fun DataAttribution(modes: Collection<TransportMode>, modifier: Modifier = Modifier) {
     val linkStyles = TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline))
-    Column(
+    // On a wide screen they share a line, to leave more room for the rest.
+    FlowRow(
         modifier = modifier
             .fillMaxWidth()
             .padding(Spacing.medium),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
         verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall),
     ) {
         modes.map { it.source }.distinct().forEach { source ->
