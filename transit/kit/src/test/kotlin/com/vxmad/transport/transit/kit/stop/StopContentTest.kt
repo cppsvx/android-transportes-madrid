@@ -1,8 +1,12 @@
 package com.vxmad.transport.transit.kit.stop
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -38,6 +42,7 @@ class StopContentTest {
 
     private val stop = previewStop(TransportMode.CERCANIAS, "Madrid-Recoletos")
     private val clicks = mutableListOf<String>()
+    private var directionId by mutableStateOf<Int?>(null)
 
     @Test
     fun `a line has its destination, the minutes that are left and its times`() {
@@ -97,13 +102,41 @@ class StopContentTest {
         val missing = Cached(null, status)
         val removed = Cached(null, status.copy(updatedAt = previewNow))
 
-        assertEquals(StopUiState.NoTimetable(false), stopState(missing, false, RefreshState.IDLE))
-        assertEquals(StopUiState.NoTimetable(true), stopState(missing, false, RefreshState.RUNNING))
-        assertEquals(StopUiState.NotFound, stopState(removed, false, RefreshState.IDLE))
+        assertEquals(StopUiState.NoTimetable(false), stopState(missing, false, RefreshState.IDLE, null))
+        assertEquals(StopUiState.NoTimetable(true), stopState(missing, false, RefreshState.RUNNING, null))
+        assertEquals(StopUiState.NotFound, stopState(removed, false, RefreshState.IDLE, null))
 
         show(departures = null, state = StopUiState.NoTimetable(isDownloading = false))
         compose.onNodeWithText("Reintentar").performClick()
         assertEquals(listOf("timetable"), clicks)
+    }
+
+    @Test
+    fun `changing the direction changes the departures`() {
+        val twoDirections = listOf(
+            previewDeparture("27", "Embajadores", minutes = 3, direction = 0),
+            previewDeparture("27", "Plaza de Castilla", minutes = 5, direction = 1),
+        )
+        show(previewDepartures(RealTimeState.UNSUPPORTED, twoDirections))
+        compose.onNodeWithText("Todas").assertIsSelected()
+        compose.onNodeWithText("Embajadores").assertIsDisplayed()
+        compose.onNodeWithText("Plaza de Castilla").assertIsDisplayed()
+
+        compose.onNodeWithText("Hacia Plaza de Castilla").performClick()
+
+        compose.onNodeWithText("Hacia Plaza de Castilla").assertIsSelected()
+        compose.onNodeWithText("Plaza de Castilla").assertIsDisplayed()
+        compose.onNodeWithText("Embajadores").assertDoesNotExist()
+    }
+
+    @Test
+    fun `with only one direction there is nothing to choose, and nothing is hidden`() {
+        directionId = 1
+        val oneDirection = listOf(previewDeparture("27", "Embajadores", minutes = 3, direction = 0))
+        show(previewDepartures(RealTimeState.UNSUPPORTED, oneDirection))
+
+        compose.onNodeWithText("Embajadores").assertIsDisplayed()
+        compose.onNodeWithText("Todas").assertDoesNotExist()
     }
 
     @Test
@@ -115,18 +148,19 @@ class StopContentTest {
 
     private fun show(
         departures: DeparturesUiState?,
-        state: StopUiState = StopUiState.Found(stop, isFavourite = false, RefreshState.IDLE),
+        state: StopUiState? = null,
     ) = compose.setContent {
         TransporteMadridTheme {
             StopContent(
                 mode = stop.mode,
-                state = state,
+                state = state ?: StopUiState.Found(stop, isFavourite = false, RefreshState.IDLE, directionId),
                 departures = departures,
                 actions = StopActions(
                     onBack = { clicks += "back" },
                     onToggleFavourite = { clicks += "favourite" },
                     onRefresh = { clicks += "refresh" },
                     onUpdateTimetable = { clicks += "timetable" },
+                    onSelectDirection = { directionId = it },
                 ),
             )
         }

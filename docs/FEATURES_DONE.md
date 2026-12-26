@@ -52,7 +52,7 @@ Card format:
   - The roadmap gives no colour for interurban buses; they are green, like the real ones.
   - The font is the variable `Jost[wght].ttf` of the Google Fonts repository (135 KB), under the SIL Open Font License 1.1, which allows embedding it if the licence goes with it: it is in `assets/licenses/jost-OFL.txt`. Regular, medium and bold are available; add other weights in `Typography.kt`.
   - Jost looks smaller than Roboto, so the title, body and label sizes are up to 2 sp larger than those of Material 3.
-  - The components are `ListCell`, `ChipRow`, `SectionHeader`, `LoadingState`, `EmptyState`, `ErrorState`, `RefreshableContent`, `AlertBadge` and, since F02-T4, `StaleBadge`. Home uses `ListCell` and `StaleBadge`; no screen uses the others yet. They have no automated tests: only previews.
+  - The components are `ListCell`, `ChipRow`, `SectionHeader`, `LoadingState`, `EmptyState`, `ErrorState`, `RefreshableContent`, `AlertBadge`, `StaleBadge` (since F02-T4), and `WarningBanner` and `ChipFlow` (since F04). They have no automated tests: only previews.
   - `ErrorState` always has a retry button: `onRetry` is a required parameter.
   - The loading, empty and error states do not scroll by themselves. Put them inside something that does.
   - TalkBack users cannot pull to refresh: a screen with `RefreshableContent` also needs a button or similar.
@@ -141,9 +141,9 @@ Card format:
 
 ## F04 · Stop detail: live departures
 - **Level:** 1
-- **In progress:** F04-T1 and T2 done on 2026-12-26
-- **What it does:** a stop shows what leaves in the next 6 hours: each line with its colour, its destination, how long until the next one, and the times of the next three. A time that has changed is struck through next to the new one, and so is a cancelled one. An icon marks what is real time. The screen updates by itself while it is visible, and also by pulling it down or with a button. Without a connection it shows the timetable, with a warning.
-- **How to verify:** run `./gradlew :core:common:test :transit:kit:testDebugUnitTest`. By hand: search for "atocha" and open the Cercanías station. It says "Real time from" and the time. Turn off the network and refresh: after a few minutes at most, a banner says that there is no real time, and the times of the timetable are still there. Turn it on and pull down: the banner goes away.
+- **In progress:** F04-T1 to T3 done on 2026-12-26
+- **What it does:** a stop shows what leaves in the next 6 hours: each line with its colour, its destination, how long until the next one, and the times of the next three. A time that has changed is struck through next to the new one, and so is a cancelled one. An icon marks what is real time. The screen updates by itself while it is visible, and also by pulling it down or with a button. Without a connection it shows the timetable, with a warning. If buses leave in both directions, the user can see only one, and each stop remembers it.
+- **How to verify:** run `./gradlew :core:common:test :transit:kit:testDebugUnitTest`. By hand: search for "atocha" and open the Cercanías station. It says "Real time from" and the time. Turn off the network and refresh: after a few minutes at most, a banner says that there is no real time, and the times of the timetable are still there. Turn it on and pull down: the banner goes away. For the directions, open the EMT stop 72 (search for "cibeles casa"), choose one, stop the app with `adb shell am force-stop com.vxmad.transport` and open the stop again.
 - **Notes:**
   - **Panel:** `LiveDepartures.toBoard` (`:core:common`, package `departures`) groups by direction, line and destination, and leaves out what has already left. It is pure Kotlin, so the screen can call it again as time passes, without the network.
   - A late vehicle stays until its predicted time. Cancelled departures stay until the time of the timetable, and do not take the place of the ones that run.
@@ -157,6 +157,9 @@ Card format:
   - `DepartureRow` has an `alertCount`, which is 0 until F16.
   - If the timetable is out of date, there is another banner, with a button to update it. If it was never downloaded, the screen offers it.
   - The dates of "Timetable updated" are in the time zone of the phone, as on Home; the departures are always in Madrid time.
+  - **Directions:** there are chips only if the departures have more than one direction, which happens with EMT and the interurban buses. Renfe does not give the direction. "All" is the default, so that nobody misses a bus because it was in the other one.
+  - The feeds give only 0 or 1, and each line decides what it means. So a chip has the destinations as its name, and at a stop with many lines it can mix places that are far apart.
+  - `StopDirections` (`:core:data`) remembers the choice, in the preferences file `stop_directions`. If nothing leaves now in that direction, the screen shows them all.
   - **Not checked yet:** a real late train. The screen was opened at night, and Renfe had no trains. Delays, cancellations and added trains are checked only with fixtures.
 
 ---

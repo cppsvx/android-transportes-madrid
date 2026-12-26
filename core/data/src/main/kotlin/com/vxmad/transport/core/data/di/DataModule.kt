@@ -7,6 +7,7 @@ import com.vxmad.transport.core.data.FeedStatusRepository
 import com.vxmad.transport.core.data.LiveDepartureRepository
 import com.vxmad.transport.core.data.RecentSearches
 import com.vxmad.transport.core.data.RouteRepository
+import com.vxmad.transport.core.data.StopDirections
 import com.vxmad.transport.core.data.StopRepository
 import com.vxmad.transport.core.data.StopSearchRepository
 import com.vxmad.transport.core.data.TransportModeRepository
@@ -55,6 +56,7 @@ val dataModule = module {
 
     single { StopSearchRepository(modes = get(), stops = get(), dispatcher = Dispatchers.Default) }
     single { RecentSearches(androidContext(), Dispatchers.IO) }
+    single { StopDirections(androidContext(), Dispatchers.IO) }
 
     single { UserDatabase.open(androidContext()) }
     single { get<UserDatabase>().favouriteDao() }

@@ -6,4 +6,6 @@ internal class StopActions(
     val onToggleFavourite: () -> Unit,
     val onRefresh: () -> Unit,
     val onUpdateTimetable: () -> Unit,
+    /** Null for all the directions. */
+    val onSelectDirection: (Int?) -> Unit,
 )

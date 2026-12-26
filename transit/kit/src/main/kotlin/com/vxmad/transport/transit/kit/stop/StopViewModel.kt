@@ -8,6 +8,7 @@ import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.data.FavouriteRepository
 import com.vxmad.transport.core.data.LiveDepartureRepository
+import com.vxmad.transport.core.data.StopDirections
 import com.vxmad.transport.core.data.StopRepository
 import com.vxmad.transport.core.data.refresh.FeedRefresher
 import com.vxmad.transport.core.data.refresh.RefreshState
@@ -33,7 +34,13 @@ sealed interface StopUiState {
     /** The stop is not in the timetable: a new one can remove it. */
     data object NotFound : StopUiState
 
-    data class Found(val stop: Stop, val isFavourite: Boolean, val timetableRefresh: RefreshState) : StopUiState
+    data class Found(
+        val stop: Stop,
+        val isFavourite: Boolean,
+        val timetableRefresh: RefreshState,
+        /** The direction that the user chose here. Null for all of them. */
+        val directionId: Int? = null,
+    ) : StopUiState
 }
 
 class StopViewModel(
@@ -41,6 +48,7 @@ class StopViewModel(
     stops: StopRepository,
     departureRepository: LiveDepartureRepository,
     private val favourites: FavouriteRepository,
+    private val directions: StopDirections,
     private val refresher: FeedRefresher,
     clock: Clock,
 ) : ViewModel() {
@@ -52,6 +60,7 @@ class StopViewModel(
             stops.stop(ref.mode, ref.id),
             favourites.isFavourite(favourite),
             refresher.state(ref.mode),
+            directions.direction(ref),
             ::stopState,
         ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), StopUiState.Loading)
 
@@ -66,6 +75,10 @@ class StopViewModel(
         viewModelScope.launch { favourites.toggle(favourite) }
     }
 
+    fun selectDirection(directionId: Int?) {
+        viewModelScope.launch { directions.choose(ref, directionId) }
+    }
+
     fun refreshDepartures() {
         refreshes.tryEmit(Unit)
     }
@@ -74,10 +87,15 @@ class StopViewModel(
     fun updateTimetable() = refresher.refreshNow(ref.mode)
 }
 
-internal fun stopState(stop: Cached<Stop?>, isFavourite: Boolean, refresh: RefreshState): StopUiState {
+internal fun stopState(
+    stop: Cached<Stop?>,
+    isFavourite: Boolean,
+    refresh: RefreshState,
+    directionId: Int?,
+): StopUiState {
     val found = stop.value
     return when {
-        found != null -> StopUiState.Found(found, isFavourite, refresh)
+        found != null -> StopUiState.Found(found, isFavourite, refresh, directionId)
         stop.status.updatedAt == null -> StopUiState.NoTimetable(isDownloading = refresh == RefreshState.RUNNING)
         else -> StopUiState.NotFound
     }

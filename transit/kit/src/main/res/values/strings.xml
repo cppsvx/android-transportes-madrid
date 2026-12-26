@@ -48,6 +48,11 @@
     <string name="kit_timetable_waiting">El horario se actualizará cuando haya conexión.</string>
     <string name="kit_timetable_updating">Actualizando el horario…</string>
     <string name="kit_timetable_update">Actualizar el horario</string>
+    <string name="kit_directions_all">Todas</string>
+    <!-- %s is one or two destinations. -->
+    <string name="kit_direction_to">Hacia %s</string>
+    <!-- The first one is two destinations, and the second one is how many more there are. -->
+    <string name="kit_direction_to_more">Hacia %1$s y %2$d más</string>
     <string name="kit_departures_refresh">Actualizar las salidas</string>
     <plurals name="kit_departures_none">
         <item quantity="one">No hay salidas en la próxima hora</item>

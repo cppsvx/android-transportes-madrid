@@ -2,6 +2,7 @@ package com.vxmad.transport.core.designsystem.component
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -33,19 +34,40 @@ fun ChipRow(
             .padding(horizontal = Spacing.medium),
         horizontalArrangement = Arrangement.spacedBy(Spacing.small),
     ) {
-        labels.forEachIndexed { index, label ->
-            val selected = index == selectedIndex
-            FilterChip(
-                selected = selected,
-                onClick = { onChipClick(index) },
-                label = { Text(text = label) },
-                leadingIcon = if (selected) {
-                    { SelectedIcon() }
-                } else {
-                    null
-                },
-            )
-        }
+        Chips(labels, selectedIndex, onChipClick)
+    }
+}
+
+/** Like [ChipRow], but it uses more lines instead of scrolling. For few chips with long texts: all are visible. */
+@Composable
+fun ChipFlow(
+    labels: List<String>,
+    selectedIndex: Int?,
+    onChipClick: (index: Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    FlowRow(
+        modifier = modifier.padding(horizontal = Spacing.medium),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.small),
+    ) {
+        Chips(labels, selectedIndex, onChipClick)
+    }
+}
+
+@Composable
+private fun Chips(labels: List<String>, selectedIndex: Int?, onChipClick: (index: Int) -> Unit) {
+    labels.forEachIndexed { index, label ->
+        val selected = index == selectedIndex
+        FilterChip(
+            selected = selected,
+            onClick = { onChipClick(index) },
+            label = { Text(text = label) },
+            leadingIcon = if (selected) {
+                { SelectedIcon() }
+            } else {
+                null
+            },
+        )
     }
 }
 

@@ -32,6 +32,7 @@ import com.vxmad.transport.transit.kit.ScreenHeader
 import com.vxmad.transport.transit.kit.departures.DepartureRow
 import com.vxmad.transport.transit.kit.departures.DeparturesStatus
 import com.vxmad.transport.transit.kit.departures.DeparturesUiState
+import com.vxmad.transport.transit.kit.departures.DirectionChips
 import com.vxmad.transport.transit.kit.departures.departuresPeriod
 import com.vxmad.transport.transit.kit.departures.previewDepartures
 import com.vxmad.transport.transit.kit.nameRes
@@ -59,6 +60,7 @@ fun StopScreen(
             onToggleFavourite = viewModel::toggleFavourite,
             onRefresh = viewModel::refreshDepartures,
             onUpdateTimetable = viewModel::updateTimetable,
+            onSelectDirection = viewModel::selectDirection,
         ),
         modifier = modifier,
     )
@@ -121,7 +123,11 @@ private fun LazyListScope.departures(
         return
     }
     item { DeparturesStatus(departures, found.timetableRefresh, actions.onRefresh, actions.onUpdateTimetable) }
-    val lines = departures.board.lines()
+    val directions = departures.board.directions
+    if (directions.size > 1) {
+        item { DirectionChips(directions, found.directionId, actions.onSelectDirection) }
+    }
+    val lines = departures.board.lines(found.directionId)
     if (lines.isEmpty()) item { NoDepartures() }
     items(lines) { DepartureRow(mode, it, departures.now) }
 }
@@ -154,7 +160,7 @@ private fun StopPreview(departures: DeparturesUiState) {
                 mode = stop.mode,
                 state = StopUiState.Found(stop, isFavourite = true, RefreshState.IDLE),
                 departures = departures,
-                actions = StopActions({}, {}, {}, {}),
+                actions = StopActions({}, {}, {}, {}, {}),
             )
         }
     }

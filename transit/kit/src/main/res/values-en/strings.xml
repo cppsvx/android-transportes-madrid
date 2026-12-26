@@ -36,6 +36,9 @@
     <string name="kit_timetable_waiting">The timetable will be updated when there is a connection.</string>
     <string name="kit_timetable_updating">Updating the timetable…</string>
     <string name="kit_timetable_update">Update the timetable</string>
+    <string name="kit_directions_all">All</string>
+    <string name="kit_direction_to">To %s</string>
+    <string name="kit_direction_to_more">To %1$s and %2$d more</string>
     <string name="kit_departures_refresh">Refresh the departures</string>
     <plurals name="kit_departures_none">
         <item quantity="one">No departures in the next hour</item>
