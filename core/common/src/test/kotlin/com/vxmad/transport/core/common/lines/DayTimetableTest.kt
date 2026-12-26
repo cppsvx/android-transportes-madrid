@@ -2,6 +2,7 @@ package com.vxmad.transport.core.common.lines
 
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.isoDayNumber
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -69,7 +70,9 @@ class DayTimetableTest {
     fun `after midnight the departures go last`() {
         val night = line(runs(23.hours + 30.minutes, 24.hours + 30.minutes, every = 45.minutes, service(weekdays)))
 
-        assertEquals(24.hours + 15.minutes, night.timetable(DayType.WEEKDAY).last?.time)
+        val last = night.timetable(DayType.WEEKDAY).last
+        assertEquals(24.hours + 15.minutes, last?.time)
+        assertEquals(LocalTime(0, 15), last?.clockTime)
     }
 
     @Test

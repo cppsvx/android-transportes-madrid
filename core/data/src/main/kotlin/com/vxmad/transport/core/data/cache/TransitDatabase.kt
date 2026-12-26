@@ -39,6 +39,8 @@ abstract class TransitDatabase : RoomDatabase() {
 
     abstract fun timetableDao(): TimetableDao
 
+    abstract fun lineDao(): LineDao
+
     companion object {
         const val FILE_NAME = "transit.db"
 

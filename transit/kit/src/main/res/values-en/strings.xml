@@ -24,7 +24,20 @@
     <string name="kit_line">Line %s</string>
     <string name="kit_line_open">see the line</string>
     <string name="kit_line_not_found">This line is no longer in the timetable of the operator</string>
-    <string name="kit_line_no_stops_yet">You will see the stops of the line here. Not available yet.</string>
+    <string name="kit_line_ends_via">%1$s – %2$s via %3$s</string>
+    <string name="kit_line_branches">Ways of the line</string>
+    <plurals name="kit_line_stops">
+        <item quantity="one">%d stop</item>
+        <item quantity="other">%d stops</item>
+    </plurals>
+    <string name="kit_line_hours_from">Timetable from %s</string>
+    <string name="kit_line_hours">First departure %1$s, last %2$s</string>
+    <string name="kit_line_one_departure">Only one departure, at %s</string>
+    <string name="kit_line_interval">every %d min at midday</string>
+    <string name="kit_line_no_service">No service</string>
+    <string name="kit_day_weekday">Monday to Friday</string>
+    <string name="kit_day_saturday">Saturdays</string>
+    <string name="kit_day_sunday">Sundays</string>
     <string name="kit_departure_unknown_destination">Destination not confirmed</string>
     <string name="kit_departure_now">Now</string>
     <string name="kit_departure_minutes">%d min</string>

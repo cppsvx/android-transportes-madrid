@@ -4,6 +4,7 @@ import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.DepartureRepository
 import com.vxmad.transport.core.data.FavouriteRepository
 import com.vxmad.transport.core.data.FeedStatusRepository
+import com.vxmad.transport.core.data.LineRepository
 import com.vxmad.transport.core.data.LiveDepartureRepository
 import com.vxmad.transport.core.data.RecentSearches
 import com.vxmad.transport.core.data.RouteRepository
@@ -48,11 +49,13 @@ val dataModule = module {
     single { TransitDatabase.open(androidContext()) }
     single { get<TransitDatabase>().feedDao() }
     single { get<TransitDatabase>().timetableDao() }
+    single { get<TransitDatabase>().lineDao() }
 
     singleOf(::FeedStatusRepository)
     singleOf(::StopRepository)
     singleOf(::RouteRepository)
     singleOf(::DepartureRepository)
+    single { LineRepository(dao = get(), feeds = get(), clock = get(), dispatcher = Dispatchers.Default) }
 
     single { StopSearchRepository(modes = get(), stops = get(), dispatcher = Dispatchers.Default) }
     single { RecentSearches(androidContext(), Dispatchers.IO) }

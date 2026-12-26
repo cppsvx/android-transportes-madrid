@@ -89,7 +89,11 @@ private fun NavGraphBuilder.homeGraph(navController: NavHostController) {
             )
         }
         composable<LineRoute> { entry ->
-            RouteScreen(route = entry.toRoute<LineRoute>().toRef(), onBack = navController::navigateUp)
+            RouteScreen(
+                route = entry.toRoute<LineRoute>().toRef(),
+                onBack = navController::navigateUp,
+                onOpenStop = openStop,
+            )
         }
     }
 }

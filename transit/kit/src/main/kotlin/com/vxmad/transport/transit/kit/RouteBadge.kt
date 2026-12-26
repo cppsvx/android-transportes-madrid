@@ -49,7 +49,7 @@ internal fun RouteBadge(route: Route, modifier: Modifier = Modifier) {
 }
 
 /** The border shows the shape of the badge if its colour is like the background. */
-private val Route.accent: ModeAccent
+internal val Route.accent: ModeAccent
     @Composable get() = colour?.let {
         val container = Color(OPAQUE or it.toLong())
         ModeAccent(container, contentColourOn(container), border = MaterialTheme.colorScheme.outline)

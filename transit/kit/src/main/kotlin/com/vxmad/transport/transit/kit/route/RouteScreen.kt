@@ -1,73 +1,193 @@
 package com.vxmad.transport.transit.kit.route
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vxmad.transport.core.common.Route
 import com.vxmad.transport.core.common.RouteRef
+import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.designsystem.component.ChipFlow
 import com.vxmad.transport.core.designsystem.component.EmptyState
 import com.vxmad.transport.core.designsystem.component.ListCell
 import com.vxmad.transport.core.designsystem.component.LoadingState
+import com.vxmad.transport.core.designsystem.component.SectionHeader
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.transit.kit.DataAttribution
+import com.vxmad.transport.transit.kit.NoStops
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.RouteBadge
 import com.vxmad.transport.transit.kit.ScreenHeader
+import com.vxmad.transport.transit.kit.departures.TimetableStatus
 import com.vxmad.transport.transit.kit.displayName
 import com.vxmad.transport.transit.kit.nameRes
-import com.vxmad.transport.transit.kit.previewRoute
+import com.vxmad.transport.transit.kit.operatorRes
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-/** A line of any mode. It has only its name until F06. */
+/**
+ * A line of any mode: its directions, its hours and its stops.
+ *
+ * Without [onShowOnMap] there is no button for the map: it does not exist until F08.
+ */
 @Composable
 fun RouteScreen(
     route: RouteRef,
     onBack: () -> Unit,
+    onOpenStop: (StopRef) -> Unit,
     modifier: Modifier = Modifier,
+    onShowOnMap: (() -> Unit)? = null,
     viewModel: RouteViewModel = koinViewModel { parametersOf(route) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    RouteContent(mode = route.mode, state = state, onBack = onBack, modifier = modifier)
+    RouteContent(
+        mode = route.mode,
+        state = state,
+        actions = RouteActions(
+            onBack = onBack,
+            onOpenStop = onOpenStop,
+            onUpdateTimetable = viewModel::updateTimetable,
+            onShowOnMap = onShowOnMap,
+        ),
+        modifier = modifier,
+    )
+}
+
+/** What the user can do in the screen of a line. */
+internal class RouteActions(
+    val onBack: () -> Unit,
+    val onOpenStop: (StopRef) -> Unit,
+    val onUpdateTimetable: () -> Unit,
+    val onShowOnMap: (() -> Unit)?,
+)
+
+@Composable
+internal fun RouteContent(
+    mode: TransportMode,
+    state: RouteUiState,
+    actions: RouteActions,
+    modifier: Modifier = Modifier,
+) {
+    // The positions in the lists. A new timetable can have fewer.
+    var chosenDirection by rememberSaveable { mutableIntStateOf(0) }
+    var chosenBranch by rememberSaveable { mutableIntStateOf(0) }
+    LazyColumn(modifier = modifier.fillMaxSize()) {
+        item { RouteHeader(mode, state as? RouteUiState.Found, actions) }
+        when (state) {
+            RouteUiState.Loading -> item { LoadingState() }
+
+            is RouteUiState.NoTimetable -> item { NoStops(state.isDownloading, actions.onUpdateTimetable) }
+
+            RouteUiState.NotFound -> item { EmptyState(message = stringResource(R.string.kit_line_not_found)) }
+
+            is RouteUiState.Found -> {
+                val directions = state.line.directions
+                val direction = directions.getOrNull(chosenDirection) ?: directions.first()
+                val branch = direction.branches.getOrNull(chosenBranch) ?: direction.branches.first()
+                item { TimetableStatus(state.timetable, state.timetableRefresh, actions.onUpdateTimetable) }
+                item { LineName(state.line.route, direction.branches.first()) }
+                if (directions.size > 1) {
+                    item {
+                        DirectionChoice(directions, direction) {
+                            chosenDirection = it
+                            chosenBranch = 0
+                        }
+                    }
+                }
+                item { LineHours(direction) }
+                if (direction.branches.size > 1) {
+                    item { BranchChoice(direction.branches, branch, onChoose = { chosenBranch = it }) }
+                }
+                stops(state.line, branch, actions.onOpenStop)
+            }
+        }
+        item { DataAttribution(listOf(mode)) }
+    }
 }
 
 @Composable
-private fun RouteContent(mode: TransportMode, state: RouteUiState, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        val modeName = stringResource(mode.nameRes)
-        val title = (state as? RouteUiState.Found)?.let { stringResource(R.string.kit_line, it.route.displayName) }
-        ScreenHeader(title = title ?: modeName, onBack = onBack)
-        when (state) {
-            RouteUiState.Loading -> LoadingState()
-
-            RouteUiState.NotFound -> EmptyState(message = stringResource(R.string.kit_line_not_found))
-
-            is RouteUiState.Found -> {
-                ListCell(
-                    title = state.route.longName ?: modeName,
-                    subtitle = modeName.takeIf { state.route.longName != null },
-                    leading = { RouteBadge(state.route) },
-                )
-                EmptyState(message = stringResource(R.string.kit_line_no_stops_yet))
+private fun RouteHeader(mode: TransportMode, found: RouteUiState.Found?, actions: RouteActions) {
+    val lineName = found?.let { stringResource(R.string.kit_line, it.line.route.displayName) }
+    ScreenHeader(
+        title = lineName ?: stringResource(mode.nameRes),
+        onBack = actions.onBack,
+        action = {
+            if (lineName != null && actions.onShowOnMap != null) {
+                IconButton(onClick = actions.onShowOnMap) {
+                    Icon(painterResource(R.drawable.kit_ic_place), stringResource(R.string.kit_show_on_map, lineName))
+                }
             }
-        }
-        DataAttribution(listOf(mode))
+        },
+    )
+}
+
+/** With the name of the operator or, without one, the ends of the line. */
+@Composable
+private fun LineName(route: Route, mainBranch: BranchUi) {
+    val mode = stringResource(route.mode.nameRes)
+    ListCell(
+        title = route.longName ?: branchName(mainBranch),
+        subtitle = stringResource(R.string.kit_line_operator, mode, stringResource(route.mode.operatorRes)),
+        leading = { RouteBadge(route) },
+    )
+}
+
+@Composable
+private fun DirectionChoice(directions: List<DirectionUi>, selected: DirectionUi, onChoose: (index: Int) -> Unit) {
+    ChipFlow(
+        labels = directions.map { stringResource(R.string.kit_direction_to, it.destination) },
+        selectedIndex = directions.indexOf(selected),
+        onChipClick = onChoose,
+    )
+}
+
+private fun LazyListScope.stops(line: LineUi, branch: BranchUi, onOpenStop: (StopRef) -> Unit) {
+    val stops = branch.stops
+    item { SectionHeader(pluralStringResource(R.plurals.kit_line_stops, stops.size, stops.size)) }
+    // Without keys: a line can go twice by the same stop.
+    itemsIndexed(stops) { index, stop ->
+        LineStopRow(
+            stop = stop,
+            route = line.route,
+            isFirst = index == 0,
+            isLast = index == stops.lastIndex,
+            onClick = { onOpenStop(stop.ref) },
+        )
     }
 }
 
 @ThemePreviews
 @Composable
-private fun RouteContentPreview() {
-    val route = previewRoute("C5", colour = 0xFECB00).copy(longName = "Móstoles-El Soto - Humanes")
+private fun TrainLinePreview() = RoutePreview(previewLine())
+
+@ThemePreviews
+@Composable
+private fun BranchedLinePreview() = RoutePreview(previewBranchedLine())
+
+@Composable
+private fun RoutePreview(line: LineUi) {
     TransporteMadridTheme {
-        Surface { RouteContent(route.mode, RouteUiState.Found(route), onBack = {}) }
+        Surface {
+            RouteContent(
+                mode = line.route.mode,
+                state = previewFound(line),
+                actions = RouteActions({}, {}, {}, onShowOnMap = {}),
+            )
+        }
     }
 }

@@ -2,7 +2,6 @@ package com.vxmad.transport.core.data
 
 import com.vxmad.transport.core.common.Cached
 import com.vxmad.transport.core.common.Route
-import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.ScheduledDeparture
 import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.StopRef
@@ -37,27 +36,12 @@ class StopRepository(private val dao: TimetableDao, private val feeds: FeedStatu
     /** The value is null if the stop is not in the timetable. */
     fun stop(mode: TransportMode, id: String): Flow<Cached<Stop?>> =
         feeds.withStatus(mode, dao.observeStop(mode, id).map { it?.toStop(mode) })
-
-    private fun StopEntity.toStop(mode: TransportMode) = Stop(
-        mode = mode,
-        id = stopId,
-        code = code,
-        name = name,
-        description = description,
-        latitude = latitude,
-        longitude = longitude,
-        isWheelchairAccessible = isWheelchairAccessible,
-    )
 }
 
 class RouteRepository(private val dao: TimetableDao, private val feeds: FeedStatusRepository) {
     /** Every route of [mode], in the order of the operator. Empty if nothing was downloaded yet. */
     fun routes(mode: TransportMode): Flow<Cached<List<Route>>> =
         feeds.withStatus(mode, dao.observeRoutes(mode).map { routes -> routes.map { it.toRoute(mode) } })
-
-    /** The value is null if the route is not in the timetable. */
-    fun route(ref: RouteRef): Flow<Cached<Route?>> =
-        routes(ref.mode).map { routes -> Cached(routes.value.find { it.id == ref.id }, routes.status) }
 
     /** What stops at [stop] on any day, in the order of the operator. */
     fun routesAt(stop: StopRef): Flow<List<Route>> =
@@ -103,6 +87,17 @@ class DepartureRepository(private val dao: TimetableDao, private val feeds: Feed
         time = GtfsTime(time).on(day, madridTimeZone),
     )
 }
+
+internal fun StopEntity.toStop(mode: TransportMode) = Stop(
+    mode = mode,
+    id = stopId,
+    code = code,
+    name = name,
+    description = description,
+    latitude = latitude,
+    longitude = longitude,
+    isWheelchairAccessible = isWheelchairAccessible,
+)
 
 internal fun RouteEntity.toRoute(mode: TransportMode) = Route(
     mode = mode,

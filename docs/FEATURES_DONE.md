@@ -162,8 +162,7 @@ Card format:
   - `StopDirections` (`:core:data`) remembers the choice, in the preferences file `stop_directions`. If nothing leaves now in that direction, the screen shows them all.
   - **Header:** `StopInfo` shows only what the feed says. EMT does not say if its stops are accessible, so there is nothing. The interurban feed says that most are not and nothing about the others. Cercanías has no numbers of stops.
   - No feed has platforms (`platform_code`), so the header has none.
-  - The lines are those of any day, not only those of the next hours. Each line is there once, and its link has the first of its routes: Renfe has several with the same name. F06 has to join them.
-  - `RouteScreen` (package `route`) has only the name of the line until F06.
+  - The lines are those of any day, not only those of the next hours. Each line is there once, and its link has the first of its routes: Renfe has several with the same name. `RouteScreen` (F06) joins them.
   - Compared with the timetables on 2026-12-26: Madrid-Atocha (accessible, 9 lines), EMT 72 (14 lines) and interurban 17480 (not accessible, 32 lines).
   - **Not checked yet:** a real late train. The screen was opened at night, and Renfe had no trains. Delays, cancellations and added trains are checked only with fixtures.
 
@@ -191,12 +190,19 @@ Card format:
 
 ## F06 · Route (line) detail
 - **Level:** 1
-- **In progress:** F06-T1 done on 2026-12-26
-- **What it does:** nothing visible yet. The code that puts in order the stops of a line, and finds its timetable for each type of day, is ready for the screen.
-- **How to verify:** run `./gradlew :core:common:test`; the tests are in `LineDirectionTest` and `DayTimetableTest`.
+- **In progress:** F06-T1 and F06-T2 done on 2026-12-26
+- **What it does:** a tap on a line, in the screen of a stop, opens the line: its name and operator, its directions, the first and last departures and the frequency at midday for each type of day, and all its stops in order, joined by a stripe of its colour. If the line has branches, the user chooses one. A tap on a stop opens it.
+- **How to verify:** run `./gradlew :core:common:test :core:data:testDebugUnitTest :transit:kit:testDebugUnitTest`; the tests are in `LineDirectionTest`, `DayTimetableTest`, `LineRepositoryTest` and `RouteContentTest`. By hand: search for "cibeles casa", open the stop 72 and tap the line 27: it has 28 stops, from Embajadores to Plaza Castilla. Then search for "el escorial" and open C8a, which has two branches.
 - **Notes:**
   - **Directions:** `lineDirections` (`:core:common`, package `lines`) takes the trips of a line, which can be those of several routes. EMT and the interurban buses say the direction of each trip. Renfe does not, so it is found by comparing the order of the stops with the most used sequence.
   - **Branches:** a sequence that is a part of a longer one (a short trip, or one that skips stops) is not a branch. Neither is one with the same stops in another order: the circular line FS2 has one for each place where a bus starts. In the feeds of 2026-12-25, every EMT line has one branch per direction, no Cercanías line has more than two, and 429 of the 659 directions of the interurban buses have one.
   - Some interurban lines have up to 10 branches per direction (191, 197), with very few trips each. They are real.
   - **Types of day:** weekday, Saturday and Sunday. `typicalTimetable` compares the days of a type in the next four weeks and takes the timetable that is repeated the most, so a holiday does not count as a weekday. If Fridays are different from the other weekdays, only the most common one is seen.
   - The frequency at noon is the average from 11:00 to 13:00.
+  - **Data:** `LineRepository.line` (`:core:data`) reads a line with one transaction of `LineDao`, and puts it in order outside the main thread. The tables have no index by route, so it reads the trips and patterns of the whole feed once.
+  - **Screen:** `RouteScreen` is in `:transit:kit`, package `route`. The hours are those of the first stop where almost every trip can be taken, which is not always the end of the line: on C10, half of the trains start after it.
+  - The name of the line is that of the operator. Renfe has several per line, one for each route, so there it is the two ends of the main branch.
+  - Two branches with the same ends also say one stop that only one of them has.
+  - `RouteScreen` has an optional `onShowOnMap`. While `:app` does not give it, there is no button for the map; F08 only has to pass it.
+  - There is no feed of Metro (F10): `RouteContentTest` shows its line 8, written by hand.
+  - Service alerts, which are in the goal of the feature, are F16-T3.

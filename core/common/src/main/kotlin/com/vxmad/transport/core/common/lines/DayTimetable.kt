@@ -3,6 +3,7 @@ package com.vxmad.transport.core.common.lines
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlin.time.Duration
@@ -39,7 +40,10 @@ data class LineDeparture(
     val time: Duration,
     /** Where the trip ends. */
     val lastStopId: String,
-)
+) {
+    /** What the clock says then. */
+    val clockTime: LocalTime get() = LocalTime((time.inWholeHours % 24).toInt(), (time.inWholeMinutes % 60).toInt())
+}
 
 /** What leaves from a stop on one day, in order. */
 data class DayTimetable(val day: LocalDate, val departures: List<LineDeparture>) {

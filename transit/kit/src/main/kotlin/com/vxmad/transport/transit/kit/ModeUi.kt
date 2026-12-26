@@ -32,6 +32,16 @@ val TransportMode.nameRes: Int
         TransportMode.INTERURBAN_BUS -> R.string.kit_mode_interurban_bus
     }
 
+/** Who runs the lines. Many companies run the interurban buses, for the authority that is named here. */
+@get:StringRes
+internal val TransportMode.operatorRes: Int
+    get() = when (this) {
+        TransportMode.METRO -> R.string.kit_operator_metro
+        TransportMode.CERCANIAS -> R.string.kit_operator_renfe
+        TransportMode.EMT_BUS -> R.string.kit_operator_emt
+        TransportMode.INTERURBAN_BUS -> R.string.kit_operator_crtm
+    }
+
 @get:StringRes
 private val TransportMode.shortNameRes: Int
     get() = when (this) {

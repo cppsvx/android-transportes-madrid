@@ -1,0 +1,92 @@
+package com.vxmad.transport.core.data
+
+import com.vxmad.transport.core.common.RouteRef
+import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.common.lines.DayType
+import com.vxmad.transport.core.feeds.TransitFeed
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalDate
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+
+/** Today is Christmas Eve. */
+@RunWith(RobolectricTestRunner::class)
+class LineRepositoryTest {
+    private val database = inMemoryDatabase()
+    private val clock = TestClock()
+    private val lines =
+        LineRepository(database.lineDao(), FeedStatusRepository(database.feedDao(), clock), clock, Dispatchers.IO)
+
+    @After
+    fun closeDatabase() = database.close()
+
+    @Test
+    fun `gives the stops of a line and its timetable for each type of day`() = runBlocking {
+        database.import()
+
+        val line = checkNotNull(line("10T1"))
+        val direction = line.directions.single()
+        val timetables = line.timetables(direction, "18001")
+
+        assertEquals("Atocha - Chamartín", line.route.longName)
+        assertEquals(
+            listOf("Atocha", "Recoletos", "Chamartín"),
+            direction.branches.single().stopIds.map { line.stop(it).name },
+        )
+        // Not HOLIDAY, which runs only on Christmas Day.
+        val weekday = timetables.getValue(DayType.WEEKDAY)
+        assertEquals(LocalDate(2026, 12, 24), weekday.day)
+        assertEquals(
+            listOf(12.hours + 15.minutes, 13.hours + 15.minutes, 24.hours + 6.minutes),
+            weekday.departures.map { it.time },
+        )
+        assertEquals(emptyList<Any>(), timetables.getValue(DayType.SUNDAY).departures)
+    }
+
+    @Test
+    fun `the routes with the same short name are one line, whichever is opened`() = runBlocking {
+        val backTimes = """
+            BACK,15:00:00,15:00:00,17000,1
+            BACK,15:20:00,15:20:00,18000,2
+        """.trimIndent()
+        val route = "20T1,C1,Chamartín - Atocha,2,75B6E0,FFFFFF"
+        // Without directions, as Renfe publishes them.
+        val trips = testTables.getValue("trips.txt").replace(",0,", ",,") + "\n20T1,LAB,BACK,,,"
+        val tables = testTables + mapOf(
+            "routes.txt" to testTables.getValue("routes.txt") + "\n" + route,
+            "trips.txt" to trips,
+            "stop_times.txt" to testTables.getValue("stop_times.txt") + "\n" + backTimes,
+        )
+        database.import(tables, TransitFeed.EMT_BUS)
+
+        listOf("10T1", "20T1").forEach { id ->
+            val line = checkNotNull(line(id, TransportMode.EMT_BUS))
+            assertNull(line.route.longName)
+            assertEquals(
+                setOf(listOf("18000", "18001", "17000"), listOf("17000", "18000")),
+                line.directions.map { it.branches.single().stopIds }.toSet(),
+            )
+        }
+    }
+
+    @Test
+    fun `there is no line before the first download, nor if it is not in the timetable`() = runBlocking {
+        assertNull(line("10T1"))
+
+        database.import()
+
+        assertNull(line("OTHER"))
+        assertNull(line("10T1", TransportMode.EMT_BUS))
+    }
+
+    private suspend fun line(routeId: String, mode: TransportMode = TransportMode.CERCANIAS) =
+        lines.line(RouteRef(mode, routeId)) { it }.first().value
+}

@@ -10,6 +10,10 @@
     <string name="kit_attribution_renfe">Origen de los datos: Renfe Operadora (CC BY 4.0). Datos procesados</string>
     <string name="kit_attribution_emt">Powered by EMT de Madrid. Datos procesados</string>
     <string name="kit_attribution_crtm">Powered by CRTM. Datos procesados</string>
+    <string name="kit_operator_metro" translatable="false">Metro de Madrid</string>
+    <string name="kit_operator_renfe" translatable="false">Renfe</string>
+    <string name="kit_operator_emt" translatable="false">EMT de Madrid</string>
+    <string name="kit_operator_crtm" translatable="false">CRTM</string>
     <string name="kit_back">Volver</string>
     <string name="kit_search_hint">Buscar parada o estación</string>
     <string name="kit_search_clear">Borrar el texto</string>
@@ -33,7 +37,28 @@
     <!-- What TalkBack says that a tap does: "double tap to…". -->
     <string name="kit_line_open">ver la línea</string>
     <string name="kit_line_not_found">Esta línea ya no está en los horarios del operador</string>
-    <string name="kit_line_no_stops_yet">Aquí verás las paradas de la línea. Todavía no está disponible.</string>
+    <!-- The mode of transport and the operator, such as "Cercanías · Renfe". -->
+    <string name="kit_line_operator" translatable="false">%1$s · %2$s</string>
+    <!-- The two ends of a line. -->
+    <string name="kit_line_ends" translatable="false">%1$s – %2$s</string>
+    <!-- The third one is a stop that tells this way of the line apart from another one with the same ends. -->
+    <string name="kit_line_ends_via">%1$s – %2$s por %3$s</string>
+    <string name="kit_line_branches">Recorridos</string>
+    <plurals name="kit_line_stops">
+        <item quantity="one">%d parada</item>
+        <item quantity="many">%d paradas</item>
+        <item quantity="other">%d paradas</item>
+    </plurals>
+    <!-- %s is the name of a stop. -->
+    <string name="kit_line_hours_from">Horario desde %s</string>
+    <!-- They are times, such as 06:00. -->
+    <string name="kit_line_hours">Primera salida %1$s, última %2$s</string>
+    <string name="kit_line_one_departure">Una sola salida, a las %s</string>
+    <string name="kit_line_interval">cada %d min a mediodía</string>
+    <string name="kit_line_no_service">Sin servicio</string>
+    <string name="kit_day_weekday">De lunes a viernes</string>
+    <string name="kit_day_saturday">Sábados</string>
+    <string name="kit_day_sunday">Domingos</string>
     <string name="kit_departure_unknown_destination">Destino sin confirmar</string>
     <string name="kit_departure_now">Ahora</string>
     <string name="kit_departure_minutes">%d min</string>
@@ -78,6 +103,6 @@
     <!-- What TalkBack offers instead of dragging. -->
     <string name="kit_favourite_move_up">Mover hacia arriba</string>
     <string name="kit_favourite_move_down">Mover hacia abajo</string>
-    <!-- %s is the name of a stop. -->
+    <!-- %s is the name of a stop, or a line, such as "Línea C1". -->
     <string name="kit_show_on_map">Ver %s en el mapa</string>
 </resources>

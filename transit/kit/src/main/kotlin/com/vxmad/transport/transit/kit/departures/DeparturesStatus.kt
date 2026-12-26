@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import com.vxmad.transport.core.common.FeedStatus
 import com.vxmad.transport.core.common.RealTimeState
 import com.vxmad.transport.core.common.departures.clockTime
 import com.vxmad.transport.core.data.refresh.RefreshState
@@ -56,6 +57,23 @@ internal fun DeparturesStatus(
                 Icon(painterResource(R.drawable.kit_ic_refresh), stringResource(R.string.kit_departures_refresh))
             }
         }
+    }
+}
+
+/** Like [DeparturesStatus], for what comes only from the timetable. */
+@Composable
+internal fun TimetableStatus(
+    timetable: FeedStatus,
+    refresh: RefreshState,
+    onUpdate: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.padding(horizontal = Spacing.medium),
+        verticalArrangement = Arrangement.spacedBy(Spacing.small),
+    ) {
+        if (timetable.isStale) StaleTimetable(refresh, onUpdate)
+        timetable.updatedAt?.let { StatusText(stringResource(R.string.kit_timetable_updated, formatDateAndTime(it))) }
     }
 }
 

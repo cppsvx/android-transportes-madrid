@@ -55,11 +55,9 @@ class TransitRepositoriesTest {
     }
 
     @Test
-    fun `gives one route, and the routes that can be taken at a stop`() = runBlocking {
+    fun `gives the routes that can be taken at a stop`() = runBlocking {
         database.import()
 
-        assertEquals(route, routes.route(route.ref).first().value)
-        assertNull(routes.route(route.ref.copy(id = "OTHER")).first().value)
         assertEquals(listOf(route), routes.routesAt(StopRef(TransportMode.CERCANIAS, "18001")).first())
         // Every trip ends there.
         assertEquals(emptyList<Route>(), routes.routesAt(StopRef(TransportMode.CERCANIAS, "17000")).first())
