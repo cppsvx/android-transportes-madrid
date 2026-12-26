@@ -239,3 +239,17 @@ Card format:
   - There is no feed of Metro (F10), so its chip only says that it is not on the map yet. With "All", a mode without stops is left out without a message.
   - Checked on an Android 16 emulator and on a moto g86 with Android 17. The navigation tests and the text at 200 % were checked only on the emulator.
   - On a phone in landscape the map is only a strip, because the chips, the credits and the tabs take most of the height.
+
+---
+
+## F08 · Route shapes on the map
+- **Level:** 2
+- **In progress:** F08-T1 done on 2026-12-26
+- **What it does:** nothing that the user can see yet. The code that reads the path of a line, and leaves out the points that cannot be noticed at each zoom of the map, is ready for F08-T2.
+- **How to verify:** run `./gradlew :core:common:test`; the tests are in `PolylineDecoderTest` and `PathSimplifierTest`. Their fixture, `shapes/emt27.txt`, is the real path of EMT 27.
+- **Notes:**
+  - `GtfsReader` reads `shapes.txt` since F02-T2, and the table `shapes` has each path as an encoded polyline since F02-T3. No DAO reads that table yet: F08-T2 has to add it.
+  - `decodePolyline` (`:core:common`) gives the points of a path. A text that is cut or is not a polyline throws an `IllegalArgumentException`.
+  - `simplifiedForZoom` uses Douglas-Peucker, with a tolerance of half a dp at that zoom of MapLibre. It always keeps the first and the last point. EMT 27 has 290 points: 16 are left at zoom 10, 40 at 12, 84 at 14 and 165 at 16.
+  - A path simplified for one zoom shows the difference if it is seen from closer, so it has to be made again when the user zooms in.
+  - In the snapshots of 2026-12-26 every trip has a path. The longest one has 6,112 points, in the interurban buses.

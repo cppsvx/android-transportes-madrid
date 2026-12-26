@@ -41,3 +41,48 @@ class PolylineEncoder {
         text.append(Char(rest + FIRST_CHARACTER))
     }
 }
+
+/**
+ * Reads the points that [PolylineEncoder] wrote, in the same order.
+ *
+ * @throws IllegalArgumentException if [encoded] is cut or has characters of something else.
+ */
+fun decodePolyline(encoded: String): List<GeoPoint> {
+    val differences = PolylineDifferences(encoded)
+    val points = ArrayList<GeoPoint>()
+    var latitude = 0
+    var longitude = 0
+    while (differences.hasNext()) {
+        latitude += differences.next()
+        longitude += differences.next()
+        points += GeoPoint(latitude / PRECISION, longitude / PRECISION)
+    }
+    return points
+}
+
+/** The numbers of an encoded polyline: a latitude, a longitude, a latitude... */
+private class PolylineDifferences(private val encoded: String) {
+    private var position = 0
+
+    fun hasNext() = position < encoded.length
+
+    fun next(): Int {
+        var value = 0
+        var shift = 0
+        do {
+            val bits = nextBits()
+            value = value or ((bits and CHARACTER_MASK) shl shift)
+            shift += BITS_PER_CHARACTER
+        } while (bits >= MORE_CHARACTERS)
+        // The sign is in the last bit.
+        return if (value and 1 == 1) (value shr 1).inv() else value shr 1
+    }
+
+    private fun nextBits(): Int {
+        require(hasNext()) { "The polyline is cut at $position" }
+        val bits = encoded[position].code - FIRST_CHARACTER
+        require(bits in 0..(MORE_CHARACTERS or CHARACTER_MASK)) { "Not a polyline: wrong character at $position" }
+        position++
+        return bits
+    }
+}

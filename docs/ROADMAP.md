@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 29 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 30 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -104,7 +104,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 | ID | Feature | Size | Tasks | Done |
 |---|---|:-:|:-:|:-:|
 | F07 | Stops map | M | 4 | ✓ |
-| F08 | Route shapes on the map | M | 3 | |
+| F08 | Route shapes on the map | M | 3 | 1 |
 | F09 | My location and nearby stops | S | 3 | |
 
 **Level 3 — Modes** (one shared kit, thin per-mode screens)
@@ -341,9 +341,10 @@ Goal: all stops of a mode on one map. Evidence: `univ/ui/stopsmap` (22) plus the
 
 Goal: draw a line's path with its stops. Evidence: GTFS `shapes.txt`; the reference app draws route shapes in `univ/ui/routedetail/shapes`.
 
-- [ ] **F08-T1 · Shape decoder** — `JVM` · deps: F02-T2
+- [x] **F08-T1 · Shape decoder** — `JVM` · deps: F02-T2
   - Do: parse `shapes.txt`, simplify for zoom levels, unit tests on fixtures.
   - Done when: encoded polylines decode and simplify with correct endpoints.
+  - Done: 2026-12-26. `decodePolyline` and `simplifiedForZoom` in `:core:common`, tested with the real path of EMT 27. `shapes.txt` was already read since F02-T2. No screen uses them until F08-T2. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [ ] **F08-T2 · Polyline rendering** — `Phone` · deps: F08-T1, F07-T1
   - Do: draw the selected route's shape per direction in the mode accent.
   - Done when: a metro line and a bus line render their true paths.
