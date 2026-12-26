@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 17 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 18 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -94,7 +94,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 | ID | Feature | Size | Tasks | Done |
 |---|---|:-:|:-:|:-:|
 | F02 | Data pipeline: feeds, cache, refresh | L | 8 | 7 |
-| F03 | Stop and station search | M | 3 | 2 |
+| F03 | Stop and station search | M | 3 | ✓ |
 | F04 | Stop detail: live departures | L | 4 | |
 | F05 | Favourites | S | 2 | 1 |
 | F06 | Route (line) detail | M | 3 | |
@@ -253,9 +253,10 @@ Goal: find any stop, station or address-like query across all modes. Evidence: t
   - Do: search bar with debounced query, result rows grouped by mode with the mode badge, recents.
   - Done when: with fixture data for three modes, typing "Atocha" shows metro, Cercanías and bus stops with correct badges.
   - Done: 2026-12-26. The screen is in `:transit:kit`, and opens from a search button on Home. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
-- [ ] **F03-T3 · Result actions** — `Phone` · deps: F03-T2, F05-T1
+- [x] **F03-T3 · Result actions** — `Phone` · deps: F03-T2, F05-T1
   - Do: tap opens stop detail (stub until F04), star toggles favourite, "show on map" action (hidden until F07-T1).
   - Done when: the favourite persists and the visible actions navigate.
+  - Done: 2026-12-26. A result opens `StopScreen`, and has a star. The button for the map exists, and is hidden until F07-T1. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 
 #### F04 — Stop detail: live departures
 **Level 1** · **Size L**

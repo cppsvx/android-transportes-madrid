@@ -1,36 +1,37 @@
 package com.vxmad.transport.transit.kit.search
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.vxmad.transport.core.common.Stop
-import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.designsystem.component.ListCell
+import com.vxmad.transport.transit.kit.FavouriteButton
 import com.vxmad.transport.transit.kit.ModeBadge
 import com.vxmad.transport.transit.kit.R
-
-private val spaces = Regex("\\s+")
+import com.vxmad.transport.transit.kit.stopDetails
 
 @Composable
-internal fun StopRow(stop: Stop) {
-    ListCell(title = stop.name, subtitle = stopDetails(stop), leading = { ModeBadge(stop.mode) })
+internal fun StopRow(stop: Stop, isFavourite: Boolean, actions: SearchActions) {
+    ListCell(
+        title = stop.name,
+        subtitle = stopDetails(stop),
+        leading = { ModeBadge(stop.mode) },
+        trailing = {
+            Row {
+                if (actions.onShowOnMap != null) {
+                    IconButton(onClick = { actions.onShowOnMap(stop) }) {
+                        Icon(
+                            painter = painterResource(R.drawable.kit_ic_place),
+                            contentDescription = stringResource(R.string.kit_show_on_map, stop.name),
+                        )
+                    }
+                }
+                FavouriteButton(stop.name, isFavourite, onToggle = { actions.onToggleFavourite(stop) })
+            }
+        },
+        onClick = { actions.onOpenStop(stop) },
+    )
 }
-
-/** What tells apart the stops with the same name, such as the two sides of a street. */
-@Composable
-private fun stopDetails(stop: Stop): String? = listOfNotNull(
-    stop.code?.let { stringResource(R.string.kit_stop_code, it) },
-    // CRTM writes addresses with several spaces together.
-    stop.description?.replace(spaces, " "),
-).joinToString(" · ").ifEmpty { null }
-
-/** For previews and tests. */
-internal fun previewStop(mode: TransportMode, name: String, code: String? = null, description: String? = null) = Stop(
-    mode = mode,
-    id = code ?: name,
-    code = code,
-    name = name,
-    description = description,
-    latitude = 40.4,
-    longitude = -3.7,
-    isWheelchairAccessible = null,
-)

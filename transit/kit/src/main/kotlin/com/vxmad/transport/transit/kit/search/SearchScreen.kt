@@ -21,7 +21,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vxmad.transport.core.common.Favourite
 import com.vxmad.transport.core.common.Stop
+import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.designsystem.component.EmptyState
 import com.vxmad.transport.core.designsystem.component.ErrorState
@@ -33,16 +35,24 @@ import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.transit.kit.DataAttribution
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.nameRes
+import com.vxmad.transport.transit.kit.previewStop
 import org.koin.androidx.compose.koinViewModel
 
-/** Finds a stop or station of any mode by its name. */
+/**
+ * Finds a stop or station of any mode by its name.
+ *
+ * Without [onShowOnMap] there is no button for the map: it does not exist until F07-T1.
+ */
 @Composable
 fun SearchScreen(
     onBack: () -> Unit,
+    onOpenStop: (StopRef) -> Unit,
     modifier: Modifier = Modifier,
+    onShowOnMap: ((StopRef) -> Unit)? = null,
     viewModel: SearchViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val favourites by viewModel.favourites.collectAsStateWithLifecycle()
     var query by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
     LaunchedEffect(query.text) { viewModel.search(query.text) }
 
@@ -55,8 +65,17 @@ fun SearchScreen(
         )
         SearchContent(
             state = state,
-            onRecentClick = { query = TextFieldValue(it, selection = TextRange(it.length)) },
-            onDownload = viewModel::downloadStops,
+            favourites = favourites,
+            actions = SearchActions(
+                onRecentClick = { query = TextFieldValue(it, selection = TextRange(it.length)) },
+                onDownload = viewModel::downloadStops,
+                onOpenStop = { stop ->
+                    viewModel.saveSearch(stop.name)
+                    onOpenStop(stop.ref)
+                },
+                onToggleFavourite = viewModel::toggleFavourite,
+                onShowOnMap = onShowOnMap?.let { show -> { stop -> show(stop.ref) } },
+            ),
         )
     }
 }
@@ -64,8 +83,8 @@ fun SearchScreen(
 @Composable
 internal fun SearchContent(
     state: SearchUiState,
-    onRecentClick: (String) -> Unit,
-    onDownload: () -> Unit,
+    favourites: Set<Favourite>,
+    actions: SearchActions,
     modifier: Modifier = Modifier,
 ) {
     // A new search starts at the top, but the user can come back from a stop to the same place.
@@ -75,14 +94,14 @@ internal fun SearchContent(
         when (state) {
             SearchUiState.Loading -> item { LoadingState() }
 
-            is SearchUiState.NoStops -> item { NoStops(state.isDownloading, onDownload) }
+            is SearchUiState.NoStops -> item { NoStops(state.isDownloading, actions.onDownload) }
 
-            is SearchUiState.Recents -> recentSearches(state.searches, onRecentClick)
+            is SearchUiState.Recents -> recentSearches(state.searches, actions.onRecentClick)
 
             is SearchUiState.Results -> if (state.stops.isEmpty()) {
                 item { EmptyState(message = stringResource(R.string.kit_search_no_results, state.query)) }
             } else {
-                results(state.stops)
+                results(state.stops, favourites, actions)
             }
         }
     }
@@ -112,10 +131,16 @@ private fun LazyListScope.recentSearches(searches: List<String>, onClick: (Strin
     }
 }
 
-private fun LazyListScope.results(stops: Map<TransportMode, List<Stop>>) {
+private fun LazyListScope.results(
+    stops: Map<TransportMode, List<Stop>>,
+    favourites: Set<Favourite>,
+    actions: SearchActions,
+) {
     stops.forEach { (mode, stopsOfMode) ->
         item(key = mode.name) { SectionHeader(title = stringResource(mode.nameRes)) }
-        items(stopsOfMode, key = { "${mode.name}/${it.id}" }) { stop -> StopRow(stop) }
+        items(stopsOfMode, key = { "${mode.name}/${it.id}" }) { stop ->
+            StopRow(stop, isFavourite = Favourite.of(stop.ref) in favourites, actions = actions)
+        }
     }
     item { DataAttribution(stops.keys) }
 }
@@ -147,6 +172,12 @@ private fun NoStopsPreview() = SearchPreview(SearchUiState.NoStops(isDownloading
 @Composable
 private fun SearchPreview(state: SearchUiState) {
     TransporteMadridTheme {
-        Surface { SearchContent(state = state, onRecentClick = {}, onDownload = {}) }
+        Surface {
+            SearchContent(
+                state = state,
+                favourites = setOf(Favourite.of(StopRef(TransportMode.EMT_BUS, "81"))),
+                actions = SearchActions({}, {}, {}, {}, onShowOnMap = {}),
+            )
+        }
     }
 }

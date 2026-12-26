@@ -5,13 +5,23 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.CreationExtras
+import com.vxmad.transport.core.common.StopRef
+import com.vxmad.transport.core.common.TransportMode
 import org.koin.core.Koin
 import org.koin.core.annotation.KoinInternalApi
 import org.koin.core.definition.BeanDefinition
+import org.koin.core.parameter.ParametersDefinition
+import org.koin.core.parameter.parametersOf
 import kotlin.reflect.KClass
 import kotlin.reflect.cast
 
 private const val TAG = "DiHealth"
+
+/**
+ * An example of each parameter that a screen gives to its ViewModel. Koin finds them by type, so a
+ * binding whose parameters are not here is reported as broken.
+ */
+private val sampleParameters: ParametersDefinition = { parametersOf(StopRef(TransportMode.CERCANIAS, "18000")) }
 
 /** Outcome of [resolveAllBindings]: how many bindings were tried, and why the broken ones failed. */
 class DiHealthReport(val bindingCount: Int, val failures: Map<String, Throwable>)
@@ -31,9 +41,7 @@ fun checkDiHealth(koin: Koin) {
 }
 
 /**
- * Creates an instance of every binding declared in [koin].
- *
- * No parameters are supplied, so a binding that needs runtime parameters is reported as broken.
+ * Creates an instance of every binding declared in [koin], with the [sampleParameters].
  */
 @OptIn(KoinInternalApi::class)
 fun resolveAllBindings(koin: Koin): DiHealthReport {
@@ -53,13 +61,13 @@ fun resolveAllBindings(koin: Koin): DiHealthReport {
 private fun Koin.resolve(definition: BeanDefinition<*>) {
     val rootScope = scopeRegistry.rootScope
     if (definition.scopeQualifier == rootScope.scopeQualifier) {
-        val instance = rootScope.get<Any>(definition.primaryType, definition.qualifier)
+        val instance = rootScope.get<Any>(definition.primaryType, definition.qualifier, sampleParameters)
         if (instance is ViewModel) instance.clear()
         return
     }
     val temporaryScope = createScope("di-health-check", definition.scopeQualifier)
     try {
-        val instance = temporaryScope.get<Any>(definition.primaryType, definition.qualifier)
+        val instance = temporaryScope.get<Any>(definition.primaryType, definition.qualifier, sampleParameters)
         if (instance is ViewModel) instance.clear()
     } finally {
         temporaryScope.close()

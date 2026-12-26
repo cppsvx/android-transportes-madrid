@@ -14,4 +14,8 @@
     <string name="kit_search_no_stops">The stops have not been downloaded yet. You can download them now if you have a connection.</string>
     <string name="kit_search_downloading">Downloading the stops…</string>
     <string name="kit_stop_code">Stop %s</string>
+    <string name="kit_stop_not_found">This stop is no longer in the timetable of the operator</string>
+    <string name="kit_stop_no_departures_yet">You will see the next departures here. Not available yet.</string>
+    <string name="kit_favourite">%s, favourite</string>
+    <string name="kit_show_on_map">See %s on the map</string>
 </resources>

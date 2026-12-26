@@ -2,9 +2,11 @@ package com.vxmad.transport.transit.kit.search
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vxmad.transport.core.common.Favourite
 import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.common.search.StopSearchIndex
+import com.vxmad.transport.core.data.FavouriteRepository
 import com.vxmad.transport.core.data.RecentSearches
 import com.vxmad.transport.core.data.StopSearchRepository
 import com.vxmad.transport.core.data.refresh.FeedRefresher
@@ -21,6 +23,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -52,6 +55,7 @@ class SearchViewModel(
     repository: StopSearchRepository,
     private val recents: RecentSearches,
     private val refresher: FeedRefresher,
+    private val favouriteRepository: FavouriteRepository,
 ) : ViewModel() {
     private val query = MutableStateFlow("")
 
@@ -62,12 +66,23 @@ class SearchViewModel(
             initialValue = SearchUiState.Loading,
         )
 
+    val favourites: StateFlow<Set<Favourite>> =
+        favouriteRepository.favourites.map { it.toSet() }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+            initialValue = emptySet(),
+        )
+
     fun search(text: String) {
         query.value = text
     }
 
     fun saveSearch(text: String) {
         viewModelScope.launch { recents.add(text) }
+    }
+
+    fun toggleFavourite(stop: Stop) {
+        viewModelScope.launch { favouriteRepository.toggle(Favourite.of(stop.ref)) }
     }
 
     /** The user asks for it, so it does not wait for Wi-Fi. */

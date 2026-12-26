@@ -20,4 +20,10 @@
     <string name="kit_search_downloading">Descargando las paradas…</string>
     <!-- %s is the number on the sign of the stop. -->
     <string name="kit_stop_code">Parada %s</string>
+    <string name="kit_stop_not_found">Esta parada ya no está en los horarios del operador</string>
+    <string name="kit_stop_no_departures_yet">Aquí verás las próximas salidas. Todavía no está disponible.</string>
+    <!-- %s is the name of a stop. It is what TalkBack reads on the star, before saying if it is on. -->
+    <string name="kit_favourite">%s, favorita</string>
+    <!-- %s is the name of a stop. -->
+    <string name="kit_show_on_map">Ver %s en el mapa</string>
 </resources>

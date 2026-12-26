@@ -2,16 +2,21 @@ package com.vxmad.transport.transit.kit.search
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.vxmad.transport.core.common.Favourite
+import com.vxmad.transport.core.common.Stop
+import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.common.search.StopSearchIndex
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
+import com.vxmad.transport.transit.kit.previewStop
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -63,7 +68,7 @@ class SearchContentTest {
     @Test
     fun `without stops it offers to download them`() {
         var downloads = 0
-        show(SearchUiState.NoStops(isDownloading = false), onDownload = { downloads++ })
+        show(SearchUiState.NoStops(isDownloading = false), actions(onDownload = { downloads++ }))
 
         compose.onNodeWithText("Reintentar").performClick()
 
@@ -73,15 +78,60 @@ class SearchContentTest {
     @Test
     fun `a recent search can be repeated`() {
         val clicks = mutableListOf<String>()
-        show(SearchUiState.Recents(listOf("Sol", "Atocha")), onRecentClick = clicks::add)
+        show(SearchUiState.Recents(listOf("Sol", "Atocha")), actions(onRecentClick = clicks::add))
 
         compose.onNodeWithText("Atocha").performClick()
 
         assertEquals(listOf("Atocha"), clicks)
     }
 
-    private fun show(state: SearchUiState, onRecentClick: (String) -> Unit = {}, onDownload: () -> Unit = {}) =
-        compose.setContent {
-            TransporteMadridTheme { SearchContent(state, onRecentClick, onDownload) }
-        }
+    @Test
+    fun `a result opens its stop, and its star is another button`() {
+        val opened = mutableListOf<String>()
+        val toggled = mutableListOf<String>()
+        show(
+            SearchUiState.Results("sol", index.search("sol", limitPerMode = 20)),
+            actions(onOpenStop = { opened += it.name }, onToggleFavourite = { toggled += it.name }),
+        )
+
+        compose.onNodeWithText("Sol").performClick()
+        assertEquals(listOf("Sol"), opened)
+
+        compose.onNodeWithContentDescription("Sol, favorita").assertIsOff().performClick()
+        assertEquals(listOf("Sol"), toggled)
+        assertEquals(listOf("Sol"), opened)
+    }
+
+    @Test
+    fun `the star of a favourite is on`() {
+        show(
+            SearchUiState.Results("atocha", index.search("atocha", limitPerMode = 20)),
+            favourites = setOf(Favourite.of(StopRef(TransportMode.EMT_BUS, "81"))),
+        )
+
+        compose.onNodeWithContentDescription("Prado - Atocha, favorita").assertIsOn()
+        compose.onNodeWithContentDescription("Atocha, favorita").assertIsOff()
+    }
+
+    @Test
+    fun `without a map there is no button for it`() {
+        show(SearchUiState.Results("sol", index.search("sol", limitPerMode = 20)))
+
+        compose.onNodeWithContentDescription("Ver Sol en el mapa").assertDoesNotExist()
+    }
+
+    private fun show(
+        state: SearchUiState,
+        actions: SearchActions = actions(),
+        favourites: Set<Favourite> = emptySet(),
+    ) = compose.setContent {
+        TransporteMadridTheme { SearchContent(state, favourites, actions) }
+    }
+
+    private fun actions(
+        onRecentClick: (String) -> Unit = {},
+        onDownload: () -> Unit = {},
+        onOpenStop: (Stop) -> Unit = {},
+        onToggleFavourite: (Stop) -> Unit = {},
+    ) = SearchActions(onRecentClick, onDownload, onOpenStop, onToggleFavourite, onShowOnMap = null)
 }

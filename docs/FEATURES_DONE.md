@@ -26,10 +26,10 @@ Card format:
   - Kotlin is 2.5.0, kotlinx-serialization 1.13.0 and `compileSdk` 37.1, which Compose 1.13 needs. Room, KSP and kotlinx-datetime are in use since F02.
   - New Koin modules must be included in `appModule` (`:app`). The feature modules are empty until their features start.
   - The DI health check lives in the `debug` source set of `:app`; `release` has an empty version. It crashes the app at startup and names every broken binding. `DiHealthCheckTest` runs the same check on `appModule` without a device.
-  - The check creates every binding without parameters, so a binding that needs runtime parameters (including `SavedStateHandle`) is reported as broken. Extend the check when the first one appears.
+  - The check creates every binding with the examples in `sampleParameters`, since F03-T3. A binding that needs another runtime parameter (including `SavedStateHandle`) is reported as broken until its example is there.
   - Routes and tabs are in `TopLevelDestination.kt`, the graph in `TransportNavHost.kt` and the bottom bar in `TransportApp.kt` (`:app`).
   - Deep links are `transportemadrid://app/home|map|planner|favourites`. The manifest has no intent filter for them, so other apps and web pages cannot open them by link; widgets and notifications can, with an explicit intent. `MainActivity` is `singleTask`: there is only one, and a link that arrives while the app is open is followed in place.
-  - A tab is highlighted only while its own screen is showing. The first detail screen opened inside a tab needs a nested graph per tab to keep the tab highlighted.
+  - A tab is highlighted while a screen of its graph is showing. Home has a nested graph since F03-T2; another tab needs its own when it gets its first detail screen.
   - `DiHealthCheckTest` runs on Robolectric, because the database needs an Android context.
   - **Static analysis:** `./gradlew detekt` checks every Kotlin file, build scripts included, with the ktlint rules. Exceptions to the defaults are in `config/detekt/detekt.yml`. It uses an alpha of detekt 2, because detekt 1 does not work with AGP 9; move to the stable release when there is one.
   - **Unit tests:** every module has JUnit. `:core:map`, `:core:network`, `:transit:kit` and the feature modules other than Metro have no logic yet, so they have no tests either. The root `testDebugUnitTest` task runs the tests of the JVM modules and of `build-logic`; a new JVM module must be added there.
@@ -119,9 +119,9 @@ Card format:
 
 ## F03 · Stop and station search
 - **Level:** 1
-- **In progress:** F03-T1 and T2 done on 2026-12-26
-- **What it does:** a button on Home opens the search. It finds the stops and stations of every mode while the user types, by the words of their name or address, without a connection. The results are in a group per mode, and each one has the badge of its mode and its number. Without a text, it shows the last searches.
-- **How to verify:** run `./gradlew :core:common:test :core:data:testDebugUnitTest :transit:kit:testDebugUnitTest`. By hand: when Home says that the timetables are updated, tap the search button and type "atocha". Press the search key of the keyboard, clear the text, and the search is in the list.
+- **Done:** 2026-12-26 (tasks: F03-T1..T3)
+- **What it does:** a button on Home opens the search. It finds the stops and stations of every mode while the user types, by the words of their name or address, without a connection. The results are in a group per mode, and each one has the badge of its mode and its number. Without a text, it shows the last searches. A tap on a result opens the stop, and its star makes it a favourite.
+- **How to verify:** run `./gradlew :core:common:test :core:data:testDebugUnitTest :transit:kit:testDebugUnitTest`. By hand: when Home says that the timetables are updated, tap the search button and type "atocha". Press the search key of the keyboard, clear the text, and the search is in the list. Star a stop, open it, stop the app with `adb shell am force-stop com.vxmad.transport` and look for it again: it still has its star.
 - **Notes:**
   - **Index:** `StopSearchIndex` (`:core:common`, package `search`) is pure Kotlin. Every word typed must be the start of a word of the stop. Accents, capital letters and the order do not matter, and "n" finds "ñ".
   - The operators shorten many names (`PZA.`, `EST.`, `PºEXTREMADURA`). The table of abbreviations is in `SearchWord.kt`; each one matches its long form, and the other way round. Words such as "de" or "la" are ignored if there are others.
@@ -130,7 +130,10 @@ Card format:
   - **Screen:** `SearchScreen` and its ViewModel are in `:transit:kit`, package `search`. `:app` only has the button and the route. The names, badges and attributions of the modes are in the kit too.
   - With real data there are no Metro stops, because there is no feed (F10). `SearchContentTest` covers Metro, Cercanías and EMT with fixtures.
   - It shows up to 20 stops of each mode. The search starts 200 ms after the last letter, and a new letter cancels it.
-  - The last 8 searches are saved in the preferences file `searches`, apart from the timetables. A search is saved when the user presses the search key.
+  - The last 8 searches are saved in the preferences file `searches`, apart from the timetables. A search is saved when the user presses the search key; when they open a result, the name of the stop is saved instead.
+  - **Actions:** `SearchScreen` has an optional `onShowOnMap`. While `:app` does not give it, there is no button for the map; F07-T1 only has to pass it.
+  - `StopScreen` (package `stop`) has the name, the mode and the star. F04 fills it.
+  - `StopViewModel` is the first binding with a parameter. The DI health check gives an example of each one (`sampleParameters`); a new type of parameter must be added there.
   - The Home tab is now a nested graph (`HomeGraph`), so it stays selected inside the search. Tapping the selected tab goes back to its first screen.
   - Checked on an Android 16 emulator with the real timetables. The kit has its own Robolectric tests.
 

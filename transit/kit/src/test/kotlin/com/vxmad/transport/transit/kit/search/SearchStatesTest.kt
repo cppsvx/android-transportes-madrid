@@ -2,6 +2,7 @@ package com.vxmad.transport.transit.kit.search
 
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.common.search.StopSearchIndex
+import com.vxmad.transport.transit.kit.previewStop
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.toList

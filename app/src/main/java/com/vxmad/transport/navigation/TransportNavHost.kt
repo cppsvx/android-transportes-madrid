@@ -10,8 +10,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.navDeepLink
+import androidx.navigation.toRoute
 import com.vxmad.transport.R
 import com.vxmad.transport.transit.kit.search.SearchScreen
+import com.vxmad.transport.transit.kit.stop.StopScreen
 import com.vxmad.transport.ui.HomeScreen
 import com.vxmad.transport.ui.PlaceholderScreen
 import kotlinx.coroutines.flow.Flow
@@ -71,7 +73,13 @@ private fun NavGraphBuilder.homeGraph(navController: NavHostController) {
             HomeScreen(onSearchClick = { navController.navigate(SearchRoute) { launchSingleTop = true } })
         }
         composable<SearchRoute> {
-            SearchScreen(onBack = navController::navigateUp)
+            SearchScreen(
+                onBack = navController::navigateUp,
+                onOpenStop = { stop -> navController.navigate(StopRoute(stop)) { launchSingleTop = true } },
+            )
+        }
+        composable<StopRoute> { entry ->
+            StopScreen(stop = entry.toRoute<StopRoute>().toRef(), onBack = navController::navigateUp)
         }
     }
 }

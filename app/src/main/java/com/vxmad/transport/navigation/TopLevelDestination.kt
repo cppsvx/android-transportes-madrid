@@ -3,6 +3,8 @@ package com.vxmad.transport.navigation
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.vxmad.transport.R
+import com.vxmad.transport.core.common.StopRef
+import com.vxmad.transport.core.common.TransportMode
 import kotlinx.serialization.Serializable
 
 /** The Home tab: [HomeRoute], where it starts, and the screens that open from it. */
@@ -14,6 +16,14 @@ data object HomeRoute
 
 @Serializable
 data object SearchRoute
+
+/** [mode] is the name of a [TransportMode], so that the route has only plain texts. */
+@Serializable
+data class StopRoute(val mode: String, val stopId: String) {
+    constructor(stop: StopRef) : this(stop.mode.name, stop.id)
+
+    fun toRef() = StopRef(TransportMode.valueOf(mode), stopId)
+}
 
 @Serializable
 data object MapRoute
