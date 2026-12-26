@@ -330,7 +330,7 @@ Goal: all stops of a mode on one map. Evidence: `univ/ui/stopsmap` (22) plus the
 - [x] **F07-T2 · Clustering and density** — `Phone` · deps: F07-T1
   - Do: cluster at low zoom, per-mode marker styling with the F01 accents; keep 60 fps at zoom 12.
   - Done when: a GPU-profiled trace shows smooth panning with all modes on.
-  - Done: 2026-12-26. A Perfetto trace has 60 fps at zoom 12 with every mode, on an emulator that uses the graphics card of the computer. It was not repeated on a phone. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
+  - Done: 2026-12-26. A Perfetto trace at zoom 12 with every mode has 90 fps on a moto g86, and 60 fps on an emulator. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [x] **F07-T3 · Map attribution and style** — `Phone` · deps: F07-T1
   - Do: provider attribution, light/dark style following the theme.
   - Done when: attribution is visible in both themes.

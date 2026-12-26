@@ -39,7 +39,6 @@ What is left of the work already started. The tasks that nobody has started are 
 - [ ] F04-T2: open a Cercanías station in the daytime, and compare a late train with what Renfe says. It was only opened at night, with real time but without trains.
 - [ ] F02-T7: look at the second run of the workflow "Snapshots", which is the first one that replaces published files.
 
-- [ ] F07-T2: move the map on a phone, with every mode on. The 60 fps were measured on an emulator, with the graphics card of the computer.
 
 **Waiting for others.**
 

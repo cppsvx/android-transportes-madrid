@@ -225,7 +225,7 @@ Card format:
   - **Map:** `StopsMap` (`:core:map`) receives the stops and the colours, and knows nothing about the timetables. The stops are circles that the graphics card draws, not views.
   - **Clusters:** the library groups the stops up to zoom 13. A cluster has the colour of its mode, or a neutral one if it has several; it knows it because it keeps the first and the last mode of its stops (`StopLayers.kt`). Trains are drawn over buses.
   - The numbers use a font of the server of the map, so the plain background has clusters without a number.
-  - **Speed:** a Perfetto trace of 12 seconds dragging the map at zoom 12, with every mode, on 2026-12-26: 715 frames, 60 fps, 95 % of them within 19.7 ms of the previous one, and 5 late (the worst, 38 ms). Drawing a frame takes 2.8 ms of its thread, and 8.9 ms in the worst 1 %. It is a debug build on an emulator with the graphics card of the computer, so repeat it on a phone. To do it, record `gfx` and `sched` and look at the time between the `QueuePresentKHR` slices of the app.
+  - **Speed:** a Perfetto trace of 12 seconds dragging the map at zoom 12, with every mode, on a moto g86 (debug build, 2026-12-26): 1,093 frames, 90 fps, and only one more than 16.7 ms after the previous one (22.5 ms). A frame takes 2.8 ms of the drawing thread, and 10.3 ms the slowest. The emulator gives 60 fps, which is its limit. To repeat it, record `gfx` and `sched` and look at the time between the `QueuePresentKHR` slices of the app.
   - The stops are found again when the finger is up to 24 dp away, because the circles are small. If there are several, the nearest one is opened.
   - It cannot be turned or tilted, so the north is always up.
   - **Style:** `MapBackground` has the light and the dark one, which are "positron" and "dark" of OpenFreeMap. It follows the theme of the app, not the setting of the phone. The names of the dark one are too dark to read, so the app paints them again.
@@ -236,4 +236,5 @@ Card format:
   - **Screen:** `MapScreen` and `StopSheet` are in `:transit:kit`, package `map`. The sheet has the same content as `StopScreen`, from `stopItems`.
   - TalkBack cannot reach the circles. The map says so in its description, and that the stops can be searched by name.
   - There is no feed of Metro (F10), so its chip only says that it is not on the map yet. With "All", a mode without stops is left out without a message.
-  - Everything was checked on an Android 16 emulator, because no phone was connected.
+  - Checked on an Android 16 emulator and on a moto g86 with Android 17. The navigation tests and the text at 200 % were checked only on the emulator.
+  - On a phone in landscape the map is only a strip, because the chips, the credits and the tabs take most of the height.
