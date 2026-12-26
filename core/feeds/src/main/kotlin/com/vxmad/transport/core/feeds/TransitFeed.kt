@@ -28,6 +28,11 @@ enum class TransitFeed(
     val expandsFrequencies: Boolean = true,
     /** False if there are only lines and stations. Then it is not GTFS, and it has no published snapshot. */
     val hasTimetable: Boolean = true,
+    /**
+     * True if a service that is added on a day runs instead of all the others, also if the feed
+     * forgets to remove some of them.
+     */
+    val addedServicesReplaceOthers: Boolean = false,
 ) {
     /** The map service of CRTM (F10b), because nobody publishes a current timetable (F10). */
     METRO(
@@ -50,6 +55,8 @@ enum class TransitFeed(
             "/resource/3cba2058-9833-422c-a704-bf992d31d2ee/download/gtfs_emt.zip",
         refreshInterval = 1.days,
         expandsFrequencies = false,
+        // On holidays it adds the service of Sundays, but does not remove those of the night buses.
+        addedServicesReplaceOthers = true,
     ),
 
     /** The file is large (74 MB), and the one of 2026-12-25 was 20 days old. */

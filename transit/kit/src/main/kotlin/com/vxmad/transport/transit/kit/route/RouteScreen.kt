@@ -38,6 +38,7 @@ import com.vxmad.transport.transit.kit.displayName
 import com.vxmad.transport.transit.kit.nameRes
 import com.vxmad.transport.transit.kit.operatorRes
 import com.vxmad.transport.transit.kit.timetable.MixedDaysNote
+import com.vxmad.transport.transit.kit.timetable.NightNote
 import com.vxmad.transport.transit.kit.timetable.TimetableRef
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -119,6 +120,7 @@ internal fun RouteContent(
                 if (hasTimetable) {
                     item { LineHours(direction) }
                     item { MixedDaysNote(state.line.route.ref.mode) }
+                    item { NightNote(state.line.route) }
                 }
                 if (direction.branches.size > 1) {
                     item { BranchChoice(direction.branches, branch, onChoose = { chosenBranch = it }) }
@@ -149,10 +151,10 @@ private fun RouteHeader(mode: TransportMode, route: Route?, direction: Direction
 /** With the name of the operator or, without one, the ends of the line. */
 @Composable
 private fun LineName(route: Route, mainBranch: BranchUi) {
-    val mode = stringResource(route.mode.nameRes)
+    val kind = stringResource(if (route.isNight) R.string.kit_night_line else route.mode.nameRes)
     ListCell(
         title = route.longName ?: branchName(mainBranch),
-        subtitle = stringResource(R.string.kit_line_operator, mode, stringResource(route.mode.operatorRes)),
+        subtitle = stringResource(R.string.kit_line_operator, kind, stringResource(route.mode.operatorRes)),
         leading = { RouteBadge(route) },
     )
 }

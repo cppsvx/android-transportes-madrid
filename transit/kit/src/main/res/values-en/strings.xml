@@ -24,6 +24,9 @@
         <item quantity="other">%d lines</item>
     </plurals>
     <string name="kit_line">Line %s</string>
+    <string name="kit_line_night">Line %s, night line</string>
+    <string name="kit_night_line">Night line</string>
+    <string name="kit_timetable_night">The times after midnight are already on the next day</string>
     <string name="kit_line_open">see the line</string>
     <string name="kit_line_not_found">This line is no longer in the timetable of the operator</string>
     <string name="kit_line_ends_via">%1$s – %2$s via %3$s</string>

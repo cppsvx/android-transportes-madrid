@@ -56,6 +56,7 @@ class LineRepository(
     private val clock: Clock,
     /** Where the trips are put in order: a line can have thousands. */
     private val dispatcher: CoroutineDispatcher,
+    private val nightLines: NightLines,
 ) {
     /**
      * The line of a route, changed by [transform] outside the main thread. The value is null if the
@@ -77,8 +78,8 @@ class LineRepository(
     suspend fun path(branch: LineBranch): List<GeoPoint>? =
         branch.pathKey?.let { dao.findShape(it) }?.let(::decodePolyline)
 
-    private fun LineRows.toLine(ref: RouteRef): Line {
-        val route = routes.first { it.routeId == ref.id }.toRoute(ref.mode)
+    private suspend fun LineRows.toLine(ref: RouteRef): Line {
+        val route = nightLines.toRoutes(ref.mode, routes).first { it.id == ref.id }
         return Line(
             route = if (routes.size > 1) route.copy(longName = null) else route,
             directions = lineDirections(toTrips()),

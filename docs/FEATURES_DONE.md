@@ -331,9 +331,9 @@ Card format:
 
 ## F12 · EMT bus
 - **Level:** 3
-- **In progress:** F12-T1 and F12-T2 done on 2026-12-26
-- **What it does:** the app has the 4,923 stops and the 238 lines of EMT, with their timetables. Without the proxy of its real time ([D14](DECISIONS.md)), a stop says that its times are those of the timetable. The search finds a stop by the number on its sign. If the app can know where the user is, the results go from near to far, with their distance; if not, a button asks for it.
-- **How to verify:** with a device connected, run `./gradlew :core:data:connectedDebugAndroidTest`. `RealSnapshotsImportTest` downloads the published timetable and looks at the stop 72. The other tests are in `StopSearchIndexTest`, `SearchStatesTest` and `SearchContentTest`. By hand: search for "72": the first one of EMT is Cibeles. Open it. Then set a place with `adb emu geo fix -3.7038 40.4168` (Sol) and search for "calle alcala": the stops of the street go from Sevilla to Canillejas.
+- **In progress:** F12-T1, F12-T2 and F12-T3 done on 2026-12-26
+- **What it does:** the app has the 4,923 stops and the 238 lines of EMT, with their timetables. Without the proxy of its real time ([D14](DECISIONS.md)), a stop says that its times are those of the timetable. The search finds a stop by the number on its sign. If the app can know where the user is, the results go from near to far, with their distance; if not, a button asks for it. The lines that run only at night have a moon.
+- **How to verify:** with a device connected, run `./gradlew :core:data:connectedDebugAndroidTest`. `RealSnapshotsImportTest` downloads the published timetable and looks at the stop 72. The other tests are in `NightLineTest`, `NightBusTest`, `StopSearchIndexTest`, `SearchStatesTest` and `SearchContentTest`. By hand: search for "72": the first one of EMT is Cibeles. Open it. Then set a place with `adb emu geo fix -3.7038 40.4168` (Sol) and search for "calle alcala": the stops of the street go from Sevilla to Canillejas.
 - **Notes:**
   - The pipeline of F02 already loaded this feed. F12-T1 only added the check with the real data: no trip leaves twice on the same day, which would happen if `frequencies.txt` were expanded.
   - **Order by distance:** `StopSearchIndex` receives the place, so the limit of 20 stops leaves out the furthest ones. The stop with that number goes first, then those that have the whole words, and then those where the text is only the start of a word ("Solano" for "sol").
@@ -343,3 +343,8 @@ Card format:
   - **Location:** the search looks for it only while there are results. With the permission already given, the order changes by itself. Without it, nothing is asked for until the user taps the button; if they say no, a message offers the settings, and the results are still there. The place is not saved or sent.
   - The favourite from the map was already done: the sheet of a stop has a star (F07-T1).
   - Checked on an Android 16 emulator: with and without permission, and a refusal.
+  - **Night lines:** no feed says which ones they are. `isNightLine` (`:core:common`, package `lines`) looks at when their trips start: never from 8:00 to 21:59, and some from 0:00 to 4:59. With the feeds of 2026-12-26 it finds exactly the 32 night lines of EMT, and 38 of the 40 of the interurban buses; N702 and N908 also have trips in the daytime there.
+  - `NightLines` (`:core:data`) reads the hours of a whole feed and remembers them until the next timetable, so there must be only one. It marks `Route.isNight`; the tables did not change.
+  - **Across midnight:** EMT gives the whole night to the day when it starts (24:35 is 00:35 of the next day), and the interurban buses give each trip to its own day. `DepartureRepository` reads both days, so both work. Next to the hours of a line of EMT, a note says it.
+  - **Holidays:** the feed adds the service of Sundays, but does not remove that of the night buses, so they ran twice. `addedServicesReplaceOthers` of `TransitFeed` corrects it when the snapshot is made. The published snapshots have it after the workflow "Snapshots" runs with this code.
+  - The moon was checked on the emulator in the evening, at the stop 72 and in the line N1. The departures at 00:30 are checked only with tests.

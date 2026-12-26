@@ -32,7 +32,7 @@ fun writeSnapshot(
     rows: SnapshotRows,
     today: LocalDate,
 ): TimetableDays {
-    val writer = SnapshotWriter(SnapshotKeys(snapshotId), rows, feed.expandsFrequencies)
+    val writer = SnapshotWriter(SnapshotKeys(snapshotId), rows, feed)
     var rejectedCount = 0
     GtfsReader(files, feed.keepRoute) { rejectedCount++ }.read(writer)
     writer.finish()

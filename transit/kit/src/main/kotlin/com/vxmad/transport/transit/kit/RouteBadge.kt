@@ -2,15 +2,20 @@ package com.vxmad.transport.transit.kit
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -46,19 +51,28 @@ internal fun List<Route>.eachLineOnce(): List<Route> {
     return cercanias.sortedWith(compareBy(lineNameOrder) { it.displayName }) + others
 }
 
-/** The sign of a line, in its colour. TalkBack reads "Line C1". */
+/** The sign of a line, in its colour, with a moon if it runs only at night. TalkBack reads "Line C1". */
 @Composable
 internal fun RouteBadge(route: Route, modifier: Modifier = Modifier) {
-    val description = stringResource(R.string.kit_line, route.displayName)
+    val lineRes = if (route.isNight) R.string.kit_line_night else R.string.kit_line
+    val description = stringResource(lineRes, route.displayName)
     ModeSurface(route.accent, modifier = modifier.clearAndSetSemantics { contentDescription = description }) {
-        Text(
-            text = route.displayName,
+        Row(
             modifier = Modifier
                 .widthIn(min = 40.dp, max = 120.dp)
                 .padding(Spacing.extraSmall),
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.labelLarge,
-        )
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (route.isNight) {
+                Icon(painterResource(R.drawable.kit_ic_night), contentDescription = null, Modifier.size(12.dp))
+            }
+            Text(
+                text = route.displayName,
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
     }
 }
 
@@ -84,6 +98,7 @@ private fun RouteBadgePreview() {
                 verticalArrangement = Arrangement.spacedBy(Spacing.small),
             ) {
                 colours.forEach { (name, colour) -> RouteBadge(previewRoute(name, colour)) }
+                RouteBadge(previewRoute("N1", colour = 0x000000).copy(isNight = true))
             }
         }
     }

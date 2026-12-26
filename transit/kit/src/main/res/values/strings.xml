@@ -37,10 +37,14 @@
     </plurals>
     <!-- %s is the number or code of a line, such as C1. -->
     <string name="kit_line">Línea %s</string>
+    <!-- What TalkBack says for a line that runs only at night, which has a moon. -->
+    <string name="kit_line_night">Línea %s, nocturna</string>
+    <string name="kit_night_line">Línea nocturna</string>
+    <string name="kit_timetable_night">Las horas después de medianoche son ya del día siguiente</string>
     <!-- What TalkBack says that a tap does: "double tap to…". -->
     <string name="kit_line_open">ver la línea</string>
     <string name="kit_line_not_found">Esta línea ya no está en los horarios del operador</string>
-    <!-- The mode of transport and the operator, such as "Cercanías · Renfe". -->
+    <!-- The mode of transport, or "Night line", and the operator, such as "Cercanías · Renfe". -->
     <string name="kit_line_operator" translatable="false">%1$s · %2$s</string>
     <!-- The two ends of a line. -->
     <string name="kit_line_ends" translatable="false">%1$s – %2$s</string>

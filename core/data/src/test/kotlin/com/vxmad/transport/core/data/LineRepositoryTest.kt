@@ -23,8 +23,13 @@ import kotlin.time.Duration.Companion.minutes
 class LineRepositoryTest {
     private val database = inMemoryDatabase()
     private val clock = TestClock()
-    private val lines =
-        LineRepository(database.lineDao(), FeedStatusRepository(database.feedDao(), clock), clock, Dispatchers.IO)
+    private val lines = LineRepository(
+        dao = database.lineDao(),
+        feeds = FeedStatusRepository(database.feedDao(), clock),
+        clock = clock,
+        dispatcher = Dispatchers.IO,
+        nightLines = NightLines(database.timetableDao()),
+    )
 
     @After
     fun closeDatabase() = database.close()

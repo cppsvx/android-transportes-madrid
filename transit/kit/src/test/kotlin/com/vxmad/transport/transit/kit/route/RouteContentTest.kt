@@ -66,6 +66,16 @@ class RouteContentTest {
     }
 
     @Test
+    fun `a night line says it`() {
+        val line = previewLine("N1", listOf("Cibeles", "Sanchinarro"), TransportMode.EMT_BUS, colour = 0x000000)
+        show(previewFound(line.copy(route = line.route.copy(isNight = true))))
+
+        compose.onNodeWithText("Línea nocturna · EMT de Madrid").assertIsDisplayed()
+        compose.onNodeWithText("Las horas después de medianoche son ya del día siguiente").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Línea N1, nocturna", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
     fun `a line without a timetable says so, and has no hours`() {
         val stops = listOf("Laguna", "Carpetana", "Lucero", "Laguna")
         show(previewFound(previewLine("6", stops, TransportMode.METRO, colour = null), isStale = true))

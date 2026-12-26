@@ -35,6 +35,8 @@ data class Route(
     /** As 0xRRGGBB. */
     val colour: Int?,
     val textColour: Int?,
+    /** It runs only at night, according to its timetable. */
+    val isNight: Boolean = false,
 ) {
     val ref get() = RouteRef(mode, id)
 }

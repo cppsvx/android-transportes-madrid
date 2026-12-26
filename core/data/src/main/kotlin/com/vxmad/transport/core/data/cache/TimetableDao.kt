@@ -82,6 +82,15 @@ interface TimetableDao {
     )
     fun observeRouteStops(mode: TransportMode): Flow<List<RouteStopRow>>
 
+    /** The hours of the clock, from 0 to 23, when some trip of each route starts, on any day. */
+    @Query(
+        """
+        SELECT DISTINCT routeKey, startTime / 3600 % 24 AS hour FROM trips
+        WHERE `key` BETWEEN :firstKey AND :lastKey
+        """,
+    )
+    suspend fun findStartHours(firstKey: Long, lastKey: Long): List<StartHourRow>
+
     /**
      * The departures from a stop of the trips that belong to [day], between two times of that day.
      *
@@ -143,6 +152,8 @@ interface TimetableDao {
     )
     suspend fun findTripStops(mode: TransportMode, tripIds: Collection<String>): List<TripStopRow>
 }
+
+data class StartHourRow(val routeKey: Long, val hour: Int)
 
 data class RouteStopRow(val routeId: String, val stopId: String)
 

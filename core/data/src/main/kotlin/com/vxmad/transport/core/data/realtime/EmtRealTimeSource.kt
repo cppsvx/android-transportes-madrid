@@ -2,8 +2,8 @@ package com.vxmad.transport.core.data.realtime
 
 import com.vxmad.transport.core.common.ScheduledDeparture
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.data.NightLines
 import com.vxmad.transport.core.data.cache.TimetableDao
-import com.vxmad.transport.core.data.toRoute
 import com.vxmad.transport.core.feeds.madridTimeZone
 import com.vxmad.transport.core.network.emt.EmtArrivalMatcher
 import com.vxmad.transport.core.network.emt.EmtProxyClient
@@ -23,6 +23,7 @@ internal class EmtRealTimeSource(
     private val dao: TimetableDao,
     private val clock: Clock,
     private val dispatcher: CoroutineDispatcher,
+    private val nightLines: NightLines = NightLines(dao),
 ) : RealTimeSource {
     override val mode = TransportMode.EMT_BUS
 
@@ -33,7 +34,8 @@ internal class EmtRealTimeSource(
             if ((clock.now() - answer.updatedAt).absoluteValue > maxAge) {
                 throw IOException("The real time of $mode is from ${answer.updatedAt}")
             }
-            val routes = dao.observeRoutes(mode).first().associate { it.shortName.orEmpty() to it.toRoute(mode) }
+            val routes = nightLines.toRoutes(mode, dao.observeRoutes(mode).first())
+                .associateBy { it.shortName.orEmpty() }
             val departures = EmtArrivalMatcher(routes, madridTimeZone).match(answer.arrivals, scheduled)
             RealTimeAnswer(departures, answer.updatedAt)
         }

@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 42 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 43 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -425,9 +425,10 @@ Goal: the hardest mode: thousands of stops and high frequency. It has real time 
   - Do: distance-sorted stop list, stop code search, favourite-from-map.
   - Done when: searching a street shows its stops sorted by walking distance.
   - Done: 2026-12-26. In the search, for every mode. The distances are in a straight line, and the screen says so: there is no router for the way on foot (F14). The star in the map was already there since F07-T1. Checked on an emulator at Sol with "calle alcala". Details in [FEATURES_DONE.md](FEATURES_DONE.md).
-- [ ] **F12-T3 · Night buses (Nm)** — `Phone` · deps: F12-T1
+- [x] **F12-T3 · Night buses (Nm)** — `Phone` · deps: F12-T1
   - Do: recognise night routes in calendar data and label them; correct "next departure" across midnight.
   - Done when: at 00:30 a night route shows correctly in tests with a clock fixture.
+  - Done: 2026-12-26. The app knows the night lines by the hours of their trips, and marks them with a moon. The departures across midnight were already right, except on holidays: the feed of EMT ran two timetables at once. Tested with a clock at 00:30, and the label checked on an emulator. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [ ] **F12-T4 · Real-time health (all modes)** — `Phone` · deps: F12-T1, F02-T5
   - Do: for any mode with real time (Cercanías today), monitor RT freshness; fall back to scheduled with a visible "no live data" badge after a threshold.
   - Done when: killing the RT source degrades gracefully within the threshold.

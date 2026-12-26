@@ -97,6 +97,7 @@ internal fun TimetableContent(
                     )
                 }
                 item { MixedDaysNote(mode) }
+                item { NightNote(state.timetable.route) }
                 state.timetable.days[type]?.let { table(it) }
             }
         }

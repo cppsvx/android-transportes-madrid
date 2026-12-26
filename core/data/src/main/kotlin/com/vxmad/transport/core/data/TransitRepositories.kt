@@ -38,14 +38,18 @@ class StopRepository(private val dao: TimetableDao, private val feeds: FeedStatu
         feeds.withStatus(mode, dao.observeStop(mode, id).map { it?.toStop(mode) })
 }
 
-class RouteRepository(private val dao: TimetableDao, private val feeds: FeedStatusRepository) {
+class RouteRepository(
+    private val dao: TimetableDao,
+    private val feeds: FeedStatusRepository,
+    private val nightLines: NightLines = NightLines(dao),
+) {
     /** Every route of [mode], in the order of the operator. Empty if nothing was downloaded yet. */
     fun routes(mode: TransportMode): Flow<Cached<List<Route>>> =
-        feeds.withStatus(mode, dao.observeRoutes(mode).map { routes -> routes.map { it.toRoute(mode) } })
+        feeds.withStatus(mode, dao.observeRoutes(mode).map { nightLines.toRoutes(mode, it) })
 
     /** What stops at [stop] on any day, in the order of the operator. */
     fun routesAt(stop: StopRef): Flow<List<Route>> =
-        dao.observeRoutesAt(stop.mode, stop.id).map { routes -> routes.map { it.toRoute(stop.mode) } }
+        dao.observeRoutesAt(stop.mode, stop.id).map { nightLines.toRoutes(stop.mode, it) }
 
     /** The ids of the stops of each route on any day, by the id of the route. The last ones are there too. */
     fun stopsOfRoutes(mode: TransportMode): Flow<Map<String, Set<String>>> =
@@ -54,7 +58,11 @@ class RouteRepository(private val dao: TimetableDao, private val feeds: FeedStat
         }
 }
 
-class DepartureRepository(private val dao: TimetableDao, private val feeds: FeedStatusRepository) {
+class DepartureRepository(
+    private val dao: TimetableDao,
+    private val feeds: FeedStatusRepository,
+    private val nightLines: NightLines = NightLines(dao),
+) {
     /** What leaves from a stop, according to the timetable, from [from] until [duration] later. */
     fun departures(
         mode: TransportMode,
@@ -75,7 +83,10 @@ class DepartureRepository(private val dao: TimetableDao, private val feeds: Feed
                 dayOfWeek = day.dayOfWeek.bit,
                 from = day.secondsUntil(from),
                 until = day.secondsUntil(until),
-            ).map { rows -> rows.map { it.toDeparture(mode, day) } }
+            ).map { rows ->
+                val nightKeys = nightLines.among(mode, rows.map { it.route })
+                rows.map { it.toDeparture(it.route.toRoute(mode, isNight = it.route.key in nightKeys), day) }
+            }
         }
         val departures = combine(departuresByDay) { lists -> lists.flatMap { it }.sortedBy { it.time } }
         return feeds.withStatus(mode, departures)
@@ -83,10 +94,10 @@ class DepartureRepository(private val dao: TimetableDao, private val feeds: Feed
 
     private fun LocalDate.secondsUntil(time: Instant) = (time - gtfsOrigin(madridTimeZone)).inWholeSeconds
 
-    private fun DepartureRow.toDeparture(mode: TransportMode, day: LocalDate) = ScheduledDeparture(
+    private fun DepartureRow.toDeparture(route: Route, day: LocalDate) = ScheduledDeparture(
         tripId = tripId,
         serviceDay = day,
-        route = route.toRoute(mode),
+        route = route,
         destination = destination,
         directionId = directionId,
         stopSequence = sequence,
@@ -105,11 +116,13 @@ internal fun StopEntity.toStop(mode: TransportMode) = Stop(
     isWheelchairAccessible = isWheelchairAccessible,
 )
 
-internal fun RouteEntity.toRoute(mode: TransportMode) = Route(
+/** Only [NightLines] knows if it is a line of the night. */
+internal fun RouteEntity.toRoute(mode: TransportMode, isNight: Boolean = false) = Route(
     mode = mode,
     id = routeId,
     shortName = shortName,
     longName = longName,
     colour = colour,
     textColour = textColour,
+    isNight = isNight,
 )

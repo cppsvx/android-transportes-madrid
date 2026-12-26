@@ -6,6 +6,7 @@ import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.FeedStatusRepository
 import com.vxmad.transport.core.data.Line
 import com.vxmad.transport.core.data.LineRepository
+import com.vxmad.transport.core.data.NightLines
 import com.vxmad.transport.core.data.TestClock
 import com.vxmad.transport.core.data.inMemoryDatabase
 import com.vxmad.transport.core.feeds.TransitFeed
@@ -33,7 +34,8 @@ class MetroImportTest {
     private val database = inMemoryDatabase()
     private val clock = TestClock()
     private val statuses = FeedStatusRepository(database.feedDao(), clock)
-    private val lines = LineRepository(database.lineDao(), statuses, clock, Dispatchers.IO)
+    private val lines =
+        LineRepository(database.lineDao(), statuses, clock, Dispatchers.IO, NightLines(database.timetableDao()))
 
     private val stations = listOf(
         station("4_12", "12", "Sol", isAccessible = true),

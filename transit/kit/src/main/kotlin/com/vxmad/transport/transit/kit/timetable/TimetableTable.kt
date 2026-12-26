@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
+import com.vxmad.transport.core.common.Route
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.transit.kit.R
@@ -54,6 +55,20 @@ internal fun MixedDaysNote(mode: TransportMode) {
     if (mode == TransportMode.INTERURBAN_BUS) {
         Note(
             text = stringResource(R.string.kit_timetable_mixed_days),
+            modifier = Modifier.padding(horizontal = Spacing.medium, vertical = Spacing.small),
+        )
+    }
+}
+
+/**
+ * EMT gives a whole night to the day when it starts: the 00:30 of Saturday is already on Sunday. The
+ * interurban buses give each trip to its own day, so they need no note.
+ */
+@Composable
+internal fun NightNote(route: Route) {
+    if (route.isNight && route.mode == TransportMode.EMT_BUS) {
+        Note(
+            text = stringResource(R.string.kit_timetable_night),
             modifier = Modifier.padding(horizontal = Spacing.medium, vertical = Spacing.small),
         )
     }

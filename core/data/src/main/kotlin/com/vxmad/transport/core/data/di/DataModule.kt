@@ -6,6 +6,7 @@ import com.vxmad.transport.core.data.FavouriteRepository
 import com.vxmad.transport.core.data.FeedStatusRepository
 import com.vxmad.transport.core.data.LineRepository
 import com.vxmad.transport.core.data.LiveDepartureRepository
+import com.vxmad.transport.core.data.NightLines
 import com.vxmad.transport.core.data.RecentSearches
 import com.vxmad.transport.core.data.RouteRepository
 import com.vxmad.transport.core.data.StopDirections
@@ -55,9 +56,18 @@ val dataModule = module {
 
     singleOf(::FeedStatusRepository)
     singleOf(::StopRepository)
-    singleOf(::RouteRepository)
-    singleOf(::DepartureRepository)
-    single { LineRepository(dao = get(), feeds = get(), clock = get(), dispatcher = Dispatchers.Default) }
+    singleOf(::NightLines)
+    single { RouteRepository(dao = get(), feeds = get(), nightLines = get()) }
+    single { DepartureRepository(dao = get(), feeds = get(), nightLines = get()) }
+    single {
+        LineRepository(
+            dao = get(),
+            feeds = get(),
+            clock = get(),
+            dispatcher = Dispatchers.Default,
+            nightLines = get(),
+        )
+    }
 
     single { StopSearchRepository(modes = get(), stops = get(), dispatcher = Dispatchers.Default) }
     single { RecentSearches(androidContext(), Dispatchers.IO) }
@@ -117,5 +127,6 @@ private fun Scope.emtSource(): RealTimeSource? {
         dao = get(),
         clock = get(),
         dispatcher = Dispatchers.IO,
+        nightLines = get(),
     )
 }

@@ -8,8 +8,15 @@ import kotlinx.datetime.LocalDate
 /** The bit of a day in [ServiceEntity.daysOfWeek]. */
 val DayOfWeek.bit get() = 1 shl ordinal
 
-/** Writes the services, which say on which days the trips run. */
-internal class CalendarWriter(keys: SnapshotKeys, rows: SnapshotRows) {
+/**
+ * Writes the services, which say on which days the trips run. See
+ * [TransitFeed.addedServicesReplaceOthers].
+ */
+internal class CalendarWriter(
+    keys: SnapshotKeys,
+    rows: SnapshotRows,
+    private val addedServicesReplaceOthers: Boolean,
+) {
     private val serviceKeys = KeyMap(keys.counter())
     private val services = Batch(rows::insertServices)
     private val exceptions = Batch(rows::insertServiceExceptions)
@@ -17,6 +24,8 @@ internal class CalendarWriter(keys: SnapshotKeys, rows: SnapshotRows) {
     /** Services in use that `calendar.txt` does not have. They run only on the days of `calendar_dates.txt`. */
     private val servicesWithoutCalendar = HashSet<String>()
     private val exceptionDays = HashSet<Pair<String, LocalDate>>()
+    private val calendars = mutableListOf<GtfsCalendar>()
+    private val daysWithAddedService = HashSet<LocalDate>()
 
     /** The first and last days when a service can run, or null if there are none. */
     var days: TimetableDays? = null
@@ -30,6 +39,7 @@ internal class CalendarWriter(keys: SnapshotKeys, rows: SnapshotRows) {
 
     fun add(calendar: GtfsCalendar) {
         servicesWithoutCalendar -= calendar.serviceId
+        calendars += calendar
         services.add(
             ServiceEntity(
                 key = serviceKeys[calendar.serviceId],
@@ -47,7 +57,18 @@ internal class CalendarWriter(keys: SnapshotKeys, rows: SnapshotRows) {
         if (!exceptionDays.add(date.serviceId to date.date)) return
         val serviceKey = serviceKeys[date.serviceId]
         exceptions.add(ServiceExceptionEntity(serviceKey, date.date.toEpochDays(), date.isAdded))
-        if (date.isAdded) extendTo(date.date)
+        if (date.isAdded) {
+            daysWithAddedService += date.date
+            extendTo(date.date)
+        }
+    }
+
+    /** Those that the feed already removes, or adds, stay as they are. */
+    private fun removeReplacedServices() {
+        daysWithAddedService.forEach { day ->
+            calendars.filter { day.dayOfWeek in it.daysOfWeek && day in it.firstDay..it.lastDay }
+                .forEach { add(GtfsCalendarDate(it.serviceId, day, isAdded = false)) }
+        }
     }
 
     private fun extendTo(day: LocalDate) {
@@ -56,6 +77,7 @@ internal class CalendarWriter(keys: SnapshotKeys, rows: SnapshotRows) {
     }
 
     fun finish() {
+        if (addedServicesReplaceOthers) removeReplacedServices()
         servicesWithoutCalendar.forEach { id ->
             services.add(ServiceEntity(serviceKeys[id], daysOfWeek = 0, firstDay = 0, lastDay = 0))
         }

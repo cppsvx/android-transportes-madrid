@@ -16,8 +16,7 @@ import com.vxmad.transport.core.network.gtfs.GtfsTripTimes
  *
  * It keeps in memory the trips until their times arrive, and the different patterns.
  */
-internal class SnapshotWriter(keys: SnapshotKeys, rows: SnapshotRows, private val expandsFrequencies: Boolean) :
-    GtfsHandler {
+internal class SnapshotWriter(keys: SnapshotKeys, rows: SnapshotRows, private val feed: TransitFeed) : GtfsHandler {
     private val routeKeys = KeyMap(keys.counter())
     private val stopKeys = KeyMap(keys.counter())
     private val shapeKeys = KeyMap(keys.counter())
@@ -28,7 +27,7 @@ internal class SnapshotWriter(keys: SnapshotKeys, rows: SnapshotRows, private va
     private val trips = Batch(rows::insertTrips)
     private val shapes = Batch(rows::insertShapes)
     private val patterns = PatternWriter(keys, stopKeys, rows)
-    private val calendar = CalendarWriter(keys, rows)
+    private val calendar = CalendarWriter(keys, rows, feed.addedServicesReplaceOthers)
 
     private val pendingTrips = HashMap<String, GtfsTrip>()
     private val frequencies = HashMap<String, MutableList<GtfsFrequency>>()
@@ -63,7 +62,7 @@ internal class SnapshotWriter(keys: SnapshotKeys, rows: SnapshotRows, private va
 
     override fun onFrequency(frequency: GtfsFrequency) {
         rowCount++
-        if (expandsFrequencies) frequencies.getOrPut(frequency.tripId, ::mutableListOf) += frequency
+        if (feed.expandsFrequencies) frequencies.getOrPut(frequency.tripId, ::mutableListOf) += frequency
     }
 
     /** A trip without any time never leaves, so it is not saved. */
