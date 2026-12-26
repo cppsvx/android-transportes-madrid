@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.graphics.toColorInt
+import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.designsystem.component.BannerButton
@@ -34,6 +35,7 @@ import kotlinx.coroutines.withContext
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapLibreMapOptions
 import com.vxmad.transport.core.designsystem.R as DesignR
 
 /** The centre of the city, from the river to the M-30. */
@@ -59,6 +61,8 @@ private val touchReach = 24.dp
  * With [line], the stops are those of a line, in order. They are drawn over its paths and not in groups,
  * and the first time the map shows the whole line. A button does it again.
  *
+ * It goes to [goTo] when it is not null, and then calls [onArrive]. [buttons] are in a corner, over the map.
+ *
  * The stops are visible also without a connection, over a plain background. The background is light or
  * dark, like the theme.
  */
@@ -70,28 +74,21 @@ fun StopsMap(
     modifier: Modifier = Modifier,
     focus: Stop? = null,
     line: LinePaths? = null,
+    goTo: GeoPoint? = null,
+    onArrive: () -> Unit = {},
+    buttons: @Composable () -> Unit = {},
 ) {
     // From the theme, and not from the phone, in case the app lets choose it one day.
     val background =
         if (MaterialTheme.colorScheme.surface.luminance() < HALF) MapBackground.DARK else MapBackground.LIGHT
     val isLine = line != null
     var camera by rememberSaveable { mutableStateOf(focus?.let(::cameraOver) ?: madrid) }
-    val mapView = rememberMapView {
-        camera(camera)
-        minZoomPreference(MIN_ZOOM)
-        maxZoomPreference(MAX_ZOOM)
-        // The north is always up, and the map flat: turning it by accident only confuses.
-        rotateGesturesEnabled(false)
-        tiltGesturesEnabled(false)
-        foregroundLoadColor(background.colour.toColorInt())
-        // MapCredits says it better: always visible, and in the language of the user.
-        attributionEnabled(false)
-        logoEnabled(false)
-    }
+    val mapView = rememberMapView { setUp(camera, background) }
     val map by produceState<MapLibreMap?>(null, mapView) { mapView.getMapAsync { value = it } }
 
     val bounds = remember(stops, line) { line?.boundsWith(stops) }
     FrameLineOnce(map, bounds)
+    GoTo(map, goTo, onArrive)
 
     var attempt by remember { mutableIntStateOf(0) }
     val loaded by produceState<LoadedStyle?>(null, map, background, colours, isLine, attempt) {
@@ -122,7 +119,10 @@ fun StopsMap(
             update = { it.contentDescription = description },
         )
         Column(Modifier.align(Alignment.BottomEnd), horizontalAlignment = Alignment.End) {
-            if (bounds != null) FitLineButton(map, bounds, Modifier.padding(horizontal = Spacing.small))
+            Column(Modifier.padding(horizontal = Spacing.small), horizontalAlignment = Alignment.End) {
+                buttons()
+                if (bounds != null) FitLineButton(map, bounds)
+            }
             MapCredits(Modifier.padding(Spacing.extraSmall))
         }
         if (loaded?.hasBackground == false) {
@@ -134,6 +134,19 @@ fun StopsMap(
             }
         }
     }
+}
+
+private fun MapLibreMapOptions.setUp(camera: CameraPosition, background: MapBackground) {
+    camera(camera)
+    minZoomPreference(MIN_ZOOM)
+    maxZoomPreference(MAX_ZOOM)
+    // The north is always up, and the map flat: turning it by accident only confuses.
+    rotateGesturesEnabled(false)
+    tiltGesturesEnabled(false)
+    foregroundLoadColor(background.colour.toColorInt())
+    // MapCredits says it better: always visible, and in the language of the user.
+    attributionEnabled(false)
+    logoEnabled(false)
 }
 
 @Composable

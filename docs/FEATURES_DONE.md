@@ -232,7 +232,7 @@ Card format:
   - **Style:** `MapBackground` has the light and the dark one, which are "positron" and "dark" of OpenFreeMap. It follows the theme of the app, not the setting of the phone. The names of the dark one are too dark to read, so the app paints them again.
   - **Credits:** `MapCredits` has the text that OpenFreeMap asks for, with links. It is over the map and not behind a button, so the logo and the "i" button of the library are off.
   - The library keeps the last areas of the map that it has shown, so those are visible without a connection.
-  - The library asks for the location and for the state of the Wi-Fi in its manifest. `:app` removes them, because nothing uses them. F09 has to add the location again.
+  - The library asks for the location and for the state of the Wi-Fi in its manifest. `:app` removes the second one, because nothing uses it. The location is used since F09.
   - The servers of OpenFreeMap see the IP address of the phone and the area that it looks at. The privacy policy (F25) has to say it.
   - **Screen:** `MapScreen` and `StopSheet` are in `:transit:kit`, package `map`. The sheet has the same content as `StopScreen`, from `stopItems`.
   - TalkBack cannot reach the circles. The map says so in its description, and that the stops can be searched by name.
@@ -262,3 +262,19 @@ Card format:
   - The path goes over the names of the streets.
   - Checked on a moto g86 on 2026-12-26: the bus M1 of EMT in both directions, in the light theme, and Cercanías C8a in the dark one. No metro line has been drawn, because there is no feed (F10). Interurban lines were not opened.
   - In the snapshots of 2026-12-26 every trip has a path. The longest one has 6,112 points, in the interurban buses.
+
+---
+
+## F09 · My location and nearby stops
+- **Level:** 2
+- **In progress:** F09-T1 done on 2026-12-26
+- **What it does:** a button of the Map tab takes the map to where the user is. The first time, Android asks for the permission. If the user says no, or the location of the phone is off, a message says so, with a button to solve it in the settings and another one to go on without location, moving the map by hand.
+- **How to verify:** run `./gradlew :core:data:testDebugUnitTest :transit:kit:testDebugUnitTest`; the tests are in `LocationRepositoryTest` and `LocationAccessTest`. By hand, on an emulator: set a place with `adb emu geo fix -3.6883 40.4065` (the longitude goes first), open Map and tap the button in the corner. Say no; tap it again, and the app explains why it asks. Say no again, and from then on Android does not ask: the message leads to the settings. To start again: `adb shell pm reset-permissions com.vxmad.transport`. To turn off the location of the phone: `adb shell cmd location set-location-enabled false` (back with `true`).
+- **Notes:**
+  - **Permission:** `rememberLocationAccess` (`:transit:kit`, package `location`) asks only when the user taps the button. The approximate location is enough.
+  - Android does not say whether the user refused for ever or only closed the dialog. So after any refusal the message offers the settings, and the button of the map asks again if Android allows it.
+  - **Location:** `LocationRepository` (`:core:data`, package `location`) uses the location service of Android, without those of Google ([D15](DECISIONS.md)). It notices when the user turns the location of the phone on or off.
+  - The phone looks for the location only while the screen that needs it is visible.
+  - The location is not saved, sent or logged. But the map downloads the streets around it, so the server of OpenFreeMap sees that area. The dialog says it, and the privacy policy (F25) has to say it too.
+  - The map of a line (F08) does not have the button.
+  - Checked on an Android 16 emulator: both refusals, the permission given from the settings, and the location of the phone off and on.

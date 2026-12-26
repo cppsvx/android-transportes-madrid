@@ -3,4 +3,16 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- LocationRepository. The user can say no, and everything else works. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
+    <!-- The permissions would hide the app in Play from the devices that cannot find their location. -->
+    <uses-feature
+        android:name="android.hardware.location"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.location.gps"
+        android:required="false" />
+
 </manifest>

@@ -23,6 +23,8 @@ dependencies {
     implementation(project(":core:feeds"))
     implementation(project(":core:map"))
 
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.androidx.compose)

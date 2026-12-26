@@ -17,6 +17,7 @@ import com.vxmad.transport.core.data.feed.FeedImporter
 import com.vxmad.transport.core.data.feed.FeedUpdater
 import com.vxmad.transport.core.data.feed.PublishedSnapshots
 import com.vxmad.transport.core.data.feed.SNAPSHOTS_URL
+import com.vxmad.transport.core.data.location.LocationRepository
 import com.vxmad.transport.core.data.realtime.EmtRealTimeSource
 import com.vxmad.transport.core.data.realtime.GtfsRealTimeSource
 import com.vxmad.transport.core.data.realtime.RealTimeSource
@@ -60,6 +61,7 @@ val dataModule = module {
     single { StopSearchRepository(modes = get(), stops = get(), dispatcher = Dispatchers.Default) }
     single { RecentSearches(androidContext(), Dispatchers.IO) }
     single { StopDirections(androidContext(), Dispatchers.IO) }
+    single { LocationRepository(androidContext()) }
 
     single { UserDatabase.open(androidContext()) }
     single { get<UserDatabase>().favouriteDao() }

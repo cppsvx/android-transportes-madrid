@@ -187,3 +187,19 @@ The limits are met, so D9 stays deferred. While a feed is replaced, its old and 
 **Trade-off.** The proxy has no login, so anybody who finds its address can use it. The limits keep that from being serious, and a secret in the APK would not prevent it. The cache and the limits are in memory, so there must be only one instance.
 
 **To confirm with EMT.** Its terms ask to keep the key confidential and for exclusive use, and allow the data to be passed on. We take that to permit a proxy; ask mobilitylabs@emtmadrid.es before opening it to the public.
+
+## D15 · Location from Android, without the services of Google — 2026-12-26
+
+**Completes** D4, which left the location permissions for F09.
+
+**Context.** F09 needs to know where the user is. The usual way is the fused provider of Google Play services.
+
+**Chosen.**
+
+- **The `LocationManager` of Android**, through AndroidX. From Android 12 on it has a fused provider of its own; before, the app listens to the network and the GPS and keeps the best.
+- **The precise and the approximate permissions**, never the one for the background. The user can give only the approximate one, or none, and everything else works.
+- **Only while a screen that needs it is visible.** The location is not saved, sent or logged ([D6](#d6--no-analytics-no-crash-reporting-no-ads--2026-12)).
+
+**Ruled out.** Google Play services: one more library that collects data, and it does not work on phones without Google.
+
+**Trade-off.** Before Android 12, the first location can take longer indoors.

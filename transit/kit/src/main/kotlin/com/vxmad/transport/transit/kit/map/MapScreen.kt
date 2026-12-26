@@ -23,6 +23,7 @@ import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.data.location.LocationState
 import com.vxmad.transport.core.designsystem.component.ChipRow
 import com.vxmad.transport.core.designsystem.component.EmptyState
 import com.vxmad.transport.core.designsystem.component.LoadingState
@@ -36,6 +37,10 @@ import com.vxmad.transport.transit.kit.NoStops
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.ScreenHeader
 import com.vxmad.transport.transit.kit.accent
+import com.vxmad.transport.transit.kit.location.LocationProblemBanner
+import com.vxmad.transport.transit.kit.location.locationProblem
+import com.vxmad.transport.transit.kit.location.rememberLocation
+import com.vxmad.transport.transit.kit.location.rememberLocationAccess
 import com.vxmad.transport.transit.kit.nameRes
 import org.koin.androidx.compose.koinViewModel
 
@@ -46,7 +51,7 @@ internal val stopRefSaver: Saver<StopRef?, Any> = listSaver(
 
 /**
  * The stops of every mode on a map, or those of the mode that the user chooses. A tap on one shows its
- * next departures.
+ * next departures. A button takes the map to where the user is.
  *
  * With [focus], the map opens over that stop, only with its mode, and [onBack] returns to the screen that asked for it.
  */
@@ -63,6 +68,11 @@ fun MapScreen(
     var openStop by rememberSaveable(stateSaver = stopRefSaver) { mutableStateOf(null) }
     LaunchedEffect(mode) { viewModel.show(mode?.let(::listOf) ?: TransportMode.entries) }
 
+    val access = rememberLocationAccess()
+    var isLocating by rememberSaveable { mutableStateOf(false) }
+    val location = rememberLocation(access.permission, isNeeded = isLocating)
+    val problem = if (isLocating) locationProblem(access, location) else null
+
     MapContent(
         state = state,
         mode = mode,
@@ -70,6 +80,7 @@ fun MapScreen(
         onDownload = viewModel::downloadStops,
         modifier = modifier,
         onBack = onBack,
+        notice = { if (problem != null) LocationProblemBanner(problem, onDismiss = { isLocating = false }) },
     ) { stops ->
         StopsMap(
             stops = stops,
@@ -77,7 +88,17 @@ fun MapScreen(
             onStopClick = { openStop = it },
             modifier = Modifier.fillMaxSize(),
             focus = remember(stops, focus) { focus?.let { stops.find { stop -> stop.ref == it } } },
-        )
+            goTo = (location as? LocationState.Found)?.location?.place,
+            onArrive = { isLocating = false },
+        ) {
+            MyLocationButton(
+                isSearching = location == LocationState.Searching,
+                onClick = {
+                    isLocating = true
+                    if (!access.permission.isGranted) access.request()
+                },
+            )
+        }
     }
     openStop?.let { stop -> StopSheet(stop, onDismiss = { openStop = null }, onOpenRoute = onOpenRoute) }
 }
@@ -91,7 +112,7 @@ internal fun mapColours() = MapColours(
 
 /**
  * A null [mode] is all of them. [map] draws the stops; it is a parameter because the real one cannot run
- * in previews and tests.
+ * in previews and tests. [notice] goes over it.
  */
 @Composable
 internal fun MapContent(
@@ -101,6 +122,7 @@ internal fun MapContent(
     onDownload: () -> Unit,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
+    notice: @Composable () -> Unit = {},
     map: @Composable (List<Stop>) -> Unit,
 ) {
     val options = listOf(null) + TransportMode.entries
@@ -112,6 +134,7 @@ internal fun MapContent(
             onChipClick = { onSelectMode(options[it]) },
         )
         if (state is MapUiState.Found) {
+            notice()
             Box(modifier = Modifier.weight(1f)) { map(state.stops) }
             DataAttribution(state.modes)
         } else {
