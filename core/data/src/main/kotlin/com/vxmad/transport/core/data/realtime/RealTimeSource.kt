@@ -14,7 +14,8 @@ interface RealTimeSource {
      * Returns the [scheduled] departures of a stop with what is known about each one, and the
      * departures that are not in the timetable. The order does not matter.
      *
-     * Throws an [IOException] if there is no real time now.
+     * Throws an [IOException] if there is no real time now. The answer can be old: who asks for it
+     * looks at its age.
      */
     suspend fun liveDepartures(stopId: String, scheduled: List<ScheduledDeparture>): RealTimeAnswer
 }

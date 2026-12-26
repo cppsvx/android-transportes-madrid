@@ -93,7 +93,7 @@ Card format:
   - WorkManager is started by `TransportApplication`, not by its own initializer, so that Koin can create the workers. A new worker needs an entry in `FeedWorkerFactory`, or a factory of its own.
   - The workers start together and wait for each other, and Android stops a job after 10 minutes. With the screen off, the first download took 5 minutes and 20 seconds in total on a moto g86. If a slower phone does not finish, the job runs again later, with less to wait for.
   - The first update, Home and the kill were checked on the phone. The failed update, the retry and the texts at 200 % were checked on an Android 16 emulator, because blocking the network needs root.
-  - **Real time:** `LiveDepartureRepository.departures` (`:core:data`) gives the timetable at once, and then a new value every 30 seconds with `LiveDeparture`s and a `RealTimeState`. Collect it only while the screen is visible. A mode without a `RealTimeSource` has the state `UNSUPPORTED`; if the network fails or the feed is more than 5 minutes old, the state is `UNAVAILABLE`. Both give scheduled times.
+  - **Real time:** `LiveDepartureRepository.departures` (`:core:data`) gives the timetable at once, and then a new value every 30 seconds with `LiveDeparture`s and a `RealTimeState`. Collect it only while the screen is visible. A mode without a `RealTimeSource` has the state `UNSUPPORTED`; if the network fails or the predictions are too old (F12-T4), the state is `UNAVAILABLE`. Both give scheduled times.
   - `TripUpdateMatcher` (`:core:network`, package `gtfsrt`) has the logic, without Android. The feed is read as JSON, so there is no library for protocol buffers.
   - Renfe gives only the arrival at the next stop of each train. Its delay is applied to the stops after it. A train that arrives early is not expected to leave early.
   - Around midnight Renfe gives trips the service of the wrong day, and some times are a day late. `RenfeTripUpdates` corrects it by matching the number of the train and the time (DATA_SOURCES.md, row F11).
@@ -152,7 +152,7 @@ Card format:
   - **Screen:** the rows are in `:transit:kit`, package `departures`, to use them again in Home, the map and the modes. `StopScreen` puts them together.
   - `departuresStates` decides what is shown. During a refresh the old real time stays until the new one arrives, and every 10 seconds the panel is made again, so that the minutes go down.
   - The network is used only while the screen is visible, and five seconds more, so that turning the phone does not start again.
-  - "Real time from" is when the operator made the predictions (`LiveDepartures.updatedAt`), not when the phone read them. The predictions of Renfe are used for up to 5 minutes without a connection, so the banner can take that long.
+  - "Real time from" is when the operator made the predictions (`LiveDepartures.updatedAt`), not when the phone read them. The predictions of Renfe are used for up to 3 minutes without a connection, so the banner can take that long (F12-T4).
   - The colour of a line is that of the operator, but not the colour of its text: white on the yellow of C5 cannot be read. The badge uses black or white, whichever contrasts more.
   - `DepartureRow` has an `alertCount`, which is 0 until F16.
   - If the timetable is out of date, there is another banner, with a button to update it. If it was never downloaded, the screen offers it.
@@ -331,7 +331,7 @@ Card format:
 
 ## F12 · EMT bus
 - **Level:** 3
-- **In progress:** F12-T1, F12-T2 and F12-T3 done on 2026-12-26
+- **Done:** 2026-12-26 (tasks: F12-T1..T4)
 - **What it does:** the app has the 4,923 stops and the 238 lines of EMT, with their timetables. Without the proxy of its real time ([D14](DECISIONS.md)), a stop says that its times are those of the timetable. The search finds a stop by the number on its sign. If the app can know where the user is, the results go from near to far, with their distance; if not, a button asks for it. The lines that run only at night have a moon.
 - **How to verify:** with a device connected, run `./gradlew :core:data:connectedDebugAndroidTest`. `RealSnapshotsImportTest` downloads the published timetable and looks at the stop 72. The other tests are in `NightLineTest`, `NightBusTest`, `StopSearchIndexTest`, `SearchStatesTest` and `SearchContentTest`. By hand: search for "72": the first one of EMT is Cibeles. Open it. Then set a place with `adb emu geo fix -3.7038 40.4168` (Sol) and search for "calle alcala": the stops of the street go from Sevilla to Canillejas.
 - **Notes:**
@@ -348,3 +348,7 @@ Card format:
   - **Across midnight:** EMT gives the whole night to the day when it starts (24:35 is 00:35 of the next day), and the interurban buses give each trip to its own day. `DepartureRepository` reads both days, so both work. Next to the hours of a line of EMT, a note says it.
   - **Holidays:** the feed adds the service of Sundays, but does not remove that of the night buses, so they ran twice. `addedServicesReplaceOthers` of `TransitFeed` corrects it when the snapshot is made. The published snapshots have it after the workflow "Snapshots" runs with this code.
   - The moon was checked on the emulator in the evening, at the stop 72 and in the line N1. The departures at 00:30 are checked only with tests.
+  - **When real time stops (every mode):** `LiveDepartureRepository` has the only limit, `maxLiveAge`, of 3 minutes. The sources do not look at the age of what they give. Each value is on the screen until the next one, 30 seconds later plus the 15 that an answer can take, so an answer counts as live only up to 2 minutes and 15 seconds. Renfe makes new predictions every 20 seconds (seen on 2026-12-26).
+  - A request that blocks its thread cannot be stopped, so nobody waits for it more than 15 seconds. When the source works again, the next value is live.
+  - If the clock of the phone is wrong by more than that, there is no real time.
+  - The tests are in `LiveDepartureRepositoryTest`. By hand: open Madrid-Atocha, turn on the airplane mode, and wait. The real time of EMT was tested only with a fake proxy, because the real one is not running (F02-T8).

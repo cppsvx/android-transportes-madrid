@@ -20,15 +20,11 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import kotlin.time.Clock
-import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /** A feed is not asked for again before this time. */
 private val minInterval = 20.seconds
-
-/** Older predictions are not shown as live. */
-private val maxAge = 5.minutes
 
 /** The trip updates of a GTFS-RT feed, matched with the timetable that is saved on the phone. */
 internal class GtfsRealTimeSource(
@@ -52,6 +48,7 @@ internal class GtfsRealTimeSource(
         }
     }
 
+    /** After a request that fails it is the last one, which can be old. */
     private suspend fun currentFeed(): RealTimeFeed = mutex.withLock {
         val now = clock.now()
         // The clock of the phone can go back.
@@ -62,13 +59,11 @@ internal class GtfsRealTimeSource(
                 lastRequest = now
             } catch (e: IOException) {
                 lastRequest = now
-                if (lastFeed?.isRecent() != true) throw e
+                if (lastFeed == null) throw e
             }
         }
-        lastFeed?.takeIf { it.isRecent() } ?: throw IOException("The real time of $mode is from ${lastFeed?.timestamp}")
+        lastFeed ?: throw IOException("The last request failed, and it is too soon for another one")
     }
-
-    private fun RealTimeFeed.isRecent() = (clock.now() - timestamp).absoluteValue <= maxAge
 
     private suspend fun readTimetable(feed: RealTimeFeed, scheduled: List<ScheduledDeparture>): LiveTimetable {
         val liveTrips = feed.trips.mapTo(HashSet()) { updates.tripKey(it.tripId) }

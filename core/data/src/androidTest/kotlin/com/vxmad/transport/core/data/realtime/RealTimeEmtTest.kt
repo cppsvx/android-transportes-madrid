@@ -63,7 +63,6 @@ class RealTimeEmtTest {
         val source = EmtRealTimeSource(
             EmtProxyClient(HttpTextFetcher(), url),
             database.timetableDao(),
-            clock,
             Dispatchers.IO,
         )
         val result = LiveDepartureRepository(timetable, listOf(source), clock)

@@ -43,7 +43,6 @@ class EmtRealTimeSourceTest {
             baseUrl = "https://example.org",
         ),
         dao = database.timetableDao(),
-        clock = clock,
         dispatcher = Dispatchers.IO,
     )
 

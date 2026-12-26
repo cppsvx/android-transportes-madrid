@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 43 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 44 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -113,7 +113,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 |---|---|:-:|:-:|:-:|
 | F10 | Metro | M | 4 | |
 | F11 | Cercanías | M | 3 | ✓ |
-| F12 | EMT bus | L | 4 | |
+| F12 | EMT bus | L | 4 | ✓ |
 | F13 | CRTM interurban buses | M | 3 | |
 
 **Level 4 — Planner**
@@ -429,9 +429,10 @@ Goal: the hardest mode: thousands of stops and high frequency. It has real time 
   - Do: recognise night routes in calendar data and label them; correct "next departure" across midnight.
   - Done when: at 00:30 a night route shows correctly in tests with a clock fixture.
   - Done: 2026-12-26. The app knows the night lines by the hours of their trips, and marks them with a moon. The departures across midnight were already right, except on holidays: the feed of EMT ran two timetables at once. Tested with a clock at 00:30, and the label checked on an emulator. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
-- [ ] **F12-T4 · Real-time health (all modes)** — `Phone` · deps: F12-T1, F02-T5
+- [x] **F12-T4 · Real-time health (all modes)** — `Phone` · deps: F12-T1, F02-T5
   - Do: for any mode with real time (Cercanías today), monitor RT freshness; fall back to scheduled with a visible "no live data" badge after a threshold.
   - Done when: killing the RT source degrades gracefully within the threshold.
+  - Done: 2026-12-26. One limit for every mode: predictions are never shown as live when they are more than 3 minutes old, also if the source does not answer. Then the banner says that there is no real time, and the times are those of the timetable. Checked on an emulator by cutting the network with a Cercanías station open. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 
 #### F13 — CRTM interurban buses
 **Level 3** · **Size M**

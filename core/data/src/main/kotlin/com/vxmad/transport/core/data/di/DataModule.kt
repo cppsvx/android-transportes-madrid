@@ -125,7 +125,6 @@ private fun Scope.emtSource(): RealTimeSource? {
     return EmtRealTimeSource(
         client = EmtProxyClient(fetcher = get(), baseUrl = url),
         dao = get(),
-        clock = get(),
         dispatcher = Dispatchers.IO,
         nightLines = get(),
     )
