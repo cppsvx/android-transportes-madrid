@@ -1,5 +1,6 @@
 package com.vxmad.transport.transit.kit.stop
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -25,6 +26,7 @@ import com.vxmad.transport.transit.kit.departures.DeparturesUiState
 import com.vxmad.transport.transit.kit.departures.previewDeparture
 import com.vxmad.transport.transit.kit.departures.previewDepartures
 import com.vxmad.transport.transit.kit.departures.previewNow
+import com.vxmad.transport.transit.kit.previewRoute
 import com.vxmad.transport.transit.kit.previewStop
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -102,9 +104,9 @@ class StopContentTest {
         val missing = Cached(null, status)
         val removed = Cached(null, status.copy(updatedAt = previewNow))
 
-        assertEquals(StopUiState.NoTimetable(false), stopState(missing, false, RefreshState.IDLE, null))
-        assertEquals(StopUiState.NoTimetable(true), stopState(missing, false, RefreshState.RUNNING, null))
-        assertEquals(StopUiState.NotFound, stopState(removed, false, RefreshState.IDLE, null))
+        assertEquals(StopUiState.NoTimetable(false), stopState(missing, false, RefreshState.IDLE, null, emptyList()))
+        assertEquals(StopUiState.NoTimetable(true), stopState(missing, false, RefreshState.RUNNING, null, emptyList()))
+        assertEquals(StopUiState.NotFound, stopState(removed, false, RefreshState.IDLE, null, emptyList()))
 
         show(departures = null, state = StopUiState.NoTimetable(isDownloading = false))
         compose.onNodeWithText("Reintentar").performClick()
@@ -140,6 +142,35 @@ class StopContentTest {
     }
 
     @Test
+    fun `the header has the code, the accessibility and the lines, which open`() {
+        val busStop = previewStop(TransportMode.INTERURBAN_BUS, "MONCLOA", "17480")
+        // Two routes of the same line.
+        val routes = listOf(previewRoute("651", null), previewRoute("651", null).copy(id = "B"), previewRoute("C1", 0))
+        val status = FeedStatus(TransportMode.INTERURBAN_BUS, previewNow, hasLastUpdateFailed = false, isStale = false)
+        fun stateOf(isAccessible: Boolean?) = stopState(
+            Cached(busStop.copy(isWheelchairAccessible = isAccessible), status),
+            isFavourite = false,
+            RefreshState.IDLE,
+            directionId = null,
+            routes,
+        )
+        var state by mutableStateOf(stateOf(isAccessible = true))
+        compose.setContent { TransporteMadridTheme { Content(null, state) } }
+
+        compose.onNodeWithText("Parada 17480").assertIsDisplayed()
+        compose.onNodeWithText("Accesible en silla de ruedas").assertIsDisplayed()
+        compose.onNodeWithText("2 líneas").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Línea 651").performClick()
+        assertEquals(listOf("line 651"), clicks)
+
+        state = stateOf(isAccessible = false)
+        compose.onNodeWithText("No accesible en silla de ruedas").assertIsDisplayed()
+
+        state = stateOf(isAccessible = null)
+        compose.onNodeWithText("accesible", substring = true, ignoreCase = true).assertDoesNotExist()
+    }
+
+    @Test
     fun `the text of a badge contrasts with the colour of its line`() {
         // C5, whose own text colour is white, and EMT.
         assertEquals(Color.Black, contentColourOn(Color(0xFFFECB00)))
@@ -151,18 +182,24 @@ class StopContentTest {
         state: StopUiState? = null,
     ) = compose.setContent {
         TransporteMadridTheme {
-            StopContent(
-                mode = stop.mode,
-                state = state ?: StopUiState.Found(stop, isFavourite = false, RefreshState.IDLE, directionId),
-                departures = departures,
-                actions = StopActions(
-                    onBack = { clicks += "back" },
-                    onToggleFavourite = { clicks += "favourite" },
-                    onRefresh = { clicks += "refresh" },
-                    onUpdateTimetable = { clicks += "timetable" },
-                    onSelectDirection = { directionId = it },
-                ),
-            )
+            Content(departures, state ?: StopUiState.Found(stop, isFavourite = false, RefreshState.IDLE, directionId))
         }
+    }
+
+    @Composable
+    private fun Content(departures: DeparturesUiState?, state: StopUiState) {
+        StopContent(
+            mode = stop.mode,
+            state = state,
+            departures = departures,
+            actions = StopActions(
+                onBack = { clicks += "back" },
+                onOpenRoute = { clicks += "line ${it.id}" },
+                onToggleFavourite = { clicks += "favourite" },
+                onRefresh = { clicks += "refresh" },
+                onUpdateTimetable = { clicks += "timetable" },
+                onSelectDirection = { directionId = it },
+            ),
+        )
     }
 }

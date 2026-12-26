@@ -14,18 +14,17 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vxmad.transport.core.common.RealTimeState
+import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.refresh.RefreshState
 import com.vxmad.transport.core.designsystem.component.EmptyState
-import com.vxmad.transport.core.designsystem.component.ListCell
 import com.vxmad.transport.core.designsystem.component.LoadingState
 import com.vxmad.transport.core.designsystem.component.RefreshableContent
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.transit.kit.DataAttribution
 import com.vxmad.transport.transit.kit.FavouriteButton
-import com.vxmad.transport.transit.kit.ModeBadge
 import com.vxmad.transport.transit.kit.NoStops
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.ScreenHeader
@@ -37,7 +36,6 @@ import com.vxmad.transport.transit.kit.departures.departuresPeriod
 import com.vxmad.transport.transit.kit.departures.previewDepartures
 import com.vxmad.transport.transit.kit.nameRes
 import com.vxmad.transport.transit.kit.previewStop
-import com.vxmad.transport.transit.kit.stopDetails
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -46,6 +44,7 @@ import org.koin.core.parameter.parametersOf
 fun StopScreen(
     stop: StopRef,
     onBack: () -> Unit,
+    onOpenRoute: (RouteRef) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: StopViewModel = koinViewModel { parametersOf(stop) },
 ) {
@@ -57,6 +56,7 @@ fun StopScreen(
         departures = departures,
         actions = StopActions(
             onBack = onBack,
+            onOpenRoute = onOpenRoute,
             onToggleFavourite = viewModel::toggleFavourite,
             onRefresh = viewModel::refreshDepartures,
             onUpdateTimetable = viewModel::updateTimetable,
@@ -111,13 +111,7 @@ private fun LazyListScope.departures(
     actions: StopActions,
 ) {
     val mode = found.stop.mode
-    item {
-        ListCell(
-            title = stringResource(mode.nameRes),
-            subtitle = stopDetails(found.stop),
-            leading = { ModeBadge(mode) },
-        )
-    }
+    item { StopInfo(found.stop, found.lines, actions.onOpenRoute) }
     if (departures == null) {
         item { LoadingState() }
         return
@@ -160,7 +154,7 @@ private fun StopPreview(departures: DeparturesUiState) {
                 mode = stop.mode,
                 state = StopUiState.Found(stop, isFavourite = true, RefreshState.IDLE),
                 departures = departures,
-                actions = StopActions({}, {}, {}, {}, {}),
+                actions = StopActions({}, {}, {}, {}, {}, {}),
             )
         }
     }

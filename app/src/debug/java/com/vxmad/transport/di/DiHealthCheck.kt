@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.CreationExtras
+import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
 import org.koin.core.Koin
@@ -21,7 +22,9 @@ private const val TAG = "DiHealth"
  * An example of each parameter that a screen gives to its ViewModel. Koin finds them by type, so a
  * binding whose parameters are not here is reported as broken.
  */
-private val sampleParameters: ParametersDefinition = { parametersOf(StopRef(TransportMode.CERCANIAS, "18000")) }
+private val sampleParameters: ParametersDefinition = {
+    parametersOf(StopRef(TransportMode.CERCANIAS, "18000"), RouteRef(TransportMode.CERCANIAS, "10T0001C1"))
+}
 
 /** Outcome of [resolveAllBindings]: how many bindings were tried, and why the broken ones failed. */
 class DiHealthReport(val bindingCount: Int, val failures: Map<String, Throwable>)

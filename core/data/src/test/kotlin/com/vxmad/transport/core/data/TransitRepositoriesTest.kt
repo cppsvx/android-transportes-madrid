@@ -2,6 +2,7 @@ package com.vxmad.transport.core.data
 
 import com.vxmad.transport.core.common.Route
 import com.vxmad.transport.core.common.ScheduledDeparture
+import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -51,6 +52,18 @@ class TransitRepositoriesTest {
         assertEquals("Atocha", stops.stop(TransportMode.CERCANIAS, "18000").first().value?.name)
         assertNull(stops.stop(TransportMode.EMT_BUS, "18000").first().value)
         assertEquals(listOf(route), routes.routes(TransportMode.CERCANIAS).first().value)
+    }
+
+    @Test
+    fun `gives one route, and the routes that can be taken at a stop`() = runBlocking {
+        database.import()
+
+        assertEquals(route, routes.route(route.ref).first().value)
+        assertNull(routes.route(route.ref.copy(id = "OTHER")).first().value)
+        assertEquals(listOf(route), routes.routesAt(StopRef(TransportMode.CERCANIAS, "18001")).first())
+        // Every trip ends there.
+        assertEquals(emptyList<Route>(), routes.routesAt(StopRef(TransportMode.CERCANIAS, "17000")).first())
+        assertEquals(emptyList<Route>(), routes.routesAt(StopRef(TransportMode.EMT_BUS, "18001")).first())
     }
 
     @Test

@@ -12,6 +12,7 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import com.vxmad.transport.R
+import com.vxmad.transport.transit.kit.route.RouteScreen
 import com.vxmad.transport.transit.kit.search.SearchScreen
 import com.vxmad.transport.transit.kit.stop.StopScreen
 import com.vxmad.transport.ui.HomeScreen
@@ -79,7 +80,14 @@ private fun NavGraphBuilder.homeGraph(navController: NavHostController) {
             )
         }
         composable<StopRoute> { entry ->
-            StopScreen(stop = entry.toRoute<StopRoute>().toRef(), onBack = navController::navigateUp)
+            StopScreen(
+                stop = entry.toRoute<StopRoute>().toRef(),
+                onBack = navController::navigateUp,
+                onOpenRoute = { line -> navController.navigate(LineRoute(line)) { launchSingleTop = true } },
+            )
+        }
+        composable<LineRoute> { entry ->
+            RouteScreen(route = entry.toRoute<LineRoute>().toRef(), onBack = navController::navigateUp)
         }
     }
 }

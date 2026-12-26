@@ -2,8 +2,10 @@ package com.vxmad.transport.core.data
 
 import com.vxmad.transport.core.common.Cached
 import com.vxmad.transport.core.common.Route
+import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.ScheduledDeparture
 import com.vxmad.transport.core.common.Stop
+import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.cache.DepartureRow
 import com.vxmad.transport.core.data.cache.TimetableDao
@@ -52,6 +54,14 @@ class RouteRepository(private val dao: TimetableDao, private val feeds: FeedStat
     /** Every route of [mode], in the order of the operator. Empty if nothing was downloaded yet. */
     fun routes(mode: TransportMode): Flow<Cached<List<Route>>> =
         feeds.withStatus(mode, dao.observeRoutes(mode).map { routes -> routes.map { it.toRoute(mode) } })
+
+    /** The value is null if the route is not in the timetable. */
+    fun route(ref: RouteRef): Flow<Cached<Route?>> =
+        routes(ref.mode).map { routes -> Cached(routes.value.find { it.id == ref.id }, routes.status) }
+
+    /** What stops at [stop] on any day, in the order of the operator. */
+    fun routesAt(stop: StopRef): Flow<List<Route>> =
+        dao.observeRoutesAt(stop.mode, stop.id).map { routes -> routes.map { it.toRoute(stop.mode) } }
 }
 
 class DepartureRepository(private val dao: TimetableDao, private val feeds: FeedStatusRepository) {

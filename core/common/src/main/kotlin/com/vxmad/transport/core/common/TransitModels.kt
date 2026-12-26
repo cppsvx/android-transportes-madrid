@@ -34,7 +34,12 @@ data class Route(
     /** As 0xRRGGBB. */
     val colour: Int?,
     val textColour: Int?,
-)
+) {
+    val ref get() = RouteRef(mode, id)
+}
+
+/** What identifies a [Route]. */
+data class RouteRef(val mode: TransportMode, val id: String)
 
 /** A departure of the timetable. It says nothing about delays: that needs real time. */
 data class ScheduledDeparture(

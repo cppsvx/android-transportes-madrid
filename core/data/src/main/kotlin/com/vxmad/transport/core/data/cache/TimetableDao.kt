@@ -46,6 +46,23 @@ interface TimetableDao {
     )
     fun observeRoutes(mode: TransportMode): Flow<List<RouteEntity>>
 
+    /** The routes with some trip that people can board at a stop, on any day. */
+    @Query(
+        """
+        SELECT * FROM routes WHERE routes.key IN (
+            SELECT trips.routeKey FROM feeds
+            JOIN stops ON stops.stopId = :stopId
+                AND stops.key >= feeds.snapshotId * $KEYS_PER_SNAPSHOT
+                AND stops.key < (feeds.snapshotId + 1) * $KEYS_PER_SNAPSHOT
+            JOIN pattern_stops ON pattern_stops.stopKey = stops.key AND pattern_stops.isBoardable
+            JOIN trips ON trips.patternKey = pattern_stops.patternKey
+            WHERE feeds.mode = :mode
+        )
+        ORDER BY routes.key
+        """,
+    )
+    fun observeRoutesAt(mode: TransportMode, stopId: String): Flow<List<RouteEntity>>
+
     /**
      * The departures from a stop of the trips that belong to [day], between two times of that day.
      *

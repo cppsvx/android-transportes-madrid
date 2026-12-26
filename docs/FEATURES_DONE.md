@@ -141,8 +141,8 @@ Card format:
 
 ## F04 · Stop detail: live departures
 - **Level:** 1
-- **In progress:** F04-T1 to T3 done on 2026-12-26
-- **What it does:** a stop shows what leaves in the next 6 hours: each line with its colour, its destination, how long until the next one, and the times of the next three. A time that has changed is struck through next to the new one, and so is a cancelled one. An icon marks what is real time. The screen updates by itself while it is visible, and also by pulling it down or with a button. Without a connection it shows the timetable, with a warning. If buses leave in both directions, the user can see only one, and each stop remembers it.
+- **Done:** 2026-12-26 (tasks: F04-T1..T4)
+- **What it does:** a stop shows what leaves in the next 6 hours: each line with its colour, its destination, how long until the next one, and the times of the next three. A time that has changed is struck through next to the new one, and so is a cancelled one. An icon marks what is real time. The screen updates by itself while it is visible, and also by pulling it down or with a button. Without a connection it shows the timetable, with a warning. If buses leave in both directions, the user can see only one, and each stop remembers it. At the top there are the number of the stop, its address, whether it is wheelchair accessible, and its lines, which open their own screen.
 - **How to verify:** run `./gradlew :core:common:test :transit:kit:testDebugUnitTest`. By hand: search for "atocha" and open the Cercanías station. It says "Real time from" and the time. Turn off the network and refresh: after a few minutes at most, a banner says that there is no real time, and the times of the timetable are still there. Turn it on and pull down: the banner goes away. For the directions, open the EMT stop 72 (search for "cibeles casa"), choose one, stop the app with `adb shell am force-stop com.vxmad.transport` and open the stop again.
 - **Notes:**
   - **Panel:** `LiveDepartures.toBoard` (`:core:common`, package `departures`) groups by direction, line and destination, and leaves out what has already left. It is pure Kotlin, so the screen can call it again as time passes, without the network.
@@ -160,6 +160,11 @@ Card format:
   - **Directions:** there are chips only if the departures have more than one direction, which happens with EMT and the interurban buses. Renfe does not give the direction. "All" is the default, so that nobody misses a bus because it was in the other one.
   - The feeds give only 0 or 1, and each line decides what it means. So a chip has the destinations as its name, and at a stop with many lines it can mix places that are far apart.
   - `StopDirections` (`:core:data`) remembers the choice, in the preferences file `stop_directions`. If nothing leaves now in that direction, the screen shows them all.
+  - **Header:** `StopInfo` shows only what the feed says. EMT does not say if its stops are accessible, so there is nothing. The interurban feed says that most are not and nothing about the others. Cercanías has no numbers of stops.
+  - No feed has platforms (`platform_code`), so the header has none.
+  - The lines are those of any day, not only those of the next hours. Each line is there once, and its link has the first of its routes: Renfe has several with the same name. F06 has to join them.
+  - `RouteScreen` (package `route`) has only the name of the line until F06.
+  - Compared with the timetables on 2026-12-26: Madrid-Atocha (accessible, 9 lines), EMT 72 (14 lines) and interurban 17480 (not accessible, 32 lines).
   - **Not checked yet:** a real late train. The screen was opened at night, and Renfe had no trains. Delays, cancellations and added trains are checked only with fixtures.
 
 ---

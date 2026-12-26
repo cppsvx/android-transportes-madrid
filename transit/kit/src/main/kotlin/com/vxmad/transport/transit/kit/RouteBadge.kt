@@ -29,14 +29,16 @@ private const val OPAQUE = 0xFF000000
 /** Above it, black contrasts more than white. */
 private const val LIGHT_LUMINANCE = 0.179f
 
+/** What people call the line. */
+internal val Route.displayName: String get() = shortName ?: longName ?: id
+
 /** The sign of a line, in its colour. TalkBack reads "Line C1". */
 @Composable
 internal fun RouteBadge(route: Route, modifier: Modifier = Modifier) {
-    val name = route.shortName ?: route.longName ?: route.id
-    val description = stringResource(R.string.kit_line, name)
+    val description = stringResource(R.string.kit_line, route.displayName)
     ModeSurface(route.accent, modifier = modifier.clearAndSetSemantics { contentDescription = description }) {
         Text(
-            text = name,
+            text = route.displayName,
             modifier = Modifier
                 .widthIn(min = 40.dp, max = 120.dp)
                 .padding(Spacing.extraSmall),

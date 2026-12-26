@@ -21,8 +21,19 @@
     <!-- %s is the number on the sign of the stop. -->
     <string name="kit_stop_code">Parada %s</string>
     <string name="kit_stop_not_found">Esta parada ya no está en los horarios del operador</string>
-    <!-- %s is the number or code of a line, such as C1. It is what TalkBack reads. -->
+    <string name="kit_stop_accessible">Accesible en silla de ruedas</string>
+    <string name="kit_stop_not_accessible">No accesible en silla de ruedas</string>
+    <plurals name="kit_stop_lines">
+        <item quantity="one">%d línea</item>
+        <item quantity="many">%d líneas</item>
+        <item quantity="other">%d líneas</item>
+    </plurals>
+    <!-- %s is the number or code of a line, such as C1. -->
     <string name="kit_line">Línea %s</string>
+    <!-- What TalkBack says that a tap does: "double tap to…". -->
+    <string name="kit_line_open">ver la línea</string>
+    <string name="kit_line_not_found">Esta línea ya no está en los horarios del operador</string>
+    <string name="kit_line_no_stops_yet">Aquí verás las paradas de la línea. Todavía no está disponible.</string>
     <string name="kit_departure_unknown_destination">Destino sin confirmar</string>
     <string name="kit_departure_now">Ahora</string>
     <string name="kit_departure_minutes">%d min</string>

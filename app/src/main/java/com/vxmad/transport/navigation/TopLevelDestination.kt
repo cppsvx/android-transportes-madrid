@@ -3,6 +3,7 @@ package com.vxmad.transport.navigation
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.vxmad.transport.R
+import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
 import kotlinx.serialization.Serializable
@@ -23,6 +24,14 @@ data class StopRoute(val mode: String, val stopId: String) {
     constructor(stop: StopRef) : this(stop.mode.name, stop.id)
 
     fun toRef() = StopRef(TransportMode.valueOf(mode), stopId)
+}
+
+/** The screen of a line, which GTFS calls route. [mode] is as in [StopRoute]. */
+@Serializable
+data class LineRoute(val mode: String, val routeId: String) {
+    constructor(route: RouteRef) : this(route.mode.name, route.id)
+
+    fun toRef() = RouteRef(TransportMode.valueOf(mode), routeId)
 }
 
 @Serializable
