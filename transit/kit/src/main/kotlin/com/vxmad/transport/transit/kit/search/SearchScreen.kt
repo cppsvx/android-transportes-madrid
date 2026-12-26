@@ -39,7 +39,7 @@ import com.vxmad.transport.transit.kit.previewStop
 import org.koin.androidx.compose.koinViewModel
 
 /**
- * Finds a stop or station of any mode by its name.
+ * Finds a stop or station by its name: those of [mode] or, without it, those of any mode.
  *
  * Without [onShowOnMap] there is no button for the map.
  */
@@ -48,6 +48,7 @@ fun SearchScreen(
     onBack: () -> Unit,
     onOpenStop: (StopRef) -> Unit,
     modifier: Modifier = Modifier,
+    mode: TransportMode? = null,
     onShowOnMap: ((StopRef) -> Unit)? = null,
     viewModel: SearchViewModel = koinViewModel(),
 ) {
@@ -59,12 +60,14 @@ fun SearchScreen(
     Column(modifier = modifier.fillMaxSize().imePadding()) {
         SearchField(
             query = query,
+            hint = mode?.let { stringResource(R.string.kit_search_in, stringResource(it.nameRes)) }
+                ?: stringResource(R.string.kit_search_hint),
             onQueryChange = { query = it },
             onSearch = { viewModel.saveSearch(query.text) },
             onBack = onBack,
         )
         SearchContent(
-            state = state,
+            state = if (mode == null) state else state.only(mode),
             favourites = favourites,
             actions = SearchActions(
                 onRecentClick = { query = TextFieldValue(it, selection = TextRange(it.length)) },

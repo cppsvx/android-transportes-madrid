@@ -30,6 +30,7 @@ import com.vxmad.transport.transit.kit.R
 @Composable
 internal fun SearchField(
     query: TextFieldValue,
+    hint: String,
     onQueryChange: (TextFieldValue) -> Unit,
     onSearch: () -> Unit,
     onBack: () -> Unit,
@@ -48,7 +49,7 @@ internal fun SearchField(
             .fillMaxWidth()
             .padding(Spacing.medium)
             .focusRequester(focusRequester),
-        placeholder = { Text(text = stringResource(R.string.kit_search_hint)) },
+        placeholder = { Text(text = hint) },
         leadingIcon = {
             IconButton(onClick = onBack) {
                 Icon(painterResource(R.drawable.kit_ic_back), stringResource(R.string.kit_back))

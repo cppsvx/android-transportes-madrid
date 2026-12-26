@@ -16,6 +16,8 @@
     <string name="kit_operator_crtm" translatable="false">CRTM</string>
     <string name="kit_back">Volver</string>
     <string name="kit_search_hint">Buscar parada o estación</string>
+    <!-- %s is a transport mode, such as Metro. -->
+    <string name="kit_search_in">Buscar en %s</string>
     <string name="kit_search_clear">Borrar el texto</string>
     <string name="kit_search_recent">Búsquedas recientes</string>
     <!-- %s is the text that the user typed. -->

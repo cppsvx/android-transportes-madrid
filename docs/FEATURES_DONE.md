@@ -289,9 +289,9 @@ Card format:
 
 ## F10 · Metro
 - **Level:** 3
-- **In progress:** F10-T1 done on 2026-12-26
-- **What it does:** the app has the 13 lines of Metro and their 242 stations: in the search, on the map, in the nearby stops and among the favourites. A station shows its address, whether it is accessible, and its lines; a line shows its directions, its stations in order and its path on the map. There are no times, and the app says so.
-- **How to verify:** run `./gradlew :core:network:test :core:data:testDebugUnitTest :transit:kit:testDebugUnitTest`; the tests are in `CrtmMetroClientTest`, `StationNameTest`, `MetroImportTest` and `FeedUpdaterTest`. By hand: open the app on Wi-Fi, and Home says "Lines and stations, without a timetable". Search for "plaza de españa": the first result has the lines 3 and 10. Then search for "laguna", open the line 6 and its map: it is a closed loop.
+- **In progress:** F10-T1 and F10-T2 done on 2026-12-26
+- **What it does:** the app has the 13 lines of Metro and their 242 stations: in the search, on the map, in the nearby stops and among the favourites. A station shows its address, whether it is accessible, and its lines; a line shows its directions, its stations in order and its path on the map. The row of Metro in Home opens the list of its lines, and from there a search that finds only stations of Metro. There are no times, and the app says so.
+- **How to verify:** run `./gradlew :core:network:test :core:data:testDebugUnitTest :transit:kit:testDebugUnitTest`; the tests are in `CrtmMetroClientTest`, `StationNameTest`, `MetroImportTest`, `FeedUpdaterTest`, `LinesContentTest` and `SearchContentTest`. `NavigationShellTest`, on a device, opens Metro from Home and its search. By hand: open the app on Wi-Fi, and Home says "Lines and stations, without a timetable". Search for "plaza de españa": the first result has the lines 3 and 10. Then search for "laguna", open the line 6 and its map: it is a closed loop. Back in Home, tap Metro: there are 13 lines, from 1 to 12 and R, and each one opens. Tap the search and write "atocha": there are only stations of Metro.
 - **Notes:**
   - Why there are no times, and what to do when there are, is in [D16](DECISIONS.md).
   - **Reading:** `CrtmMetroClient` (`:core:network`, package `crtm`) makes three requests, about 0.5 MB. `writeMetroNetwork` (`:core:feeds`) turns them into rows. If a station of a line is missing, nothing is changed.
@@ -302,5 +302,7 @@ Card format:
   - 6 and 12 are circular. Both directions end where they start, so each one has the name of its next station (`destinationOf`). It is the same for the circular lines of the buses.
   - The lines have no colours, because no open source gives them. They have the white of the mode.
   - `FeedStatus.hasTimetable` tells the screens that there are no times.
+  - **Screen:** `LinesScreen` (`:transit:kit`, package `lines`) lists the lines of any mode, and `MetroScreen` (`:feature:metro`) only tells it the mode. The other modes can use it in the same way: their row in Home opens a screen when they are in `modeScreens`, in `TransportNavHost`.
+  - `SearchRoute` has an optional mode, which limits the search to it.
   - Every mode has a feed now, so the state "the operator publishes nothing" was removed from Home and from the map.
-  - Checked on an Android 16 emulator with the real data: the search, Plaza de España, line 10 in the light theme, and line 6 and its map in the dark one.
+  - Checked on an Android 16 emulator with the real data: the search, Plaza de España, line 10 in the light theme, line 6 and its map in the dark one, and the list of lines in both.

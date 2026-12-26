@@ -17,7 +17,7 @@ import com.vxmad.transport.core.data.refresh.RefreshState
 import com.vxmad.transport.transit.kit.departures.DeparturesUiState
 import com.vxmad.transport.transit.kit.departures.departuresPeriod
 import com.vxmad.transport.transit.kit.departures.departuresStates
-import com.vxmad.transport.transit.kit.displayName
+import com.vxmad.transport.transit.kit.eachLineOnce
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -103,11 +103,8 @@ internal fun stopState(
 ): StopUiState {
     val found = stop.value
     return when {
-        found != null -> StopUiState.Found(found, isFavourite, refresh, directionId, routes.lines())
+        found != null -> StopUiState.Found(found, isFavourite, refresh, directionId, routes.eachLineOnce())
         stop.status.updatedAt == null -> StopUiState.NoTimetable(isDownloading = refresh == RefreshState.RUNNING)
         else -> StopUiState.NotFound
     }
 }
-
-/** Renfe publishes some lines as several routes with the same short name. */
-private fun List<Route>.lines() = distinctBy { it.displayName }

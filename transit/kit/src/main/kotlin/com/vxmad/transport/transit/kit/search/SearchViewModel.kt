@@ -88,6 +88,10 @@ class SearchViewModel(
     fun downloadStops() = refresher.downloadAll()
 }
 
+/** Without the results of the other modes. */
+internal fun SearchUiState.only(mode: TransportMode): SearchUiState =
+    if (this is SearchUiState.Results) copy(stops = stops.filterKeys { it == mode }) else this
+
 /** A new [query] cancels the search of the previous one. */
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 internal fun searchStates(

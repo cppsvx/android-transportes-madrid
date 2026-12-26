@@ -14,6 +14,8 @@ import androidx.navigation.toRoute
 import com.vxmad.transport.R
 import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.StopRef
+import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.feature.metro.MetroScreen
 import com.vxmad.transport.transit.kit.map.LineMapScreen
 import com.vxmad.transport.transit.kit.map.MapScreen
 import com.vxmad.transport.transit.kit.nearby.NearbyScreen
@@ -74,15 +76,28 @@ private fun NavGraphBuilder.homeGraph(navController: NavHostController) {
             deepLinks = listOf(navDeepLink<HomeRoute>(basePath = "$DEEP_LINK_BASE/home")),
         ) {
             HomeScreen(
-                onSearchClick = { navController.navigate(SearchRoute) { launchSingleTop = true } },
+                onSearchClick = { navController.navigate(SearchRoute()) { launchSingleTop = true } },
                 onNearbyClick = { navController.navigate(NearbyRoute) { launchSingleTop = true } },
                 onOpenStop = navController::openStop,
+                modeScreens = mapOf(
+                    TransportMode.METRO to { navController.navigate(MetroRoute) { launchSingleTop = true } },
+                ),
             )
         }
-        composable<SearchRoute> {
+        composable<MetroRoute> {
+            MetroScreen(
+                onBack = navController::navigateUp,
+                onSearch = {
+                    navController.navigate(SearchRoute(TransportMode.METRO)) { launchSingleTop = true }
+                },
+                onOpenLine = navController::openLine,
+            )
+        }
+        composable<SearchRoute> { entry ->
             SearchScreen(
                 onBack = navController::navigateUp,
                 onOpenStop = navController::openStop,
+                mode = entry.toRoute<SearchRoute>().toMode(),
                 onShowOnMap = { stop -> navController.navigate(StopOnMapRoute(stop)) { launchSingleTop = true } },
             )
         }

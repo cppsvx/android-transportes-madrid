@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
@@ -91,6 +92,21 @@ class NavigationShellTest {
         assertScreen(R.string.tab_home, KitR.string.kit_search_hint)
 
         // Tapping the open tab goes back to its first screen.
+        tab(R.string.tab_home).performClick()
+        assertScreen(R.string.tab_home, KitR.string.kit_mode_metro)
+    }
+
+    @Test
+    fun metroOpensFromHomeWithItsOwnSearch() {
+        launch()
+        val metro = context.getString(KitR.string.kit_mode_metro)
+        val searchInMetro = context.getString(KitR.string.kit_search_in, metro)
+        compose.onNodeWithText(metro).performClick()
+        tab(R.string.tab_home).assertIsSelected()
+
+        compose.onNodeWithContentDescription(searchInMetro).performClick()
+        compose.onNodeWithText(searchInMetro).assertIsDisplayed()
+
         tab(R.string.tab_home).performClick()
         assertScreen(R.string.tab_home, KitR.string.kit_mode_metro)
     }

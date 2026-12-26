@@ -26,7 +26,7 @@ private const val TAG = "DiHealth"
 private val sampleParameters: ParametersDefinition = {
     val stop = StopRef(TransportMode.CERCANIAS, "18000")
     val route = RouteRef(TransportMode.CERCANIAS, "10T0001C1")
-    parametersOf(stop, route, TimetableRef(route, directionId = 0, stop.id))
+    parametersOf(stop.mode, stop, route, TimetableRef(route, directionId = 0, stop.id))
 }
 
 /** Outcome of [resolveAllBindings]: how many bindings were tried, and why the broken ones failed. */

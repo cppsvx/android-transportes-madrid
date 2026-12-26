@@ -59,6 +59,15 @@ class SearchContentTest {
     }
 
     @Test
+    fun `the search of a mode gives only its stops`() {
+        show(SearchUiState.Results("Atocha", index.search("Atocha", limitPerMode = 20)).only(TransportMode.METRO))
+
+        compose.onNodeWithText("Atocha").assertIsDisplayed()
+        compose.onNodeWithText("Madrid-Atocha Cercanías").assertDoesNotExist()
+        compose.onNodeWithText("Prado - Atocha").assertDoesNotExist()
+    }
+
+    @Test
     fun `a search without results says so`() {
         show(SearchUiState.Results("xyz", emptyMap()))
 

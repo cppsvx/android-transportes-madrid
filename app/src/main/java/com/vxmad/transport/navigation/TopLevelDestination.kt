@@ -17,8 +17,17 @@ data object HomeGraph
 @Serializable
 data object HomeRoute
 
+/** The search of the stops of a mode or, without it, of all of them. [mode] is as in [StopRoute]. */
 @Serializable
-data object SearchRoute
+data class SearchRoute(val mode: String? = null) {
+    constructor(mode: TransportMode) : this(mode.name)
+
+    fun toMode() = mode?.let(TransportMode::valueOf)
+}
+
+/** The lines of Metro. */
+@Serializable
+data object MetroRoute
 
 /** The stops near the user. */
 @Serializable

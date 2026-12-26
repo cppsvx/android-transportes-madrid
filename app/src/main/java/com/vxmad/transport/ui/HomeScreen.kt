@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -51,13 +52,14 @@ import com.vxmad.transport.transit.kit.R as KitR
 
 /**
  * Leads to the search and the nearby stops, and has the favourite stops, the transport modes and the state
- * of their timetables.
+ * of their timetables. The modes in [modeScreens] open their own screen.
  */
 @Composable
 fun HomeScreen(
     onSearchClick: () -> Unit,
     onNearbyClick: () -> Unit,
     onOpenStop: (StopRef) -> Unit,
+    modeScreens: Map<TransportMode, () -> Unit>,
     modifier: Modifier = Modifier,
     viewModel: TransportModesViewModel = koinViewModel(),
 ) {
@@ -65,6 +67,7 @@ fun HomeScreen(
     val listState = rememberLazyListState()
     HomeContent(
         modes = modes,
+        modeScreens = modeScreens,
         favourites = rememberFavouriteStops(listState, onOpenStop),
         onSearchClick = onSearchClick,
         onNearbyClick = onNearbyClick,
@@ -77,6 +80,7 @@ fun HomeScreen(
 @Composable
 private fun HomeContent(
     modes: List<ModeUiState>,
+    modeScreens: Map<TransportMode, () -> Unit>,
     favourites: LazyListScope.() -> Unit,
     onSearchClick: () -> Unit,
     onNearbyClick: () -> Unit,
@@ -100,14 +104,14 @@ private fun HomeContent(
         }
         item {
             Column(Modifier.padding(Spacing.medium), verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
-                HomeButton(R.string.home_search, R.drawable.ic_search, onSearchClick)
+                HomeButton(R.string.home_search, KitR.drawable.kit_ic_search, onSearchClick)
                 HomeButton(KitR.string.kit_nearby, KitR.drawable.kit_ic_my_location, onNearbyClick)
             }
         }
         favourites()
         item { SectionHeader(stringResource(R.string.home_timetables)) }
         items(modes, key = { it.mode.name }) { state ->
-            Column { TransportModeRow(state = state, onRefresh = { onRefresh(state.mode) }) }
+            Column { TransportModeRow(state, modeScreens[state.mode], onRefresh = { onRefresh(state.mode) }) }
         }
     }
 }
@@ -134,16 +138,18 @@ private fun HomeButton(@StringRes textRes: Int, @DrawableRes iconRes: Int, onCli
 }
 
 @Composable
-private fun TransportModeRow(state: ModeUiState, onRefresh: () -> Unit) {
+private fun TransportModeRow(state: ModeUiState, onOpen: (() -> Unit)?, onRefresh: () -> Unit) {
     val name = stringResource(state.mode.nameRes)
     ListCell(
         title = name,
         subtitle = timetableText(state),
-        trailing = if (state.status?.isStale == true) {
-            { StaleBadge() }
-        } else {
-            null
+        trailing = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (state.status?.isStale == true) StaleBadge()
+                if (onOpen != null) Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null)
+            }
         },
+        onClick = onOpen,
     )
     if (state.canRefresh) {
         TextButton(onClick = onRefresh, modifier = Modifier.padding(horizontal = Spacing.small)) {
@@ -187,6 +193,7 @@ private fun HomeContentPreview() {
                     previewState(TransportMode.EMT_BUS, updatedAt = updated, hasFailed = true),
                     previewState(TransportMode.INTERURBAN_BUS, updatedAt = null, refresh = RefreshState.RUNNING),
                 ),
+                modeScreens = mapOf(TransportMode.METRO to {}),
                 favourites = {},
                 onSearchClick = {},
                 onNearbyClick = {},

@@ -32,6 +32,9 @@ private const val LIGHT_LUMINANCE = 0.179f
 /** What people call the line. */
 internal val Route.displayName: String get() = shortName ?: longName ?: id
 
+/** Renfe publishes some lines as several routes with the same short name. */
+internal fun List<Route>.eachLineOnce() = distinctBy { it.displayName }
+
 /** The sign of a line, in its colour. TalkBack reads "Line C1". */
 @Composable
 internal fun RouteBadge(route: Route, modifier: Modifier = Modifier) {
