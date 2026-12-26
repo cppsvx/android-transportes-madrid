@@ -27,6 +27,14 @@ data class StopRoute(val mode: String, val stopId: String) {
     fun toRef() = StopRef(TransportMode.valueOf(mode), stopId)
 }
 
+/** The map over a stop. [mode] is as in [StopRoute]. */
+@Serializable
+data class StopOnMapRoute(val mode: String, val stopId: String) {
+    constructor(stop: StopRef) : this(stop.mode.name, stop.id)
+
+    fun toRef() = StopRef(TransportMode.valueOf(mode), stopId)
+}
+
 /** The screen of a line, which GTFS calls route. [mode] is as in [StopRoute]. */
 @Serializable
 data class LineRoute(val mode: String, val routeId: String) {
@@ -48,6 +56,10 @@ data class TimetableRoute(val mode: String, val routeId: String, val directionId
     fun toRef() = TimetableRef(RouteRef(TransportMode.valueOf(mode), routeId), directionId, stopId)
 }
 
+/** The Map tab: [MapRoute], where it starts, and the screens that open from it. */
+@Serializable
+data object MapGraph
+
 @Serializable
 data object MapRoute
 
@@ -65,7 +77,7 @@ enum class TopLevelDestination(
     @param:DrawableRes val iconRes: Int,
 ) {
     HOME(HomeGraph, R.string.tab_home, R.drawable.ic_home),
-    MAP(MapRoute, R.string.tab_map, R.drawable.ic_map),
+    MAP(MapGraph, R.string.tab_map, R.drawable.ic_map),
     PLANNER(PlannerRoute, R.string.tab_planner, R.drawable.ic_planner),
     FAVOURITES(FavouritesRoute, R.string.tab_favourites, R.drawable.ic_favourites),
 }

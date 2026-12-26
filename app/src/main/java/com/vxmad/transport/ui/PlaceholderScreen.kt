@@ -48,7 +48,7 @@ fun PlaceholderScreen(
 private fun PlaceholderScreenPreview() {
     TransporteMadridTheme {
         Surface {
-            PlaceholderScreen(titleRes = R.string.tab_map, messageRes = R.string.placeholder_map)
+            PlaceholderScreen(titleRes = R.string.tab_planner, messageRes = R.string.placeholder_planner)
         }
     }
 }

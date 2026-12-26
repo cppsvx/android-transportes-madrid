@@ -16,6 +16,7 @@ kotlinxDatetime = "0.9.1"
 # Newer releases can need a newer `kotlin`.
 kotlinxSerialization = "1.13.0"
 ksp = "2.3.16"
+maplibre = "13.8.1"
 navigation = "2.10.2"
 robolectric = "4.18.1"
 room = "2.8.5"
@@ -58,6 +59,8 @@ kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-cor
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
 kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "kotlinxDatetime" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
+# Uses Vulkan, and OpenGL on the phones without it (docs/DECISIONS.md, D4).
+maplibre = { group = "org.maplibre.gl", name = "android-sdk-vulkan-opengl", version.ref = "maplibre" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 sqlite-jdbc = { group = "org.xerial", name = "sqlite-jdbc", version.ref = "sqliteJdbc" }
 

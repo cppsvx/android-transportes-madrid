@@ -81,4 +81,6 @@
     <string name="kit_favourite_move_up">Move up</string>
     <string name="kit_favourite_move_down">Move down</string>
     <string name="kit_show_on_map">See %s on the map</string>
+    <string name="kit_map">Map</string>
+    <string name="kit_map_unavailable">%s is not on the map yet: the operator does not publish the data</string>
 </resources>

@@ -12,7 +12,9 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import com.vxmad.transport.R
+import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.StopRef
+import com.vxmad.transport.transit.kit.map.MapScreen
 import com.vxmad.transport.transit.kit.route.RouteScreen
 import com.vxmad.transport.transit.kit.search.SearchScreen
 import com.vxmad.transport.transit.kit.stop.StopScreen
@@ -35,11 +37,7 @@ fun TransportNavHost(
 ) {
     NavHost(navController = navController, startDestination = HomeGraph, modifier = modifier) {
         homeGraph(navController)
-        composable<MapRoute>(
-            deepLinks = listOf(navDeepLink<MapRoute>(basePath = "$DEEP_LINK_BASE/map")),
-        ) {
-            PlaceholderScreen(titleRes = R.string.tab_map, messageRes = R.string.placeholder_map)
-        }
+        mapGraph(navController)
         composable<PlannerRoute>(
             deepLinks = listOf(navDeepLink<PlannerRoute>(basePath = "$DEEP_LINK_BASE/planner")),
         ) {
@@ -69,38 +67,68 @@ fun TransportNavHost(
 }
 
 private fun NavGraphBuilder.homeGraph(navController: NavHostController) {
-    val openStop = { stop: StopRef -> navController.navigate(StopRoute(stop)) { launchSingleTop = true } }
     navigation<HomeGraph>(startDestination = HomeRoute) {
         composable<HomeRoute>(
             deepLinks = listOf(navDeepLink<HomeRoute>(basePath = "$DEEP_LINK_BASE/home")),
         ) {
             HomeScreen(
                 onSearchClick = { navController.navigate(SearchRoute) { launchSingleTop = true } },
-                onOpenStop = openStop,
+                onOpenStop = navController::openStop,
             )
         }
         composable<SearchRoute> {
-            SearchScreen(onBack = navController::navigateUp, onOpenStop = openStop)
-        }
-        composable<StopRoute> { entry ->
-            StopScreen(
-                stop = entry.toRoute<StopRoute>().toRef(),
+            SearchScreen(
                 onBack = navController::navigateUp,
-                onOpenRoute = { line -> navController.navigate(LineRoute(line)) { launchSingleTop = true } },
+                onOpenStop = navController::openStop,
+                onShowOnMap = { stop -> navController.navigate(StopOnMapRoute(stop)) { launchSingleTop = true } },
             )
         }
-        composable<LineRoute> { entry ->
-            RouteScreen(
-                route = entry.toRoute<LineRoute>().toRef(),
+        composable<StopOnMapRoute> { entry ->
+            MapScreen(
+                onOpenRoute = navController::openLine,
+                focus = entry.toRoute<StopOnMapRoute>().toRef(),
                 onBack = navController::navigateUp,
-                onOpenStop = openStop,
-                onOpenTimetable = { timetable ->
-                    navController.navigate(TimetableRoute(timetable)) { launchSingleTop = true }
-                },
             )
         }
-        composable<TimetableRoute> { entry ->
-            TimetableScreen(timetable = entry.toRoute<TimetableRoute>().toRef(), onBack = navController::navigateUp)
-        }
+        stopsAndLines(navController)
     }
 }
+
+private fun NavGraphBuilder.mapGraph(navController: NavHostController) {
+    navigation<MapGraph>(startDestination = MapRoute) {
+        composable<MapRoute>(
+            deepLinks = listOf(navDeepLink<MapRoute>(basePath = "$DEEP_LINK_BASE/map")),
+        ) {
+            MapScreen(onOpenRoute = navController::openLine)
+        }
+        stopsAndLines(navController)
+    }
+}
+
+/** Each tab with stops has its own copy of these screens, so that it stays selected inside them. */
+private fun NavGraphBuilder.stopsAndLines(navController: NavHostController) {
+    composable<StopRoute> { entry ->
+        StopScreen(
+            stop = entry.toRoute<StopRoute>().toRef(),
+            onBack = navController::navigateUp,
+            onOpenRoute = navController::openLine,
+        )
+    }
+    composable<LineRoute> { entry ->
+        RouteScreen(
+            route = entry.toRoute<LineRoute>().toRef(),
+            onBack = navController::navigateUp,
+            onOpenStop = navController::openStop,
+            onOpenTimetable = { timetable ->
+                navController.navigate(TimetableRoute(timetable)) { launchSingleTop = true }
+            },
+        )
+    }
+    composable<TimetableRoute> { entry ->
+        TimetableScreen(timetable = entry.toRoute<TimetableRoute>().toRef(), onBack = navController::navigateUp)
+    }
+}
+
+private fun NavHostController.openStop(stop: StopRef) = navigate(StopRoute(stop)) { launchSingleTop = true }
+
+private fun NavHostController.openLine(line: RouteRef) = navigate(LineRoute(line)) { launchSingleTop = true }

@@ -79,13 +79,7 @@ internal fun StopContent(
     val content = @Composable {
         LazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
             item { StopHeader(mode, state as? StopUiState.Found, actions) }
-            when (state) {
-                StopUiState.Loading -> item { LoadingState() }
-                is StopUiState.NoTimetable -> item { NoStops(state.isDownloading, actions.onUpdateTimetable) }
-                StopUiState.NotFound -> item { EmptyState(message = stringResource(R.string.kit_stop_not_found)) }
-                is StopUiState.Found -> departures(state, departures, actions)
-            }
-            item { DataAttribution(listOf(mode)) }
+            stopItems(mode, state, departures, actions)
         }
     }
     if (state is StopUiState.Found && departures != null) {
@@ -93,6 +87,22 @@ internal fun StopContent(
     } else {
         Box(modifier) { content() }
     }
+}
+
+/** What is known about a stop, without its name. The map shows it too. */
+internal fun LazyListScope.stopItems(
+    mode: TransportMode,
+    state: StopUiState,
+    departures: DeparturesUiState?,
+    actions: StopActions,
+) {
+    when (state) {
+        StopUiState.Loading -> item { LoadingState() }
+        is StopUiState.NoTimetable -> item { NoStops(state.isDownloading, actions.onUpdateTimetable) }
+        StopUiState.NotFound -> item { EmptyState(message = stringResource(R.string.kit_stop_not_found)) }
+        is StopUiState.Found -> departures(state, departures, actions)
+    }
+    item { DataAttribution(listOf(mode)) }
 }
 
 @Composable

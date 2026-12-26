@@ -1,6 +1,7 @@
 package com.vxmad.transport.transit.kit.di
 
 import com.vxmad.transport.transit.kit.favourites.FavouriteStopsViewModel
+import com.vxmad.transport.transit.kit.map.MapViewModel
 import com.vxmad.transport.transit.kit.route.RouteViewModel
 import com.vxmad.transport.transit.kit.search.SearchViewModel
 import com.vxmad.transport.transit.kit.stop.StopViewModel
@@ -12,6 +13,7 @@ import org.koin.dsl.module
 val transitKitModule = module {
     viewModelOf(::SearchViewModel)
     viewModelOf(::FavouriteStopsViewModel)
+    viewModelOf(::MapViewModel)
     // The StopRef, the RouteRef and the TimetableRef are parameters.
     viewModelOf(::StopViewModel)
     viewModelOf(::RouteViewModel)

@@ -40,7 +40,7 @@ class NavigationShellTest {
         assertScreen(R.string.tab_home, KitR.string.kit_mode_metro)
 
         tab(R.string.tab_map).performClick()
-        assertScreen(R.string.tab_map, R.string.placeholder_map)
+        assertScreen(R.string.tab_map, KitR.string.kit_mode_emt_bus)
 
         tab(R.string.tab_planner).performClick()
         assertScreen(R.string.tab_planner, R.string.placeholder_planner)
@@ -86,7 +86,7 @@ class NavigationShellTest {
 
         // Another tab keeps the search open, and Home returns to it.
         tab(R.string.tab_map).performClick()
-        assertScreen(R.string.tab_map, R.string.placeholder_map)
+        assertScreen(R.string.tab_map, KitR.string.kit_mode_emt_bus)
         tab(R.string.tab_home).performClick()
         assertScreen(R.string.tab_home, KitR.string.kit_search_hint)
 
@@ -99,7 +99,7 @@ class NavigationShellTest {
     fun deepLinksOpenTheirTab() {
         val screens = mapOf(
             "home" to (R.string.tab_home to KitR.string.kit_mode_metro),
-            "map" to (R.string.tab_map to R.string.placeholder_map),
+            "map" to (R.string.tab_map to KitR.string.kit_mode_emt_bus),
             "planner" to (R.string.tab_planner to R.string.placeholder_planner),
             "favourites" to (R.string.tab_favourites to R.string.placeholder_favourites),
         )
@@ -130,7 +130,7 @@ class NavigationShellTest {
         tab(R.string.tab_favourites).performClick()
 
         sendToOpenApp(Intent().setData(Uri.parse("transportemadrid://app/map")))
-        assertScreen(R.string.tab_map, R.string.placeholder_map)
+        assertScreen(R.string.tab_map, KitR.string.kit_mode_emt_bus)
 
         pressBack()
         assertScreen(R.string.tab_home, KitR.string.kit_mode_metro)

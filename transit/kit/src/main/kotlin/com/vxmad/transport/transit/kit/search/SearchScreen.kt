@@ -41,7 +41,7 @@ import org.koin.androidx.compose.koinViewModel
 /**
  * Finds a stop or station of any mode by its name.
  *
- * Without [onShowOnMap] there is no button for the map: it does not exist until F07-T1.
+ * Without [onShowOnMap] there is no button for the map.
  */
 @Composable
 fun SearchScreen(

@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 26 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 27 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -103,7 +103,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 
 | ID | Feature | Size | Tasks | Done |
 |---|---|:-:|:-:|:-:|
-| F07 | Stops map | M | 4 | 1 |
+| F07 | Stops map | M | 4 | 2 |
 | F08 | Route shapes on the map | M | 3 | |
 | F09 | My location and nearby stops | S | 3 | |
 
@@ -323,9 +323,10 @@ Goal: all stops of a mode on one map. Evidence: `univ/ui/stopsmap` (22) plus the
   - Do: time-boxed spike of MapLibre vs Google Maps vs osmdroid for stop-density rendering; write the outcome into DECISIONS.md D4.
   - Done when: D4 records a choice with a rendered screenshot of 1 000 markers.
   - Done: 2026-12-26. MapLibre with the tiles of OpenFreeMap. MapLibre and osmdroid were measured on an emulator; Google Maps was ruled out by its conditions, without running it. Details in [D4](DECISIONS.md).
-- [ ] **F07-T1 · Map screen** — `Phone` · deps: F07-T0, F02-T3
+- [x] **F07-T1 · Map screen** — `Phone` · deps: F07-T0, F02-T3
   - Do: `:core:map` composable: stops of the selected mode, mode filter chips, tap opens stop bottom sheet with next departures (reuse F04 kit).
   - Done when: panning Madrid shows metro stops; tapping one shows live departures.
+  - Done: 2026-12-26. Checked on an emulator with Cercanías, whose stations open with real time, and EMT. There is no feed of Metro (F10), so its chip says that it is not on the map yet. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [ ] **F07-T2 · Clustering and density** — `Phone` · deps: F07-T1
   - Do: cluster at low zoom, per-mode marker styling with the F01 accents; keep 60 fps at zoom 12.
   - Done when: a GPU-profiled trace shows smooth panning with all modes on.

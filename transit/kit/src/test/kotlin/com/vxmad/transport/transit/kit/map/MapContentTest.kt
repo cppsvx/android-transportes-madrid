@@ -1,0 +1,118 @@
+package com.vxmad.transport.transit.kit.map
+
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import com.vxmad.transport.core.common.Cached
+import com.vxmad.transport.core.common.FeedStatus
+import com.vxmad.transport.core.common.Stop
+import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.data.refresh.RefreshState
+import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
+import com.vxmad.transport.transit.kit.departures.previewDeparture
+import com.vxmad.transport.transit.kit.departures.previewDepartures
+import com.vxmad.transport.transit.kit.previewStop
+import com.vxmad.transport.transit.kit.stop.StopActions
+import com.vxmad.transport.transit.kit.stop.StopUiState
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** The map itself needs a device: here a text takes its place. */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "es-w400dp-h900dp")
+class MapContentTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val stop = previewStop(TransportMode.CERCANIAS, "Madrid-Recoletos")
+    private val clicks = mutableListOf<String>()
+    private var mode by mutableStateOf(TransportMode.CERCANIAS)
+
+    @Test
+    fun `the state depends on the stops, and on whether the operator publishes them`() {
+        fun state(stops: List<Stop>, refresh: RefreshState) =
+            mapState(Cached(stops, FeedStatus(TransportMode.METRO, null, false, isStale = false)), refresh)
+
+        assertEquals(MapUiState.Found(listOf(stop)), state(listOf(stop), RefreshState.RUNNING))
+        assertEquals(MapUiState.Unavailable(TransportMode.METRO), state(emptyList(), RefreshState.UNAVAILABLE))
+        assertEquals(MapUiState.NoStops(isDownloading = true), state(emptyList(), RefreshState.RUNNING))
+        assertEquals(MapUiState.NoStops(isDownloading = false), state(emptyList(), RefreshState.IDLE))
+    }
+
+    @Test
+    fun `it shows the stops of the chosen mode, and credits their operator`() {
+        show(MapUiState.Found(listOf(stop)))
+
+        compose.onNodeWithText("Cercanías").assertIsSelected()
+        compose.onNodeWithText("map with 1").assertIsDisplayed()
+        compose.onNodeWithText("Renfe Operadora", substring = true).assertIsDisplayed()
+
+        compose.onNodeWithText("Autobús EMT").performClick()
+
+        compose.onNodeWithText("Autobús EMT").assertIsSelected()
+        compose.onNodeWithText("EMT de Madrid", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `without stops there is no map, but there is a way out`() {
+        show(MapUiState.NoStops(isDownloading = false))
+
+        compose.onNodeWithText("map with", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Reintentar").performClick()
+        assertEquals(listOf("download"), clicks)
+    }
+
+    @Test
+    fun `a mode without data says so`() {
+        show(MapUiState.Unavailable(TransportMode.METRO))
+
+        compose.onNodeWithText("Metro todavía no está en el mapa", substring = true).assertIsDisplayed()
+        // The others can still be chosen.
+        compose.onNodeWithText("Cercanías").performClick()
+        assertEquals(TransportMode.CERCANIAS, mode)
+    }
+
+    @Test
+    fun `a stop opens with its name, its star and its next departures`() {
+        compose.setContent {
+            TransporteMadridTheme {
+                StopSheetContent(
+                    mode = stop.mode,
+                    state = StopUiState.Found(stop, isFavourite = false, RefreshState.IDLE),
+                    departures = previewDepartures(
+                        departures = listOf(previewDeparture("C1", "Aeropuerto T4", minutes = 3)),
+                    ),
+                    actions = StopActions({}, {}, { clicks += "favourite" }, {}, {}, {}),
+                )
+            }
+        }
+
+        compose.onNodeWithText("Madrid-Recoletos").assertIsDisplayed()
+        compose.onNode(hasText("Aeropuerto T4") and hasText("3 min")).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Madrid-Recoletos, favorita").performClick()
+        assertEquals(listOf("favourite"), clicks)
+    }
+
+    private fun show(state: MapUiState) = compose.setContent {
+        TransporteMadridTheme {
+            MapContent(
+                state = state,
+                mode = mode,
+                onSelectMode = { mode = it },
+                onDownload = { clicks += "download" },
+            ) { stops -> Text("map with ${stops.size}") }
+        }
+    }
+}

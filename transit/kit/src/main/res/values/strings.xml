@@ -120,4 +120,7 @@
     <string name="kit_favourite_move_down">Mover hacia abajo</string>
     <!-- %s is the name of a stop, or a line, such as "Línea C1". -->
     <string name="kit_show_on_map">Ver %s en el mapa</string>
+    <string name="kit_map">Mapa</string>
+    <!-- %s is a transport mode, such as Metro. -->
+    <string name="kit_map_unavailable">%s todavía no está en el mapa: el operador no publica los datos</string>
 </resources>

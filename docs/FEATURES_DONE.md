@@ -29,10 +29,10 @@ Card format:
   - The check creates every binding with the examples in `sampleParameters`, since F03-T3. A binding that needs another runtime parameter (including `SavedStateHandle`) is reported as broken until its example is there.
   - Routes and tabs are in `TopLevelDestination.kt`, the graph in `TransportNavHost.kt` and the bottom bar in `TransportApp.kt` (`:app`).
   - Deep links are `transportemadrid://app/home|map|planner|favourites`. The manifest has no intent filter for them, so other apps and web pages cannot open them by link; widgets and notifications can, with an explicit intent. `MainActivity` is `singleTask`: there is only one, and a link that arrives while the app is open is followed in place.
-  - A tab is highlighted while a screen of its graph is showing. Home has a nested graph since F03-T2; another tab needs its own when it gets its first detail screen.
+  - A tab is highlighted while a screen of its graph is showing. Home has a nested graph since F03-T2, and Map since F07-T1; another tab needs its own when it gets its first detail screen.
   - `DiHealthCheckTest` runs on Robolectric, because the database needs an Android context.
   - **Static analysis:** `./gradlew detekt` checks every Kotlin file, build scripts included, with the ktlint rules. Exceptions to the defaults are in `config/detekt/detekt.yml`. It uses an alpha of detekt 2, because detekt 1 does not work with AGP 9; move to the stable release when there is one.
-  - **Unit tests:** every module has JUnit. `:core:map`, `:core:network`, `:transit:kit` and the feature modules other than Metro have no logic yet, so they have no tests either. The root `testDebugUnitTest` task runs the tests of the JVM modules and of `build-logic`; a new JVM module must be added there.
+  - **Unit tests:** every module has JUnit. The feature modules other than Metro have no logic yet, so they have no tests either. The root `testDebugUnitTest` task runs the tests of the JVM modules and of `build-logic`; a new JVM module must be added there.
   - **Version:** tag `v1.2.3` gives `versionCode` 10203 and `versionName` 1.2.3. Later commits keep the code and get a name like `1.2.3-4-gabc1234`, so tag before every upload to Play. There are no tags yet, so the app is `0.0.0-g<hash>` with code 1. Tags with a suffix (`v1.0.0-rc1`) are ignored. CI must fetch the tags.
   - **Keys:** `secrets.properties` (ignored by Git) holds `debug.NAME` and `release.NAME`; see `secrets.properties.example`. No key is in use yet. A listed key that is missing is empty in debug and an error in release.
   - **Secret check:** `checkCommittedSecrets` runs before every release build of `:app`. It looks in the tracked files for the values of `secrets.properties`, some common key formats and keystore files. It reads UTF-8 and UTF-16, which Windows PowerShell 5.1 writes. It does not look in the Git history.
@@ -131,7 +131,7 @@ Card format:
   - With real data there are no Metro stops, because there is no feed (F10). `SearchContentTest` covers Metro, Cercanías and EMT with fixtures.
   - It shows up to 20 stops of each mode. The search starts 200 ms after the last letter, and a new letter cancels it.
   - The last 8 searches are saved in the preferences file `searches`, apart from the timetables. A search is saved when the user presses the search key; when they open a result, the name of the stop is saved instead.
-  - **Actions:** `SearchScreen` has an optional `onShowOnMap`. While `:app` does not give it, there is no button for the map; F07-T1 only has to pass it.
+  - **Actions:** each result has a button that opens the map over that stop, since F07-T1.
   - `StopScreen` (package `stop`) is described in F04.
   - `StopViewModel` is the first binding with a parameter. The DI health check gives an example of each one (`sampleParameters`); a new type of parameter must be added there.
   - The Home tab is now a nested graph (`HomeGraph`), so it stays selected inside the search. Tapping the selected tab goes back to its first screen.
@@ -217,9 +217,18 @@ Card format:
 
 ## F07 · Stops map
 - **Level:** 2
-- **In progress:** F07-T0 done on 2026-12-26
-- **What it does:** nothing visible yet. The map will use MapLibre, with the tiles of OpenFreeMap.
-- **How to verify:** read [D4](DECISIONS.md), which has the measurements and a screenshot with 1,000 markers.
+- **In progress:** F07-T0 and F07-T1 done on 2026-12-26
+- **What it does:** the Map tab shows the stops of a mode over the streets of Madrid, and the user chooses the mode with chips. A tap on a stop opens a sheet with its lines and its next departures, in real time if there is any; a tap on a line opens it, and back returns to the sheet. In the search, each result has a button that shows it on the map, with a ring around it. Without a connection the stops are still in their places.
+- **How to verify:** run `./gradlew :core:map:testDebugUnitTest :transit:kit:testDebugUnitTest`; the tests are in `StopFeaturesTest` and `MapContentTest`. By hand: open Map, move it and tap a Cercanías station. Then search for "recoletos" and tap the button of the map. For the plain background: `adb shell am force-stop com.vxmad.transport`, `adb shell run-as com.vxmad.transport rm files/mbgl-offline.db`, turn off the network and open Map. After 10 seconds at most there is a message with a button to try again.
 - **Notes:**
-  - The program of the spike was thrown away: it is not in the repository.
-  - It ran on an emulator, because no phone was connected.
+  - Why MapLibre and OpenFreeMap, with the measurements, is in [D4](DECISIONS.md). The program of the spike was thrown away.
+  - **Map:** `StopsMap` (`:core:map`) receives the stops and the colours, and knows nothing about the timetables. The stops are circles that the graphics card draws, not views.
+  - The stops are found again when the finger is up to 24 dp away, because the circles are small. If there are several, the nearest one is opened.
+  - It cannot be turned or tilted, so the north is always up.
+  - The library keeps the last areas of the map that it has shown, so those are visible without a connection.
+  - The library asks for the location and for the state of the Wi-Fi in its manifest. `:app` removes them, because nothing uses them. F09 has to add the location again.
+  - The servers of OpenFreeMap see the IP address of the phone and the area that it looks at. The privacy policy (F25) has to say it.
+  - **Screen:** `MapScreen` and `StopSheet` are in `:transit:kit`, package `map`. The sheet has the same content as `StopScreen`, from `stopItems`.
+  - TalkBack cannot reach the circles. The map says so in its description, and that the stops can be searched by name.
+  - There is no feed of Metro (F10), so its chip only says that it is not on the map yet.
+  - Everything was checked on an Android 16 emulator, because no phone was connected.
