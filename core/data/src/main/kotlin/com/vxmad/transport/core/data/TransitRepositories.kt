@@ -46,6 +46,12 @@ class RouteRepository(private val dao: TimetableDao, private val feeds: FeedStat
     /** What stops at [stop] on any day, in the order of the operator. */
     fun routesAt(stop: StopRef): Flow<List<Route>> =
         dao.observeRoutesAt(stop.mode, stop.id).map { routes -> routes.map { it.toRoute(stop.mode) } }
+
+    /** The ids of the stops of each route on any day, by the id of the route. The last ones are there too. */
+    fun stopsOfRoutes(mode: TransportMode): Flow<Map<String, Set<String>>> =
+        dao.observeRouteStops(mode).map { rows ->
+            rows.groupBy({ it.routeId }, { it.stopId }).mapValues { (_, stops) -> stops.toSet() }
+        }
 }
 
 class DepartureRepository(private val dao: TimetableDao, private val feeds: FeedStatusRepository) {

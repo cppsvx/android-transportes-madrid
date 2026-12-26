@@ -8,6 +8,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -15,8 +18,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vxmad.transport.core.common.FeedStatus
 import com.vxmad.transport.core.common.Route
 import com.vxmad.transport.core.common.RouteRef
+import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.refresh.RefreshState
+import com.vxmad.transport.core.designsystem.component.ChipRow
 import com.vxmad.transport.core.designsystem.component.ListCell
 import com.vxmad.transport.core.designsystem.component.LoadingState
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
@@ -34,7 +39,10 @@ import com.vxmad.transport.transit.kit.previewRoute
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-/** Every line of a mode. [onSearch] opens the search of its stops. */
+/**
+ * Every line of a mode. [onSearch] opens the search of its stops. With [onOpenStop], there is also a
+ * list of its stations, under each of their lines.
+ */
 @Composable
 fun LinesScreen(
     mode: TransportMode,
@@ -42,10 +50,31 @@ fun LinesScreen(
     onSearch: () -> Unit,
     onOpenLine: (RouteRef) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenStop: ((StopRef) -> Unit)? = null,
     viewModel: LinesViewModel = koinViewModel { parametersOf(mode) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LinesContent(mode, state, LinesActions(onBack, onSearch, onOpenLine, onUpdate = viewModel::update), modifier)
+    LinesContent(
+        mode = mode,
+        state = state,
+        actions = LinesActions(onBack, onSearch, onOpenLine, onUpdate = viewModel::update),
+        modifier = modifier,
+        stations = onOpenStop?.let { rememberStations(viewModel, it) },
+    )
+}
+
+@Composable
+private fun rememberStations(viewModel: LinesViewModel, onOpenStop: (StopRef) -> Unit): StationsList {
+    var isShown by rememberSaveable { mutableStateOf(false) }
+    var openLines by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    return StationsList(
+        isShown = isShown,
+        groups = if (isShown) viewModel.stations.collectAsStateWithLifecycle().value else null,
+        openLines = openLines,
+        onShow = { isShown = it },
+        onToggleLine = { line -> openLines = if (line in openLines) openLines - line else openLines + line },
+        onOpenStop = onOpenStop,
+    )
 }
 
 /** What the user can do in the list of lines. */
@@ -62,6 +91,7 @@ internal fun LinesContent(
     state: LinesUiState,
     actions: LinesActions,
     modifier: Modifier = Modifier,
+    stations: StationsList? = null,
 ) {
     val modeName = stringResource(mode.nameRes)
     LazyColumn(modifier = modifier.fillMaxSize()) {
@@ -79,11 +109,25 @@ internal fun LinesContent(
 
             is LinesUiState.Found -> {
                 item { TimetableStatus(state.status, state.refresh, actions.onUpdate) }
-                items(state.lines, key = { it.id }) { LineRow(it, onClick = { actions.onOpenLine(it.ref) }) }
+                if (stations != null) item { ListChips(stations) }
+                if (stations?.isShown == true) {
+                    stationGroups(stations)
+                } else {
+                    items(state.lines, key = { it.id }) { LineRow(it, onClick = { actions.onOpenLine(it.ref) }) }
+                }
             }
         }
         item { DataAttribution(listOf(mode)) }
     }
+}
+
+@Composable
+private fun ListChips(stations: StationsList) {
+    ChipRow(
+        labels = listOf(stringResource(R.string.kit_lines), stringResource(R.string.kit_stations)),
+        selectedIndex = if (stations.isShown) 1 else 0,
+        onChipClick = { index -> stations.onShow(index == 1) },
+    )
 }
 
 @Composable

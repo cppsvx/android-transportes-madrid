@@ -45,6 +45,9 @@
     <string name="kit_line_ends" translatable="false">%1$s – %2$s</string>
     <!-- The third one is a stop that tells this way of the line apart from another one with the same ends. -->
     <string name="kit_line_ends_via">%1$s – %2$s por %3$s</string>
+    <!-- The two lists of a mode: that of its lines, and that of its stations under each line. -->
+    <string name="kit_lines">Líneas</string>
+    <string name="kit_stations">Estaciones</string>
     <string name="kit_line_branches">Recorridos</string>
     <plurals name="kit_line_stops">
         <item quantity="one">%d parada</item>

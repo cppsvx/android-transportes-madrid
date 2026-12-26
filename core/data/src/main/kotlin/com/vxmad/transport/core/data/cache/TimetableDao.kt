@@ -64,6 +64,25 @@ interface TimetableDao {
     fun observeRoutesAt(mode: TransportMode, stopId: String): Flow<List<RouteEntity>>
 
     /**
+     * Every stop of every route, also those where nobody can board. The trips are many more than their
+     * patterns, so the repeated ones are left out before looking for the stops.
+     */
+    @Query(
+        """
+        SELECT DISTINCT routes.routeId, stops.stopId FROM (
+            SELECT DISTINCT trips.routeKey, trips.patternKey FROM feeds
+            JOIN trips ON trips.key >= feeds.snapshotId * $KEYS_PER_SNAPSHOT
+                AND trips.key < (feeds.snapshotId + 1) * $KEYS_PER_SNAPSHOT
+            WHERE feeds.mode = :mode
+        ) AS used
+        JOIN pattern_stops ON pattern_stops.patternKey = used.patternKey
+        JOIN stops ON stops.key = pattern_stops.stopKey
+        JOIN routes ON routes.key = used.routeKey
+        """,
+    )
+    fun observeRouteStops(mode: TransportMode): Flow<List<RouteStopRow>>
+
+    /**
      * The departures from a stop of the trips that belong to [day], between two times of that day.
      *
      * [dayOfWeek] is the bit of the day in [ServiceEntity.daysOfWeek]. An exception for that day
@@ -124,6 +143,8 @@ interface TimetableDao {
     )
     suspend fun findTripStops(mode: TransportMode, tripIds: Collection<String>): List<TripStopRow>
 }
+
+data class RouteStopRow(val routeId: String, val stopId: String)
 
 /** The times are in seconds from the start of the service day. */
 data class TripStopRow(

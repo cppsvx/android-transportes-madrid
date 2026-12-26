@@ -122,6 +122,7 @@ private fun NavGraphBuilder.modes(navController: NavHostController) {
             onBack = navController::navigateUp,
             onSearch = { search(TransportMode.CERCANIAS) },
             onOpenLine = navController::openLine,
+            onOpenStop = navController::openStop,
         )
     }
 }

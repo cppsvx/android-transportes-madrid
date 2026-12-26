@@ -104,9 +104,13 @@ class RealSnapshotsImportTest {
             val leaving = departures.departures(TransportMode.CERCANIAS, id, Clock.System.now(), 24.hours).first().value
             assertTrue("Nothing leaves from $name", leaving.isNotEmpty())
         }
-        val lines = routes.routes(TransportMode.CERCANIAS).first().value.mapNotNull { it.shortName }.toSet()
+        val names = routes.routes(TransportMode.CERCANIAS).first().value.associate { it.id to it.shortName }
+        val lines = names.values.filterNotNull().toSet()
         Log.i(TAG, "Cercanías: ${stops.size} stations, lines $lines")
         assertTrue("Lines are missing: $lines", lines.containsAll(listOf(1, 2, 3, 4, 5, 7, 9, 10).map { "C$it" }))
+        val linesOfAtocha = routes.stopsOfRoutes(TransportMode.CERCANIAS).first()
+            .filterValues { "18000" in it }.keys.map { names[it] }.toSet()
+        assertEquals(setOf("C1", "C2", "C3", "C4", "C4a", "C4b", "C5", "C7", "C10"), linesOfAtocha)
         val far = stops.filterNot { it.latitude in 39.9..41.0 && it.longitude in -4.5..-3.0 }
         assertEquals("Stations of other cities", emptyList<String>(), far.map { it.name })
     }

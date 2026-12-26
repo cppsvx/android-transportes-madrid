@@ -26,6 +26,8 @@
     <string name="kit_line_open">see the line</string>
     <string name="kit_line_not_found">This line is no longer in the timetable of the operator</string>
     <string name="kit_line_ends_via">%1$s – %2$s via %3$s</string>
+    <string name="kit_lines">Lines</string>
+    <string name="kit_stations">Stations</string>
     <string name="kit_line_branches">Ways of the line</string>
     <plurals name="kit_line_stops">
         <item quantity="one">%d stop</item>

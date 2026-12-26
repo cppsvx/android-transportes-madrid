@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 39 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 40 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -112,7 +112,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 | ID | Feature | Size | Tasks | Done |
 |---|---|:-:|:-:|:-:|
 | F10 | Metro | M | 4 | |
-| F11 | Cercanías | M | 3 | |
+| F11 | Cercanías | M | 3 | ✓ |
 | F12 | EMT bus | L | 4 | |
 | F13 | CRTM interurban buses | M | 3 | |
 
@@ -407,9 +407,10 @@ Each mode is a thin screen over the kit plus its feed ingest. Evidence: in the r
   - Do: Cercanías tab over the kit: station search, line/group list, stop detail.
   - Done when: C-1..C-10 groups list their stations with schedules.
   - Done: 2026-12-26. Like Metro, it opens from its row in Home. The 13 lines were opened on an emulator, each with its stations and its hours. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
-- [ ] **F11-T3 · Line and zone grouping** — `Phone` · deps: F11-T2
+- [x] **F11-T3 · Line and zone grouping** — `Phone` · deps: F11-T2
   - Do: group stations by Cercanías Madrid line, and by fare zone when the feed supports it.
   - Done when: Atocha appears under every line that serves it, and zones are hidden if the feed has none.
+  - Done: 2026-12-26. Checked with the real data: Atocha is under its 9 lines. The feed has no fare zones, so the app has only the lines. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 
 #### F12 — EMT bus
 **Level 3** · **Size L**

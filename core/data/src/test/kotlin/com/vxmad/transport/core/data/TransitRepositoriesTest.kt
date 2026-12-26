@@ -65,6 +65,17 @@ class TransitRepositoriesTest {
     }
 
     @Test
+    fun `gives every stop of a route, also the last one`() = runBlocking {
+        database.import()
+
+        assertEquals(
+            mapOf("10T1" to setOf("18000", "18001", "17000")),
+            routes.stopsOfRoutes(TransportMode.CERCANIAS).first(),
+        )
+        assertEquals(emptyMap<String, Any>(), routes.stopsOfRoutes(TransportMode.EMT_BUS).first())
+    }
+
+    @Test
     fun `gives the departures of the next hours, in order`() = runBlocking {
         database.import()
 
