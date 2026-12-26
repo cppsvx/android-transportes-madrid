@@ -16,15 +16,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vxmad.transport.core.common.Favourite
-import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.data.location.LocationState
 import com.vxmad.transport.core.designsystem.component.EmptyState
 import com.vxmad.transport.core.designsystem.component.ListCell
 import com.vxmad.transport.core.designsystem.component.LoadingState
@@ -34,12 +35,16 @@ import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.transit.kit.DataAttribution
 import com.vxmad.transport.transit.kit.NoStops
 import com.vxmad.transport.transit.kit.R
+import com.vxmad.transport.transit.kit.location.rememberLocation
+import com.vxmad.transport.transit.kit.location.rememberLocationAccess
+import com.vxmad.transport.transit.kit.location.solve
 import com.vxmad.transport.transit.kit.nameRes
 import com.vxmad.transport.transit.kit.previewStop
 import org.koin.androidx.compose.koinViewModel
 
 /**
- * Finds a stop or station by its name: those of [mode] or, without it, those of any mode.
+ * Finds a stop or station by its name or its number: those of [mode] or, without it, those of any mode.
+ * If the app can know where the user is, the nearest ones go first.
  *
  * Without [onShowOnMap] there is no button for the map.
  */
@@ -69,6 +74,7 @@ fun SearchScreen(
         SearchContent(
             state = if (mode == null) state else state.only(mode),
             favourites = favourites,
+            distance = rememberDistance(viewModel, state),
             actions = SearchActions(
                 onRecentClick = { query = TextFieldValue(it, selection = TextRange(it.length)) },
                 onDownload = viewModel::downloadStops,
@@ -83,10 +89,39 @@ fun SearchScreen(
     }
 }
 
+/** Looks for the user while there are results, and gives their place to the [viewModel]. */
+@Composable
+private fun rememberDistance(viewModel: SearchViewModel, state: SearchUiState): Distance {
+    val context = LocalContext.current
+    val results = state as? SearchUiState.Results
+    val access = rememberLocationAccess()
+    val location = rememberLocation(access.permission, isNeeded = results != null)
+    var hasAsked by rememberSaveable { mutableStateOf(false) }
+
+    val place = (location as? LocationState.Found)?.location?.place
+    val isImpossible = !access.permission.isGranted || location == LocationState.Disabled
+    LaunchedEffect(place, isImpossible) {
+        // While it is looked for again, the last place is still good.
+        if (place != null || isImpossible) viewModel.lookFrom(place)
+    }
+    return Distance(
+        order = distanceOrder(access, location, hasAsked, results?.near),
+        actions = DistanceActions(
+            onAsk = {
+                hasAsked = true
+                if (!access.permission.isGranted) access.request()
+            },
+            onSolve = context::solve,
+            onGiveUp = { hasAsked = false },
+        ),
+    )
+}
+
 @Composable
 internal fun SearchContent(
     state: SearchUiState,
     favourites: Set<Favourite>,
+    distance: Distance,
     actions: SearchActions,
     modifier: Modifier = Modifier,
 ) {
@@ -104,7 +139,8 @@ internal fun SearchContent(
             is SearchUiState.Results -> if (state.stops.isEmpty()) {
                 item { EmptyState(message = stringResource(R.string.kit_search_no_results, state.query)) }
             } else {
-                results(state.stops, favourites, actions)
+                item { DistanceHeader(distance.order, distance.actions) }
+                results(state, favourites, actions)
             }
         }
     }
@@ -123,17 +159,17 @@ private fun LazyListScope.recentSearches(searches: List<String>, onClick: (Strin
 }
 
 private fun LazyListScope.results(
-    stops: Map<TransportMode, List<Stop>>,
+    results: SearchUiState.Results,
     favourites: Set<Favourite>,
     actions: SearchActions,
 ) {
-    stops.forEach { (mode, stopsOfMode) ->
+    results.stops.forEach { (mode, stopsOfMode) ->
         item(key = mode.name) { SectionHeader(title = stringResource(mode.nameRes)) }
         items(stopsOfMode, key = { "${mode.name}/${it.id}" }) { stop ->
-            StopRow(stop, isFavourite = Favourite.of(stop.ref) in favourites, actions = actions)
+            StopRow(stop, results.near, isFavourite = Favourite.of(stop.ref) in favourites, actions = actions)
         }
     }
-    item { DataAttribution(stops.keys) }
+    item { DataAttribution(results.stops.keys) }
 }
 
 @ThemePreviews
@@ -145,7 +181,7 @@ private fun SearchResultsPreview() {
         previewStop(TransportMode.EMT_BUS, "Prado - Atocha", code = "81"),
         previewStop(TransportMode.INTERURBAN_BUS, "EST. ATOCHA", "50010", "Avda de la Ciudad de Barcelona 2"),
     )
-    SearchPreview(SearchUiState.Results("atocha", stops.groupBy { it.mode }))
+    SearchPreview(SearchUiState.Results("atocha", stops.groupBy { it.mode }, near = stops.first().place))
 }
 
 @ThemePreviews
@@ -167,6 +203,7 @@ private fun SearchPreview(state: SearchUiState) {
             SearchContent(
                 state = state,
                 favourites = setOf(Favourite.of(StopRef(TransportMode.EMT_BUS, "81"))),
+                distance = Distance(DistanceOrder.Nearest(isApproximate = false), DistanceActions({}, {}, {})),
                 actions = SearchActions({}, {}, {}, {}, onShowOnMap = {}),
             )
         }

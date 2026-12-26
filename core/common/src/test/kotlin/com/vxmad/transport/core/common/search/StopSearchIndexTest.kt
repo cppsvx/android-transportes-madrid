@@ -1,5 +1,6 @@
 package com.vxmad.transport.core.common.search
 
+import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.common.TransportMode.CERCANIAS
@@ -101,6 +102,50 @@ class StopSearchIndexTest {
 
         assertEquals(listOf(CERCANIAS, EMT_BUS, INTERURBAN_BUS), results.keys.toList())
         assertEquals(listOf("Atocha 1"), results.getValue(EMT_BUS).map { it.name })
+    }
+
+    @Test
+    fun `the number of a stop finds it, before the names that have it`() {
+        val stops = listOf(
+            stop("72 Viviendas"),
+            stop("Cibeles").copy(code = "72"),
+            stop("Sol").copy(code = "0072", mode = INTERURBAN_BUS),
+            stop("Sevilla").copy(code = "721"),
+        )
+
+        assertEquals(listOf("Cibeles", "72 Viviendas", "Sol"), search(" 72 ", stops))
+        assertEquals(listOf("Cibeles", "Sol"), search("0072", stops))
+    }
+
+    @Test
+    fun `with a place, the stops of a street go from near to far, before the limit`() {
+        val sol = GeoPoint(40.4168, -3.7038)
+        val stops = listOf(
+            stop("Alcalá - Ventas").copy(longitude = -3.66),
+            stop("Alcalá").copy(longitude = -3.60),
+            stop("Sevilla", description = "C. Alcalá 9").copy(longitude = -3.70),
+            stop("Cibeles - Alcalá").copy(longitude = -3.69),
+            // It is the nearest one, but it is another street.
+            stop("Alcalaten").copy(longitude = -3.7038),
+        )
+        val index = StopSearchIndex(stops)
+        fun names(query: String, limit: Int) =
+            index.search(query, limit, near = sol).values.flatten().map { it.name }
+
+        val street = listOf("Sevilla", "Cibeles - Alcalá", "Alcalá - Ventas", "Alcalá")
+        assertEquals(street + "Alcalaten", names("alcala", limit = 10))
+        assertEquals(street.take(2), names("alcala", limit = 2))
+        // While the user is still typing, any of them can be the one.
+        assertEquals("Alcalaten", names("alcal", limit = 10).first())
+    }
+
+    @Test
+    fun `calle is not needed, because many stops do not have it`() {
+        val stops = listOf(stop("Alcalá - Sevilla"), stop("Calle Mayor"))
+
+        assertEquals(listOf("Alcalá - Sevilla"), search("calle de alcalá", stops))
+        assertEquals(listOf("Alcalá - Sevilla"), search("c/ alcalá", stops))
+        assertEquals(listOf("Calle Mayor"), search("calle", stops))
     }
 
     @Test

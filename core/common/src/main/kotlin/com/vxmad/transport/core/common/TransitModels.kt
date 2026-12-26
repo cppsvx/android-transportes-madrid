@@ -18,6 +18,7 @@ data class Stop(
     val isWheelchairAccessible: Boolean?,
 ) {
     val ref get() = StopRef(mode, id)
+    val place get() = GeoPoint(latitude, longitude)
 }
 
 /** What identifies a [Stop]. */

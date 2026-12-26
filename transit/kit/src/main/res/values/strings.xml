@@ -22,6 +22,7 @@
     <string name="kit_search_recent">Búsquedas recientes</string>
     <!-- %s is the text that the user typed. -->
     <string name="kit_search_no_results">Ninguna parada coincide con «%s»</string>
+    <string name="kit_search_by_distance">Ver primero las más cercanas</string>
     <string name="kit_search_no_stops">Todavía no se han descargado las paradas. Puedes descargarlas ahora si tienes conexión.</string>
     <string name="kit_search_downloading">Descargando las paradas…</string>
     <!-- %s is the number on the sign of the stop. -->

@@ -3,6 +3,7 @@ package com.vxmad.transport.transit.kit.search
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.vxmad.transport.core.common.Favourite
+import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.common.search.StopSearchIndex
@@ -12,6 +13,7 @@ import com.vxmad.transport.core.data.StopSearchRepository
 import com.vxmad.transport.core.data.refresh.FeedRefresher
 import com.vxmad.transport.transit.kit.downloadAll
 import com.vxmad.transport.transit.kit.isDownloading
+import com.vxmad.transport.transit.kit.location.withoutSmallMoves
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -48,7 +50,9 @@ sealed interface SearchUiState {
     /** Nothing is typed. */
     data class Recents(val searches: List<String>) : SearchUiState
 
-    data class Results(val query: String, val stops: Map<TransportMode, List<Stop>>) : SearchUiState
+    /** With [near], the stops of each mode go from near to far. */
+    data class Results(val query: String, val stops: Map<TransportMode, List<Stop>>, val near: GeoPoint? = null) :
+        SearchUiState
 }
 
 class SearchViewModel(
@@ -58,13 +62,16 @@ class SearchViewModel(
     private val favouriteRepository: FavouriteRepository,
 ) : ViewModel() {
     private val query = MutableStateFlow("")
+    private val place = MutableStateFlow<GeoPoint?>(null)
 
-    val state: StateFlow<SearchUiState> =
-        searchStates(query, repository.index, recents.texts, refresher.isDownloading(), Dispatchers.Default).stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
-            initialValue = SearchUiState.Loading,
-        )
+    val state: StateFlow<SearchUiState> = searchStates(
+        query = query,
+        place = place,
+        index = repository.index,
+        recents = recents.texts,
+        isDownloading = refresher.isDownloading(),
+        dispatcher = Dispatchers.Default,
+    ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), SearchUiState.Loading)
 
     val favourites: StateFlow<Set<Favourite>> =
         favouriteRepository.favourites.map { it.toSet() }.stateIn(
@@ -75,6 +82,11 @@ class SearchViewModel(
 
     fun search(text: String) {
         query.value = text
+    }
+
+    /** Puts first the stops that are near [place], or none of them if it is null. */
+    fun lookFrom(place: GeoPoint?) {
+        this.place.value = place
     }
 
     fun saveSearch(text: String) {
@@ -96,13 +108,14 @@ internal fun SearchUiState.only(mode: TransportMode): SearchUiState =
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 internal fun searchStates(
     query: Flow<String>,
+    place: Flow<GeoPoint?>,
     index: Flow<StopSearchIndex>,
     recents: Flow<List<String>>,
     isDownloading: Flow<Boolean>,
     dispatcher: CoroutineDispatcher,
 ): Flow<SearchUiState> {
     val typed = query.debounce { if (it.isBlank()) Duration.ZERO else typingPause }
-    return combine(index, typed, recents, isDownloading, ::SearchInput)
+    return combine(index, typed, place.withoutSmallMoves(), recents, isDownloading, ::SearchInput)
         .mapLatest { it.toState() }
         .flowOn(dispatcher)
 }
@@ -110,12 +123,13 @@ internal fun searchStates(
 private class SearchInput(
     val index: StopSearchIndex,
     val query: String,
+    val place: GeoPoint?,
     val recents: List<String>,
     val isDownloading: Boolean,
 ) {
     fun toState(): SearchUiState = when {
         index.isEmpty -> SearchUiState.NoStops(isDownloading)
         query.isBlank() -> SearchUiState.Recents(recents)
-        else -> SearchUiState.Results(query, index.search(query, MAX_RESULTS_PER_MODE))
+        else -> SearchUiState.Results(query, index.search(query, MAX_RESULTS_PER_MODE, place), place)
     }
 }

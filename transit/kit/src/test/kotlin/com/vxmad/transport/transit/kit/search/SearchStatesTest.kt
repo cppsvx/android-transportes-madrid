@@ -1,5 +1,6 @@
 package com.vxmad.transport.transit.kit.search
 
+import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.common.search.StopSearchIndex
 import com.vxmad.transport.transit.kit.previewStop
@@ -18,6 +19,7 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class SearchStatesTest {
     private val query = MutableStateFlow("")
+    private val place = MutableStateFlow<GeoPoint?>(null)
     private val index = MutableStateFlow(index("Sol", "Atocha"))
     private val recents = MutableStateFlow(listOf("Moncloa"))
     private val isDownloading = MutableStateFlow(false)
@@ -73,10 +75,39 @@ class SearchStatesTest {
         assertEquals(listOf("sol" to listOf("Sol")), results())
     }
 
+    @Test
+    fun `the results are ordered again when the place is known, and not for each small move`() = runTest {
+        val here = GeoPoint(40.4, -3.7)
+        index.value = StopSearchIndex(
+            listOf(
+                previewStop(TransportMode.EMT_BUS, "Alcalá 1").copy(latitude = 40.5),
+                previewStop(TransportMode.EMT_BUS, "Alcalá 2"),
+            ),
+        )
+        query.value = "alcala"
+        collectStates()
+        advanceTimeBy(300)
+
+        place.value = here
+        runCurrent()
+        place.value = GeoPoint(40.4001, -3.7)
+        runCurrent()
+        assertEquals(
+            listOf("alcala" to listOf("Alcalá 1", "Alcalá 2"), "alcala" to listOf("Alcalá 2", "Alcalá 1")),
+            results(),
+        )
+        assertEquals(here, (states.last() as SearchUiState.Results).near)
+
+        // The user turns the location off.
+        place.value = null
+        runCurrent()
+        assertEquals("alcala" to listOf("Alcalá 1", "Alcalá 2"), results().last())
+    }
+
     private fun TestScope.collectStates() {
         val dispatcher = StandardTestDispatcher(testScheduler)
         backgroundScope.launch {
-            searchStates(query, index, recents, isDownloading, dispatcher).collect { states += it }
+            searchStates(query, place, index, recents, isDownloading, dispatcher).collect { states += it }
         }
         runCurrent()
     }

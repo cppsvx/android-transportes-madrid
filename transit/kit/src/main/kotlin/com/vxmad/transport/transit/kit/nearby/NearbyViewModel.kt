@@ -6,12 +6,12 @@ import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.NearbyStop
 import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.TransportMode
-import com.vxmad.transport.core.common.metresTo
 import com.vxmad.transport.core.common.nearestTo
 import com.vxmad.transport.core.data.StopRepository
 import com.vxmad.transport.core.data.refresh.FeedRefresher
 import com.vxmad.transport.transit.kit.downloadAll
 import com.vxmad.transport.transit.kit.isDownloading
+import com.vxmad.transport.transit.kit.location.withoutSmallMoves
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -30,9 +30,6 @@ private const val STOP_TIMEOUT_MILLIS = 5_000L
 
 /** Enough for both sides of the street, and to see the other modes without scrolling much. */
 private const val STOPS_PER_MODE = 5
-
-/** The error of the location moves the user more than this all the time, and the list must not dance. */
-private const val MIN_MOVE_METRES = 20
 
 sealed interface NearbyUiState {
     /** The place is not known yet, or the stops are being read. */
@@ -71,8 +68,7 @@ internal fun nearbyStates(
     isDownloading: Flow<Boolean>,
     dispatcher: CoroutineDispatcher,
 ): Flow<NearbyUiState> {
-    val moves = place.distinctUntilChanged { old, new -> old.metresTo(new) < MIN_MOVE_METRES }
-    val nearest = combine(moves, stops) { from, lists ->
+    val nearest = combine(place.withoutSmallMoves(), stops) { from, lists ->
         lists.filter { it.isNotEmpty() }.associate { it.first().mode to it.nearestTo(from, STOPS_PER_MODE) }
     }
     return combine(nearest.conflate(), isDownloading) { found, downloading ->

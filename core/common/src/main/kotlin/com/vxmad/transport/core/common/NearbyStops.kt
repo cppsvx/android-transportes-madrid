@@ -16,7 +16,7 @@ data class NearbyStop(
 
 /** The [limit] stops that are nearest to [place], from near to far. */
 fun List<Stop>.nearestTo(place: GeoPoint, limit: Int): List<NearbyStop> =
-    map { NearbyStop(it, place.metresTo(GeoPoint(it.latitude, it.longitude))) }
+    map { NearbyStop(it, place.metresTo(it.place)) }
         .sortedBy { it.distanceMetres }
         .take(limit)
 

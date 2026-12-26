@@ -37,14 +37,14 @@ private val abbreviations = mapOf(
     "urb" to "urbanizacion",
 )
 
-/** Words that some operators leave out: `EST. ATOCHA` is `Estación de Atocha`. */
-private val fillers = setOf("a", "de", "del", "el", "en", "la", "las", "los", "y")
+/** Words that some operators leave out: `EST. ATOCHA` is `Estación de Atocha`, and EMT never writes `calle`. */
+private val fillers = setOf("a", "calle", "de", "del", "el", "en", "la", "las", "los", "y")
 
 /** A word in lower case and without accents, with its long form if it is an abbreviation. */
 internal class SearchWord(val text: String) {
     private val longForm = abbreviations[text]
 
-    val isFiller get() = text in fillers
+    val isFiller get() = (longForm ?: text) in fillers
 
     /** The user can still be typing [typed], so its start is enough. An abbreviation has to be whole. */
     fun matches(typed: SearchWord): Boolean =

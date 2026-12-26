@@ -126,7 +126,7 @@ Card format:
   - **Index:** `StopSearchIndex` (`:core:common`, package `search`) is pure Kotlin. Every word typed must be the start of a word of the stop. Accents, capital letters and the order do not matter, and "n" finds "ñ".
   - The operators shorten many names (`PZA.`, `EST.`, `PºEXTREMADURA`). The table of abbreviations is in `SearchWord.kt`; each one matches its long form, and the other way round. Words such as "de" or "la" are ignored if there are others.
   - The order is: the same name, names that start with the text, other names, and then addresses. Inside each group, the Spanish alphabet.
-  - Only the interurban buses have addresses (`stop_desc`) now. Searching by the number of the stop is F12-T2.
+  - Only Metro and the interurban buses have addresses (`stop_desc`). The number of the stop and the order by distance are from F12-T2.
   - **Screen:** `SearchScreen` and its ViewModel are in `:transit:kit`, package `search`. `:app` only has the button and the route. The names, badges and attributions of the modes are in the kit too.
   - `SearchContentTest` covers Metro, Cercanías and EMT with fixtures.
   - It shows up to 20 stops of each mode. The search starts 200 ms after the last letter, and a new letter cancels it.
@@ -331,8 +331,15 @@ Card format:
 
 ## F12 · EMT bus
 - **Level:** 3
-- **In progress:** F12-T1 done on 2026-12-26
-- **What it does:** the app has the 4,923 stops and the 238 lines of EMT, with their timetables. Without the proxy of its real time ([D14](DECISIONS.md)), a stop says that its times are those of the timetable.
-- **How to verify:** with a device connected, run `./gradlew :core:data:connectedDebugAndroidTest`. `RealSnapshotsImportTest` downloads the published timetable and looks at the stop 72. By hand: search for "cibeles casa" and open the stop 72.
+- **In progress:** F12-T1 and F12-T2 done on 2026-12-26
+- **What it does:** the app has the 4,923 stops and the 238 lines of EMT, with their timetables. Without the proxy of its real time ([D14](DECISIONS.md)), a stop says that its times are those of the timetable. The search finds a stop by the number on its sign. If the app can know where the user is, the results go from near to far, with their distance; if not, a button asks for it.
+- **How to verify:** with a device connected, run `./gradlew :core:data:connectedDebugAndroidTest`. `RealSnapshotsImportTest` downloads the published timetable and looks at the stop 72. The other tests are in `StopSearchIndexTest`, `SearchStatesTest` and `SearchContentTest`. By hand: search for "72": the first one of EMT is Cibeles. Open it. Then set a place with `adb emu geo fix -3.7038 40.4168` (Sol) and search for "calle alcala": the stops of the street go from Sevilla to Canillejas.
 - **Notes:**
   - The pipeline of F02 already loaded this feed. F12-T1 only added the check with the real data: no trip leaves twice on the same day, which would happen if `frequencies.txt` were expanded.
+  - **Order by distance:** `StopSearchIndex` receives the place, so the limit of 20 stops leaves out the furthest ones. The stop with that number goes first, then those that have the whole words, and then those where the text is only the start of a word ("Solano" for "sol").
+  - It is for every mode, and inside each one. The distances are in a straight line, as in the nearby stops (F09), and the list does not change until the user moves 20 metres.
+  - A street is only a word in the name or the address of a stop: "alcalá" also finds Mártires de Alcalá.
+  - "Calle" is ignored if there are other words, because EMT does not write it.
+  - **Location:** the search looks for it only while there are results. With the permission already given, the order changes by itself. Without it, nothing is asked for until the user taps the button; if they say no, a message offers the settings, and the results are still there. The place is not saved or sent.
+  - The favourite from the map was already done: the sheet of a stop has a star (F07-T1).
+  - Checked on an Android 16 emulator: with and without permission, and a refusal.

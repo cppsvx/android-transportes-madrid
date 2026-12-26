@@ -1,5 +1,8 @@
 package com.vxmad.transport.transit.kit.search
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
@@ -11,11 +14,16 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.vxmad.transport.core.common.Favourite
+import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.common.search.StopSearchIndex
+import com.vxmad.transport.core.data.location.LocationState
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
+import com.vxmad.transport.transit.kit.location.LocationAccess
+import com.vxmad.transport.transit.kit.location.LocationPermission
+import com.vxmad.transport.transit.kit.location.LocationProblem
 import com.vxmad.transport.transit.kit.previewStop
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -129,12 +137,61 @@ class SearchContentTest {
         compose.onNodeWithContentDescription("Ver Sol en el mapa").assertDoesNotExist()
     }
 
+    @Test
+    fun `with a place, each result says how far it is`() {
+        val near = GeoPoint(40.4, -3.703)
+        show(
+            SearchUiState.Results("atocha", index.search("atocha", limitPerMode = 20, near), near),
+            order = DistanceOrder.Nearest(isApproximate = false),
+        )
+
+        compose.onNodeWithText("Parada 81 · 250 m").assertIsDisplayed()
+        compose.onNodeWithText("Las distancias son en línea recta").assertIsDisplayed()
+    }
+
+    @Test
+    fun `without a place, the user can ask for it, and solve what fails`() {
+        val results = SearchUiState.Results("sol", index.search("sol", limitPerMode = 20))
+        val clicks = mutableListOf<String>()
+        var order by mutableStateOf<DistanceOrder>(DistanceOrder.Offered)
+        val distance = DistanceActions({ clicks += "ask" }, { clicks += it.name }, { clicks += "give up" })
+        compose.setContent {
+            TransporteMadridTheme { SearchContent(results, emptySet(), Distance(order, distance), actions()) }
+        }
+
+        compose.onNodeWithText("Ver primero las más cercanas").performClick()
+        order = DistanceOrder.Failed(LocationProblem.DENIED)
+        compose.onNodeWithText("Dar permiso en los ajustes").performClick()
+        compose.onNodeWithText("Seguir sin ubicación").performClick()
+
+        assertEquals(listOf("ask", "DENIED", "give up"), clicks)
+        // The results are there all the time.
+        compose.onNodeWithText("Sol").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a problem with the location is shown only to who asked for it`() {
+        val off = LocationAccess(LocationPermission.PRECISE, wasDenied = false, request = {})
+        val none = LocationAccess(LocationPermission.NONE, wasDenied = false, request = {})
+
+        assertEquals(DistanceOrder.Offered, distanceOrder(none, null, hasAsked = false, near = null))
+        assertEquals(DistanceOrder.Offered, distanceOrder(off, LocationState.Disabled, hasAsked = false, near = null))
+        assertEquals(
+            DistanceOrder.Failed(LocationProblem.DISABLED),
+            distanceOrder(off, LocationState.Disabled, hasAsked = true, near = null),
+        )
+        assertEquals(DistanceOrder.Searching, distanceOrder(off, LocationState.Searching, hasAsked = true, near = null))
+    }
+
     private fun show(
         state: SearchUiState,
         actions: SearchActions = actions(),
         favourites: Set<Favourite> = emptySet(),
+        order: DistanceOrder = DistanceOrder.Offered,
     ) = compose.setContent {
-        TransporteMadridTheme { SearchContent(state, favourites, actions) }
+        TransporteMadridTheme {
+            SearchContent(state, favourites, Distance(order, DistanceActions({}, {}, {})), actions)
+        }
     }
 
     private fun actions(
