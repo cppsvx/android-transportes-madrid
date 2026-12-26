@@ -310,6 +310,7 @@ Goal: one line end to end: its stops in order, first/last times, service alerts.
 - [ ] **F06-T3 · Timetable views** — `Phone` · deps: F06-T2
   - Do: per-stop timetable table (weekday/Saturday/Sunday) from calendar data.
   - Done when: schedules match the official PDF for one spot-checked stop per mode.
+  - Built on 2026-12-26, **but not done**: Cercanías and EMT match, many interurban lines do not, and Metro has no feed (F10). The feed of the interurban buses mixes the types of day ([F13](DATA_SOURCES.md)), so the app shows departures that do not exist, with a warning. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 
 ### Level 2 — Map
 

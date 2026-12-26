@@ -80,6 +80,17 @@ class RouteContentTest {
     }
 
     @Test
+    fun `each stop opens its timetable in the chosen direction, but not the last one`() {
+        show(previewFound(previewLine()))
+        compose.onNodeWithText("Hacia Cercedilla").performClick()
+
+        compose.onNodeWithContentDescription("Horario en Los Cotos").performClick()
+
+        assertEquals(listOf("timetable 1 Los Cotos"), clicks)
+        compose.onNodeWithContentDescription("Horario en Cercedilla").assertDoesNotExist()
+    }
+
+    @Test
     fun `each branch has its own stops`() {
         show(previewFound(previewBranchedLine()))
         compose.onNodeWithText("MONCLOA – COLONIA ESPAÑA").assertIsSelected()
@@ -130,6 +141,7 @@ class RouteContentTest {
                 actions = RouteActions(
                     onBack = { clicks += "back" },
                     onOpenStop = { clicks += "stop ${it.id}" },
+                    onOpenTimetable = { clicks += "timetable ${it.directionId} ${it.stopId}" },
                     onUpdateTimetable = { clicks += "timetable" },
                     onShowOnMap = null,
                 ),

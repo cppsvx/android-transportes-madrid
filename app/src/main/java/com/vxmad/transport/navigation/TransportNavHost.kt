@@ -16,6 +16,7 @@ import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.transit.kit.route.RouteScreen
 import com.vxmad.transport.transit.kit.search.SearchScreen
 import com.vxmad.transport.transit.kit.stop.StopScreen
+import com.vxmad.transport.transit.kit.timetable.TimetableScreen
 import com.vxmad.transport.ui.HomeScreen
 import com.vxmad.transport.ui.PlaceholderScreen
 import kotlinx.coroutines.flow.Flow
@@ -93,7 +94,13 @@ private fun NavGraphBuilder.homeGraph(navController: NavHostController) {
                 route = entry.toRoute<LineRoute>().toRef(),
                 onBack = navController::navigateUp,
                 onOpenStop = openStop,
+                onOpenTimetable = { timetable ->
+                    navController.navigate(TimetableRoute(timetable)) { launchSingleTop = true }
+                },
             )
+        }
+        composable<TimetableRoute> { entry ->
+            TimetableScreen(timetable = entry.toRoute<TimetableRoute>().toRef(), onBack = navController::navigateUp)
         }
     }
 }

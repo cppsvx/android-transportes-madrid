@@ -190,9 +190,9 @@ Card format:
 
 ## F06 · Route (line) detail
 - **Level:** 1
-- **In progress:** F06-T1 and F06-T2 done on 2026-12-26
-- **What it does:** a tap on a line, in the screen of a stop, opens the line: its name and operator, its directions, the first and last departures and the frequency at midday for each type of day, and all its stops in order, joined by a stripe of its colour. If the line has branches, the user chooses one. A tap on a stop opens it.
-- **How to verify:** run `./gradlew :core:common:test :core:data:testDebugUnitTest :transit:kit:testDebugUnitTest`; the tests are in `LineDirectionTest`, `DayTimetableTest`, `LineRepositoryTest` and `RouteContentTest`. By hand: search for "cibeles casa", open the stop 72 and tap the line 27: it has 28 stops, from Embajadores to Plaza Castilla. Then search for "el escorial" and open C8a, which has two branches.
+- **In progress:** F06-T1 and F06-T2 done on 2026-12-26. F06-T3 is built, but the interurban buses do not match the official timetables
+- **What it does:** a tap on a line, in the screen of a stop, opens the line: its name and operator, its directions, the first and last departures and the frequency at midday for each type of day, and all its stops in order, joined by a stripe of its colour. If the line has branches, the user chooses one. A tap on a stop opens it, and its clock opens the timetable of the line there: a table of hours and minutes for weekdays, Saturdays and Sundays.
+- **How to verify:** run `./gradlew :core:common:test :core:data:testDebugUnitTest :transit:kit:testDebugUnitTest`; the tests are in `LineDirectionTest`, `DayTimetableTest`, `LineRepositoryTest`, `RouteContentTest` and `TimetableContentTest`. By hand: search for "cibeles casa", open the stop 72 and tap the line 27: it has 28 stops, from Embajadores to Plaza Castilla. Then search for "el escorial" and open C8a, which has two branches.
 - **Notes:**
   - **Directions:** `lineDirections` (`:core:common`, package `lines`) takes the trips of a line, which can be those of several routes. EMT and the interurban buses say the direction of each trip. Renfe does not, so it is found by comparing the order of the stops with the most used sequence.
   - **Branches:** a sequence that is a part of a longer one (a short trip, or one that skips stops) is not a branch. Neither is one with the same stops in another order: the circular line FS2 has one for each place where a bus starts. In the feeds of 2026-12-25, every EMT line has one branch per direction, no Cercanías line has more than two, and 429 of the 659 directions of the interurban buses have one.
@@ -205,4 +205,10 @@ Card format:
   - Two branches with the same ends also say one stop that only one of them has.
   - `RouteScreen` has an optional `onShowOnMap`. While `:app` does not give it, there is no button for the map; F08 only has to pass it.
   - There is no feed of Metro (F10): `RouteContentTest` shows its line 8, written by hand.
+  - **Timetable of a stop:** `TimetableScreen` is in `:transit:kit`, package `timetable`. It opens on the type of day of today, without looking at holidays, and says which day the table is from. The trips that do not end where most of them do have a letter. The last stop of a direction has no clock, because nobody gets on there.
+  - **Compared with the operators on 2026-12-26:**
+    - Cercanías, C5 at Embajadores: the 126 departures of a weekday on the screen are those of Renfe's timetable search (horarios.renfe.com). For a Saturday and a Sunday, the downloaded data was compared, without the screen, and is the same from 03:00 on. The PDFs of CRTM for Cercanías are from 2022, so they were not used.
+    - EMT, line 27 at Embajadores: the first and last departures of the three types of day are those of the [PDF of April 2026](https://www.crtm.es/datos_lineas/horarios/6027H1.pdf), and the frequencies are inside its ranges. The PDF does not have every departure.
+    - Interurban buses: **they do not match in many lines,** because the feed mixes the types of day ([DATA_SOURCES.md](DATA_SOURCES.md), F13). Line 424 at Legazpi has the weekdays and Saturdays of its [PDF](https://www.crtm.es/datos_lineas/horarios/8424H1.pdf), and one bus too many on Sundays (07:00). Line 641 at Moncloa is wrong on the three types of day, and 521 has far too many buses. `MixedDaysNote` warns about it in the line and in the timetable, but the next departures of a stop (F04) have the same trips and no warning.
+    - Metro: not compared, because it has no feed.
   - Service alerts, which are in the goal of the feature, are F16-T3.

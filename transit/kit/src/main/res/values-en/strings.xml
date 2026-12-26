@@ -58,6 +58,13 @@
     <string name="kit_timetable_waiting">The timetable will be updated when there is a connection.</string>
     <string name="kit_timetable_updating">Updating the timetable…</string>
     <string name="kit_timetable_update">Update the timetable</string>
+    <string name="kit_timetable_open">Timetable at %s</string>
+    <string name="kit_timetable_not_found">This line no longer stops here, according to the timetable of the operator</string>
+    <string name="kit_timetable_example">This is the timetable of %s. Holidays and some other days can have another one.</string>
+    <string name="kit_timetable_no_mark">No letter: ends at %s</string>
+    <string name="kit_timetable_mark">%1$s: ends at %2$s</string>
+    <string name="kit_timetable_time_to">%1$s to %2$s</string>
+    <string name="kit_timetable_mixed_days">In many lines, the data of CRTM mixes the timetables of weekdays, Saturdays and Sundays. Some of these departures may not exist.</string>
     <string name="kit_directions_all">All</string>
     <string name="kit_direction_to">To %s</string>
     <string name="kit_direction_to_more">To %1$s and %2$d more</string>

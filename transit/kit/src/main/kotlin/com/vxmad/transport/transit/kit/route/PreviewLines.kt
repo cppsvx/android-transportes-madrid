@@ -59,6 +59,7 @@ internal fun previewDirection(id: Int, branches: List<List<String>>, mode: Trans
             DayType.SATURDAY to previewTimetable(saturday, 9.hours, 9.hours, 1.hours),
             DayType.SUNDAY to DayTimetable(sunday, emptyList()),
         ),
+        boardableStopIds = stops.flatMap { it.dropLast(1) }.map { it.id }.toSet(),
     )
 }
 

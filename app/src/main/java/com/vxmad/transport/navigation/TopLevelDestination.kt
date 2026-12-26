@@ -6,6 +6,7 @@ import com.vxmad.transport.R
 import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.transit.kit.timetable.TimetableRef
 import kotlinx.serialization.Serializable
 
 /** The Home tab: [HomeRoute], where it starts, and the screens that open from it. */
@@ -32,6 +33,19 @@ data class LineRoute(val mode: String, val routeId: String) {
     constructor(route: RouteRef) : this(route.mode.name, route.id)
 
     fun toRef() = RouteRef(TransportMode.valueOf(mode), routeId)
+}
+
+/** The timetable of a line at a stop. [mode] is as in [StopRoute]. */
+@Serializable
+data class TimetableRoute(val mode: String, val routeId: String, val directionId: Int, val stopId: String) {
+    constructor(timetable: TimetableRef) : this(
+        mode = timetable.route.mode.name,
+        routeId = timetable.route.id,
+        directionId = timetable.directionId,
+        stopId = timetable.stopId,
+    )
+
+    fun toRef() = TimetableRef(RouteRef(TransportMode.valueOf(mode), routeId), directionId, stopId)
 }
 
 @Serializable

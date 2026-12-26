@@ -37,6 +37,8 @@ import com.vxmad.transport.transit.kit.departures.TimetableStatus
 import com.vxmad.transport.transit.kit.displayName
 import com.vxmad.transport.transit.kit.nameRes
 import com.vxmad.transport.transit.kit.operatorRes
+import com.vxmad.transport.transit.kit.timetable.MixedDaysNote
+import com.vxmad.transport.transit.kit.timetable.TimetableRef
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -50,6 +52,7 @@ fun RouteScreen(
     route: RouteRef,
     onBack: () -> Unit,
     onOpenStop: (StopRef) -> Unit,
+    onOpenTimetable: (TimetableRef) -> Unit,
     modifier: Modifier = Modifier,
     onShowOnMap: (() -> Unit)? = null,
     viewModel: RouteViewModel = koinViewModel { parametersOf(route) },
@@ -61,6 +64,7 @@ fun RouteScreen(
         actions = RouteActions(
             onBack = onBack,
             onOpenStop = onOpenStop,
+            onOpenTimetable = onOpenTimetable,
             onUpdateTimetable = viewModel::updateTimetable,
             onShowOnMap = onShowOnMap,
         ),
@@ -72,6 +76,7 @@ fun RouteScreen(
 internal class RouteActions(
     val onBack: () -> Unit,
     val onOpenStop: (StopRef) -> Unit,
+    val onOpenTimetable: (TimetableRef) -> Unit,
     val onUpdateTimetable: () -> Unit,
     val onShowOnMap: (() -> Unit)?,
 )
@@ -110,10 +115,11 @@ internal fun RouteContent(
                     }
                 }
                 item { LineHours(direction) }
+                item { MixedDaysNote(state.line.route.ref.mode) }
                 if (direction.branches.size > 1) {
                     item { BranchChoice(direction.branches, branch, onChoose = { chosenBranch = it }) }
                 }
-                stops(state.line, branch, actions.onOpenStop)
+                stops(state.line.route, direction, branch, actions)
             }
         }
         item { DataAttribution(listOf(mode)) }
@@ -156,17 +162,20 @@ private fun DirectionChoice(directions: List<DirectionUi>, selected: DirectionUi
     )
 }
 
-private fun LazyListScope.stops(line: LineUi, branch: BranchUi, onOpenStop: (StopRef) -> Unit) {
+private fun LazyListScope.stops(route: Route, direction: DirectionUi, branch: BranchUi, actions: RouteActions) {
     val stops = branch.stops
     item { SectionHeader(pluralStringResource(R.plurals.kit_line_stops, stops.size, stops.size)) }
     // Without keys: a line can go twice by the same stop.
     itemsIndexed(stops) { index, stop ->
         LineStopRow(
             stop = stop,
-            route = line.route,
+            route = route,
             isFirst = index == 0,
             isLast = index == stops.lastIndex,
-            onClick = { onOpenStop(stop.ref) },
+            onClick = { actions.onOpenStop(stop.ref) },
+            onOpenTimetable = {
+                actions.onOpenTimetable(TimetableRef(route.ref, direction.id, stop.id))
+            }.takeIf { stop.id in direction.boardableStopIds },
         )
     }
 }
@@ -186,7 +195,7 @@ private fun RoutePreview(line: LineUi) {
             RouteContent(
                 mode = line.route.mode,
                 state = previewFound(line),
-                actions = RouteActions({}, {}, {}, onShowOnMap = {}),
+                actions = RouteActions({}, {}, {}, {}, onShowOnMap = {}),
             )
         }
     }

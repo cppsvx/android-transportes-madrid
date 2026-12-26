@@ -33,6 +33,8 @@ data class DirectionUi(
     val mainStop: Stop,
     /** The normal timetable of [mainStop] for each type of day. */
     val hours: Map<DayType, DayTimetable>,
+    /** Those with a timetable. The end of the line has none. */
+    val boardableStopIds: Set<String>,
 ) {
     /** Where most of the trips go. The end of a branch can be in both directions, so it is not here. */
     val destination: String get() = branches.first().stops.last().name
@@ -62,6 +64,7 @@ private fun Line.toUi(direction: LineDirection) = DirectionUi(
     branches = branchesOf(direction.branches.map { branch -> branch.stopIds.map(::stop) }),
     mainStop = stop(direction.mainStopId),
     hours = timetables(direction, direction.mainStopId),
+    boardableStopIds = direction.boardableStopIds,
 )
 
 internal fun branchesOf(branches: List<List<Stop>>): List<BranchUi> = branches.map { stops ->

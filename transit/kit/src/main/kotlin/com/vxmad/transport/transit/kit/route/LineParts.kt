@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +19,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -115,7 +118,10 @@ internal fun branchName(branch: BranchUi): String {
         ?: stringResource(R.string.kit_line_ends, first, last)
 }
 
-/** A stop, joined to the ones before and after it by a stripe with the colour of the line. */
+/**
+ * A stop, joined to the ones before and after it by a stripe with the colour of the line. Without
+ * [onOpenTimetable] there is no button for its timetable.
+ */
 @Composable
 internal fun LineStopRow(
     stop: Stop,
@@ -123,6 +129,7 @@ internal fun LineStopRow(
     isFirst: Boolean,
     isLast: Boolean,
     onClick: () -> Unit,
+    onOpenTimetable: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val track = Track(
@@ -149,6 +156,14 @@ internal fun LineStopRow(
                     text = it,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
+        if (onOpenTimetable != null) {
+            IconButton(onClick = onOpenTimetable) {
+                Icon(
+                    painter = painterResource(R.drawable.kit_ic_schedule),
+                    contentDescription = stringResource(R.string.kit_timetable_open, stop.name),
                 )
             }
         }

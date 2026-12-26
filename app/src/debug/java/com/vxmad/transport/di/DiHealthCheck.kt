@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.transit.kit.timetable.TimetableRef
 import org.koin.core.Koin
 import org.koin.core.annotation.KoinInternalApi
 import org.koin.core.definition.BeanDefinition
@@ -23,7 +24,9 @@ private const val TAG = "DiHealth"
  * binding whose parameters are not here is reported as broken.
  */
 private val sampleParameters: ParametersDefinition = {
-    parametersOf(StopRef(TransportMode.CERCANIAS, "18000"), RouteRef(TransportMode.CERCANIAS, "10T0001C1"))
+    val stop = StopRef(TransportMode.CERCANIAS, "18000")
+    val route = RouteRef(TransportMode.CERCANIAS, "10T0001C1")
+    parametersOf(stop, route, TimetableRef(route, directionId = 0, stop.id))
 }
 
 /** Outcome of [resolveAllBindings]: how many bindings were tried, and why the broken ones failed. */

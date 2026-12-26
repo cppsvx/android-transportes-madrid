@@ -84,6 +84,19 @@
     <string name="kit_timetable_waiting">El horario se actualizará cuando haya conexión.</string>
     <string name="kit_timetable_updating">Actualizando el horario…</string>
     <string name="kit_timetable_update">Actualizar el horario</string>
+    <!-- %s is the name of a stop. -->
+    <string name="kit_timetable_open">Horario en %s</string>
+    <string name="kit_timetable_not_found">Esta línea ya no para aquí, según los horarios del operador</string>
+    <!-- %s is a day, such as "lunes, 28 de diciembre". -->
+    <string name="kit_timetable_example">Es el horario del %s. Los festivos y algunos otros días pueden tener otro.</string>
+    <!-- %s is the name of a stop. -->
+    <string name="kit_timetable_no_mark">Sin letra: termina en %s</string>
+    <!-- The first one is a letter that is next to some departures, and the second one is the name of a stop. -->
+    <string name="kit_timetable_mark">%1$s: termina en %2$s</string>
+    <!-- What TalkBack reads for a departure: its time and its last stop. -->
+    <string name="kit_timetable_time_to">%1$s hasta %2$s</string>
+    <!-- Only for interurban buses. -->
+    <string name="kit_timetable_mixed_days">Los datos del CRTM mezclan en muchas líneas los horarios de laborables, sábados y domingos. Algunas de estas salidas pueden no existir.</string>
     <string name="kit_directions_all">Todas</string>
     <!-- %s is one or two destinations. -->
     <string name="kit_direction_to">Hacia %s</string>
