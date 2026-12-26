@@ -1,6 +1,7 @@
 package com.vxmad.transport.core.map
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -35,11 +36,8 @@ import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import com.vxmad.transport.core.designsystem.R as DesignR
 
-/** From the river to the M-30. */
-private const val CITY_ZOOM = 12.0
-
-/** The centre of the city. */
-private val madrid = CameraPosition.Builder().target(LatLng(40.4168, -3.7038)).zoom(CITY_ZOOM).build()
+/** The centre of the city, from the river to the M-30. */
+private val madrid = CameraPosition.Builder().target(LatLng(40.4168, -3.7038)).zoom(12.0).build()
 
 /** Close enough to tell apart the two sides of a street. */
 private const val FOCUS_ZOOM = 16.0
@@ -59,7 +57,7 @@ private val touchReach = 24.dp
  * over the city.
  *
  * With [line], the stops are those of a line, in order. They are drawn over its paths and not in groups,
- * and the first time the map is over the one in the middle.
+ * and the first time the map shows the whole line. A button does it again.
  *
  * The stops are visible also without a connection, over a plain background. The background is light or
  * dark, like the theme.
@@ -77,10 +75,7 @@ fun StopsMap(
     val background =
         if (MaterialTheme.colorScheme.surface.luminance() < HALF) MapBackground.DARK else MapBackground.LIGHT
     val isLine = line != null
-    var camera by rememberSaveable {
-        val middle = if (isLine) stops.getOrNull(stops.size / 2) else null
-        mutableStateOf(focus?.let { cameraOver(it, FOCUS_ZOOM) } ?: middle?.let { cameraOver(it, CITY_ZOOM) } ?: madrid)
-    }
+    var camera by rememberSaveable { mutableStateOf(focus?.let(::cameraOver) ?: madrid) }
     val mapView = rememberMapView {
         camera(camera)
         minZoomPreference(MIN_ZOOM)
@@ -94,6 +89,9 @@ fun StopsMap(
         logoEnabled(false)
     }
     val map by produceState<MapLibreMap?>(null, mapView) { mapView.getMapAsync { value = it } }
+
+    val bounds = remember(stops, line) { line?.boundsWith(stops) }
+    FrameLineOnce(map, bounds)
 
     var attempt by remember { mutableIntStateOf(0) }
     val loaded by produceState<LoadedStyle?>(null, map, background, colours, isLine, attempt) {
@@ -123,7 +121,10 @@ fun StopsMap(
             modifier = Modifier.fillMaxSize(),
             update = { it.contentDescription = description },
         )
-        MapCredits(Modifier.align(Alignment.BottomEnd).padding(Spacing.extraSmall))
+        Column(Modifier.align(Alignment.BottomEnd), horizontalAlignment = Alignment.End) {
+            if (bounds != null) FitLineButton(map, bounds, Modifier.padding(horizontal = Spacing.small))
+            MapCredits(Modifier.padding(Spacing.extraSmall))
+        }
         if (loaded?.hasBackground == false) {
             WarningBanner(
                 message = stringResource(R.string.map_background_failed),
@@ -164,5 +165,5 @@ private fun MapListeners(
     }
 }
 
-private fun cameraOver(stop: Stop, zoom: Double): CameraPosition =
-    CameraPosition.Builder().target(LatLng(stop.latitude, stop.longitude)).zoom(zoom).build()
+private fun cameraOver(stop: Stop): CameraPosition =
+    CameraPosition.Builder().target(LatLng(stop.latitude, stop.longitude)).zoom(FOCUS_ZOOM).build()

@@ -244,9 +244,9 @@ Card format:
 
 ## F08 · Route shapes on the map
 - **Level:** 2
-- **In progress:** F08-T1 and F08-T2 done on 2026-12-26
-- **What it does:** the screen of a line has a button that opens its map, in the direction that was chosen. The map shows the way that the line follows over the streets or the rails, in the colour of its mode, with its stops. The user can change the direction, and a tap on a stop shows its next departures.
-- **How to verify:** run `./gradlew :core:common:test :core:data:testDebugUnitTest :core:map:testDebugUnitTest :transit:kit:testDebugUnitTest`; the tests are in `PolylineDecoderTest`, `PathSimplifierTest`, `LineDirectionTest`, `LineRepositoryTest`, `LineFeaturesTest` and `LineMapContentTest`. The fixture `shapes/emt27.txt` is the real path of EMT 27. By hand: search for "escorial", open the station, tap C8a and then the button of the map. Change the direction, zoom in and tap a stop.
+- **Done:** 2026-12-26 (tasks: F08-T1..T3)
+- **What it does:** the screen of a line has a button that opens its map, in the direction that was chosen. The map shows the way that the line follows over the streets or the rails, in the colour of its mode, with its stops. It opens with the whole line on the screen, and a button shows it whole again after moving the map. The user can change the direction, and a tap on a stop shows its next departures.
+- **How to verify:** run `./gradlew :core:common:test :core:data:testDebugUnitTest :core:map:testDebugUnitTest :transit:kit:testDebugUnitTest`; the tests are in `PolylineDecoderTest`, `PathSimplifierTest`, `LineDirectionTest`, `LineRepositoryTest`, `LineFeaturesTest`, `LineFrameTest` and `LineMapContentTest`. The fixture `shapes/emt27.txt` is the real path of EMT 27. By hand: search for "escorial", open the station, tap C8a and then the button of the map. The whole line is on the screen. Change the direction, zoom in and tap a stop: the path is still there when the sheet closes. Then tap the button in the corner of the map.
 - **Notes:**
   - `GtfsReader` reads `shapes.txt` since F02-T2, and the table `shapes` has each path as an encoded polyline since F02-T3.
   - `decodePolyline` (`:core:common`) gives the points of a path. A text that is cut or is not a polyline throws an `IllegalArgumentException`.
@@ -256,7 +256,9 @@ Card format:
   - The path has the colour of the mode, like the stops, and not that of the line. It has an outline for Metro, which is white (`LineLayers.kt`).
   - The points are simplified once, for the nearest zoom of the map. For the zooms that are further away, MapLibre leaves out more by itself, so nothing has to be made again when the user zooms.
   - If the operator does not publish the path of a branch, a banner says so, and the stops are still there. It is checked only in a test, because every trip has a path now.
-  - The map opens over the stop in the middle of the main branch. A long line does not fit in the screen until F08-T3.
+  - **Camera:** `FrameLineOnce` (`LineFrame.kt`, `:core:map`) fits the paths and the stops of every branch, with 48 dp around, or less if the map is only a strip. It does it only once: changing the direction, tapping a stop or turning the phone leaves the map where the user had it. `FitLineButton` does it again.
+  - The path that Renfe publishes for C8a goes on to Guadalajara, where the line has no stops. It is drawn and framed as it is published, so the line looks smaller than it could.
+  - The camera was checked on an Android 16 emulator on 2026-12-26: C8a in the light theme, also in landscape, and EMT 27 in the dark one. It was not tried on a phone.
   - The path goes over the names of the streets.
   - Checked on a moto g86 on 2026-12-26: the bus M1 of EMT in both directions, in the light theme, and Cercanías C8a in the dark one. No metro line has been drawn, because there is no feed (F10). Interurban lines were not opened.
   - In the snapshots of 2026-12-26 every trip has a path. The longest one has 6,112 points, in the interurban buses.
