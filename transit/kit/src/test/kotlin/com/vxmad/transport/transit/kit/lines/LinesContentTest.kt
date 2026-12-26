@@ -93,6 +93,16 @@ class LinesContentTest {
         assertEquals(listOf("C2" to null, "C10" to "Villalba - T4"), lines.map { it.shortName to it.longName })
     }
 
+    @Test
+    fun `the lines of the interurban buses are in the order of their numbers`() {
+        val routes = listOf("421", "N401", "312A", "FS2", "312", "151")
+            .map { previewRoute(it, colour = null, TransportMode.INTERURBAN_BUS) }
+
+        val lines = (linesState(Cached(routes, status), RefreshState.IDLE) as LinesUiState.Found).lines
+
+        assertEquals(listOf("151", "312", "312A", "421", "FS2", "N401"), lines.map { it.shortName })
+    }
+
     private fun show(state: LinesUiState) = compose.setContent {
         TransporteMadridTheme {
             LinesContent(

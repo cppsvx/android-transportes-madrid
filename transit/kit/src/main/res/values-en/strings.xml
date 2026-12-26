@@ -29,6 +29,7 @@
     <string name="kit_timetable_night">The times after midnight are already on the next day</string>
     <string name="kit_line_open">see the line</string>
     <string name="kit_line_not_found">This line is no longer in the timetable of the operator</string>
+    <string name="kit_line_without_trips">The operator does not publish the stops or the times of this line</string>
     <string name="kit_line_ends_via">%1$s – %2$s via %3$s</string>
     <string name="kit_lines">Lines</string>
     <string name="kit_stations">Stations</string>

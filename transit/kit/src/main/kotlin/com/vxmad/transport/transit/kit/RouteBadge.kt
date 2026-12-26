@@ -40,16 +40,20 @@ internal val Route.displayName: String get() = shortName ?: longName ?: id
 
 /**
  * Renfe publishes some lines as several routes with the same short name. The long name of each one is
- * only one of its ways, so the line has none. They come in no order that people know, unlike those
- * of the other operators.
+ * only one of its ways, so the line has none.
+ *
+ * The lines of [modesWithoutOrder] go by their number, and the others in the order of the operator.
  */
 internal fun List<Route>.eachLineOnce(): List<Route> {
     val lines = groupBy { it.displayName }.values.map { routes ->
         routes.first().copy(longName = routes.map { it.longName }.distinct().singleOrNull())
     }
-    val (cercanias, others) = lines.partition { it.mode == TransportMode.CERCANIAS }
-    return cercanias.sortedWith(compareBy(lineNameOrder) { it.displayName }) + others
+    val (unordered, ordered) = lines.partition { it.mode in modesWithoutOrder }
+    return unordered.sortedWith(compareBy(lineNameOrder) { it.displayName }) + ordered
 }
+
+/** Their feeds have the lines in no order that people know. That of CRTM has them by bus company. */
+private val modesWithoutOrder = setOf(TransportMode.CERCANIAS, TransportMode.INTERURBAN_BUS)
 
 /** The sign of a line, in its colour, with a moon if it runs only at night. TalkBack reads "Line C1". */
 @Composable

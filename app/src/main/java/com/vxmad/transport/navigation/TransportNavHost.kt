@@ -15,6 +15,7 @@ import com.vxmad.transport.R
 import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.feature.bus.InterurbanScreen
 import com.vxmad.transport.feature.cercanias.CercaniasScreen
 import com.vxmad.transport.feature.metro.MetroScreen
 import com.vxmad.transport.transit.kit.map.LineMapScreen
@@ -83,6 +84,9 @@ private fun NavGraphBuilder.homeGraph(navController: NavHostController) {
                 modeScreens = mapOf(
                     TransportMode.METRO to { navController.navigate(MetroRoute) { launchSingleTop = true } },
                     TransportMode.CERCANIAS to { navController.navigate(CercaniasRoute) { launchSingleTop = true } },
+                    TransportMode.INTERURBAN_BUS to {
+                        navController.navigate(InterurbanRoute) { launchSingleTop = true }
+                    },
                 ),
             )
         }
@@ -123,6 +127,13 @@ private fun NavGraphBuilder.modes(navController: NavHostController) {
             onSearch = { search(TransportMode.CERCANIAS) },
             onOpenLine = navController::openLine,
             onOpenStop = navController::openStop,
+        )
+    }
+    composable<InterurbanRoute> {
+        InterurbanScreen(
+            onBack = navController::navigateUp,
+            onSearch = { search(TransportMode.INTERURBAN_BUS) },
+            onOpenLine = navController::openLine,
         )
     }
 }

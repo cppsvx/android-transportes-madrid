@@ -16,6 +16,7 @@ import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.refresh.RefreshState
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.transit.kit.departures.previewNow
+import com.vxmad.transport.transit.kit.previewRoute
 import com.vxmad.transport.transit.kit.previewStop
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -89,6 +90,18 @@ class RouteContentTest {
         // It is circular, so both directions end at Laguna.
         compose.onNodeWithText("Hacia Carpetana").assertIsSelected()
         compose.onNodeWithText("Hacia Lucero").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a line without trips says that nobody publishes them`() {
+        val route = previewRoute("223", colour = null, TransportMode.INTERURBAN_BUS)
+            .copy(longName = "MADRID (Avda. América)-ALCALÁ DE HENARES")
+        show(previewFound(LineUi(route, directions = emptyList())))
+
+        compose.onNodeWithText("Línea 223").assertIsDisplayed()
+        compose.onNodeWithText("MADRID (Avda. América)-ALCALÁ DE HENARES").assertIsDisplayed()
+        compose.onNodeWithText("El operador no publica", substring = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription("en el mapa", substring = true).assertDoesNotExist()
     }
 
     @Test

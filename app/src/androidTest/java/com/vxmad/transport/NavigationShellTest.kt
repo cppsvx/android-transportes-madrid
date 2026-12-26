@@ -102,6 +102,10 @@ class NavigationShellTest {
     @Test
     fun cercaniasOpensFromHomeWithItsOwnSearch() = assertOpensWithItsOwnSearch(KitR.string.kit_mode_cercanias)
 
+    @Test
+    fun interurbanBusesOpenFromHomeWithTheirOwnSearch() =
+        assertOpensWithItsOwnSearch(KitR.string.kit_mode_interurban_bus)
+
     private fun assertOpensWithItsOwnSearch(@StringRes modeRes: Int) {
         launch()
         val mode = context.getString(modeRes)

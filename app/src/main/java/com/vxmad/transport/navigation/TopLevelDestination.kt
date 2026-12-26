@@ -33,6 +33,10 @@ data object MetroRoute
 @Serializable
 data object CercaniasRoute
 
+/** The lines of the interurban buses. */
+@Serializable
+data object InterurbanRoute
+
 /** The stops near the user. */
 @Serializable
 data object NearbyRoute

@@ -93,7 +93,7 @@ internal fun RouteContent(
     var chosenDirection by rememberSaveable { mutableIntStateOf(0) }
     var chosenBranch by rememberSaveable { mutableIntStateOf(0) }
     val found = state as? RouteUiState.Found
-    val direction = found?.line?.directions?.let { it.getOrNull(chosenDirection) ?: it.first() }
+    val direction = found?.line?.directions?.let { it.getOrNull(chosenDirection) ?: it.firstOrNull() }
     LazyColumn(modifier = modifier.fillMaxSize()) {
         item { RouteHeader(mode, found?.line?.route, direction, actions) }
         when (state) {
@@ -103,7 +103,11 @@ internal fun RouteContent(
 
             RouteUiState.NotFound -> item { EmptyState(message = stringResource(R.string.kit_line_not_found)) }
 
-            is RouteUiState.Found -> if (direction != null) {
+            is RouteUiState.Found -> if (direction == null) {
+                item { TimetableStatus(state.timetable, state.timetableRefresh, actions.onUpdateTimetable) }
+                item { LineName(state.line.route, mainBranch = null) }
+                item { EmptyState(message = stringResource(R.string.kit_line_without_trips)) }
+            } else {
                 val directions = state.line.directions
                 val branch = direction.branches.getOrNull(chosenBranch) ?: direction.branches.first()
                 item { TimetableStatus(state.timetable, state.timetableRefresh, actions.onUpdateTimetable) }
@@ -148,12 +152,12 @@ private fun RouteHeader(mode: TransportMode, route: Route?, direction: Direction
     )
 }
 
-/** With the name of the operator or, without one, the ends of the line. */
+/** With the name of the operator or, without one, the ends of the line. [mainBranch] is null if it has no trips. */
 @Composable
-private fun LineName(route: Route, mainBranch: BranchUi) {
+private fun LineName(route: Route, mainBranch: BranchUi?) {
     val kind = stringResource(if (route.isNight) R.string.kit_night_line else route.mode.nameRes)
     ListCell(
-        title = route.longName ?: branchName(mainBranch),
+        title = route.longName ?: mainBranch?.let { branchName(it) } ?: route.displayName,
         subtitle = stringResource(R.string.kit_line_operator, kind, stringResource(route.mode.operatorRes)),
         leading = { RouteBadge(route) },
     )

@@ -22,7 +22,7 @@ sealed interface RouteUiState {
     data class Found(val line: LineUi, val timetable: FeedStatus, val timetableRefresh: RefreshState) : RouteUiState
 }
 
-/** A line has at least one direction. */
+/** [directions] is empty if the operator names the line, but gives none of its trips. */
 data class LineUi(val route: Route, val directions: List<DirectionUi>)
 
 data class DirectionUi(
@@ -55,9 +55,7 @@ internal fun routeState(line: Cached<LineUi?>, refresh: RefreshState): RouteUiSt
     }
 }
 
-/** Null if the line has no trips, so there is nothing to show. */
-internal fun Line.toUi(): LineUi? =
-    if (directions.isEmpty()) null else LineUi(route, directions.map { toUi(it) })
+internal fun Line.toUi() = LineUi(route, directions.map { toUi(it) })
 
 private fun Line.toUi(direction: LineDirection) = DirectionUi(
     id = direction.id,

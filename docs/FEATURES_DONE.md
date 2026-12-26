@@ -320,7 +320,7 @@ Card format:
   - The feed has no fare zones, so the app has none either: there is no code for them. If Renfe publishes them one day, the stops need a new column in the cache.
   - The lines are C1, C2, C2c, C3, C4, C4a, C4b, C5, C7, C8a, C8b, C9 and C10. There is no C6.
   - **Screen:** `CercaniasScreen` (`:feature:cercanias`) is `LinesScreen` of the kit with its mode, as in F10.
-  - The feed has C10 before C2, so `lineNameOrder` (`:core:common`, package `lines`) puts the lines in the order of their numbers. The other modes keep the order of the operator.
+  - The feed has C10 before C2, so `lineNameOrder` (`:core:common`, package `lines`) puts the lines in the order of their numbers. The interurban buses do the same (F13); the other modes keep the order of the operator.
   - Renfe names each route after only one way ("Principe Pio -Aeropuerto-T4"), so the list says "Line C1", and the ends are in the screen of the line.
   - C2c says "No service" for every type of day: in the feed of 2026-12-26 it runs only on four days of January.
   - **Stations:** `stationsByLine` (`:transit:kit`, package `lines`) puts each station under every line that serves it, so Atocha is there 9 times. They are those of any day, also the last ones of a line. They are read only when the list is shown.
@@ -357,12 +357,17 @@ Card format:
 
 ## F13 · CRTM interurban buses
 - **Level:** 3
-- **In progress:** F13-T1 done on 2026-12-26
-- **What it does:** the app has the 354 lines of the interurban buses and the 6,696 stops that they use, with their timetables.
-- **How to verify:** with a device connected, run `./gradlew :core:data:connectedDebugAndroidTest`. `RealSnapshotsImportTest` downloads the published timetable and looks at the lines 191 (Buitrago), 423 (Aranjuez), 551 (Cebreros), 664 (San Lorenzo de El Escorial) and 824 (Alcalá de Henares): each one stops in Madrid and in its town, and leaves from Madrid in the next 24 hours.
+- **In progress:** F13-T1 and F13-T2 done on 2026-12-26
+- **What it does:** the app has the 354 lines of the interurban buses and the 6,696 stops that they use, with their timetables. Their row in Home opens the list of the lines, by number, and from there a search that finds only their stops. A line whose trips are not published says so.
+- **How to verify:** with a device connected, run `./gradlew :core:data:connectedDebugAndroidTest`. `RealSnapshotsImportTest` downloads the published timetable and looks at the lines 191 (Buitrago), 423 (Aranjuez), 551 (Cebreros), 664 (San Lorenzo de El Escorial) and 824 (Alcalá de Henares): each one stops in Madrid and in its town, and leaves from Madrid in the next 24 hours. The other tests are in `LinesContentTest`, `RouteContentTest` and `NavigationShellTest`. By hand: tap Interurban bus in Home. The lines go from 151 to 913, and then FS1, FS2 and those of the night. Open 223: it says that its stops and times are not published. Go back, tap the search, write "complutense brihuega", open the stop 12242 and tap the line 824: it has its hours and 32 stops.
 - **Notes:**
   - The pipeline of F02 already loaded this feed. F13-T1 only added the check with the real data.
   - **Lines without trips:** CRTM publishes 19 lines without any trip, so they have no stops and no times: 223, 227 and 229 to Alcalá, 721 to Colmenar Viejo and others ([DATA_SOURCES.md](DATA_SOURCES.md), F13). The app has all the 57,090 trips of the feed, so they are not lost on the way.
   - The feed has 8,408 stops; those that no trip uses are left out.
   - **Size:** the published snapshot is 4 MB, and 16 MB when it is open. The emulator downloads and imports it in 3 seconds.
   - Many timetables mix the types of day, and the app warns about it (F06-T3).
+  - **Screen:** `InterurbanScreen` (`:feature:bus`) is `LinesScreen` of the kit with its mode, as in F10.
+  - **Order:** the feed has the lines by bus company (421, 260, 171…), so `eachLineOnce` puts them in the order of their numbers, as in Cercanías. It is the same for the lines of a stop.
+  - Before, the screen of a line without trips said that it was no longer in the timetable. Now `LineUi.directions` can be empty, for any mode, and there is no button for the map.
+  - The signs have the green that CRTM gives in the feed; the stops have the accent of the mode.
+  - Checked on an Android 16 emulator with the real data: the list in the light theme, 223 in both, and the search and 824 in the dark one.

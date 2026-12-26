@@ -26,7 +26,7 @@ sealed interface LinesUiState {
     /** Nothing was downloaded yet. */
     data class NoLines(val isDownloading: Boolean) : LinesUiState
 
-    /** [lines] are in the order of the operator, except those of Cercanías: see [eachLineOnce]. */
+    /** [lines] are in the order of [eachLineOnce]. */
     data class Found(val lines: List<Route>, val status: FeedStatus, val refresh: RefreshState) : LinesUiState
 }
 
