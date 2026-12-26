@@ -9,6 +9,7 @@ import com.vxmad.transport.core.common.lines.DayTimetable
 import com.vxmad.transport.core.common.lines.DayType
 import com.vxmad.transport.core.data.Line
 import com.vxmad.transport.core.data.refresh.RefreshState
+import com.vxmad.transport.transit.kit.route.destinationOf
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 
@@ -79,7 +80,7 @@ internal fun Line.timetableOf(ref: TimetableRef): StopTimetableUi? =
         StopTimetableUi(
             route = route,
             stop = stop(ref.stopId),
-            destination = stop(direction.branches.first().stopIds.last()).name,
+            destination = destinationOf(direction.branches.first().stopIds.map(::stop)),
             days = timetables(direction, ref.stopId).mapValues { (_, day) -> day.toTable { stop(it).name } },
         )
     }

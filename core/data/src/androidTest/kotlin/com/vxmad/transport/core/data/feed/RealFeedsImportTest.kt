@@ -56,7 +56,8 @@ class RealFeedsImportTest {
 
     @Test
     fun theImportStaysWithinItsLimits() = runBlocking {
-        TransitFeed.entries.sortedBy { it == TransitFeed.INTERURBAN_BUS }.forEach { feed ->
+        val feeds = TransitFeed.entries.filter { it.hasTimetable }
+        feeds.sortedBy { it == TransitFeed.INTERURBAN_BUS }.forEach { feed ->
             withDownload(feed) { zip ->
                 val memory = MemoryMeter()
                 val sampling = launch(Dispatchers.Default) { while (isActive) memory.sample() }
@@ -70,7 +71,7 @@ class RealFeedsImportTest {
                 if (feed != TransitFeed.INTERURBAN_BUS) assertTrue("The database has $size MB", size <= 60)
             }
         }
-        TransitFeed.entries.forEach { checkDepartures(it.mode) }
+        feeds.forEach { checkDepartures(it.mode) }
     }
 
     /** Somewhere in the network something leaves in the next day, and reading it is fast. */

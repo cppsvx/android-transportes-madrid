@@ -203,3 +203,18 @@ The limits are met, so D9 stays deferred. While a feed is replaced, its old and 
 **Ruled out.** Google Play services: one more library that collects data, and it does not work on phones without Google.
 
 **Trade-off.** Before Android 12, the first location can take longer indoors. And on phones with Google, the fused provider of Android is usually the one of Google: the app adds nothing of theirs, but it does not choose who finds the location.
+
+## D16 · Metro without times — 2026-12-26
+
+**Context.** F10 needs a timetable of Metro, and nobody publishes a current one that the app may use ([DATA_SOURCES.md](DATA_SOURCES.md), F10). CRTM does publish the network: lines, stations and paths (F10b).
+
+**Chosen.**
+
+- **The app has the network, and says that there are no times.** It is enough for the search, the map, the nearby stops and the lines. A stop of Metro never says "no departures", because that would be false.
+- **No invented times**, not even average intervals.
+- **It is read directly from the service of CRTM**, once a day, and not from a snapshot (D13). It is small, and there is nothing to prepare.
+- **The same tables as the other modes.** Each direction of a line is a trip without times, in a service that never runs. So the screens of the kit need nothing special, and a real timetable can take its place without changing them.
+
+**Ruled out.** The expired GTFS of Mobility Database, whose times are old. The private API of the app of Metro, which has no licence for others.
+
+**When there is a timetable:** give `TransitFeed.METRO` its address and `hasTimetable = true`, and add it to `SnapshotBuilder`. The identifiers of the stations may change, and with them the favourites.

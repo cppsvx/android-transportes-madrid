@@ -26,6 +26,7 @@ import com.vxmad.transport.transit.kit.departures.DeparturesUiState
 import com.vxmad.transport.transit.kit.departures.previewDeparture
 import com.vxmad.transport.transit.kit.departures.previewDepartures
 import com.vxmad.transport.transit.kit.departures.previewNow
+import com.vxmad.transport.transit.kit.departures.previewWithoutTimetable
 import com.vxmad.transport.transit.kit.previewRoute
 import com.vxmad.transport.transit.kit.previewStop
 import org.junit.Assert.assertEquals
@@ -87,6 +88,15 @@ class StopContentTest {
         show(previewDepartures(departures = emptyList()))
 
         compose.onNodeWithText("No hay salidas en las próximas 6 horas").assertIsDisplayed()
+    }
+
+    @Test
+    fun `without a published timetable it does not say that there are no departures`() {
+        show(previewWithoutTimetable())
+
+        compose.onNodeWithText("La app no tiene horarios de Metro", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("No hay salidas", substring = true).assertDoesNotExist()
+        compose.onNodeWithContentDescription("Actualizar las salidas").assertDoesNotExist()
     }
 
     @Test

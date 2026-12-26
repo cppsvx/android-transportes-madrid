@@ -58,6 +58,13 @@
     <string name="kit_timetable_waiting">The timetable will be updated when there is a connection.</string>
     <string name="kit_timetable_updating">Updating the timetable…</string>
     <string name="kit_timetable_update">Update the timetable</string>
+    <string name="kit_timetable_unpublished">The app has no timetable of %s, because there is no current one that it can use. It only has its lines and stations.</string>
+    <string name="kit_timetable_unpublished_short">No published timetable</string>
+    <string name="kit_data_updated">Data updated: %s</string>
+    <string name="kit_data_stale">The data may be out of date.</string>
+    <string name="kit_data_waiting">The data will be updated when there is a connection.</string>
+    <string name="kit_data_updating">Updating the data…</string>
+    <string name="kit_data_update">Update the data</string>
     <string name="kit_timetable_open">Timetable at %s</string>
     <string name="kit_timetable_not_found">This line no longer stops here, according to the timetable of the operator</string>
     <string name="kit_timetable_example">This is the timetable of %s. Holidays and some other days can have another one.</string>
@@ -84,7 +91,6 @@
     <string name="kit_map">Map</string>
     <string name="kit_map_all">All</string>
     <string name="kit_map_no_path">The operator does not publish the whole path of this line. The stops are in their places.</string>
-    <string name="kit_map_unavailable">%s is not on the map yet: the operator does not publish the data</string>
     <string name="kit_map_follow">Follow my location</string>
     <string name="kit_location_searching">Looking for your location…</string>
     <string name="kit_location_why_title">Your location</string>

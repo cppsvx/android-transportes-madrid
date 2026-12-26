@@ -64,6 +64,8 @@ class SnapshotBuilder(private val downloader: FileDownloader, private val clock:
 
 /** The conditions of each licence are in docs/DATA_SOURCES.md. */
 private fun TransitFeed.source(lastModified: String?): SnapshotSource = when (this) {
+    TransitFeed.METRO -> error("The app reads it from its service")
+
     TransitFeed.CERCANIAS -> SnapshotSource(
         url = url,
         lastModified = lastModified,

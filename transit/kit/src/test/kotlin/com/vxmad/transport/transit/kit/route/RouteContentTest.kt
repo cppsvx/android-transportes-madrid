@@ -32,26 +32,25 @@ class RouteContentTest {
 
     private val clicks = mutableListOf<String>()
 
-    /** There is no feed of Metro yet (F10), so this is line 8 written by hand. */
-    private val metroStops = listOf(
-        "Nuevos Ministerios",
-        "Colombia",
-        "Pinar del Rey",
-        "Mar de Cristal",
-        "Feria de Madrid",
-        "Aeropuerto T1-T2-T3",
-        "Barajas",
+    private val trainStops = listOf(
+        "Príncipe Pío",
+        "Pirámides",
+        "Delicias",
+        "Méndez Álvaro",
+        "Atocha",
+        "Recoletos",
+        "Chamartín",
         "Aeropuerto T4",
     )
 
     @Test
-    fun `a metro line has its header, its hours and all its stops, which open`() {
-        show(previewFound(previewLine("8", metroStops, TransportMode.METRO, colour = 0xF373B7)))
+    fun `a line has its header, its hours and all its stops, which open`() {
+        show(previewFound(previewLine("C10", trainStops)))
 
-        compose.onNodeWithText("Línea 8").assertIsDisplayed()
-        compose.onNodeWithText("Nuevos Ministerios – Aeropuerto T4").assertIsDisplayed()
-        compose.onNodeWithText("Metro · Metro de Madrid").assertIsDisplayed()
-        compose.onNodeWithText("Horario desde Nuevos Ministerios").assertIsDisplayed()
+        compose.onNodeWithText("Línea C10").assertIsDisplayed()
+        compose.onNodeWithText("Príncipe Pío – Aeropuerto T4").assertIsDisplayed()
+        compose.onNodeWithText("Cercanías · Renfe").assertIsDisplayed()
+        compose.onNodeWithText("Horario desde Príncipe Pío").assertIsDisplayed()
         compose.onNode(
             hasText("De lunes a viernes") and
                 hasText("Primera salida 06:00, última 00:30 · cada 15 min a mediodía"),
@@ -59,11 +58,27 @@ class RouteContentTest {
         compose.onNode(hasText("Sábados") and hasText("Una sola salida, a las 09:00")).assertIsDisplayed()
         compose.onNode(hasText("Domingos") and hasText("Sin servicio")).assertIsDisplayed()
         scrollTo("8 paradas")
-        metroStops.forEach(::scrollTo)
+        trainStops.forEach(::scrollTo)
 
-        scrollTo("Barajas")
-        compose.onNodeWithText("Barajas").performClick()
-        assertEquals(listOf("stop Barajas"), clicks)
+        scrollTo("Recoletos")
+        compose.onNodeWithText("Recoletos").performClick()
+        assertEquals(listOf("stop Recoletos"), clicks)
+    }
+
+    @Test
+    fun `a line without a timetable says so, and has no hours`() {
+        val stops = listOf("Laguna", "Carpetana", "Lucero", "Laguna")
+        show(previewFound(previewLine("6", stops, TransportMode.METRO, colour = null), isStale = true))
+
+        compose.onNodeWithText("La app no tiene horarios de Metro", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Datos actualizados", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Horario desde", substring = true).assertDoesNotExist()
+        compose.onNodeWithContentDescription("Horario en Carpetana").assertDoesNotExist()
+        compose.onNodeWithText("Actualizar los datos").performClick()
+        assertEquals(listOf("timetable"), clicks)
+        // It is circular, so both directions end at Laguna.
+        compose.onNodeWithText("Hacia Carpetana").assertIsSelected()
+        compose.onNodeWithText("Hacia Lucero").assertIsDisplayed()
     }
 
     @Test

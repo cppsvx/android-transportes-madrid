@@ -27,7 +27,6 @@ import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.location.LocationState
 import com.vxmad.transport.core.designsystem.component.ChipRow
-import com.vxmad.transport.core.designsystem.component.EmptyState
 import com.vxmad.transport.core.designsystem.component.LoadingState
 import com.vxmad.transport.core.designsystem.theme.ModeAccent
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
@@ -163,19 +162,10 @@ internal fun MapContent(
 private fun NoMap(state: MapUiState, onDownload: () -> Unit) {
     when (state) {
         MapUiState.Loading -> LoadingState()
-
-        is MapUiState.Unavailable ->
-            EmptyState(message = stringResource(R.string.kit_map_unavailable, stringResource(state.mode.nameRes)))
-
         is MapUiState.NoStops -> NoStops(state.isDownloading, onDownload)
-
         is MapUiState.Found -> Unit
     }
 }
-
-@ThemePreviews
-@Composable
-private fun UnavailableMapPreview() = MapPreview(MapUiState.Unavailable(TransportMode.METRO))
 
 @ThemePreviews
 @Composable

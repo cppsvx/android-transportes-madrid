@@ -28,6 +28,7 @@ import com.vxmad.transport.core.network.FileDownloader
 import com.vxmad.transport.core.network.HttpFileDownloader
 import com.vxmad.transport.core.network.HttpTextFetcher
 import com.vxmad.transport.core.network.TextFetcher
+import com.vxmad.transport.core.network.crtm.CrtmMetroClient
 import com.vxmad.transport.core.network.emt.EmtProxyClient
 import com.vxmad.transport.core.network.gtfsrt.GtfsRtClient
 import com.vxmad.transport.core.network.gtfsrt.RenfeTripUpdates
@@ -83,6 +84,7 @@ val dataModule = module {
         FeedUpdater(
             snapshots = get(),
             downloader = get(),
+            metro = CrtmMetroClient(fetcher = get()),
             importer = get(),
             feedDao = get(),
             directory = File(androidContext().cacheDir, "feeds"),

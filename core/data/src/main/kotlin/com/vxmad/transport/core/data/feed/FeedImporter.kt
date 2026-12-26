@@ -8,8 +8,10 @@ import com.vxmad.transport.core.data.cache.TransitDatabase
 import com.vxmad.transport.core.feeds.SnapshotKeys
 import com.vxmad.transport.core.feeds.TransitFeed
 import com.vxmad.transport.core.feeds.madridTimeZone
+import com.vxmad.transport.core.feeds.writeMetroNetwork
 import com.vxmad.transport.core.feeds.writeSnapshot
 import com.vxmad.transport.core.network.FileVersion
+import com.vxmad.transport.core.network.crtm.MetroNetwork
 import com.vxmad.transport.core.network.gtfs.GtfsFiles
 import com.vxmad.transport.core.network.snapshot.SnapshotManifest
 import kotlinx.coroutines.CoroutineDispatcher
@@ -67,12 +69,26 @@ internal class FeedImporter(
             manifest.lastDay
         }
 
-    /** [write] saves the rows of the snapshot with the number it gets, and returns the last day of the timetable. */
+    /** Imports lines and stations, which have no timetable that can end. */
+    suspend fun importNetwork(feed: TransitFeed, network: MetroNetwork) =
+        replaceSnapshot(
+            feed,
+            FileVersion(etag = network.version, lastModified = null),
+            updatedAt = clock.now(),
+        ) { snapshotId, _ ->
+            writeMetroNetwork(network, snapshotId, database.snapshotDao())
+            null
+        }
+
+    /**
+     * [write] saves the rows of the snapshot with the number it gets, and returns the last day of the
+     * timetable, if there is one.
+     */
     private suspend fun replaceSnapshot(
         feed: TransitFeed,
         version: FileVersion,
         updatedAt: Instant,
-        write: (snapshotId: Long, checkActive: () -> Unit) -> LocalDate,
+        write: (snapshotId: Long, checkActive: () -> Unit) -> LocalDate?,
     ) = withContext(dispatcher) {
         val context = currentCoroutineContext()
         val previousId = database.feedDao().find(feed.mode)?.snapshotId ?: 0
@@ -91,7 +107,7 @@ internal class FeedImporter(
                 mode = feed.mode,
                 snapshotId = snapshotId,
                 updatedAt = updatedAt.toEpochMilliseconds(),
-                lastDay = lastDay.toEpochDays(),
+                lastDay = lastDay?.toEpochDays(),
                 etag = version.etag,
                 lastModified = version.lastModified,
             ),

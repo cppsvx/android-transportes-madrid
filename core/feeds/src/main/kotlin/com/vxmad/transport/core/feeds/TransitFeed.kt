@@ -12,9 +12,8 @@ val madridTimeZone = TimeZone.of("Europe/Madrid")
 private const val RENFE_MADRID_PREFIX = "10"
 
 /**
- * The timetables of the app, and where their operators publish them. Each one is a row of
- * docs/DATA_SOURCES.md, where its licence and its problems are. Metro has none: its operator does
- * not publish it now.
+ * The data of each mode, and where its operator publishes it. Each one is a row of
+ * docs/DATA_SOURCES.md, where its licence and its problems are.
  */
 enum class TransitFeed(
     val mode: TransportMode,
@@ -27,7 +26,17 @@ enum class TransitFeed(
      * repeats them. Expanding it would then multiply the departures.
      */
     val expandsFrequencies: Boolean = true,
+    /** False if there are only lines and stations. Then it is not GTFS, and it has no published snapshot. */
+    val hasTimetable: Boolean = true,
 ) {
+    /** The map service of CRTM (F10b), because nobody publishes a current timetable (F10). */
+    METRO(
+        mode = TransportMode.METRO,
+        url = "https://services5.arcgis.com/UxADft6QPcvFyDU1/arcgis/rest/services/M4_Red/FeatureServer",
+        refreshInterval = 1.days,
+        hasTimetable = false,
+    ),
+
     /** The file changes about once a day, and covers only about 30 days. */
     CERCANIAS(
         mode = TransportMode.CERCANIAS,

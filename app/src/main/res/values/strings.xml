@@ -1,14 +1,15 @@
 <resources>
     <string name="app_name" translatable="false">TransporteMadrid</string>
     <string name="home_search">Buscar parada o estación</string>
-    <string name="home_timetables">Horarios</string>
-    <string name="timetable_unavailable">Horarios no disponibles: el operador no los publica</string>
-    <string name="timetable_missing">Los horarios se descargarán cuando haya wifi</string>
-    <string name="timetable_missing_failed">No se han podido descargar los horarios</string>
+    <string name="home_timetables">Transportes</string>
+    <!-- The texts for a mode without a timetable speak of the data, so those that it shares do it too. -->
+    <string name="timetable_missing">Los datos se descargarán cuando haya wifi</string>
+    <string name="timetable_missing_failed">No se han podido descargar los datos</string>
+    <string name="timetable_unpublished">Líneas y estaciones, sin horarios. Datos actualizados: %s</string>
     <string name="timetable_updated">Horarios actualizados: %s</string>
-    <string name="timetable_updated_failed">No se han podido actualizar los horarios. Son del %s</string>
+    <string name="timetable_updated_failed">No se han podido actualizar los datos. Son del %s</string>
     <string name="timetable_waiting">Esperando una conexión…</string>
-    <string name="timetable_updating">Actualizando los horarios…</string>
+    <string name="timetable_updating">Actualizando los datos…</string>
     <!-- %s is a transport mode, such as Cercanías. -->
     <string name="timetable_refresh">Actualizar %s</string>
     <string name="tab_home">Inicio</string>

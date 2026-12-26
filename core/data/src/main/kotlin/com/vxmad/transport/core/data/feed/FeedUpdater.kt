@@ -6,6 +6,7 @@ import com.vxmad.transport.core.data.cache.FeedDao
 import com.vxmad.transport.core.feeds.TransitFeed
 import com.vxmad.transport.core.network.FileDownloader
 import com.vxmad.transport.core.network.FileVersion
+import com.vxmad.transport.core.network.crtm.CrtmMetroClient
 import com.vxmad.transport.core.network.gtfs.gtfsFiles
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ensureActive
@@ -21,11 +22,13 @@ private const val TAG = "FeedUpdater"
 
 /**
  * Brings the saved data of a feed up to date: with its published snapshot, or with the files of the
- * operator if there is no good one (docs/DECISIONS.md, D13).
+ * operator if there is no good one (docs/DECISIONS.md, D13). Metro is small and has no snapshot, so it
+ * comes always from its service.
  */
 class FeedUpdater internal constructor(
     private val snapshots: PublishedSnapshots,
     private val downloader: FileDownloader,
+    private val metro: CrtmMetroClient,
     private val importer: FeedImporter,
     private val feedDao: FeedDao,
     /** For the downloads, which are deleted after importing them. */
@@ -42,7 +45,11 @@ class FeedUpdater internal constructor(
      */
     suspend fun update(feed: TransitFeed) = mutex.withLock {
         try {
-            if (!updateFromSnapshot(feed)) downloadAndImport(feed)
+            if (!feed.hasTimetable) {
+                updateNetwork(feed)
+            } else if (!updateFromSnapshot(feed)) {
+                downloadAndImport(feed)
+            }
         } catch (e: IOException) {
             feedDao.markFailed(feed.mode)
             throw e
@@ -50,6 +57,15 @@ class FeedUpdater internal constructor(
             // For example, because the storage is full.
             feedDao.markFailed(feed.mode)
             throw IOException("Cannot save the feed", e)
+        }
+    }
+
+    private suspend fun updateNetwork(feed: TransitFeed) {
+        val network = withContext(dispatcher) { metro.network(feed.url) }
+        if (knownVersion(feed)?.etag == network.version) {
+            feedDao.markCurrent(feed.mode, clock.now().toEpochMilliseconds())
+        } else {
+            importer.importNetwork(feed, network)
         }
     }
 
@@ -81,12 +97,14 @@ class FeedUpdater internal constructor(
     }
 
     private suspend fun download(feed: TransitFeed, target: File): FileVersion? {
-        val known = feedDao.find(feed.mode)
-            ?.takeIf { it.snapshotId != 0L }
-            ?.let { FileVersion(it.etag, it.lastModified) }
+        val known = knownVersion(feed)
         return withContext(dispatcher) {
             directory.mkdirs()
             downloader.download(feed.url, target, known) { ensureActive() }
         }
     }
+
+    /** Null if nothing was imported yet. */
+    private suspend fun knownVersion(feed: TransitFeed): FileVersion? =
+        feedDao.find(feed.mode)?.takeIf { it.snapshotId != 0L }?.let { FileVersion(it.etag, it.lastModified) }
 }

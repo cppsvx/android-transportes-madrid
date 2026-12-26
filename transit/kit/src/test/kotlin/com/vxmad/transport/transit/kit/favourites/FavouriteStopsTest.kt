@@ -23,6 +23,7 @@ import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.transit.kit.departures.previewDeparture
 import com.vxmad.transport.transit.kit.departures.previewDepartures
+import com.vxmad.transport.transit.kit.departures.previewWithoutTimetable
 import com.vxmad.transport.transit.kit.previewStop
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -92,6 +93,14 @@ class FavouriteStopsTest {
         favourites = listOf(previewFavourite(stop, previewDepartures(departures = emptyList())))
         compose.onNodeWithText("MONCLOA").assertIsDisplayed()
         compose.onNodeWithText("Horario sin confirmar", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a station of Metro says that it has no timetable`() {
+        show(listOf(previewFavourite(previewStop(TransportMode.METRO, "Sol"), previewWithoutTimetable())))
+
+        compose.onNodeWithText("Sin horarios publicados", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("No hay salidas", substring = true).assertDoesNotExist()
     }
 
     @Test

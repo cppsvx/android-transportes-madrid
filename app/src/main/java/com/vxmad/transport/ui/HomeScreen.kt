@@ -156,7 +156,6 @@ private fun TransportModeRow(state: ModeUiState, onRefresh: () -> Unit) {
 @Composable
 private fun timetableText(state: ModeUiState): String? = when (state.refresh) {
     null -> null
-    RefreshState.UNAVAILABLE -> stringResource(R.string.timetable_unavailable)
     RefreshState.WAITING -> stringResource(R.string.timetable_waiting)
     RefreshState.RUNNING -> stringResource(R.string.timetable_updating)
     RefreshState.IDLE -> state.status?.let { timetableText(it) }
@@ -170,6 +169,7 @@ private fun timetableText(status: FeedStatus): String {
         date == null && hasFailed -> stringResource(R.string.timetable_missing_failed)
         date == null -> stringResource(R.string.timetable_missing)
         hasFailed -> stringResource(R.string.timetable_updated_failed, date)
+        !status.hasTimetable -> stringResource(R.string.timetable_unpublished, date)
         else -> stringResource(R.string.timetable_updated, date)
     }
 }
@@ -182,7 +182,7 @@ private fun HomeContentPreview() {
         Surface {
             HomeContent(
                 modes = listOf(
-                    previewState(TransportMode.METRO, updatedAt = null, refresh = RefreshState.UNAVAILABLE),
+                    previewState(TransportMode.METRO, updatedAt = updated, hasTimetable = false),
                     previewState(TransportMode.CERCANIAS, updatedAt = updated),
                     previewState(TransportMode.EMT_BUS, updatedAt = updated, hasFailed = true),
                     previewState(TransportMode.INTERURBAN_BUS, updatedAt = null, refresh = RefreshState.RUNNING),
@@ -201,4 +201,5 @@ private fun previewState(
     updatedAt: Instant?,
     hasFailed: Boolean = false,
     refresh: RefreshState = RefreshState.IDLE,
-) = ModeUiState(mode, FeedStatus(mode, updatedAt, hasLastUpdateFailed = hasFailed, isStale = hasFailed), refresh)
+    hasTimetable: Boolean = true,
+) = ModeUiState(mode, FeedStatus(mode, updatedAt, hasFailed, isStale = hasFailed, hasTimetable), refresh)

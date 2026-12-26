@@ -119,7 +119,11 @@ private fun NextDepartures(favourite: FavouriteStop, departures: DeparturesUiSta
     if (lines.isEmpty()) {
         val hours = departuresPeriod.inWholeHours.toInt()
         Text(
-            text = pluralStringResource(R.plurals.kit_departures_none, hours, hours),
+            text = if (departures.timetable.hasTimetable) {
+                pluralStringResource(R.plurals.kit_departures_none, hours, hours)
+            } else {
+                stringResource(R.string.kit_timetable_unpublished_short)
+            },
             modifier = Modifier.padding(horizontal = Spacing.medium, vertical = Spacing.small),
             style = MaterialTheme.typography.bodyMedium,
         )

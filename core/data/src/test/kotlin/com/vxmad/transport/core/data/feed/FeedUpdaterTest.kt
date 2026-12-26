@@ -10,6 +10,7 @@ import com.vxmad.transport.core.data.testTables
 import com.vxmad.transport.core.feeds.TransitFeed
 import com.vxmad.transport.core.network.FileDownloader
 import com.vxmad.transport.core.network.FileVersion
+import com.vxmad.transport.core.network.crtm.CrtmMetroClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -43,11 +44,21 @@ class FeedUpdaterTest {
         version.takeIf { it != known }?.also { target.writeBytes(bytes) }
     }
 
+    /** The same station for the three layers of the service: each one reads its own fields. */
+    private var station: String? = "SOL"
+    private val metro = CrtmMetroClient {
+        val name = station ?: throw IOException("No connection")
+        """{"features":[{"attributes":{"IDESTACION":"4_12","CODIGOCTMESTACIONREDMETRO":"12","DENOMINACION":"$name",
+            "CODIGOITINERARIO":1,"NUMEROORDEN":1,"NUMEROLINEAUSUARIO":"1","SENTIDO":"1","IDFESTACION":"4_12"},
+            "geometry":{"x":-3.7,"y":40.4}}]}"""
+    }
+
     /** Lazy because the folder does not exist until the test starts. */
     private val updater by lazy {
         FeedUpdater(
             snapshots = database.publishedSnapshots(folder.root, clock),
             downloader = downloader,
+            metro = metro,
             importer = FeedImporter(database, clock, Dispatchers.IO),
             feedDao = database.feedDao(),
             directory = folder.root,
@@ -109,6 +120,29 @@ class FeedUpdaterTest {
 
         assertFalse(status().hasLastUpdateFailed)
         assertEquals(3, stopCount())
+    }
+
+    @Test
+    fun `the network of Metro is imported again only if it changes`() = runBlocking {
+        suspend fun feed() = checkNotNull(database.feedDao().find(TransportMode.METRO))
+        updater.update(TransitFeed.METRO)
+        val first = feed()
+        clock.now += 1.days
+
+        updater.update(TransitFeed.METRO)
+        assertEquals(first.snapshotId, feed().snapshotId)
+        assertEquals(clock.now.toEpochMilliseconds(), feed().updatedAt)
+
+        station = "VODAFONE SOL"
+        updater.update(TransitFeed.METRO)
+        assertEquals(
+            listOf("Vodafone Sol"),
+            database.timetableDao().observeStops(TransportMode.METRO).first().map { it.name },
+        )
+
+        station = null
+        assertTrue(runCatching { updater.update(TransitFeed.METRO) }.exceptionOrNull() is IOException)
+        assertTrue(statuses.status(TransportMode.METRO).first().hasLastUpdateFailed)
     }
 
     private suspend fun updateFails() =

@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.toJavaDuration
@@ -28,8 +27,6 @@ private const val PERIODIC_ATTEMPTS = 6
 private val firstBackoff = 10.minutes
 
 enum class RefreshState {
-    /** The operator publishes no timetable. */
-    UNAVAILABLE,
     IDLE,
 
     /** The user asked for an update, and there is no connection. */
@@ -63,7 +60,7 @@ class FeedRefresher(private val context: Context) {
 
     /** Updates a mode because the user asks for it, so any network is good. It tries only once. */
     fun refreshNow(mode: TransportMode) {
-        val feed = feedOf(mode) ?: return
+        val feed = feedOf(mode)
         val request = OneTimeWorkRequestBuilder<FeedRefreshWorker>()
             .setInputData(FeedRefreshWorker.inputFor(feed, maxAttempts = 1))
             .setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED))
@@ -72,10 +69,8 @@ class FeedRefresher(private val context: Context) {
         workManager.enqueueUniqueWork(feed.manualWork, ExistingWorkPolicy.REPLACE, request)
     }
 
-    fun state(mode: TransportMode): Flow<RefreshState> {
-        val feed = feedOf(mode) ?: return flowOf(RefreshState.UNAVAILABLE)
-        return flow { emitAll(workManager.getWorkInfosByTagFlow(feed.name)) }.map(::stateOf).distinctUntilChanged()
-    }
+    fun state(mode: TransportMode): Flow<RefreshState> =
+        flow { emitAll(workManager.getWorkInfosByTagFlow(feedOf(mode).name)) }.map(::stateOf).distinctUntilChanged()
 
     private fun stateOf(works: List<WorkInfo>): RefreshState = when {
         works.any { it.state == WorkInfo.State.RUNNING } -> RefreshState.RUNNING
@@ -86,7 +81,7 @@ class FeedRefresher(private val context: Context) {
         else -> RefreshState.IDLE
     }
 
-    private fun feedOf(mode: TransportMode) = TransitFeed.entries.find { it.mode == mode }
+    private fun feedOf(mode: TransportMode) = TransitFeed.entries.first { it.mode == mode }
 }
 
 internal val TransitFeed.periodicWork get() = "refresh-$name"

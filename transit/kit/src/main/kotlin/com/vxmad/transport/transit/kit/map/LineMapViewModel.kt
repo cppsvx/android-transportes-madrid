@@ -12,6 +12,7 @@ import com.vxmad.transport.core.data.Line
 import com.vxmad.transport.core.data.LineRepository
 import com.vxmad.transport.core.data.refresh.FeedRefresher
 import com.vxmad.transport.core.data.refresh.RefreshState
+import com.vxmad.transport.transit.kit.route.destinationOf
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -69,7 +70,7 @@ private suspend fun Line.onMap(pathOf: suspend (LineBranch) -> List<GeoPoint>?):
         val paths = branches.mapNotNull { pathOf(it) }
         DirectionOnMap(
             id = direction.id,
-            destination = stop(branches.first().stopIds.last()).name,
+            destination = destinationOf(branches.first().stopIds.map(::stop)),
             stops = branches.flatMap { it.stopIds }.distinct().map(::stop),
             paths = paths,
             isComplete = paths.size == branches.size,

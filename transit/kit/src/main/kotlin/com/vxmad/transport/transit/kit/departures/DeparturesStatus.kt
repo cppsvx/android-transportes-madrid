@@ -1,5 +1,6 @@
 package com.vxmad.transport.transit.kit.departures
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,6 +28,7 @@ import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.core.feeds.madridTimeZone
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.formatDateAndTime
+import com.vxmad.transport.transit.kit.nameRes
 
 /** Says where the departures come from and from when they are, and warns if they are worse than usual. */
 @Composable
@@ -44,7 +46,7 @@ internal fun DeparturesStatus(
         if (state.board.realTime == RealTimeState.UNAVAILABLE) {
             WarningBanner(message = stringResource(R.string.kit_live_unavailable))
         }
-        if (state.timetable.isStale) StaleTimetable(timetableRefresh, onUpdateTimetable)
+        if (state.timetable.isStale) StaleTimetable(timetableRefresh, onUpdate = onUpdateTimetable)
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 RealTimeText(state)
@@ -60,7 +62,7 @@ internal fun DeparturesStatus(
     }
 }
 
-/** Like [DeparturesStatus], for what comes only from the timetable. */
+/** Like [DeparturesStatus], for what comes only from the timetable. It also says if there is none. */
 @Composable
 internal fun TimetableStatus(
     timetable: FeedStatus,
@@ -72,8 +74,19 @@ internal fun TimetableStatus(
         modifier = modifier.padding(horizontal = Spacing.medium),
         verticalArrangement = Arrangement.spacedBy(Spacing.small),
     ) {
-        if (timetable.isStale) StaleTimetable(refresh, onUpdate)
-        timetable.updatedAt?.let { StatusText(stringResource(R.string.kit_timetable_updated, formatDateAndTime(it))) }
+        val hasTimetable = timetable.hasTimetable
+        if (timetable.isStale) StaleTimetable(refresh, onUpdate, hasTimetable)
+        if (!hasTimetable) {
+            val mode = stringResource(timetable.mode.nameRes)
+            Text(
+                text = stringResource(R.string.kit_timetable_unpublished, mode),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        timetable.updatedAt?.let {
+            val textRes = if (hasTimetable) R.string.kit_timetable_updated else R.string.kit_data_updated
+            StatusText(stringResource(textRes, formatDateAndTime(it)))
+        }
     }
 }
 
@@ -107,18 +120,22 @@ private fun StatusText(text: String) {
     )
 }
 
+/** Without a timetable, it speaks of the data. */
 @Composable
-private fun StaleTimetable(refresh: RefreshState, onUpdate: () -> Unit) {
+private fun StaleTimetable(refresh: RefreshState, onUpdate: () -> Unit, hasTimetable: Boolean = true) {
+    @Composable
+    fun text(@StringRes timetableRes: Int, @StringRes dataRes: Int) =
+        stringResource(if (hasTimetable) timetableRes else dataRes)
     when (refresh) {
-        RefreshState.RUNNING -> WarningBanner(message = stringResource(R.string.kit_timetable_updating))
+        RefreshState.RUNNING ->
+            WarningBanner(message = text(R.string.kit_timetable_updating, R.string.kit_data_updating))
 
-        RefreshState.WAITING -> WarningBanner(message = stringResource(R.string.kit_timetable_waiting))
+        RefreshState.WAITING ->
+            WarningBanner(message = text(R.string.kit_timetable_waiting, R.string.kit_data_waiting))
 
-        RefreshState.IDLE -> WarningBanner(message = stringResource(R.string.kit_timetable_stale)) {
-            BannerButton(text = stringResource(R.string.kit_timetable_update), onClick = onUpdate)
+        RefreshState.IDLE -> WarningBanner(message = text(R.string.kit_timetable_stale, R.string.kit_data_stale)) {
+            BannerButton(text = text(R.string.kit_timetable_update, R.string.kit_data_update), onClick = onUpdate)
         }
-
-        RefreshState.UNAVAILABLE -> WarningBanner(message = stringResource(R.string.kit_timetable_stale))
     }
 }
 

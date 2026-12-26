@@ -18,6 +18,7 @@ import com.vxmad.transport.core.data.feed.FeedImporter
 import com.vxmad.transport.core.data.feed.FeedUpdater
 import com.vxmad.transport.core.data.gtfsZip
 import com.vxmad.transport.core.data.inMemoryDatabase
+import com.vxmad.transport.core.data.noMetro
 import com.vxmad.transport.core.data.publishedSnapshots
 import com.vxmad.transport.core.data.testTables
 import com.vxmad.transport.core.feeds.TransitFeed
@@ -57,8 +58,9 @@ class FeedRefresherTest {
         }
         val importer = FeedImporter(database, clock, Dispatchers.IO)
         val snapshots = database.publishedSnapshots(folder.root, clock)
+        val dao = database.feedDao()
         FeedWorkerFactory(
-            FeedUpdater(snapshots, downloader, importer, database.feedDao(), folder.root, clock, Dispatchers.IO),
+            FeedUpdater(snapshots, downloader, noMetro, importer, dao, folder.root, clock, Dispatchers.IO),
         )
     }
     private val workManager by lazy { WorkManager.getInstance(context) }
@@ -137,7 +139,6 @@ class FeedRefresherTest {
         val work = workManager.getWorkInfosForUniqueWork(TransitFeed.CERCANIAS.manualWork).get().single()
         assertEquals(NetworkType.CONNECTED, work.constraints.requiredNetworkType)
         assertEquals(RefreshState.IDLE, refresher.state(TransportMode.EMT_BUS).first())
-        assertEquals(RefreshState.UNAVAILABLE, refresher.state(TransportMode.METRO).first())
     }
 
     private fun periodicWork(feed: TransitFeed): WorkInfo =

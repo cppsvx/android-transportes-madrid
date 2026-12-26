@@ -7,6 +7,7 @@ import com.vxmad.transport.core.data.cache.TransitDatabase
 import com.vxmad.transport.core.data.gtfsZip
 import com.vxmad.transport.core.data.import
 import com.vxmad.transport.core.data.inMemoryDatabase
+import com.vxmad.transport.core.data.noMetro
 import com.vxmad.transport.core.data.publishedSnapshots
 import com.vxmad.transport.core.data.testTables
 import com.vxmad.transport.core.feeds.TransitFeed
@@ -65,7 +66,7 @@ class PublishedSnapshotsTest {
             },
         )
         val importer = FeedImporter(database, clock, Dispatchers.IO)
-        FeedUpdater(snapshots, operator, importer, database.feedDao(), directory, clock, Dispatchers.IO)
+        FeedUpdater(snapshots, operator, noMetro, importer, database.feedDao(), directory, clock, Dispatchers.IO)
     }
 
     @After

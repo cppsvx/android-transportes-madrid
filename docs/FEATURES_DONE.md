@@ -64,7 +64,7 @@ Card format:
 - **Level:** 1
 - **In progress:** F02-T1 to T3 done on 2026-12-25, F02-T4 to T7 on 2026-12-26. F02-T8 is built, but it has no key of EMT and is not running anywhere
 - **What it does:** the app downloads the timetables of Cercanías, EMT and the interurban buses by itself, over Wi-Fi, and keeps them up to date. Home says when each one was last updated. If an update fails, it shows an "Out of date" badge and a button to try again. Behind it, a script checks every feed the app plans to use, and writes in [DATA_SOURCES.md](DATA_SOURCES.md) whether it works, what it contains and under which licence. A parser reads the timetables that the operators publish as GTFS, and a database keeps them on the phone, so stops, routes and scheduled departures can be read without a connection. For Cercanías, those departures can also have real time: delays, cancellations and added trains.
-- **How to verify:** run `./gradlew :tools:feeds:run` (needs the network, about half a minute). It ends well, with every feed `VERIFIED` except F10 (`BROKEN`) and F17c (`UNLICENSED`), and updates the tables of DATA_SOURCES.md and the texts in `docs/licenses`. `./gradlew :tools:feeds:test` runs its tests without the network. For the parser, run `./gradlew :core:network:test`; its fixtures are in `src/test/resources/gtfs`. For the cache, run `./gradlew :core:data:testDebugUnitTest`. To import the real feeds on a phone and check the limits of [D12](DECISIONS.md), run `./gradlew :core:data:connectedDebugAndroidTest` (about 110 MB of data and two minutes) and look at the Logcat tag `RealFeedsImport`. If the test process crashes, Gradle can still say `BUILD SUCCESSFUL`, so check that the tag has lines. For the updates, open the app on Wi-Fi: Home shows "Updating the timetable…" and then the time, and the Logcat tag `FeedRefresh` has a line per feed. `adb shell dumpsys jobscheduler com.vxmad.transport` lists the three jobs; after `adb shell am force-stop com.vxmad.transport` and opening the app, they are there again with the same times. To see the badge, use an emulator with root: block the network with `iptables -I OUTPUT -p tcp --dport 443 -j REJECT`, move the clock forward a day, and stop and open the app. For real time, run `./gradlew :core:data:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.vxmad.transport.core.data.realtime.RealTimeRenfeTest"` while there are trains, and look at the Logcat tag `RealTimeRenfe`: it has the next live train of each station and its delay.
+- **How to verify:** run `./gradlew :tools:feeds:run` (needs the network, about half a minute). It ends well, with every feed `VERIFIED` except F10 (`BROKEN`) and F17c (`UNLICENSED`), and updates the tables of DATA_SOURCES.md and the texts in `docs/licenses`. `./gradlew :tools:feeds:test` runs its tests without the network. For the parser, run `./gradlew :core:network:test`; its fixtures are in `src/test/resources/gtfs`. For the cache, run `./gradlew :core:data:testDebugUnitTest`. To import the real feeds on a phone and check the limits of [D12](DECISIONS.md), run `./gradlew :core:data:connectedDebugAndroidTest` (about 110 MB of data and two minutes) and look at the Logcat tag `RealFeedsImport`. If the test process crashes, Gradle can still say `BUILD SUCCESSFUL`, so check that the tag has lines. For the updates, open the app on Wi-Fi: Home shows "Updating the timetable…" and then the time, and the Logcat tag `FeedRefresh` has a line per feed. `adb shell dumpsys jobscheduler com.vxmad.transport` lists a job for each feed; after `adb shell am force-stop com.vxmad.transport` and opening the app, they are there again with the same times. To see the badge, use an emulator with root: block the network with `iptables -I OUTPUT -p tcp --dport 443 -j REJECT`, move the clock forward a day, and stop and open the app. For real time, run `./gradlew :core:data:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.vxmad.transport.core.data.realtime.RealTimeRenfeTest"` while there are trains, and look at the Logcat tag `RealTimeRenfe`: it has the next live train of each station and its delay.
 - **Notes:**
   - The script is the module `:tools:feeds`. It is a JVM program for developers: no other module depends on it, so it is not in the APK.
   - "Every row has a verified URL and licence" is not possible for two feeds. The Metro timetable is not published now, and BiciBinRivas has no licence. They are flagged, with the next step in DATA_SOURCES.md.
@@ -76,13 +76,13 @@ Card format:
   - The rows of a trip, and those of a shape, must be together in the file. GTFS does not promise it, but the three real feeds do it. If one stops doing it, the import fails with `GtfsException.NotGrouped` instead of mixing up trips.
   - The parser gives `frequencies.txt` as it is. Whether to expand it depends on the feed: EMT's must not be expanded (DATA_SOURCES.md, row F12).
   - It was compared once with another program on the real feeds of 2026-12-25: the same routes, trips, stops and stop times, and no rejected rows.
-  - **Cache:** `TransitDatabase` (`:core:data`, package `cache`). How it stores the timetables, and why, is in [D12](DECISIONS.md). `TransitFeed` lists the feeds; Metro has none.
+  - **Cache:** `TransitDatabase` (`:core:data`, package `cache`). How it stores the timetables, and why, is in [D12](DECISIONS.md). `TransitFeed` lists the feeds. That of Metro has no timetable (F10).
   - `FeedUpdater.update(feed)` downloads a feed, if the server has a new version, and imports it. It does one feed at a time.
   - There is a repository for each kind of data: `StopRepository`, `RouteRepository` and `DepartureRepository`. They give a `Flow` of `Cached`: the value and the `FeedStatus` of its feed. The models are in `:core:common`.
   - Data is stale if the last update failed, if it is older than three refresh intervals, or if its timetable has ended. The status is worked out when the data is read or changes, not as time passes.
   - `DepartureRepository` gives only scheduled times. It leaves out the last stop of each trip, and stops where the vehicle only lets people off.
   - A stop without an exact time in the feed gives no departures. None of the three feeds has any now.
-  - Departures of a station do not include those of its platforms (`parent_station`). None of the three feeds uses it now; Metro may.
+  - Departures of a station do not include those of its platforms (`parent_station`). No feed uses it now.
   - The tests of `:core:data`, and `DiHealthCheckTest` in `:app`, use Robolectric with Android 16 (`robolectric.properties`), and download it the first time.
   - The database schema is exported to `core/data/schemas`. A change needs a new version and a migration.
   - **Updates:** `FeedRefresher` (`:core:data`, package `refresh`) has one periodic WorkManager job per feed, with the `refreshInterval` of `TransitFeed`. The jobs need a network without data limits, and enough battery and storage. `TransportApplication` schedules them each time it starts, which changes nothing if they exist.
@@ -91,7 +91,7 @@ Card format:
   - Without a connection the jobs wait instead of failing, so the badge appears when the data is three intervals old, not at once.
   - Force-stopping an app removes its jobs from Android until it is opened again. WorkManager then restores them.
   - WorkManager is started by `TransportApplication`, not by its own initializer, so that Koin can create the workers. A new worker needs an entry in `FeedWorkerFactory`, or a factory of its own.
-  - The three workers start together and wait for each other, and Android stops a job after 10 minutes. With the screen off, the first download took 5 minutes and 20 seconds in total on a moto g86. If a slower phone does not finish, the job runs again later, with less to wait for.
+  - The workers start together and wait for each other, and Android stops a job after 10 minutes. With the screen off, the first download took 5 minutes and 20 seconds in total on a moto g86. If a slower phone does not finish, the job runs again later, with less to wait for.
   - The first update, Home and the kill were checked on the phone. The failed update, the retry and the texts at 200 % were checked on an Android 16 emulator, because blocking the network needs root.
   - **Real time:** `LiveDepartureRepository.departures` (`:core:data`) gives the timetable at once, and then a new value every 30 seconds with `LiveDeparture`s and a `RealTimeState`. Collect it only while the screen is visible. A mode without a `RealTimeSource` has the state `UNSUPPORTED`; if the network fails or the feed is more than 5 minutes old, the state is `UNAVAILABLE`. Both give scheduled times.
   - `TripUpdateMatcher` (`:core:network`, package `gtfsrt`) has the logic, without Android. The feed is read as JSON, so there is no library for protocol buffers.
@@ -128,7 +128,7 @@ Card format:
   - The order is: the same name, names that start with the text, other names, and then addresses. Inside each group, the Spanish alphabet.
   - Only the interurban buses have addresses (`stop_desc`) now. Searching by the number of the stop is F12-T2.
   - **Screen:** `SearchScreen` and its ViewModel are in `:transit:kit`, package `search`. `:app` only has the button and the route. The names, badges and attributions of the modes are in the kit too.
-  - With real data there are no Metro stops, because there is no feed (F10). `SearchContentTest` covers Metro, Cercanías and EMT with fixtures.
+  - `SearchContentTest` covers Metro, Cercanías and EMT with fixtures.
   - It shows up to 20 stops of each mode. The search starts 200 ms after the last letter, and a new letter cancels it.
   - The last 8 searches are saved in the preferences file `searches`, apart from the timetables. A search is saved when the user presses the search key; when they open a result, the name of the stop is saved instead.
   - **Actions:** each result has a button that opens the map over that stop, since F07-T1.
@@ -204,13 +204,13 @@ Card format:
   - The name of the line is that of the operator. Renfe has several per line, one for each route, so there it is the two ends of the main branch.
   - Two branches with the same ends also say one stop that only one of them has.
   - The button for the map gives `onShowOnMap` the direction that is chosen, and opens the map of the line (F08).
-  - There is no feed of Metro (F10): `RouteContentTest` shows its line 8, written by hand.
+  - A line without a timetable, such as those of Metro (F10), has no hours and no clocks, and says why.
   - **Timetable of a stop:** `TimetableScreen` is in `:transit:kit`, package `timetable`. It opens on the type of day of today, without looking at holidays, and says which day the table is from. The trips that do not end where most of them do have a letter. The last stop of a direction has no clock, because nobody gets on there.
   - **Compared with the operators on 2026-12-26:**
     - Cercanías, C5 at Embajadores: the 126 departures of a weekday on the screen are those of Renfe's timetable search (horarios.renfe.com). For a Saturday and a Sunday, the downloaded data was compared, without the screen, and is the same from 03:00 on. The PDFs of CRTM for Cercanías are from 2022, so they were not used.
     - EMT, line 27 at Embajadores: the first and last departures of the three types of day are those of the [PDF of April 2026](https://www.crtm.es/datos_lineas/horarios/6027H1.pdf), and the frequencies are inside its ranges. The PDF does not have every departure.
     - Interurban buses: **they do not match in many lines,** because the feed mixes the types of day ([DATA_SOURCES.md](DATA_SOURCES.md), F13). Line 424 at Legazpi has the weekdays and Saturdays of its [PDF](https://www.crtm.es/datos_lineas/horarios/8424H1.pdf), and one bus too many on Sundays (07:00). Line 641 at Moncloa is wrong on the three types of day, and 521 has far too many buses. `MixedDaysNote` warns about it in the line, in the timetable and in the next departures of a stop (F04). The cards of the favourite stops (F05) only say "Horario sin confirmar", because they are small.
-    - Metro: not compared, because it has no feed.
+    - Metro: not compared, because it has no timetable.
   - Service alerts, which are in the goal of the feature, are F16-T3.
 
 ---
@@ -236,7 +236,7 @@ Card format:
   - The servers of OpenFreeMap see the IP address of the phone and the area that it looks at. The privacy policy (F25) has to say it.
   - **Screen:** `MapScreen` and `StopSheet` are in `:transit:kit`, package `map`. The sheet has the same content as `StopScreen`, from `stopItems`.
   - TalkBack cannot reach the circles. The map says so in its description, and that the stops can be searched by name.
-  - There is no feed of Metro (F10), so its chip only says that it is not on the map yet. With "All", a mode without stops is left out without a message.
+  - With "All", a mode whose stops are not downloaded yet is left out without a message.
   - Checked on an Android 16 emulator and on a moto g86 with Android 17. The navigation tests and the text at 200 % were checked only on the emulator.
   - On a phone in landscape the map is only a strip, because the chips, the credits and the tabs take most of the height.
 
@@ -260,7 +260,7 @@ Card format:
   - The path that Renfe publishes for C8a goes on to Guadalajara, where the line has no stops. It is drawn and framed as it is published, so the line looks smaller than it could.
   - The camera was checked on an Android 16 emulator on 2026-12-26: C8a in the light theme, also in landscape, and EMT 27 in the dark one. It was not tried on a phone.
   - The path goes over the names of the streets.
-  - Checked on a moto g86 on 2026-12-26: the bus M1 of EMT in both directions, in the light theme, and Cercanías C8a in the dark one. No metro line has been drawn, because there is no feed (F10). Interurban lines were not opened.
+  - Checked on a moto g86 on 2026-12-26: the bus M1 of EMT in both directions, in the light theme, and Cercanías C8a in the dark one. Metro 6 was drawn later (F10). Interurban lines were not opened.
   - In the snapshots of 2026-12-26 every trip has a path. The longest one has 6,112 points, in the interurban buses.
 
 ---
@@ -279,8 +279,28 @@ Card format:
   - With the permission given, the dot is always on the map. `FollowButton` is filled while the map follows the user. Zooming with two fingers does not stop it; dragging, or tapping a group of stops, does.
   - The location is not saved, sent or logged. But the map downloads the streets around it, so the server of OpenFreeMap sees that area. The dialog says it, and the privacy policy (F25) has to say it too.
   - The map of a line (F08) does not have the button.
-  - **Nearby stops:** `nearestTo` (`:core:common`) measures the distance in a straight line, and the screen says so. `NearbyScreen` and `NearbyViewModel` are in `:transit:kit`, package `nearby`. The list does not change until the user moves 20 metres. A mode without stops, such as Metro (F10), is not in it.
+  - **Nearby stops:** `nearestTo` (`:core:common`) measures the distance in a straight line, and the screen says so. `NearbyScreen` and `NearbyViewModel` are in `:transit:kit`, package `nearby`. The list does not change until the user moves 20 metres. A mode without stops is not in it.
   - **A place of the map:** with `onChoosePlace`, `MapScreen` has a cross in the centre and a button that opens the list of that place. Only a place chosen like this goes in a navigation route, because Android saves the routes; the location of the user never does.
   - With only the approximate location, the list warns that it can be wrong by more than a kilometre. Android gives that location at most every 10 minutes, and takes it from the Wi-Fi and mobile networks. The emulator has none, so there it keeps looking, unless there was a precise location a moment before.
   - The list was checked on an Android 16 emulator at Sol, Atocha and Chamartín, without permission, with the approximate one, in the dark theme and with the text at 200 %.
   - Checked on an Android 16 emulator: both refusals, the permission given from the settings, the location of the phone off and on, and following a walk in both themes. It was not tried on a phone in the street.
+
+---
+
+## F10 · Metro
+- **Level:** 3
+- **In progress:** F10-T1 done on 2026-12-26
+- **What it does:** the app has the 13 lines of Metro and their 242 stations: in the search, on the map, in the nearby stops and among the favourites. A station shows its address, whether it is accessible, and its lines; a line shows its directions, its stations in order and its path on the map. There are no times, and the app says so.
+- **How to verify:** run `./gradlew :core:network:test :core:data:testDebugUnitTest :transit:kit:testDebugUnitTest`; the tests are in `CrtmMetroClientTest`, `StationNameTest`, `MetroImportTest` and `FeedUpdaterTest`. By hand: open the app on Wi-Fi, and Home says "Lines and stations, without a timetable". Search for "plaza de españa": the first result has the lines 3 and 10. Then search for "laguna", open the line 6 and its map: it is a closed loop.
+- **Notes:**
+  - Why there are no times, and what to do when there are, is in [D16](DECISIONS.md).
+  - **Reading:** `CrtmMetroClient` (`:core:network`, package `crtm`) makes three requests, about 0.5 MB. `writeMetroNetwork` (`:core:feeds`) turns them into rows. If a station of a line is missing, nothing is changed.
+  - The service gives no version, so it is a hash of the answers. If it is the same, the data is not imported again.
+  - **Stations:** the records of a station, one for each line, are one stop if they have the same name. It says that it is accessible only if it is in all its lines.
+  - **Names:** `stationName` writes them with small letters. CRTM leaves out most accents ("Opera", "Chamartin"), and they are not added by hand.
+  - **Lines:** 7, 9 and 10 have two parts, as in the trains. So line 10 goes "To Tres Olivos", and from there another train goes to Hospital Infanta Sofia: the two parts are the ways of the line.
+  - 6 and 12 are circular. Both directions end where they start, so each one has the name of its next station (`destinationOf`). It is the same for the circular lines of the buses.
+  - The lines have no colours, because no open source gives them. They have the white of the mode.
+  - `FeedStatus.hasTimetable` tells the screens that there are no times.
+  - Every mode has a feed now, so the state "the operator publishes nothing" was removed from Home and from the map.
+  - Checked on an Android 16 emulator with the real data: the search, Plaza de España, line 10 in the light theme, and line 6 and its map in the dark one.

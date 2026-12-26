@@ -67,7 +67,7 @@ class RealSnapshotsImportTest {
         val feeds = FeedStatusRepository(database.feedDao(), Clock.System)
         val stopRepository = StopRepository(database.timetableDao(), feeds)
         val departureRepository = DepartureRepository(database.timetableDao(), feeds)
-        TransitFeed.entries.forEach { feed ->
+        TransitFeed.entries.filter { it.hasTimetable }.forEach { feed ->
             val time = measureTime { snapshots.update(feed) }
 
             val stops = stopRepository.stops(feed.mode).first().value

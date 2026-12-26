@@ -49,6 +49,12 @@ private val sampleDepartures = listOf(
     previewDeparture("C8", "Cercedilla", minutes = 20, isCancelled = true, colour = 0x808080),
 )
 
+/** Those of a stop of Metro, which has no timetable. */
+internal fun previewWithoutTimetable(): DeparturesUiState {
+    val state = previewDepartures(RealTimeState.UNSUPPORTED, departures = emptyList())
+    return state.copy(timetable = state.timetable.copy(mode = TransportMode.METRO, hasTimetable = false))
+}
+
 internal fun previewDepartures(
     realTime: RealTimeState = RealTimeState.LIVE,
     departures: List<LiveDeparture> = sampleDepartures,

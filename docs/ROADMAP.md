@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 35 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 36 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -379,9 +379,10 @@ Each mode is a thin screen over the kit plus its feed ingest. Evidence: in the r
 #### F10 — Metro
 **Level 3** · **Size M**
 
-- [ ] **F10-T1 · Metro feed ingest** — `Phone` · deps: F02-T4, DATA F10
-  - Do: load the verified Metro feed (DATA_SOURCES.md row F10) through the F02 pipeline; nightly refresh. **Blocked until CRTM provides a current feed:** the known link still returned 403 on 2026-12-25. Row F10b has stations and lines, without times.
+- [x] **F10-T1 · Metro feed ingest** — `Phone` · deps: F02-T4, DATA F10
+  - Do: load the verified Metro feed (DATA_SOURCES.md row F10b) through the F02 pipeline; nightly refresh. Row F10, with the timetable, still returns 403.
   - Done when: Madrid metro network is in the cache with stations and routes.
+  - Done: 2026-12-26, with lines, stations and paths, but **without times**, because nobody publishes a current timetable ([D16](DECISIONS.md)). Checked on an emulator with the real data: 13 lines and 242 stations. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [ ] **F10-T2 · Metro screen** — `Phone` · deps: F10-T1, F04-T2
   - Do: Metro tab: line list with current incidents, station search, tap-through to stop detail.
   - Done when: all metro lines are listed and openable.

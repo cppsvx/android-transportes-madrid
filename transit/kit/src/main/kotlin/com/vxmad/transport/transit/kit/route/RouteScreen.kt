@@ -115,12 +115,15 @@ internal fun RouteContent(
                         }
                     }
                 }
-                item { LineHours(direction) }
-                item { MixedDaysNote(state.line.route.ref.mode) }
+                val hasTimetable = state.timetable.hasTimetable
+                if (hasTimetable) {
+                    item { LineHours(direction) }
+                    item { MixedDaysNote(state.line.route.ref.mode) }
+                }
                 if (direction.branches.size > 1) {
                     item { BranchChoice(direction.branches, branch, onChoose = { chosenBranch = it }) }
                 }
-                stops(state.line.route, direction, branch, actions)
+                stops(state.line.route, direction, branch, hasTimetable, actions)
             }
         }
         item { DataAttribution(listOf(mode)) }
@@ -163,7 +166,13 @@ private fun DirectionChoice(directions: List<DirectionUi>, selected: DirectionUi
     )
 }
 
-private fun LazyListScope.stops(route: Route, direction: DirectionUi, branch: BranchUi, actions: RouteActions) {
+private fun LazyListScope.stops(
+    route: Route,
+    direction: DirectionUi,
+    branch: BranchUi,
+    hasTimetable: Boolean,
+    actions: RouteActions,
+) {
     val stops = branch.stops
     item { SectionHeader(pluralStringResource(R.plurals.kit_line_stops, stops.size, stops.size)) }
     // Without keys: a line can go twice by the same stop.
@@ -176,7 +185,7 @@ private fun LazyListScope.stops(route: Route, direction: DirectionUi, branch: Br
             onClick = { actions.onOpenStop(stop.ref) },
             onOpenTimetable = {
                 actions.onOpenTimetable(TimetableRef(route.ref, direction.id, stop.id))
-            }.takeIf { stop.id in direction.boardableStopIds },
+            }.takeIf { hasTimetable && stop.id in direction.boardableStopIds },
         )
     }
 }

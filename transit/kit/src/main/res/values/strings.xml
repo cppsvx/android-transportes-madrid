@@ -84,6 +84,16 @@
     <string name="kit_timetable_waiting">El horario se actualizará cuando haya conexión.</string>
     <string name="kit_timetable_updating">Actualizando el horario…</string>
     <string name="kit_timetable_update">Actualizar el horario</string>
+    <!-- %s is a transport mode, such as Metro. -->
+    <string name="kit_timetable_unpublished">La app no tiene horarios de %s, porque no hay unos actualizados que se puedan usar. Solo tiene sus líneas y estaciones.</string>
+    <!-- The short form of the previous one, for the cards of the favourite stops. -->
+    <string name="kit_timetable_unpublished_short">Sin horarios publicados</string>
+    <!-- The same as those of the timetable, for a mode that has none. The first one has a date and a time. -->
+    <string name="kit_data_updated">Datos actualizados: %s</string>
+    <string name="kit_data_stale">Los datos pueden estar desactualizados.</string>
+    <string name="kit_data_waiting">Los datos se actualizarán cuando haya conexión.</string>
+    <string name="kit_data_updating">Actualizando los datos…</string>
+    <string name="kit_data_update">Actualizar los datos</string>
     <!-- %s is the name of a stop. -->
     <string name="kit_timetable_open">Horario en %s</string>
     <string name="kit_timetable_not_found">Esta línea ya no para aquí, según los horarios del operador</string>
@@ -125,8 +135,6 @@
     <string name="kit_map_all">Todos</string>
     <!-- In the map of a line. -->
     <string name="kit_map_no_path">El operador no publica todo el recorrido de esta línea. Las paradas están en su sitio.</string>
-    <!-- %s is a transport mode, such as Metro. -->
-    <string name="kit_map_unavailable">%s todavía no está en el mapa: el operador no publica los datos</string>
     <string name="kit_map_follow">Seguir mi ubicación</string>
     <string name="kit_location_searching">Buscando tu ubicación…</string>
     <string name="kit_location_why_title">Tu ubicación</string>

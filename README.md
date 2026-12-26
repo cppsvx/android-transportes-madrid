@@ -2,7 +2,7 @@
 
 An Android app (`com.vxmad.transport`) that reproduces the useful part of **Madrid MBC** (Madrid Metro Bus Cercanías, `com.greenlionsoft.free.madrid`): real-time departures for Metro, Cercanías, EMT bus and interurban buses, a journey planner, stop maps, favourites, home-screen widgets, and city services (bike sharing, parking, fares, weather). Open data first: GTFS/GBFS feeds from the operators and open-data portals, not scraped private APIs. It runs on the phone ([D11](docs/DECISIONS.md)); a daily GitHub Actions job prepares smaller copies of the timetables ([D13](docs/DECISIONS.md)). Live times depend on each operator's open data: Cercanías has them, and EMT needs a small proxy that keeps its key ([D14](docs/DECISIONS.md)), which is built but not running yet.
 
-Status: **project skeleton (F00), design system (F01), stop search (F03), stop detail (F04), favourites (F05), stops map (F07), route shapes (F08) and nearby stops (F09) finished; 35 of 93 tasks done.** The app opens with four tabs: Home searches for stops, finds the nearest ones, shows the starred ones with their next departures, in the order that the user chooses, and lists the four transport modes and when their timetables were updated; Map shows the stops of every mode, in groups when they are close together, and a tap on one opens its next departures, and it can follow the user; Planner and Favourites are placeholders. Each stop shows its lines and its next departures, with the real time of Cercanías, and each line shows its directions, its hours, its stops in order, the timetable of each stop and its path on a map. The data pipeline (F02) is in progress: the app downloads the timetables of Cercanías, EMT and the interurban buses, keeps them on the phone and updates them by itself. It can also read the bike stations, which no screen shows yet. The [roadmap](docs/ROADMAP.md) breaks the app into **26 features (F00–F25) and 93 tasks**, grouped by level from the foundations (project modules + a data pipeline) to release readiness. One of those tasks, the server planner, is deferred. The first milestone is Cercanías end to end.
+Status: **project skeleton (F00), design system (F01), stop search (F03), stop detail (F04), favourites (F05), stops map (F07), route shapes (F08) and nearby stops (F09) finished; 36 of 93 tasks done.** The app opens with four tabs: Home searches for stops, finds the nearest ones, shows the starred ones with their next departures, in the order that the user chooses, and lists the four transport modes and when their timetables were updated; Map shows the stops of every mode, in groups when they are close together, and a tap on one opens its next departures, and it can follow the user; Planner and Favourites are placeholders. Each stop shows its lines and its next departures, with the real time of Cercanías, and each line shows its directions, its hours, its stops in order, the timetable of each stop and its path on a map. The data pipeline (F02) is in progress: the app downloads the timetables of Cercanías, EMT and the interurban buses, keeps them on the phone and updates them by itself. Of Metro it has the lines, the stations and the paths, but no times, because nobody publishes a current timetable ([D16](docs/DECISIONS.md)). It can also read the bike stations, which no screen shows yet. The [roadmap](docs/ROADMAP.md) breaks the app into **26 features (F00–F25) and 93 tasks**, grouped by level from the foundations (project modules + a data pipeline) to release readiness. One of those tasks, the server planner, is deferred. The first milestone is Cercanías end to end.
 
 What we learned from the reference app is summarised in [docs/REFERENCE_FINDINGS.md](docs/REFERENCE_FINDINGS.md). The full analysis stays on the author's machine in `docs/analysis/`, which Git ignores.
 
@@ -31,7 +31,7 @@ What is left of the work already started. The tasks that nobody has started are 
 **To finish F06-T3 (timetable of a stop).** The screen is ready, and Cercanías and EMT match the official timetables.
 
 - [ ] Interurban buses: the feed of CRTM mixes weekdays, Saturdays and Sundays ([F13](docs/DATA_SOURCES.md)), so the app shows departures that do not exist. They stay in the app, with a warning, until it is fixed. Tell CRTM (opendata@crtm.es).
-- [ ] Metro: compare it when there is a feed (F10).
+- [ ] Metro: compare it when there is a timetable (F10).
 
 **To check in tasks that are done.**
 
@@ -42,7 +42,7 @@ What is left of the work already started. The tasks that nobody has started are 
 
 **Waiting for others.**
 
-- [ ] Metro (F10): ask CRTM (opendata@crtm.es) for a current timetable. The known link returns 403.
+- [ ] Metro (F10): ask CRTM (opendata@crtm.es) for a current timetable. The known link returns 403, so the app has only the lines and stations.
 - [ ] BiciMAD (F17): ask EMT which of its two licences is right.
 - [ ] BiciBinRivas (F17): ask the operator or the Rivas council for permission, because its data has no licence.
 
@@ -74,7 +74,7 @@ F00-T1 created every module except `:core:feeds` and those of `:server` and `:to
 | `:core:common` | Shared models, result types, logging | F00-T1 |
 | `:core:data` | Room cache, repositories, update scheduling, favourites | F02 |
 | `:core:feeds` | The timetable feeds, and how GTFS becomes the rows of the cache; shared with `:tools:snapshots` | F02 |
-| `:core:network` | HTTP clients: GTFS, GTFS-RT, GBFS, weather | F02 |
+| `:core:network` | HTTP clients: GTFS, GTFS-RT, GBFS, the network of Metro, weather | F02 |
 | `:core:designsystem` | Theme tokens, type scale, component kit | F01 |
 | `:core:map` | Map composable and its layers (stops, shapes, my-location) | F07 |
 | `:transit:kit` | The reusable UI: departures list, routes list, stop detail, stop map — parameterised by mode | F04 |
@@ -127,7 +127,7 @@ Every data feature starts from a feed, and **licence terms matter more than form
 | Transport | Feed | Status |
 |---|---|---|
 | EMT bus | GTFS; real time through a keyed API | static works; real time only through our proxy (needs a personal key) |
-| Metro de Madrid | GTFS (CRTM) | **known link returns 403**; only lines and stations are available, without times |
+| Metro de Madrid | ArcGIS (CRTM) | lines, stations and paths work, **without times**: the known link of the GTFS returns 403 |
 | Cercanías (Renfe) | GTFS + GTFS-RT | both work, no key |
 | CRTM interurban buses | GTFS (CRTM) | static works; no real time found |
 | BiciMAD | GBFS | works, no key; probably only for non-commercial use |

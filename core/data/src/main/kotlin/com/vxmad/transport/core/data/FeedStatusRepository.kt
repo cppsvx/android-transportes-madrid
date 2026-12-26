@@ -34,13 +34,13 @@ class FeedStatusRepository(private val dao: FeedDao, private val clock: Clock) {
             updatedAt = updated,
             hasLastUpdateFailed = hasLastUpdateFailed,
             isStale = hasLastUpdateFailed || (updated != null && (isOld(updated) || hasEnded())),
+            hasTimetable = feed.hasTimetable,
         )
     }
 
-    private fun FeedEntity.isOld(updated: Instant): Boolean {
-        val interval = TransitFeed.entries.find { it.mode == mode }?.refreshInterval ?: return false
-        return clock.now() - updated > interval * MISSED_UPDATES
-    }
+    private val FeedEntity.feed get() = TransitFeed.entries.first { it.mode == mode }
+
+    private fun FeedEntity.isOld(updated: Instant) = clock.now() - updated > feed.refreshInterval * MISSED_UPDATES
 
     private fun FeedEntity.hasEnded() = lastDay != null && clock.todayIn(madridTimeZone).toEpochDays() > lastDay
 }

@@ -9,6 +9,7 @@ import com.vxmad.transport.core.feeds.TransitFeed
 import com.vxmad.transport.core.network.FileDownloader
 import com.vxmad.transport.core.network.FileVersion
 import com.vxmad.transport.core.network.TextFetcher
+import com.vxmad.transport.core.network.crtm.CrtmMetroClient
 import com.vxmad.transport.core.network.gtfs.GtfsFiles
 import com.vxmad.transport.core.network.snapshot.SnapshotClient
 import kotlinx.coroutines.Dispatchers
@@ -93,6 +94,9 @@ fun gtfsZip(tables: Map<String, String>): ByteArray {
     }
     return bytes.toByteArray()
 }
+
+/** For the tests of the other feeds. */
+val noMetro = CrtmMetroClient { throw IOException("HTTP 404") }
 
 /** By default nothing is published, so the app uses the files of the operators. */
 internal fun TransitDatabase.publishedSnapshots(

@@ -43,7 +43,7 @@ class MapContentTest {
     private var mode by mutableStateOf<TransportMode?>(null)
 
     @Test
-    fun `the state depends on the stops, and on whether the operator publishes them`() {
+    fun `the state depends on the stops, and on whether they are being downloaded`() {
         fun state(stops: List<Stop>, refresh: RefreshState) =
             mapState(Cached(stops, FeedStatus(TransportMode.METRO, null, false, isStale = false)), refresh)
 
@@ -51,7 +51,6 @@ class MapContentTest {
             MapUiState.Found(listOf(stop), listOf(TransportMode.METRO)),
             state(listOf(stop), RefreshState.RUNNING),
         )
-        assertEquals(MapUiState.Unavailable(TransportMode.METRO), state(emptyList(), RefreshState.UNAVAILABLE))
         assertEquals(MapUiState.NoStops(isDownloading = true), state(emptyList(), RefreshState.RUNNING))
         assertEquals(MapUiState.NoStops(isDownloading = false), state(emptyList(), RefreshState.IDLE))
     }
@@ -60,18 +59,15 @@ class MapContentTest {
     fun `all the modes together show the stops that there are`() {
         val bus = previewStop(TransportMode.EMT_BUS, "Cibeles")
         val buses = MapUiState.Found(listOf(bus), listOf(TransportMode.EMT_BUS))
-        val metro = MapUiState.Unavailable(TransportMode.METRO)
         val downloading = MapUiState.NoStops(isDownloading = true)
         val missing = MapUiState.NoStops(isDownloading = false)
 
         assertEquals(
             MapUiState.Found(listOf(stop, bus), listOf(TransportMode.CERCANIAS, TransportMode.EMT_BUS)),
-            listOf(metro, found, buses, missing).together(),
+            listOf(found, buses, missing).together(),
         )
-        assertEquals(downloading, listOf(metro, missing, downloading).together())
-        assertEquals(missing, listOf(metro, missing, missing).together())
-        // A mode on its own says why it has no stops.
-        assertEquals(metro, listOf(metro).together())
+        assertEquals(downloading, listOf(missing, downloading).together())
+        assertEquals(missing, listOf(missing, missing).together())
     }
 
     @Test
@@ -95,16 +91,6 @@ class MapContentTest {
         compose.onNodeWithText("map with", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Reintentar").performClick()
         assertEquals(listOf("download"), clicks)
-    }
-
-    @Test
-    fun `a mode without data says so`() {
-        show(MapUiState.Unavailable(TransportMode.METRO))
-
-        compose.onNodeWithText("Metro todavía no está en el mapa", substring = true).assertIsDisplayed()
-        // The others can still be chosen.
-        compose.onNodeWithText("Cercanías").performClick()
-        assertEquals(TransportMode.CERCANIAS, mode)
     }
 
     @Test

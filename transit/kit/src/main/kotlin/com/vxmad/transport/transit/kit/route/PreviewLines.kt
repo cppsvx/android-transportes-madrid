@@ -73,6 +73,12 @@ internal fun previewTimetable(day: LocalDate, first: Duration, last: Duration, e
 
 internal fun previewFound(line: LineUi, isStale: Boolean = false) = RouteUiState.Found(
     line = line,
-    timetable = FeedStatus(line.route.mode, previewNow, hasLastUpdateFailed = isStale, isStale = isStale),
+    timetable = FeedStatus(
+        mode = line.route.mode,
+        updatedAt = previewNow,
+        hasLastUpdateFailed = isStale,
+        isStale = isStale,
+        hasTimetable = line.route.mode != TransportMode.METRO,
+    ),
     timetableRefresh = RefreshState.IDLE,
 )

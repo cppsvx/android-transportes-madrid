@@ -32,6 +32,7 @@ import com.vxmad.transport.transit.kit.departures.DepartureRow
 import com.vxmad.transport.transit.kit.departures.DeparturesStatus
 import com.vxmad.transport.transit.kit.departures.DeparturesUiState
 import com.vxmad.transport.transit.kit.departures.DirectionChips
+import com.vxmad.transport.transit.kit.departures.TimetableStatus
 import com.vxmad.transport.transit.kit.departures.departuresPeriod
 import com.vxmad.transport.transit.kit.departures.previewDepartures
 import com.vxmad.transport.transit.kit.nameRes
@@ -82,7 +83,7 @@ internal fun StopContent(
             stopItems(mode, state, departures, actions)
         }
     }
-    if (state is StopUiState.Found && departures != null) {
+    if (state is StopUiState.Found && departures?.timetable?.hasTimetable == true) {
         RefreshableContent(departures.isRefreshing, actions.onRefresh, modifier) { content() }
     } else {
         Box(modifier) { content() }
@@ -125,6 +126,10 @@ private fun LazyListScope.departures(
     item { StopInfo(found.stop, found.lines, actions.onOpenRoute) }
     if (departures == null) {
         item { LoadingState() }
+        return
+    }
+    if (!departures.timetable.hasTimetable) {
+        item { TimetableStatus(departures.timetable, found.timetableRefresh, actions.onUpdateTimetable) }
         return
     }
     item { DeparturesStatus(departures, found.timetableRefresh, actions.onRefresh, actions.onUpdateTimetable) }

@@ -23,9 +23,6 @@ sealed interface MapUiState {
     /** The stops are being read. */
     data object Loading : MapUiState
 
-    /** The operator publishes no stops. */
-    data class Unavailable(val mode: TransportMode) : MapUiState
-
     /** No timetable was downloaded yet. */
     data class NoStops(val isDownloading: Boolean) : MapUiState
 
@@ -57,7 +54,6 @@ class MapViewModel(stops: StopRepository, private val refresher: FeedRefresher) 
 
 internal fun mapState(stops: Cached<List<Stop>>, refresh: RefreshState): MapUiState = when {
     stops.value.isNotEmpty() -> MapUiState.Found(stops.value, listOf(stops.status.mode))
-    refresh == RefreshState.UNAVAILABLE -> MapUiState.Unavailable(stops.status.mode)
     else -> MapUiState.NoStops(isDownloading = refresh == RefreshState.RUNNING)
 }
 

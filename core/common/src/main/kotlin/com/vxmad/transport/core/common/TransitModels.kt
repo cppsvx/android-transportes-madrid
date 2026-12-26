@@ -64,6 +64,8 @@ data class FeedStatus(
     val hasLastUpdateFailed: Boolean,
     /** The data can be out of date: the last update failed, it is too old, or its timetable has ended. */
     val isStale: Boolean,
+    /** False if the operator publishes only its lines and stops. Then a stop without departures means nothing. */
+    val hasTimetable: Boolean = true,
 )
 
 /** Something that was read from the phone, with the state of the data it comes from. */

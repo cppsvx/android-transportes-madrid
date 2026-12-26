@@ -8,7 +8,7 @@ import kotlin.system.exitProcess
 import kotlin.time.Clock
 
 /**
- * Makes the snapshot of every feed, in the folder given as an argument. It fails if a feed has a
+ * Makes the snapshot of every feed with a timetable, in the folder given as an argument. It fails if a feed has a
  * problem, but the snapshots of the others are made in any case.
  */
 fun main(args: Array<String>) {
@@ -22,8 +22,10 @@ fun main(args: Array<String>) {
     }
 }
 
+private val timetableFeeds = TransitFeed.entries.filter { it.hasTimetable }
+
 /** Returns the feeds that failed. */
-internal fun buildAll(builder: SnapshotBuilder): List<TransitFeed> = TransitFeed.entries.filterNot { feed ->
+internal fun buildAll(builder: SnapshotBuilder): List<TransitFeed> = timetableFeeds.filterNot { feed ->
     try {
         val manifest = builder.build(feed)
         println("$feed: ${manifest.file}, from ${manifest.firstDay} to ${manifest.lastDay}")

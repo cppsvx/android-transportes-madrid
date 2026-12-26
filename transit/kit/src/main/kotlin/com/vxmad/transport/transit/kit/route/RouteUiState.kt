@@ -37,7 +37,7 @@ data class DirectionUi(
     val boardableStopIds: Set<String>,
 ) {
     /** Where most of the trips go. The end of a branch can be in both directions, so it is not here. */
-    val destination: String get() = branches.first().stops.last().name
+    val destination: String get() = destinationOf(branches.first().stops)
 }
 
 data class BranchUi(
@@ -66,6 +66,10 @@ private fun Line.toUi(direction: LineDirection) = DirectionUi(
     hours = timetables(direction, direction.mainStopId),
     boardableStopIds = direction.boardableStopIds,
 )
+
+/** Both directions of a circular line end where they start, so the next stop tells them apart. */
+internal fun destinationOf(stops: List<Stop>): String =
+    (if (stops.first() == stops.last()) stops.getOrElse(1) { stops.last() } else stops.last()).name
 
 internal fun branchesOf(branches: List<List<Stop>>): List<BranchUi> = branches.map { stops ->
     val similar = branches.filter { it !== stops && it.ends == stops.ends }
