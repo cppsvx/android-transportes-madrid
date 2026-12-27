@@ -1,0 +1,1483 @@
+{
+    "checkedOn": "2026-12-27",
+    "carParks": [
+        {
+            "id": "3",
+            "name": "Corazón de María II",
+            "address": "Calle Corazón de María",
+            "district": "Ciudad Lineal",
+            "latitude": 40.438524,
+            "longitude": -3.645525
+        },
+        {
+            "id": "4",
+            "name": "Encuentro",
+            "address": "Plaza Encuentro",
+            "district": "Moratalaz",
+            "latitude": 40.405464,
+            "longitude": -3.651354
+        },
+        {
+            "id": "5",
+            "name": "Nuestra Señora del Recuerdo",
+            "address": "Calle de la Hiedra",
+            "district": "Chamartín",
+            "latitude": 40.472181,
+            "longitude": -3.67916,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 30,
+                    "price": "0.0409",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 31,
+                    "to": 90,
+                    "price": "0.0366",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 91,
+                    "to": 660,
+                    "price": "0.0489",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "31.2500",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "6",
+            "name": "Corona Boreal",
+            "address": "Calle Perez de Victoria",
+            "district": "Moncloa-Aravaca",
+            "latitude": 40.4568,
+            "longitude": -3.7832
+        },
+        {
+            "id": "7",
+            "name": "Avenida de Portugal",
+            "address": "Avda. de Portugal, s/n. Frente al nº 51",
+            "district": "Latina",
+            "latitude": 40.415415,
+            "longitude": -3.727515,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 30,
+                    "price": "0.0409",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 31,
+                    "to": 90,
+                    "price": "0.0366",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 91,
+                    "to": 445,
+                    "price": "0.0489",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 446,
+                    "to": 1440,
+                    "price": "21.0000",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "9",
+            "name": "Paseo de Recoletos",
+            "address": "Paseo Recoletos",
+            "district": "Salamanca",
+            "latitude": 40.421191,
+            "longitude": -3.691953,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 30,
+                    "price": "0.0409",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 31,
+                    "to": 90,
+                    "price": "0.0366",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 91,
+                    "to": 660,
+                    "price": "0.0489",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "31.2500",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "10",
+            "name": "Condesa de Gavia",
+            "address": "Plaza Condesa de Gavia",
+            "district": "Tetuán",
+            "latitude": 40.4490039,
+            "longitude": -3.7019123
+        },
+        {
+            "id": "12",
+            "name": "Almagro",
+            "address": "Almagro",
+            "district": "Chamberí",
+            "latitude": 40.429801,
+            "longitude": -3.693238,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 30,
+                    "price": "0.0409",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 31,
+                    "to": 90,
+                    "price": "0.0366",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 91,
+                    "to": 660,
+                    "price": "0.0489",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "31.2500",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "15",
+            "name": "Jacinto Benavente",
+            "address": "Plaza J. Benavente",
+            "district": "Centro",
+            "latitude": 40.414267,
+            "longitude": -3.703448,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 30,
+                    "price": "0.0409",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 31,
+                    "to": 90,
+                    "price": "0.0366",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 91,
+                    "to": 660,
+                    "price": "0.0489",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "31.2500",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "16",
+            "name": "América",
+            "address": "Avda. América (intercambiador)",
+            "district": "Chamartín",
+            "latitude": 40.4380932,
+            "longitude": -3.67669
+        },
+        {
+            "id": "18",
+            "name": "Brasil",
+            "address": "Avda. Brasil (entre General Yagüe y Pedro Texeira)",
+            "district": "Tetuán",
+            "latitude": 40.45615,
+            "longitude": -3.69374
+        },
+        {
+            "id": "21",
+            "name": "Palacio Municipal de Congresos",
+            "address": "Avda. Capital de España, s/n",
+            "district": "Barajas",
+            "latitude": 40.46190431,
+            "longitude": -3.6160214
+        },
+        {
+            "id": "22",
+            "name": "Orense",
+            "address": "Avda. General Perón",
+            "district": "Tetuán",
+            "latitude": 40.453019,
+            "longitude": -3.694009,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 30,
+                    "price": "0.0409",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 31,
+                    "to": 90,
+                    "price": "0.0366",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 91,
+                    "to": 660,
+                    "price": "0.0489",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "31.2500",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "23",
+            "name": "Daoíz y Velarde",
+            "address": "Avda. Ciudad de Barcelona ( C/ Alberche y C/ Téllez)",
+            "district": "Retiro",
+            "latitude": 40.4030883,
+            "longitude": -3.6784287
+        },
+        {
+            "id": "25",
+            "name": "Marqués de Salamanca",
+            "address": "Plaza M. Salamanca",
+            "district": "Salamanca",
+            "latitude": 40.430293,
+            "longitude": -3.679197,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 30,
+                    "price": "0.0409",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 31,
+                    "to": 90,
+                    "price": "0.0366",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 91,
+                    "to": 660,
+                    "price": "0.0489",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "31.2500",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "26",
+            "name": "Felipe II",
+            "address": "Avda. Felipe II y C/ Goya)",
+            "district": "Salamanca",
+            "latitude": 40.424015,
+            "longitude": -3.67567
+        },
+        {
+            "id": "28",
+            "name": "General Yagüe",
+            "address": "Avda. Brasil, 15 Nº15 al 19",
+            "district": "Tetuán",
+            "latitude": 40.4543339,
+            "longitude": -3.6939585
+        },
+        {
+            "id": "29",
+            "name": "Hernani",
+            "address": "C/ Hernani (entre C/ Orense y Comandante Zorita)",
+            "district": "Tetuán",
+            "latitude": 40.4482467,
+            "longitude": -3.6999184
+        },
+        {
+            "id": "30",
+            "name": "José Castán Tobeñas",
+            "address": "C/ José Castán Tobeñas",
+            "district": "Tetuán",
+            "latitude": 40.46473,
+            "longitude": -3.69225
+        },
+        {
+            "id": "31",
+            "name": "Miguel Yuste",
+            "address": "C/ Miguel Yuste s/n",
+            "district": "San Blas-Canillejas",
+            "latitude": 40.43733,
+            "longitude": -3.62371
+        },
+        {
+            "id": "33",
+            "name": "Presidente Carmona",
+            "address": "Avda. Presidente Carmona",
+            "district": "Tetuán",
+            "latitude": 40.4541445,
+            "longitude": -3.697261
+        },
+        {
+            "id": "35",
+            "name": "Reyes Magos",
+            "address": "Plaza Reyes Magos",
+            "district": "Retiro",
+            "latitude": 40.4089554,
+            "longitude": -3.6759568
+        },
+        {
+            "id": "36",
+            "name": "San Cayetano",
+            "address": "Plaza San Cayetano",
+            "district": "Salamanca",
+            "latitude": 40.434403,
+            "longitude": -3.670343
+        },
+        {
+            "id": "39",
+            "name": "Serrano II",
+            "address": "C/ Serrano entre Ortega y Gasset y Hermosilla",
+            "district": "Salamanca",
+            "latitude": 40.42865,
+            "longitude": -3.68715
+        },
+        {
+            "id": "40",
+            "name": "Serrano III",
+            "address": "C/ Serrano entre Jorge Juan y Pza. Independencia",
+            "district": "Salamanca",
+            "latitude": 40.4197583,
+            "longitude": -3.6884056
+        },
+        {
+            "id": "41",
+            "name": "Sevilla",
+            "address": "C/ Sevilla y C/ Alcalá",
+            "district": "Centro",
+            "latitude": 40.418054,
+            "longitude": -3.6992503
+        },
+        {
+            "id": "42",
+            "name": "Velázquez Ayala",
+            "address": "C/ Velázquez ( y C/ Ayala)",
+            "district": "Salamanca",
+            "latitude": 40.42761,
+            "longitude": -3.68379
+        },
+        {
+            "id": "43",
+            "name": "Velázquez Jorge Juan",
+            "address": "C/ Velázquez ( y C/ Jorge Juan)",
+            "district": "Salamanca",
+            "latitude": 40.424299,
+            "longitude": -3.684358
+        },
+        {
+            "id": "44",
+            "name": "Verdaguer y García",
+            "address": "C/ Verdaguer y García",
+            "district": "Ciudad Lineal",
+            "latitude": 40.4403579,
+            "longitude": -3.6546779
+        },
+        {
+            "id": "45",
+            "name": "Auditorio",
+            "address": "C/ Príncipe de Vergara (Junto Auditorio)",
+            "district": "Chamartín",
+            "latitude": 40.444295,
+            "longitude": -3.677697
+        },
+        {
+            "id": "47",
+            "name": "Fernández Shaw",
+            "address": "C/ Carlos y Guillermo Fernández Shaw",
+            "district": "Retiro",
+            "latitude": 40.4043224,
+            "longitude": -3.668314
+        },
+        {
+            "id": "51",
+            "name": "Museo de la Ciudad",
+            "address": "C/ Príncipe de Vergara, 152 ( y C/ Pechuán )",
+            "district": "Chamartín",
+            "latitude": 40.4474968,
+            "longitude": -3.6779271
+        },
+        {
+            "id": "53",
+            "name": "Plaza de España",
+            "address": "Plaza de España",
+            "district": "Centro",
+            "latitude": 40.423636,
+            "longitude": -3.711583,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 30,
+                    "price": "0.0366",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 31,
+                    "to": 90,
+                    "price": "0.0409",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 91,
+                    "to": 660,
+                    "price": "0.0489",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "31.2500",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "58",
+            "name": "Velázquez Juan Bravo",
+            "address": "C/ Velázquez ( y C/ Juán Bravo)",
+            "district": "Salamanca",
+            "latitude": 40.4321,
+            "longitude": -3.6834
+        },
+        {
+            "id": "60",
+            "name": "Díaz Porlier",
+            "address": "C/Diego de León,64(Príncipe de Vergara-Cde. Peñalver)",
+            "district": "Salamanca",
+            "latitude": 40.4345198,
+            "longitude": -3.675167
+        },
+        {
+            "id": "61",
+            "name": "República Dominicana",
+            "address": "Pza Rep Dominicana C/Costa Rica y C/Alberto Alcocer",
+            "district": "Chamartín",
+            "latitude": 40.45869,
+            "longitude": -3.67647
+        },
+        {
+            "id": "62",
+            "name": "Serrano I",
+            "address": "C/Serrano entre Hnos. Becquer y Marq. de Villamejor",
+            "district": "Salamanca",
+            "latitude": 40.4359971,
+            "longitude": -3.6872468
+        },
+        {
+            "id": "63",
+            "name": "Marqués de Urquijo",
+            "address": "Calle del Marqués de Urquijo",
+            "district": "Moncloa-Aravaca",
+            "latitude": 40.4298028,
+            "longitude": -3.7188502
+        },
+        {
+            "id": "64",
+            "name": "Puerta Toledo",
+            "address": "Glorieta Puerta Toledo C/V Cptan. Salazar Martínez",
+            "district": "Centro",
+            "latitude": 40.407036,
+            "longitude": -3.7110512
+        },
+        {
+            "id": "67",
+            "name": "Villa de París",
+            "address": "Plaza Villa de París",
+            "district": "Centro",
+            "latitude": 40.425848,
+            "longitude": -3.693658,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 30,
+                    "price": "0.0409",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 31,
+                    "to": 90,
+                    "price": "0.0366",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 91,
+                    "to": 660,
+                    "price": "0.0489",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "31.2500",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "68",
+            "name": "Garaje Centro",
+            "address": "C/ Relatores, 11",
+            "district": "Centro",
+            "latitude": 40.41303,
+            "longitude": -3.703171,
+            "rates": [
+                {
+                    "from": 1,
+                    "to": 60,
+                    "price": "3.0000",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "71",
+            "name": "Pedro Zerolo",
+            "address": "Plaza Pedro Zerolo",
+            "district": "Centro",
+            "latitude": 40.42080587,
+            "longitude": -3.699301,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 30,
+                    "price": "0.0366",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 31,
+                    "to": 90,
+                    "price": "0.0409",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 91,
+                    "to": 660,
+                    "price": "0.0489",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "31.2500",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "72",
+            "name": "Sánchez Bustillo",
+            "address": "C/Doctor Mata",
+            "district": "Centro",
+            "latitude": 40.409253799999,
+            "longitude": -3.6941255,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 30,
+                    "price": "0.0416",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 31,
+                    "to": 90,
+                    "price": "0.0373",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 91,
+                    "to": 660,
+                    "price": "0.0498",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "31.8500",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "73",
+            "name": "Plaza de Oriente",
+            "address": "PLAZA DE ORIENTE",
+            "district": "Centro",
+            "latitude": 40.419967,
+            "longitude": -3.712986,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 30,
+                    "price": "0.0409",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 31,
+                    "to": 90,
+                    "price": "0.0366",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 91,
+                    "to": 660,
+                    "price": "0.0489",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "31.2500",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "74",
+            "name": "Plaza del Rey",
+            "address": "PLAZA DEL REY",
+            "district": "Centro",
+            "latitude": 40.420215,
+            "longitude": -3.695741,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 30,
+                    "price": "0.0409",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 31,
+                    "to": 90,
+                    "price": "0.0366",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 91,
+                    "to": 660,
+                    "price": "0.0489",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "31.2500",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "75",
+            "name": "Amparo",
+            "address": "CALLE AMPARO",
+            "district": "Centro",
+            "latitude": 40.407933,
+            "longitude": -3.701445,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 60,
+                    "price": "0.0530",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 0,
+                    "to": 1440,
+                    "price": "0.0320",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 61,
+                    "to": 420,
+                    "price": "29.4000",
+                    "unit": "TOTAL"
+                },
+                {
+                    "from": 421,
+                    "to": 1440,
+                    "price": "0.0430",
+                    "unit": "PER_MINUTE"
+                }
+            ]
+        },
+        {
+            "id": "76",
+            "name": "Plaza del Carmen",
+            "address": "PZA. DEL CARMEN",
+            "district": "Centro",
+            "latitude": 40.418793,
+            "longitude": -3.703406,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 30,
+                    "price": "0.0416",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 31,
+                    "to": 90,
+                    "price": "0.0373",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 91,
+                    "to": 660,
+                    "price": "0.0498",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "31.8500",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "77",
+            "name": "Plaza de Santa Ana",
+            "address": "PZA. DE SANTA ANA",
+            "district": "Centro",
+            "latitude": 40.414533,
+            "longitude": -3.700645,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 30,
+                    "price": "0.0416",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 31,
+                    "to": 90,
+                    "price": "0.0373",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 91,
+                    "to": 660,
+                    "price": "0.0498",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "31.8500",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "78",
+            "name": "Luna - Tudescos",
+            "address": "TUDESCOS",
+            "district": "Centro",
+            "latitude": 40.421059,
+            "longitude": -3.705773,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 30,
+                    "price": "0.0425",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 31,
+                    "to": 90,
+                    "price": "0.0381",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 91,
+                    "to": 660,
+                    "price": "0.0508",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "32.5189",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "79",
+            "name": "Plaza de las Cortes",
+            "address": "Plaza de las Cortes",
+            "district": "Centro",
+            "latitude": 40.41562,
+            "longitude": -3.695354,
+            "rates": [
+                {
+                    "from": 91,
+                    "to": 660,
+                    "price": "0.0498",
+                    "unit": "TOTAL"
+                },
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "31.8500",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "80",
+            "name": "Colón",
+            "address": "Plaza de Colón",
+            "district": "Salamanca",
+            "latitude": 40.424525,
+            "longitude": -3.690138,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 30,
+                    "price": "0.0416",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 31,
+                    "to": 90,
+                    "price": "0.0373",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 91,
+                    "to": 660,
+                    "price": "0.0498",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "31.8500",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "81",
+            "name": "Plaza de las Descalzas",
+            "address": "Plaza de las Descalzas Reales",
+            "district": "Centro",
+            "latitude": 40.418482,
+            "longitude": -3.706983,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 30,
+                    "price": "0.0425",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 31,
+                    "to": 90,
+                    "price": "0.0381",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 91,
+                    "to": 660,
+                    "price": "0.0508",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "32.5189",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "82",
+            "name": "Arquitecto Ribera (Barceló)",
+            "address": "Barceló",
+            "district": "Centro",
+            "latitude": 40.4266495,
+            "longitude": -3.700138,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 30,
+                    "price": "0.0425",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 31,
+                    "to": 90,
+                    "price": "0.0381",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 91,
+                    "to": 660,
+                    "price": "0.0508",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "31.9500",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "84",
+            "name": "Plaza Mayor",
+            "address": "Plaza Mayor s/n",
+            "district": "Centro",
+            "latitude": 40.415868,
+            "longitude": -3.706896,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 30,
+                    "price": "0.0425",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 31,
+                    "to": 90,
+                    "price": "0.0381",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 91,
+                    "to": 660,
+                    "price": "0.0508",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "32.5000",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "85",
+            "name": "Casino de la Reina",
+            "address": "C/ del Casino",
+            "district": "Centro",
+            "latitude": 40.407031,
+            "longitude": -3.703733,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 30,
+                    "price": "0.0425",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 31,
+                    "to": 90,
+                    "price": "0.0381",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 91,
+                    "to": 660,
+                    "price": "0.0508",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "32.5000",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "86",
+            "name": "La Latina",
+            "address": "Calle de Toledo",
+            "district": "Centro",
+            "latitude": 40.408782,
+            "longitude": -3.710914,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 20,
+                    "price": "0.1000",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 21,
+                    "to": 60,
+                    "price": "0.0250",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 61,
+                    "to": 600,
+                    "price": "0.0500",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 601,
+                    "to": 1440,
+                    "price": "30.0000",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "87",
+            "name": "Mostenses",
+            "address": "Plaza de Los Mostenses",
+            "district": "Centro",
+            "latitude": 40.422778,
+            "longitude": -3.708806,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 30,
+                    "price": "0.0425",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 31,
+                    "to": 90,
+                    "price": "0.0381",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 91,
+                    "to": 660,
+                    "price": "0.0508",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "32.5000",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "88",
+            "name": "Barco 1",
+            "address": "Calle Barco",
+            "district": "Centro",
+            "latitude": 40.421107,
+            "longitude": -3.702918,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 1,
+                    "price": "0.3600",
+                    "unit": "TOTAL"
+                },
+                {
+                    "from": 2,
+                    "to": 120,
+                    "price": "0.0600",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 121,
+                    "to": 240,
+                    "price": "0.0500",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 241,
+                    "to": 600,
+                    "price": "0.0400",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 601,
+                    "to": 1440,
+                    "price": "27.0000",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "89",
+            "name": "Gravina 21",
+            "address": "Calle Gravina",
+            "district": "Centro",
+            "latitude": 40.422704,
+            "longitude": -3.696436,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 1,
+                    "price": "0.3600",
+                    "unit": "TOTAL"
+                },
+                {
+                    "from": 2,
+                    "to": 120,
+                    "price": "0.0600",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 121,
+                    "to": 240,
+                    "price": "0.0500",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 241,
+                    "to": 600,
+                    "price": "0.0450",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 601,
+                    "to": 1440,
+                    "price": "29.0000",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "90",
+            "name": "Mercado de la Cebada",
+            "address": "Plaza de la Cebada s/n Entrada de vehículos C/Toledo 77",
+            "district": "Centro",
+            "latitude": 40.41049,
+            "longitude": -3.709082,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 30,
+                    "price": "0.0425",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 31,
+                    "to": 90,
+                    "price": "0.0381",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 91,
+                    "to": 660,
+                    "price": "0.0508",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "32.5000",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "91",
+            "name": "El Corte Inglés Callao",
+            "address": "Plaza de Callao",
+            "district": "Centro",
+            "latitude": 40.4197702,
+            "longitude": -3.7055168,
+            "rates": [
+                {
+                    "from": 1,
+                    "to": 721,
+                    "price": "66.0000",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "92",
+            "name": "El Corte Inglés Preciados",
+            "address": "Calle Preciados",
+            "district": "Centro",
+            "latitude": 40.4182355,
+            "longitude": -3.7048936,
+            "rates": [
+                {
+                    "from": 1,
+                    "to": 721,
+                    "price": "66.0000",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "93",
+            "name": "Escuelas de San Antón",
+            "address": "SANTA BRIGIDA",
+            "district": "Centro",
+            "latitude": 40.424419,
+            "longitude": -3.699445,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 450,
+                    "price": "0.0550",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 451,
+                    "to": 1440,
+                    "price": "24.7500",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "94",
+            "name": "Mercado San Antón",
+            "address": "LIBERTAD",
+            "district": "Centro",
+            "latitude": 40.421693,
+            "longitude": -3.697468,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 600,
+                    "price": "0.0500",
+                    "unit": "PER_MINUTE"
+                }
+            ]
+        },
+        {
+            "id": "95",
+            "name": "Alcala - Sevilla",
+            "address": "CALLE DE ALCALÁ",
+            "district": "Centro",
+            "latitude": 40.418258,
+            "longitude": -3.698411,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 30,
+                    "price": "0.0427",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 31,
+                    "to": 90,
+                    "price": "0.0383",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 91,
+                    "to": 660,
+                    "price": "0.0510",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "32.6000",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "96",
+            "name": "Piamonte",
+            "address": "PIAMONTE",
+            "district": "Centro",
+            "latitude": 40.42305,
+            "longitude": -3.694675,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 1,
+                    "price": "1.4000",
+                    "unit": "TOTAL"
+                },
+                {
+                    "from": 2,
+                    "to": 541,
+                    "price": "0.0500",
+                    "unit": "PER_MINUTE"
+                }
+            ]
+        },
+        {
+            "id": "97",
+            "name": "Vot",
+            "address": "Ventosa",
+            "district": "Centro",
+            "latitude": 40.408671,
+            "longitude": -3.714779,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 600,
+                    "price": "0.0567",
+                    "unit": "PER_MINUTE"
+                }
+            ]
+        },
+        {
+            "id": "98",
+            "name": "Isabel la Católica",
+            "address": "Calle de Isabel la Católica",
+            "district": "Centro",
+            "latitude": 40.421829,
+            "longitude": -3.709122,
+            "rates": [
+                {
+                    "from": 1,
+                    "to": 482,
+                    "price": "0.0560",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 482,
+                    "to": 1440,
+                    "price": "27.0000",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "99",
+            "name": "Olavide",
+            "address": "Pl. Olavide",
+            "district": "Chamberí",
+            "latitude": 40.431717,
+            "longitude": -3.700565,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 1440,
+                    "price": "32.0000",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "100",
+            "name": "Fuencarral",
+            "address": "Cl. Fuencarral",
+            "district": "Chamberí",
+            "latitude": 40.43009,
+            "longitude": -3.702953,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 1440,
+                    "price": "32.0000",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "101",
+            "name": "Santo Domingo",
+            "address": "Plaza Santo Domingo",
+            "district": "Centro",
+            "latitude": 40.420471377,
+            "longitude": -3.708230879,
+            "rates": [
+                {
+                    "from": 0,
+                    "to": 30,
+                    "price": "0.0440",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 31,
+                    "to": 90,
+                    "price": "0.0369",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 91,
+                    "to": 660,
+                    "price": "0.0526",
+                    "unit": "PER_MINUTE"
+                },
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "33.6500",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "102",
+            "name": "Pitis",
+            "address": "Calle Gloria Fuertes",
+            "district": "Fuencarral-El Pardo",
+            "latitude": 40.495468,
+            "longitude": -3.725125,
+            "rates": [
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "10.0000",
+                    "unit": "TOTAL"
+                }
+            ]
+        },
+        {
+            "id": "103",
+            "name": "FuenteMora",
+            "address": "Calle Dulce Chacon",
+            "district": "Hortaleza",
+            "latitude": 40.484881,
+            "longitude": -3.666177,
+            "rates": [
+                {
+                    "from": 661,
+                    "to": 1440,
+                    "price": "10.0000",
+                    "unit": "TOTAL"
+                }
+            ]
+        }
+    ]
+}

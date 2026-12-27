@@ -12,6 +12,7 @@ import com.vxmad.transport.core.data.LineRepository
 import com.vxmad.transport.core.data.LinesAndStops
 import com.vxmad.transport.core.data.LiveDepartureRepository
 import com.vxmad.transport.core.data.NightLines
+import com.vxmad.transport.core.data.ParkingRepository
 import com.vxmad.transport.core.data.RecentSearches
 import com.vxmad.transport.core.data.RouteRepository
 import com.vxmad.transport.core.data.StopDirections
@@ -34,6 +35,7 @@ import com.vxmad.transport.core.data.refresh.FeedWorkerFactory
 import com.vxmad.transport.core.data.user.UserDatabase
 import com.vxmad.transport.core.network.FileDownloader
 import com.vxmad.transport.core.network.HttpFileDownloader
+import com.vxmad.transport.core.network.HttpSoapSender
 import com.vxmad.transport.core.network.HttpTextFetcher
 import com.vxmad.transport.core.network.TextFetcher
 import com.vxmad.transport.core.network.crtm.CrtmMetroClient
@@ -44,6 +46,8 @@ import com.vxmad.transport.core.network.gbfs.GbfsClient
 import com.vxmad.transport.core.network.gtfsrt.GtfsRtClient
 import com.vxmad.transport.core.network.gtfsrt.RenfeAlerts
 import com.vxmad.transport.core.network.gtfsrt.RenfeTripUpdates
+import com.vxmad.transport.core.network.parking.CarParkCopy
+import com.vxmad.transport.core.network.parking.ParkingClient
 import com.vxmad.transport.core.network.snapshot.SnapshotClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
@@ -153,6 +157,18 @@ val dataModule = module {
     single {
         BikeRepository(
             sources = BikeSystem.entries.associateWith { bikeSource(it) },
+            clock = get(),
+            dispatcher = Dispatchers.IO,
+        )
+    }
+
+    single {
+        val client = ParkingClient(HttpSoapSender())
+        ParkingRepository(
+            copy = CarParkCopy::ofTheApp,
+            freeSpaces = {
+                client.list().mapNotNull { carPark -> carPark.freeSpaces?.let { carPark.id to it } }.toMap()
+            },
             clock = get(),
             dispatcher = Dispatchers.IO,
         )

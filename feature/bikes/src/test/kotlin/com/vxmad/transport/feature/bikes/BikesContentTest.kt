@@ -20,6 +20,7 @@ import com.vxmad.transport.core.common.bikes.BikeSystem
 import com.vxmad.transport.core.common.bikes.BikesState
 import com.vxmad.transport.core.common.bikes.SystemBikes
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
+import com.vxmad.transport.transit.kit.location.ListOrigin
 import com.vxmad.transport.transit.kit.location.LocationProblem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -93,7 +94,7 @@ class BikesContentTest {
     fun `without a location the stations go in the order of their numbers`() {
         val names = listOf("10 - Sol", "2 - Metro Callao", "100 - Goya")
         val stations = names.map { previewStation(it, availability = null) }
-        show(previewBikes().copy(stations = stations), user = BikesUser(canAsk = true))
+        show(previewBikes().copy(stations = stations), user = ListOrigin(canAsk = true))
 
         assertInOrder("2 - Metro Callao", "10 - Sol", "100 - Goya")
         compose.onNodeWithText("Ver primero las más cercanas").performClick()
@@ -106,7 +107,7 @@ class BikesContentTest {
         val near = previewStation("10 - Sol", availability = null).copy(place = place)
         val far = previewStation("2 - Metro Callao", availability = null)
             .copy(place = place.copy(latitude = place.latitude + 0.01))
-        show(previewBikes().copy(stations = listOf(far, near)), user = BikesUser(place))
+        show(previewBikes().copy(stations = listOf(far, near)), user = ListOrigin(place))
 
         assertInOrder("10 - Sol", "2 - Metro Callao")
         compose.onNodeWithText("0 m").assertIsDisplayed()
@@ -116,7 +117,7 @@ class BikesContentTest {
 
     @Test
     fun `if the location cannot be used, it says why`() {
-        show(previewBikes(), user = BikesUser(problem = LocationProblem.DISABLED))
+        show(previewBikes(), user = ListOrigin(problem = LocationProblem.DISABLED))
 
         compose.onNodeWithText("Activar la ubicación").performClick()
 
@@ -193,7 +194,7 @@ class BikesContentTest {
         assertTrue("$tops", tops.zipWithNext().all { (first, second) -> first < second })
     }
 
-    private fun show(vararg bikes: SystemBikes, user: BikesUser = BikesUser()) = compose.setContent {
+    private fun show(vararg bikes: SystemBikes, user: ListOrigin = ListOrigin()) = compose.setContent {
         TransporteMadridTheme {
             BikesContent(
                 state = BikesUiState(bikes.toList()),

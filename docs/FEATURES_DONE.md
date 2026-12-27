@@ -482,11 +482,17 @@ Card format:
 
 ## F18 · Parking
 - **Level:** 6
-- **Done:** in progress; F18-T1 on 2026-12-27
-- **What it does:** nothing yet for the user. The source of the car parks is known, and what it can and cannot give.
-- **How to verify:** run `./gradlew :tools:feeds:test`, and read the notes of F18 in [DATA_SOURCES.md](DATA_SOURCES.md). `./gradlew :tools:feeds:run` checks the service.
+- **Done:** in progress; F18-T1 and F18-T2 on 2026-12-27
+- **What it does:** "Car parks" in Home opens the 73 public car parks of the city of Madrid, on a map or in a list by district. Each one has its price for one hour, or the most that it can cost, and the free spaces of those that publish them. With the location of the user, the nearest districts and car parks go first. A tap opens the address, the district and how old the data is.
+- **How to verify:** run `./gradlew :core:common:test :core:network:test :tools:feeds:test testDebugUnitTest`. The tests are `MoneyTest`, `ParkingRateTest`, `ParkingClientTest`, `CarParkCopyTest`, `ParkingRepositoryTest`, `CarParkFeaturesTest` and `ParkingContentTest`. `./gradlew :tools:feeds:run` checks the service. By hand: tap "Car parks" in Home, see Plaza Mayor, Jacinto Benavente and Olavide in the list with their prices, and open one from the map.
 - **Notes:**
-  - **Source:** the service of the city council has 75 car parks. All of them were read on 2026-12-27: 26 had free spaces and 41 had rates.
-  - **Fallback:** the service refused this computer after some 100 requests, and the last run of the script says that it is broken for that reason. So the app will have a copy of the car parks and their rates.
+  - **Source:** the service of the city council has 75 car parks. All of them were read on 2026-12-27: 26 had free spaces and 43 had rates.
+  - **Fallback:** the service refused this computer after some 100 requests, and the last run of the script says that it is broken for that reason. So the app has a copy of the car parks and their rates, `car_parks.json` in `:core:network`, and it always says the date of the copy.
+  - **To renew the copy**, run `./gradlew :tools:feeds:carParks`. It takes some minutes, because it waits between requests, and it can be stopped and run again. It corrects the mistakes of the service with `CarParkCorrections.kt`, and a new car park needs its district there.
+  - The app asks the service only for the free spaces, in one request each 2 minutes while the screen is open. If a number is more than 15 minutes old, the app does not show it.
+  - **Not known is never zero.** Without a connection, or if the service refuses the phone, the app says that it does not know the free spaces, and the car parks and the rates are still there.
+  - The map and the list were checked on an Android 17 phone, in Spanish and in the light theme. The service was refusing the script, but it answered the phone, with the free spaces of that moment.
+  - Two of the 75 car parks are repeated, and the app leaves them out. 42 of the other 73 have rates. When a car park gives two prices for the same minutes, the app says that its rates are not clear.
+  - `Money` (`:core:common`) keeps the prices as whole numbers, not in floating point.
   - The script asks only for the list and for four car parks, with pauses, so that it is not refused.
   - The regulated zones of the streets (SER) are left out: no feed gives them with their rates.

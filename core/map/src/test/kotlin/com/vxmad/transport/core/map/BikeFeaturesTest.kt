@@ -27,7 +27,7 @@ class BikeFeaturesTest {
             station(availability = null),
         )
 
-        val numbers = stations.toBikeFeatures().features().orEmpty().map { it.getStringProperty("bikes") }
+        val numbers = stations.toBikeFeatures().features().orEmpty().map { it.getStringProperty("count") }
 
         assertEquals(listOf("12", "0", "–", "–"), numbers)
     }

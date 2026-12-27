@@ -34,7 +34,7 @@ internal val ringWidth = 3.dp
 internal val BikeLevel.accent: ModeAccent
     @Composable get() = when (this) {
         BikeLevel.MANY -> MaterialTheme.modeColors.bikes
-        BikeLevel.FEW -> MaterialTheme.modeColors.fewBikes
+        BikeLevel.FEW -> MaterialTheme.modeColors.few
         BikeLevel.NONE -> with(MaterialTheme.colorScheme) { ModeAccent(error, onError) }
         BikeLevel.UNKNOWN -> with(MaterialTheme.colorScheme) { ModeAccent(onSurfaceVariant, surface) }
     }

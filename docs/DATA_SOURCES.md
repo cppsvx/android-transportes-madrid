@@ -75,7 +75,7 @@ Checked by hand on 2026-12-25, unless another date is given.
 - **F17c BiciBinRivas.** The app does not use it (F17-T3): ask the operator or the Rivas council for permission first.
 - **F18 Parking.** Read on 2026-12-27. The service has 75 public car parks of the city of Madrid. It has no other towns, and nothing about the regulated parking on the street (SER). It is SOAP, with two operations:
   - `GetListParking` gives all the car parks in one answer, **with their free spaces**. Car parks join voluntarily: about a third of them send free spaces, with the time. The others must be shown as "unknown", never as 0.
-  - `GetDetailParking` gives one car park: its rates, its hours and its services. It needs one request for each. 41 of the 75 have rates.
+  - `GetDetailParking` gives one car park: its rates, its hours and its services. It needs one request for each. 43 of the 75 have rates.
 - **F18 refuses clients that send many requests.** After some 100 requests in an hour, it answers HTTP 403 ("Access Denied") to everything from that address, for a while. So the app must not ask for the details of every car park. **Fallback chosen:** the app has inside a copy of the car parks and their rates, with its date. It asks the service only for the free spaces, in one request, and for the rates of the car park that the user opens.
 - **F18 rates.** They are the price of each minute in ranges of time, and they add up: at Jacinto Benavente, 30 minutes at 0.0409 €, 60 at 0.0366 € and 570 at 0.0489 € make the maximum of a day, 31.25 €.
   - A maximum is often marked as a price per minute ("Minutos"). One euro or more is never a price per minute.

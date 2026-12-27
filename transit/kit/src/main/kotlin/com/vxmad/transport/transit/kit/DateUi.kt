@@ -22,9 +22,17 @@ fun formatDateAndTime(time: Instant): String = DateUtils.formatDateTime(
 
 /** A day of the timetable with its day of the week, such as "Monday, December 28". */
 @Composable
-fun formatDay(day: LocalDate): String = DateUtils.formatDateTime(
+fun formatDay(day: LocalDate): String =
+    format(day, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_NO_YEAR)
+
+/** A day with its year, such as "December 27, 2026", for what can be from another year. */
+@Composable
+fun formatDate(day: LocalDate): String = format(day, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR)
+
+@Composable
+private fun format(day: LocalDate, flags: Int): String = DateUtils.formatDateTime(
     LocalContext.current,
     // DateUtils uses the time zone of the phone, so the instant has to be of that day there.
     day.atTime(noon).toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
-    DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_NO_YEAR,
+    flags,
 )

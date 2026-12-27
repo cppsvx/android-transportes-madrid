@@ -4,6 +4,8 @@
     <string name="map_background_failed">No se ha podido cargar el fondo del mapa. Las paradas están en su sitio.</string>
     <string name="map_bikes_description">Mapa de estaciones de bicicletas. También puedes verlas en la lista.</string>
     <string name="map_bikes_background_failed">No se ha podido cargar el fondo del mapa. Las estaciones están en su sitio.</string>
+    <string name="map_car_parks_description">Mapa de aparcamientos. También puedes verlos en la lista.</string>
+    <string name="map_car_parks_background_failed">No se ha podido cargar el fondo del mapa. Los aparcamientos están en su sitio.</string>
     <string name="map_fit_line">Ver toda la línea</string>
     <!-- The place is the centre of the map, which has a cross. -->
     <string name="map_choose_place">Ver paradas cerca de la cruz</string>

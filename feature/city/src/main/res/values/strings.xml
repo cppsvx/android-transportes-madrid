@@ -1,0 +1,32 @@
+<resources>
+    <string name="parking_title">Aparcamientos</string>
+    <string name="parking_refresh">Actualizar las plazas libres</string>
+    <string name="parking_view_map">Mapa</string>
+    <string name="parking_view_list">Lista</string>
+    <string name="parking_nearest_first">Ver primero los más cercanos</string>
+    <plurals name="parking_free">
+        <item quantity="one">%d plaza libre</item>
+        <item quantity="many">%d plazas libres</item>
+        <item quantity="other">%d plazas libres</item>
+    </plurals>
+    <string name="parking_full">Completo</string>
+    <!-- Most of the car parks do not say how many spaces they have. It does not mean that there are none. -->
+    <string name="parking_free_unknown">Plazas libres sin datos</string>
+    <string name="parking_free_unavailable">Ahora no se pueden saber las plazas libres</string>
+    <!-- %s is a date and a time. -->
+    <string name="parking_updated">Actualizado: %s</string>
+    <!-- %s is a price: what it costs to park for one hour. -->
+    <string name="parking_hour">1 h: %s</string>
+    <!-- %s is a price: the most that it can cost. -->
+    <string name="parking_maximum">Máximo: %s</string>
+    <string name="parking_rates_unknown">Tarifas sin datos</string>
+    <!-- The car park gives two prices for the same time. -->
+    <string name="parking_rates_contradictory">Tarifas sin datos claros</string>
+    <!-- %s is a date. -->
+    <string name="parking_rates_from">Tarifas del %s. Pueden haber cambiado: compruébalas en la entrada.</string>
+    <!-- What the colours of the map mean. %d is 10, and it is always the same number. -->
+    <string name="parking_level_many">Más de %d plazas</string>
+    <string name="parking_level_few">De 1 a %d</string>
+    <string name="parking_level_unknown">Sin datos</string>
+    <string name="parking_attribution">Origen de los datos: Ayuntamiento de Madrid (CC BY 4.0). Datos procesados</string>
+</resources>

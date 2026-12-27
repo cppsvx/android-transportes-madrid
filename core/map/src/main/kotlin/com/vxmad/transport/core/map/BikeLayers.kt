@@ -15,13 +15,6 @@ import org.maplibre.android.style.layers.PropertyFactory.circleColor
 import org.maplibre.android.style.layers.PropertyFactory.circleRadius
 import org.maplibre.android.style.layers.PropertyFactory.circleStrokeColor
 import org.maplibre.android.style.layers.PropertyFactory.circleStrokeWidth
-import org.maplibre.android.style.layers.PropertyFactory.textAllowOverlap
-import org.maplibre.android.style.layers.PropertyFactory.textColor
-import org.maplibre.android.style.layers.PropertyFactory.textField
-import org.maplibre.android.style.layers.PropertyFactory.textFont
-import org.maplibre.android.style.layers.PropertyFactory.textIgnorePlacement
-import org.maplibre.android.style.layers.PropertyFactory.textSize
-import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
@@ -33,12 +26,6 @@ private const val BIKE_COUNTS = "bike-counts"
 
 private const val SYSTEM_PROPERTY = "system"
 private const val ID_PROPERTY = "stationId"
-private const val LEVEL_PROPERTY = "level"
-private const val COUNT_PROPERTY = "bikes"
-
-/** From this zoom on, the circles are big enough for a number. */
-private const val COUNT_ZOOM = 14f
-private const val COUNT_SIZE = 12f
 
 private const val BORDER_WIDTH = 1f
 private const val RING_WIDTH = 3f
@@ -62,7 +49,7 @@ internal fun Style.Builder.withBikes(
             circleRadius(byZoom(far = 3f, near = 15f)),
         ),
     )
-    return if (hasFonts) withLayer(countLayer(colours)) else this
+    return if (hasFonts) withLayer(countLayer(BIKE_COUNTS, BIKES, colours)) else this
 }
 
 /** Does nothing if another style is taking the place of this one. */
@@ -76,8 +63,7 @@ internal fun List<GenericBikeStation>.toBikeFeatures(): FeatureCollection = Feat
         Feature.fromGeometry(Point.fromLngLat(station.place.longitude, station.place.latitude)).apply {
             addStringProperty(SYSTEM_PROPERTY, station.ref.system.name)
             addStringProperty(ID_PROPERTY, station.ref.id)
-            addNumberProperty(LEVEL_PROPERTY, station.level.ordinal)
-            addStringProperty(COUNT_PROPERTY, station.countText())
+            addLevel(station.level, station.countText())
         }
     },
 )
@@ -92,18 +78,6 @@ private fun GenericBikeStation.countText(): String = when (level) {
     BikeLevel.FEW, BikeLevel.MANY -> availability?.bikes.toString()
 }
 
-private fun countLayer(colours: Map<BikeLevel, ModeAccent>) = SymbolLayer(BIKE_COUNTS, BIKES)
-    .withProperties(
-        textField(Expression.get(COUNT_PROPERTY)),
-        textFont(arrayOf(COUNT_FONT)),
-        textSize(COUNT_SIZE),
-        textColor(byLevel(colours) { it.content.toArgb() }),
-        // As in the clusters of stops.
-        textAllowOverlap(true),
-        textIgnorePlacement(true),
-    )
-    .apply { minZoom = COUNT_ZOOM }
-
 /** [value] for the stations of the operators with a ring, and [other] for the rest. */
 private fun Map<BikeSystem, Color>.orElse(other: Expression, value: (Color) -> Expression): Expression =
     // The library does not accept a choice without options.
@@ -113,12 +87,3 @@ private fun Map<BikeSystem, Color>.orElse(other: Expression, value: (Color) -> E
         val stops = map { (system, ring) -> Expression.stop(system.name, value(ring)) }
         Expression.match(Expression.get(SYSTEM_PROPERTY), other, *stops.toTypedArray())
     }
-
-private fun byLevel(colours: Map<BikeLevel, ModeAccent>, colour: (ModeAccent) -> Int): Expression =
-    Expression.match(
-        Expression.get(LEVEL_PROPERTY),
-        Expression.color(colour(colours.getValue(BikeLevel.UNKNOWN))),
-        *colours
-            .map { (level, accent) -> Expression.stop(level.ordinal, Expression.color(colour(accent))) }
-            .toTypedArray(),
-    )

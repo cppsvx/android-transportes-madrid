@@ -25,7 +25,20 @@ tasks.named<JavaExec>("run") {
     args(rootDir.path)
 }
 
+// `./gradlew :tools:feeds:carParks` writes the copy of the car parks that the app has inside.
+tasks.register<JavaExec>("carParks") {
+    group = "application"
+    description = "Asks the city council for its car parks and their rates, slowly."
+    mainClass = "com.vxmad.transport.tools.feeds.CarParksKt"
+    classpath = sourceSets.main.get().runtimeClasspath
+    args(
+        rootProject.file("core/network/src/main/resources/parking/car_parks.json").path,
+        layout.buildDirectory.dir("car-parks").get().asFile.path,
+    )
+}
+
 dependencies {
+    implementation(project(":core:network"))
     implementation(libs.kotlinx.serialization.json)
 
     testImplementation(libs.junit)

@@ -51,11 +51,13 @@ import com.vxmad.transport.transit.kit.nameRes
 import org.koin.androidx.compose.koinViewModel
 import kotlin.time.Instant
 import com.vxmad.transport.feature.bikes.R as BikesR
+import com.vxmad.transport.feature.city.R as CityR
 import com.vxmad.transport.transit.kit.R as KitR
 
 /**
- * Leads to the search, the nearby stops, the service alerts and the bikes, and has the favourite stops and bike
- * stations, the transport modes and the state of their timetables. The modes in [modeScreens] open their own screen.
+ * Leads to the search, the nearby stops, the service alerts, the bikes and the car parks, and has the favourite
+ * stops and bike stations, the transport modes and the state of their timetables. The modes in [modeScreens] open
+ * their own screen.
  */
 @Composable
 fun HomeScreen(
@@ -63,6 +65,7 @@ fun HomeScreen(
     onNearbyClick: () -> Unit,
     onAlertsClick: () -> Unit,
     onBikesClick: () -> Unit,
+    onParkingClick: () -> Unit,
     onOpenBikeStation: (BikeStationRef) -> Unit,
     onOpenStop: (StopRef) -> Unit,
     modeScreens: Map<TransportMode, () -> Unit>,
@@ -84,6 +87,7 @@ fun HomeScreen(
         onNearbyClick = onNearbyClick,
         onAlertsClick = onAlertsClick,
         onBikesClick = onBikesClick,
+        onParkingClick = onParkingClick,
         onRefresh = viewModel::refresh,
         modifier = modifier,
         listState = listState,
@@ -99,6 +103,7 @@ private fun HomeContent(
     onNearbyClick: () -> Unit,
     onAlertsClick: () -> Unit,
     onBikesClick: () -> Unit,
+    onParkingClick: () -> Unit,
     onRefresh: (TransportMode) -> Unit,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
@@ -123,6 +128,7 @@ private fun HomeContent(
                 HomeButton(KitR.string.kit_nearby, KitR.drawable.kit_ic_my_location, onNearbyClick)
                 HomeButton(KitR.string.kit_alerts, KitR.drawable.kit_ic_alert, onAlertsClick)
                 HomeButton(BikesR.string.bikes_title, BikesR.drawable.bikes_ic_bike, onBikesClick)
+                HomeButton(CityR.string.parking_title, CityR.drawable.city_ic_parking, onParkingClick)
             }
         }
         favourites()
@@ -216,6 +222,7 @@ private fun HomeContentPreview() {
                 onNearbyClick = {},
                 onAlertsClick = {},
                 onBikesClick = {},
+                onParkingClick = {},
                 onRefresh = {},
             )
         }

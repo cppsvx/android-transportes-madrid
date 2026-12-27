@@ -22,7 +22,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.bikes.BikeStationRef
 import com.vxmad.transport.core.common.bikes.BikeSystem
 import com.vxmad.transport.core.common.bikes.BikesState
@@ -36,6 +35,7 @@ import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.core.map.BikesMap
 import com.vxmad.transport.transit.kit.ScreenHeader
+import com.vxmad.transport.transit.kit.location.ListOrigin
 import com.vxmad.transport.transit.kit.location.LocationProblem
 import com.vxmad.transport.transit.kit.location.solve
 import com.vxmad.transport.transit.kit.map.rememberFollowing
@@ -81,7 +81,7 @@ fun BikesScreen(
     BikesContent(
         state = state,
         choice = BikesChoice(view, system),
-        user = BikesUser(place, following.problem, canAsk = !following.access.permission.isGranted),
+        user = ListOrigin(place, following.problem, canAsk = !following.access.permission.isGranted),
         actions = BikesActions(
             onBack = onBack,
             onRefresh = viewModel::refresh,
@@ -120,14 +120,6 @@ fun BikesScreen(
     }
 }
 
-/** What is known about the user: where they are, or why it is not known. */
-internal data class BikesUser(
-    val place: GeoPoint? = null,
-    val problem: LocationProblem? = null,
-    /** Whether the app has to ask for the permission. */
-    val canAsk: Boolean = false,
-)
-
 /** What the user can do with the stations. */
 internal class BikesActions(
     val onBack: () -> Unit = {},
@@ -147,7 +139,7 @@ internal class BikesActions(
 internal fun BikesContent(
     state: BikesUiState?,
     choice: BikesChoice,
-    user: BikesUser,
+    user: ListOrigin,
     actions: BikesActions,
     modifier: Modifier = Modifier,
     notice: @Composable () -> Unit = {},
@@ -209,18 +201,18 @@ internal fun previewBikes() = SystemBikes(
 
 @ThemePreviews
 @Composable
-private fun BikesPreview() = BikesPreview(previewBikes(), BikesUser(previewStations().first().place))
+private fun BikesPreview() = BikesPreview(previewBikes(), ListOrigin(previewStations().first().place))
 
 @ThemePreviews
 @Composable
-private fun BikesWithoutLocationPreview() = BikesPreview(previewBikes(), BikesUser(problem = LocationProblem.DENIED))
+private fun BikesWithoutLocationPreview() = BikesPreview(previewBikes(), ListOrigin(problem = LocationProblem.DENIED))
 
 @ThemePreviews
 @Composable
-private fun NoBikesPreview() = BikesPreview(SystemBikes(BikeSystem.BICIMAD, BikesState.UNAVAILABLE), BikesUser())
+private fun NoBikesPreview() = BikesPreview(SystemBikes(BikeSystem.BICIMAD, BikesState.UNAVAILABLE), ListOrigin())
 
 @Composable
-private fun BikesPreview(bikes: SystemBikes, user: BikesUser) {
+private fun BikesPreview(bikes: SystemBikes, user: ListOrigin) {
     TransporteMadridTheme {
         Surface { BikesContent(BikesUiState(listOf(bikes)), BikesChoice(BikesView.LIST), user, BikesActions()) {} }
     }

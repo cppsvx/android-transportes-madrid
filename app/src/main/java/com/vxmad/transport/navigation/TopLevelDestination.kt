@@ -44,6 +44,10 @@ data object InterurbanRoute
 @Serializable
 data object AlertsRoute
 
+/** The public car parks. */
+@Serializable
+data object ParkingRoute
+
 /** The stations of the shared bikes, with one of them open if there is a [stationId]. [system] is its [BikeSystem]. */
 @Serializable
 data class BikesRoute(val system: String? = null, val stationId: String? = null) {

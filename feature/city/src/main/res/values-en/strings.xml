@@ -1,0 +1,24 @@
+<resources>
+    <string name="parking_title">Car parks</string>
+    <string name="parking_refresh">Refresh the free spaces</string>
+    <string name="parking_view_map">Map</string>
+    <string name="parking_view_list">List</string>
+    <string name="parking_nearest_first">Show the nearest ones first</string>
+    <plurals name="parking_free">
+        <item quantity="one">%d free space</item>
+        <item quantity="other">%d free spaces</item>
+    </plurals>
+    <string name="parking_full">Full</string>
+    <string name="parking_free_unknown">Free spaces not known</string>
+    <string name="parking_free_unavailable">It is not possible to know the free spaces now</string>
+    <string name="parking_updated">Updated: %s</string>
+    <string name="parking_hour">1 h: %s</string>
+    <string name="parking_maximum">Maximum: %s</string>
+    <string name="parking_rates_unknown">Rates not known</string>
+    <string name="parking_rates_contradictory">Rates not clear</string>
+    <string name="parking_rates_from">Rates of %s. They may have changed: check them at the entrance.</string>
+    <string name="parking_level_many">More than %d spaces</string>
+    <string name="parking_level_few">1 to %d</string>
+    <string name="parking_level_unknown">Not known</string>
+    <string name="parking_attribution">Data source: Madrid City Council (CC BY 4.0). Processed data</string>
+</resources>

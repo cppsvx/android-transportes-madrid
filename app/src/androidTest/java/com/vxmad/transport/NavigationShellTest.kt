@@ -27,6 +27,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import com.vxmad.transport.feature.bikes.R as BikesR
+import com.vxmad.transport.feature.city.R as CityR
 import com.vxmad.transport.feature.planner.R as PlannerR
 import com.vxmad.transport.transit.kit.R as KitR
 
@@ -131,6 +132,17 @@ class NavigationShellTest {
         launch()
         compose.onNodeWithText(context.getString(KitR.string.kit_alerts)).performClick()
         compose.onNodeWithContentDescription(context.getString(KitR.string.kit_alerts_refresh)).assertIsDisplayed()
+        tab(R.string.tab_home).assertIsSelected()
+
+        pressBack()
+        assertScreen(R.string.tab_home, KitR.string.kit_nearby)
+    }
+
+    @Test
+    fun theCarParksOpenInsideHome() {
+        launch()
+        compose.onNodeWithText(context.getString(CityR.string.parking_title)).performClick()
+        compose.onNodeWithContentDescription(context.getString(CityR.string.parking_refresh)).assertIsDisplayed()
         tab(R.string.tab_home).assertIsSelected()
 
         pressBack()
