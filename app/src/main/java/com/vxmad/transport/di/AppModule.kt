@@ -19,6 +19,7 @@ import com.vxmad.transport.feature.metro.di.metroModule
 import com.vxmad.transport.feature.planner.di.plannerModule
 import com.vxmad.transport.feature.widgets.StopIntents
 import com.vxmad.transport.feature.widgets.di.widgetsModule
+import com.vxmad.transport.flags.flagsModule
 import com.vxmad.transport.navigation.stopLink
 import com.vxmad.transport.transit.kit.di.transitKitModule
 import com.vxmad.transport.ui.settings.SettingsViewModel
@@ -38,6 +39,7 @@ val appModule = module {
         busModule,
         cercaniasModule,
         cityModule,
+        flagsModule,
         metroModule,
         plannerModule,
         transitKitModule,

@@ -705,6 +705,8 @@ After clearing the data, every case starts with the introduction. Tap "Skip" ("S
 | F21-10 | 1 | E | With favourites, delete the downloaded data; cancel; repeat and accept | Nothing the first time. The second, there are no stops until they are downloaded again; the favourites stay |
 | F21-11 | 2 | E | The same during a download, leaving the screen | It is deleted when the download ends |
 | F21-12 | 2 | A | Sources and licences: open each licence and each source | The text or the page opens |
+| F21-13 | 2 | A | Settings, "Features (debug)"; hide the favourites tab and the weather; restart; restore them | Each one disappears at once, stays hidden, and returns |
+| F21-14 | 1 | E | Release build: open the settings | There is no "Features (debug)" |
 
 ### X — Cross-cutting
 

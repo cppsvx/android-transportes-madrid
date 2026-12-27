@@ -47,10 +47,13 @@ import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.feature.bikes.rememberFavouriteBikes
 import com.vxmad.transport.feature.city.weather.WeatherCard
+import com.vxmad.transport.flags.FeatureFlag
+import com.vxmad.transport.flags.FeatureFlags
 import com.vxmad.transport.transit.kit.favourites.rememberFavouriteStops
 import com.vxmad.transport.transit.kit.formatDateAndTime
 import com.vxmad.transport.transit.kit.nameRes
 import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.koinInject
 import kotlin.time.Instant
 import com.vxmad.transport.feature.bikes.R as BikesR
 import com.vxmad.transport.feature.city.R as CityR
@@ -75,7 +78,9 @@ fun HomeScreen(
     modeScreens: Map<TransportMode, () -> Unit>,
     modifier: Modifier = Modifier,
     viewModel: TransportModesViewModel = koinViewModel(),
+    flags: FeatureFlags = koinInject(),
 ) {
+    val flagsOn by flags.on.collectAsStateWithLifecycle()
     val modes by viewModel.modes.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
     val favouriteStops = rememberFavouriteStops(listState, onOpenStop)
@@ -87,7 +92,7 @@ fun HomeScreen(
             favouriteStops()
             favouriteBikes()
         },
-        weather = { WeatherCard() },
+        weather = { if (FeatureFlag.HOME_WEATHER in flagsOn) WeatherCard() },
         onSearchClick = onSearchClick,
         onNearbyClick = onNearbyClick,
         onAlertsClick = onAlertsClick,

@@ -12,6 +12,7 @@ import com.vxmad.transport.core.common.bikes.BikeSystem
 import com.vxmad.transport.feature.city.fares.FareTripEnd
 import com.vxmad.transport.feature.city.fares.FaresStart
 import com.vxmad.transport.feature.planner.JourneyEnd
+import com.vxmad.transport.flags.FeatureFlag
 import com.vxmad.transport.transit.kit.timetable.TimetableRef
 import kotlinx.serialization.Serializable
 
@@ -201,9 +202,11 @@ enum class TopLevelDestination(
     val route: Any,
     @param:StringRes val labelRes: Int,
     @param:DrawableRes val iconRes: Int,
+    /** Without this flag the tab is hidden. Null if it is always there. */
+    val flag: FeatureFlag? = null,
 ) {
     HOME(HomeGraph, R.string.tab_home, R.drawable.ic_home),
     MAP(MapGraph, R.string.tab_map, R.drawable.ic_map),
     PLANNER(PlannerGraph, R.string.tab_planner, R.drawable.ic_planner),
-    FAVOURITES(FavouritesRoute, R.string.tab_favourites, R.drawable.ic_favourites),
+    FAVOURITES(FavouritesRoute, R.string.tab_favourites, R.drawable.ic_favourites, FeatureFlag.FAVOURITES_TAB),
 }

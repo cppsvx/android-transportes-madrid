@@ -43,12 +43,13 @@ import com.vxmad.transport.transit.kit.nameRes
 import org.koin.androidx.compose.koinViewModel
 import com.vxmad.transport.transit.kit.R as KitR
 
-/** What the user can change of the whole app. Each change is applied at once. */
+/** What the user can change of the whole app. Each change is applied at once. [debugRow] is empty in release. */
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
     onOpenLicences: () -> Unit,
     modifier: Modifier = Modifier,
+    debugRow: @Composable () -> Unit = {},
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -61,6 +62,7 @@ fun SettingsScreen(
         onOpenLicences = onOpenLicences,
         onBack = onBack,
         modifier = modifier,
+        debugRow = debugRow,
     )
 }
 
@@ -73,6 +75,7 @@ internal fun SettingsContent(
     onOpenLicences: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    debugRow: @Composable () -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         ScreenHeader(title = stringResource(R.string.settings_title), onBack = onBack)
@@ -105,6 +108,7 @@ internal fun SettingsContent(
                 onClick = onOpenLicences,
             )
             ListCell(title = stringResource(R.string.settings_version), subtitle = BuildConfig.VERSION_NAME)
+            debugRow()
         }
     }
 }

@@ -539,9 +539,9 @@ Card format:
 
 ## F21 · Onboarding and settings
 - **Level:** 7
-- **Done:** in progress; F21-T1 and F21-T2 on 2026-12-27
-- **What it does:** the first time, the app explains in four pages what it covers, where its data comes from, what the location is for, and that it sends no notifications. The user can skip it. The gear of Home opens the settings: the theme, the preferred transport, the downloads with mobile data, a button to delete the downloaded data, and the sources and licences.
-- **How to verify:** clear the data of the app and open it. Press "Siguiente" to the end, or "Saltar". Close the app and open it again: it starts in Home. In the settings, choose the dark theme and a transport: the colours, the list of Home, the chip of the map and the fares change at once, and stay after closing the app. Run `./gradlew :app:testDebugUnitTest :core:data:testDebugUnitTest`; the tests are `OnboardingTest`, `SettingsTest`, `LicencesTest`, `SettingsRepositoryTest`, `FeedRefresherTest` and `FeedUpdaterTest`.
+- **Done:** 2026-12-27 (tasks: F21-T1, F21-T2 and F21-T3)
+- **What it does:** the first time, the app explains in four pages what it covers, where its data comes from, what the location is for, and that it sends no notifications. The user can skip it. The gear of Home opens the settings: the theme, the preferred transport, the downloads with mobile data, a button to delete the downloaded data, and the sources and licences. In a debug build they also open a screen that hides and shows parts of the app.
+- **How to verify:** clear the data of the app and open it. Press "Siguiente" to the end, or "Saltar". Close the app and open it again: it starts in Home. In the settings, choose the dark theme and a transport: the colours, the list of Home, the chip of the map and the fares change at once, and stay after closing the app. Run `./gradlew :app:testDebugUnitTest :core:data:testDebugUnitTest`; the tests are `OnboardingTest`, `SettingsTest`, `LicencesTest`, `SettingsRepositoryTest`, `FeedRefresherTest`, `FeedUpdaterTest` and `FlagsTest`. On an emulator, run also `NavigationShellTest` and `SettingsInTheAppTest`, which change the settings of the app.
 - **Notes:**
   - **Shown once:** `SettingsRepository` (`:core:data`, package `settings`) remembers it, in its own file of preferences. Those who already had the app see it once too, after they update it.
   - A link that opens the app for the first time, such as that of a widget, waits until the introduction ends.
@@ -553,6 +553,7 @@ Card format:
   - **Mobile data:** the choice is only for the updates of the timetables that the app does by itself. The button to update a transport, and the small data, such as the real time, use any network.
   - **Delete the downloaded data:** it deletes the timetables and the map that MapLibre keeps, and then schedules the downloads from zero. It waits for the download that is running, if there is one, also if the user leaves the screen. The favourites are in another file ([D12](DECISIONS.md)).
   - **Licences:** the texts are in `assets/licenses`. A new library with another licence has to be added to `LicencesScreen`; those of Apache 2.0 share one row.
+  - **Flags:** add one to `FeatureFlag` (`:app`, package `flags`), with what the release build must have, and read it from `FeatureFlags`. A tab names its flag in `TopLevelDestination`. The screen and its texts are only in `src/debug`; `src/release` has an empty version, where the flags cannot change. A hidden tab still opens from a link.
 
 ---
 

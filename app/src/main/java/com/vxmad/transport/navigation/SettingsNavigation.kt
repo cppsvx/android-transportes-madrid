@@ -3,6 +3,8 @@ package com.vxmad.transport.navigation
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
+import com.vxmad.transport.flags.FlagsRow
+import com.vxmad.transport.flags.flags
 import com.vxmad.transport.ui.settings.LicencesScreen
 import com.vxmad.transport.ui.settings.SettingsScreen
 import kotlinx.serialization.Serializable
@@ -20,7 +22,9 @@ internal fun NavGraphBuilder.settings(navController: NavHostController) {
         SettingsScreen(
             onBack = navController::navigateUp,
             onOpenLicences = { navController.navigate(LicencesRoute) { launchSingleTop = true } },
+            debugRow = { FlagsRow(navController) },
         )
     }
+    flags(navController)
     composable<LicencesRoute> { LicencesScreen(onBack = navController::navigateUp) }
 }

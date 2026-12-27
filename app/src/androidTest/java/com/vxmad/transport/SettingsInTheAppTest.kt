@@ -95,6 +95,16 @@ class SettingsInTheAppTest {
         compose.onNodeWithText(context.getString(R.string.licences_maplibre)).performScrollTo().assertIsDisplayed()
     }
 
+    @Test
+    fun aFlagHidesItsTabWithoutRestarting() {
+        choose(R.string.flags_title)
+        choose(R.string.flags_favourites_tab)
+        tab(R.string.tab_favourites).assertDoesNotExist()
+
+        choose(R.string.flags_reset)
+        tab(R.string.tab_favourites).assertIsDisplayed()
+    }
+
     private fun choose(@StringRes textRes: Int) =
         compose.onNodeWithText(context.getString(textRes)).performScrollTo().performClick()
 

@@ -19,6 +19,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph
@@ -29,10 +30,12 @@ import androidx.navigation.compose.rememberNavController
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
+import com.vxmad.transport.flags.FeatureFlags
 import com.vxmad.transport.navigation.TopLevelDestination
 import com.vxmad.transport.navigation.TransportNavHost
 import com.vxmad.transport.transit.kit.alerts.ProvideActiveAlerts
 import kotlinx.coroutines.flow.Flow
+import org.koin.compose.koinInject
 
 /**
  * The app shell: the bottom bar and the screen of the selected tab. Follows the deep links in [newIntents]. Some
@@ -43,7 +46,9 @@ fun TransportApp(
     newIntents: Flow<Intent>,
     defaultMode: TransportMode?,
     navController: NavHostController = rememberNavController(),
+    flags: FeatureFlags = koinInject(),
 ) {
+    val flagsOn by flags.on.collectAsStateWithLifecycle()
     val currentDefaultMode by rememberUpdatedState(defaultMode)
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentTab = TopLevelDestination.entries.find { tab ->
@@ -54,6 +59,7 @@ fun TransportApp(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
             TransportBottomBar(
+                tabs = TopLevelDestination.entries.filter { it.flag == null || it.flag in flagsOn },
                 currentTab = currentTab,
                 onTabClick = { tab ->
                     if (tab == currentTab) navController.popToStartOf(tab) else navController.navigateToTab(tab)
@@ -92,11 +98,12 @@ private fun NavHostController.navigateToTab(tab: TopLevelDestination) {
 
 @Composable
 private fun TransportBottomBar(
+    tabs: List<TopLevelDestination>,
     currentTab: TopLevelDestination?,
     onTabClick: (TopLevelDestination) -> Unit,
 ) {
     NavigationBar {
-        TopLevelDestination.entries.forEach { tab ->
+        tabs.forEach { tab ->
             NavigationBarItem(
                 selected = tab == currentTab,
                 onClick = { onTabClick(tab) },
@@ -122,6 +129,6 @@ private fun TabLabel(text: String) {
 @Composable
 private fun TransportBottomBarPreview() {
     TransporteMadridTheme {
-        TransportBottomBar(currentTab = TopLevelDestination.HOME, onTabClick = {})
+        TransportBottomBar(TopLevelDestination.entries, currentTab = TopLevelDestination.HOME, onTabClick = {})
     }
 }
