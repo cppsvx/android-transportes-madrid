@@ -33,6 +33,8 @@ import com.vxmad.transport.transit.kit.NoStops
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.RouteBadge
 import com.vxmad.transport.transit.kit.ScreenHeader
+import com.vxmad.transport.transit.kit.alerts.AlertNotices
+import com.vxmad.transport.transit.kit.alerts.LocalActiveAlerts
 import com.vxmad.transport.transit.kit.departures.TimetableStatus
 import com.vxmad.transport.transit.kit.displayName
 import com.vxmad.transport.transit.kit.nameRes
@@ -106,12 +108,14 @@ internal fun RouteContent(
             is RouteUiState.Found -> if (direction == null) {
                 item { TimetableStatus(state.timetable, state.timetableRefresh, actions.onUpdateTimetable) }
                 item { LineName(state.line.route, mainBranch = null) }
+                item { LineAlerts(state.line.route) }
                 item { EmptyState(message = stringResource(R.string.kit_line_without_trips)) }
             } else {
                 val directions = state.line.directions
                 val branch = direction.branches.getOrNull(chosenBranch) ?: direction.branches.first()
                 item { TimetableStatus(state.timetable, state.timetableRefresh, actions.onUpdateTimetable) }
                 item { LineName(state.line.route, direction.branches.first()) }
+                item { LineAlerts(state.line.route) }
                 if (directions.size > 1) {
                     item {
                         DirectionChoice(directions, direction) {
@@ -162,6 +166,9 @@ private fun LineName(route: Route, mainBranch: BranchUi?) {
         leading = { RouteBadge(route) },
     )
 }
+
+@Composable
+private fun LineAlerts(route: Route) = AlertNotices(LocalActiveAlerts.current.about(route.ref))
 
 @Composable
 private fun DirectionChoice(directions: List<DirectionUi>, selected: DirectionUi, onChoose: (index: Int) -> Unit) {

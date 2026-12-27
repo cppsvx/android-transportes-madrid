@@ -34,6 +34,8 @@ import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.transit.kit.FavouriteButton
 import com.vxmad.transport.transit.kit.ModeBadge
 import com.vxmad.transport.transit.kit.R
+import com.vxmad.transport.transit.kit.alerts.AlertCount
+import com.vxmad.transport.transit.kit.alerts.LocalActiveAlerts
 import com.vxmad.transport.transit.kit.departures.DepartureRow
 import com.vxmad.transport.transit.kit.departures.DeparturesUiState
 import com.vxmad.transport.transit.kit.departures.departuresPeriod
@@ -107,6 +109,7 @@ private fun CardHeader(favourite: FavouriteStop, onRemove: () -> Unit, handle: @
                 )
             }
         }
+        AlertCount(LocalActiveAlerts.current.about(favourite.ref))
         // The screen of a stop that disappeared has no star, so it is removed from here.
         if (isMissing) FavouriteButton(name, isFavourite = true, onToggle = onRemove)
         handle()
@@ -136,7 +139,10 @@ private fun NextDepartures(favourite: FavouriteStop, departures: DeparturesUiSta
             style = MaterialTheme.typography.bodySmall,
         )
     }
-    lines.forEach { DepartureRow(favourite.ref.mode, it, departures.now) }
+    lines.forEach { line ->
+        val alerts = line.route?.let { LocalActiveAlerts.current.about(it.ref, favourite.ref) }.orEmpty()
+        DepartureRow(favourite.ref.mode, line, departures.now, alerts = alerts)
+    }
 }
 
 /** TalkBack does not see it: the card has [moveActions] instead. */

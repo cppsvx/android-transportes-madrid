@@ -1,11 +1,14 @@
 package com.vxmad.transport.transit.kit.lines
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
@@ -20,10 +23,14 @@ import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.designsystem.component.ListCell
 import com.vxmad.transport.core.designsystem.component.LoadingState
+import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.RouteBadge
+import com.vxmad.transport.transit.kit.alerts.AlertCount
+import com.vxmad.transport.transit.kit.alerts.LocalActiveAlerts
+import com.vxmad.transport.transit.kit.alerts.alertCountOrNull
 import com.vxmad.transport.transit.kit.displayName
 import com.vxmad.transport.transit.kit.eachLineOnce
 import com.vxmad.transport.transit.kit.previewRoute
@@ -73,6 +80,7 @@ internal fun LazyListScope.stationGroups(list: StationsList) {
                 ListCell(
                     title = station.name,
                     subtitle = stopDetails(station),
+                    trailing = alertCountOrNull(LocalActiveAlerts.current.about(station.ref)),
                     onClick = { list.onOpenStop(station.ref) },
                 )
             }
@@ -95,11 +103,17 @@ private fun LineHeader(group: LineStations, isOpen: Boolean, onToggle: () -> Uni
         subtitle = pluralStringResource(R.plurals.kit_line_stops, group.stations.size, group.stations.size),
         leading = { RouteBadge(group.line) },
         trailing = {
-            Icon(
-                painter = painterResource(R.drawable.kit_ic_expand),
-                contentDescription = null,
-                modifier = Modifier.rotate(if (isOpen) HALF_TURN else 0f),
-            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.small),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                AlertCount(LocalActiveAlerts.current.about(group.line.ref))
+                Icon(
+                    painter = painterResource(R.drawable.kit_ic_expand),
+                    contentDescription = null,
+                    modifier = Modifier.rotate(if (isOpen) HALF_TURN else 0f),
+                )
+            }
         },
         onClick = onToggle,
     )

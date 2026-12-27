@@ -30,6 +30,8 @@ import com.vxmad.transport.feature.planner.R
 import com.vxmad.transport.feature.planner.durationText
 import com.vxmad.transport.transit.kit.ModeBadge
 import com.vxmad.transport.transit.kit.RouteBadge
+import com.vxmad.transport.transit.kit.alerts.AlertNotices
+import com.vxmad.transport.transit.kit.alerts.LocalActiveAlerts
 import com.vxmad.transport.transit.kit.departures.LiveIcon
 import com.vxmad.transport.transit.kit.nearby.distanceText
 import com.vxmad.transport.transit.kit.R as KitR
@@ -63,6 +65,7 @@ internal fun RideRows(
     Column(modifier = modifier) {
         HorizontalDivider()
         RideHeader(leg, planned, expected)
+        AlertNotices(LocalActiveAlerts.current.about(planned))
         CallRow(calls.first(), onOpenStop, isBoarding = true)
         if (between.isNotEmpty()) {
             TextButton(onClick = { isOpen = !isOpen }, modifier = Modifier.padding(horizontal = Spacing.small)) {

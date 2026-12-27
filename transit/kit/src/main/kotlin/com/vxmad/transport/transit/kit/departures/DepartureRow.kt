@@ -21,10 +21,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.vxmad.transport.core.common.LiveDeparture
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.common.alerts.MatchedAlert
 import com.vxmad.transport.core.common.departures.Countdown
 import com.vxmad.transport.core.common.departures.LineDepartures
 import com.vxmad.transport.core.common.departures.countdown
-import com.vxmad.transport.core.designsystem.component.AlertBadge
 import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
@@ -32,13 +32,15 @@ import com.vxmad.transport.core.feeds.madridTimeZone
 import com.vxmad.transport.transit.kit.ModeBadge
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.RouteBadge
+import com.vxmad.transport.transit.kit.alerts.AlertCount
+import com.vxmad.transport.transit.kit.alerts.previewAlerts
 import kotlin.time.Instant
 
 /**
  * The next departures of a line: how long until the first one that runs, and the times of all.
  * TalkBack reads the row as one element.
  *
- * [alertCount] is the number of service alerts of the line. There are none until F16.
+ * [alerts] are the service alerts of the line at the stop.
  */
 @Composable
 internal fun DepartureRow(
@@ -46,7 +48,7 @@ internal fun DepartureRow(
     line: LineDepartures,
     now: Instant,
     modifier: Modifier = Modifier,
-    alertCount: Int = 0,
+    alerts: List<MatchedAlert> = emptyList(),
 ) {
     Row(
         modifier = modifier
@@ -64,7 +66,7 @@ internal fun DepartureRow(
             )
             DepartureTimes(line.departures)
         }
-        if (alertCount > 0) AlertBadge(alertCount)
+        AlertCount(alerts)
         NextDeparture(line.departures.firstOrNull { !it.isCancelled }, now)
     }
 }
@@ -127,8 +129,8 @@ private fun DepartureRowPreview() {
     TransporteMadridTheme {
         Surface {
             Column {
-                state.board.directions.flatMap { it.lines }.forEachIndexed { index, line ->
-                    DepartureRow(TransportMode.CERCANIAS, line, state.now, alertCount = index)
+                state.board.directions.flatMap { it.lines }.forEach { line ->
+                    DepartureRow(TransportMode.CERCANIAS, line, state.now, alerts = previewAlerts())
                 }
             }
         }

@@ -154,7 +154,7 @@ Card format:
   - The network is used only while the screen is visible, and five seconds more, so that turning the phone does not start again.
   - "Real time from" is when the operator made the predictions (`LiveDepartures.updatedAt`), not when the phone read them. The predictions of Renfe are used for up to 3 minutes without a connection, so the banner can take that long (F12-T4).
   - The colour of a line is that of the operator, but not the colour of its text: white on the yellow of C5 cannot be read. The badge uses black or white, whichever contrasts more.
-  - `DepartureRow` has an `alertCount`, which is 0 until F16.
+  - `DepartureRow` shows how many service alerts its line has at the stop (since F16-T3).
   - If the timetable is out of date, there is another banner, with a button to update it. If it was never downloaded, the screen offers it.
   - The dates of "Timetable updated" are in the time zone of the phone, as on Home; the departures are always in Madrid time.
   - **Directions:** there are chips only if the departures have more than one direction, which happens with EMT and the interurban buses. Renfe does not give the direction. "All" is the default, so that nobody misses a bus because it was in the other one.
@@ -211,7 +211,7 @@ Card format:
     - EMT, line 27 at Embajadores: the first and last departures of the three types of day are those of the [PDF of April 2026](https://www.crtm.es/datos_lineas/horarios/6027H1.pdf), and the frequencies are inside its ranges. The PDF does not have every departure.
     - Interurban buses: **they do not match in many lines,** because the feed mixes the types of day ([DATA_SOURCES.md](DATA_SOURCES.md), F13). Line 424 at Legazpi has the weekdays and Saturdays of its [PDF](https://www.crtm.es/datos_lineas/horarios/8424H1.pdf), and one bus too many on Sundays (07:00). Line 641 at Moncloa is wrong on the three types of day, and 521 has far too many buses. `MixedDaysNote` warns about it in the line, in the timetable and in the next departures of a stop (F04). The cards of the favourite stops (F05) only say "Horario sin confirmar", because they are small.
     - Metro: not compared, because it has no timetable.
-  - Service alerts, which are in the goal of the feature, are F16-T3.
+  - Service alerts, which are in the goal of the feature, came with F16-T3.
 
 ---
 
@@ -434,16 +434,20 @@ Card format:
 
 ## F16 · Service alerts
 - **Level:** 5
-- **In progress:** F16-T1 and F16-T2 done on 2026-12-27
-- **What it does:** "Service alerts" in Home opens the alerts of Cercanías that are active now, only those of Madrid. Each one has the text of Renfe, when it started, and its lines and stations, which open their screens. First those of the lines, and then those of the stations, which are mostly lifts.
-- **How to verify:** run `./gradlew :core:common:test :core:network:test testDebugUnitTest`. The tests are `MatchedAlertTest`, `AlertsTest`, `AlertRepositoryTest` and `AlertsContentTest`; the fixture is `src/test/resources/gtfsrt/alerts.json` of `:core:network`, with alerts of Renfe and others that Renfe does not make, such as a strike. By hand: tap "Service alerts" in Home, and then the sign of a line, or a station.
+- **Done:** 2026-12-27 (tasks: F16-T1..T3)
+- **What it does:** "Service alerts" in Home opens the alerts of Cercanías that are active now, only those of Madrid. Each one has the text of Renfe, when it started, and its lines and stations, which open their screens. First those of the lines, and then those of the stations, which are mostly lifts. In the rest of the app, a badge with their number marks the lines, the stops, the departures and the rides of the planner that have alerts. The screens of a line, a stop and a journey have the texts.
+- **How to verify:** run `./gradlew :core:common:test :core:network:test testDebugUnitTest`. The tests are `MatchedAlertTest`, `AlertsTest`, `AlertRepositoryTest`, `AlertsContentTest`, `JourneysContentTest` and `AlertBadgesTest`, which goes from the answer of a fake server to the badges on the screen; the fixture is `src/test/resources/gtfsrt/alerts.json` of `:core:network`, with alerts of Renfe and others that Renfe does not make, such as a strike. By hand: tap "Service alerts" in Home, and then the sign of a line, or a station. The same lines have a badge in the list of Cercanías.
 - **Notes:**
   - **Only Cercanías has alerts.** EMT gives them only with a key, and nobody publishes those of Metro or the interurban buses. `AlertSource` (`:core:network`) is where another operator goes.
   - **Model:** `ServiceAlert` (`:core:common`, package `alerts`), with the causes and the effects of GTFS-RT. A code that the app does not know is "unknown". Renfe gives neither.
   - **Matcher:** `matchedWith` leaves out what is not active, and what is not in the timetable of the app, because the feed is for the whole country. An alert of a route is about its whole line, since Renfe has several routes for each one.
   - An alert about only one trip is left out: it would look like a problem of the whole line.
   - The lift of a station matters to the station, and to who gets on or off there, but not to its lines.
-  - **Refresh:** `AlertRepository` (`:core:data`) asks each minute while a screen shows the alerts, and all the screens share the same request. Without a connection, the last alerts stay for 30 minutes; then the screen says that they are not available, and not that there are none.
+  - **Refresh:** `AlertRepository` (`:core:data`) asks each minute while the app is open, because any screen can have badges, and all of them share the same request. Without a connection, the last alerts stay for 30 minutes; then the screen says that they are not available, and not that there are none.
   - The alerts need the timetable, to know which ones are of Madrid. Without it, the screen offers to download it.
   - The texts are only in Spanish, and the app does not change them. The screen says so in English. Some are not clear: "ASC 3 con acceso a vestíbulo" is a lift that does not work.
-  - Checked on an Android 16 emulator with the real alerts, in the light theme and in English.
+  - **Badges:** `ProvideActiveAlerts` (`:transit:kit`, package `alerts`) gives the alerts to all the screens through `LocalActiveAlerts`, and each row asks for its own. Without a connection there are no badges, and only the screen of the alerts says why.
+  - The badge of a stop counts what is about the stop itself, such as a lift, and not the alerts of its lines, which are in their departures.
+  - A journey for another day has the alerts of now, except those that will have ended. Renfe never says when they end.
+  - The widgets do not show alerts.
+  - Checked on an Android 16 emulator with the real alerts, in the light theme and in English: the screen of the alerts, the list of lines and C5. The badges of the planner are checked only with tests.

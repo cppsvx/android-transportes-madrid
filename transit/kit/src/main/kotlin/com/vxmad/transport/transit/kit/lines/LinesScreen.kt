@@ -31,6 +31,8 @@ import com.vxmad.transport.transit.kit.NoStops
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.RouteBadge
 import com.vxmad.transport.transit.kit.ScreenHeader
+import com.vxmad.transport.transit.kit.alerts.LocalActiveAlerts
+import com.vxmad.transport.transit.kit.alerts.alertCountOrNull
 import com.vxmad.transport.transit.kit.departures.TimetableStatus
 import com.vxmad.transport.transit.kit.departures.previewNow
 import com.vxmad.transport.transit.kit.displayName
@@ -135,6 +137,7 @@ private fun LineRow(line: Route, onClick: () -> Unit) {
     ListCell(
         title = line.longName ?: stringResource(R.string.kit_line, line.displayName),
         leading = { RouteBadge(line) },
+        trailing = alertCountOrNull(LocalActiveAlerts.current.about(line.ref)),
         onClick = onClick,
     )
 }

@@ -35,6 +35,8 @@ import com.vxmad.transport.core.designsystem.component.SectionHeader
 import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.accent
+import com.vxmad.transport.transit.kit.alerts.AlertCount
+import com.vxmad.transport.transit.kit.alerts.LocalActiveAlerts
 import com.vxmad.transport.transit.kit.stopDetails
 
 /** With more, the stops would be too far down, so they go in one row. */
@@ -159,6 +161,7 @@ internal fun LineStopRow(
                 )
             }
         }
+        AlertCount(LocalActiveAlerts.current.about(stop.ref))
         if (onOpenTimetable != null) {
             IconButton(onClick = onOpenTimetable) {
                 Icon(

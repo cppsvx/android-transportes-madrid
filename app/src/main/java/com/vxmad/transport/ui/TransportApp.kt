@@ -29,6 +29,7 @@ import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.navigation.TopLevelDestination
 import com.vxmad.transport.navigation.TransportNavHost
+import com.vxmad.transport.transit.kit.alerts.ProvideActiveAlerts
 import kotlinx.coroutines.flow.Flow
 
 /** The app shell: the bottom bar and the screen of the selected tab. Follows the deep links in [newIntents]. */
@@ -53,13 +54,15 @@ fun TransportApp(
             )
         },
     ) { innerPadding ->
-        TransportNavHost(
-            navController = navController,
-            newIntents = newIntents,
-            modifier = Modifier
-                .padding(innerPadding)
-                .consumeWindowInsets(innerPadding),
-        )
+        ProvideActiveAlerts {
+            TransportNavHost(
+                navController = navController,
+                newIntents = newIntents,
+                modifier = Modifier
+                    .padding(innerPadding)
+                    .consumeWindowInsets(innerPadding),
+            )
+        }
     }
 }
 

@@ -28,6 +28,8 @@ import com.vxmad.transport.transit.kit.FavouriteButton
 import com.vxmad.transport.transit.kit.NoStops
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.ScreenHeader
+import com.vxmad.transport.transit.kit.alerts.AlertNotices
+import com.vxmad.transport.transit.kit.alerts.LocalActiveAlerts
 import com.vxmad.transport.transit.kit.departures.DepartureRow
 import com.vxmad.transport.transit.kit.departures.DeparturesStatus
 import com.vxmad.transport.transit.kit.departures.DeparturesUiState
@@ -124,6 +126,7 @@ private fun LazyListScope.departures(
 ) {
     val mode = found.stop.mode
     item { StopInfo(found.stop, found.lines, actions.onOpenRoute) }
+    item { AlertNotices(LocalActiveAlerts.current.about(found.stop.ref)) }
     if (departures == null) {
         item { LoadingState() }
         return
@@ -139,7 +142,10 @@ private fun LazyListScope.departures(
     }
     val lines = departures.board.lines(found.directionId)
     item { if (lines.isEmpty()) NoDepartures() else MixedDaysNote(mode) }
-    items(lines) { DepartureRow(mode, it, departures.now) }
+    items(lines) { line ->
+        val alerts = line.route?.let { LocalActiveAlerts.current.about(it.ref, found.stop.ref) }.orEmpty()
+        DepartureRow(mode, line, departures.now, alerts = alerts)
+    }
 }
 
 @Composable

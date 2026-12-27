@@ -1,6 +1,8 @@
 package com.vxmad.transport.transit.kit.nearby
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -11,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -23,6 +26,7 @@ import com.vxmad.transport.core.data.location.LocationState
 import com.vxmad.transport.core.designsystem.component.ListCell
 import com.vxmad.transport.core.designsystem.component.LoadingState
 import com.vxmad.transport.core.designsystem.component.SectionHeader
+import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.transit.kit.DataAttribution
@@ -30,6 +34,8 @@ import com.vxmad.transport.transit.kit.ModeBadge
 import com.vxmad.transport.transit.kit.NoStops
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.ScreenHeader
+import com.vxmad.transport.transit.kit.alerts.AlertCount
+import com.vxmad.transport.transit.kit.alerts.LocalActiveAlerts
 import com.vxmad.transport.transit.kit.location.LocationProblem
 import com.vxmad.transport.transit.kit.location.rememberLocation
 import com.vxmad.transport.transit.kit.location.rememberLocationAccess
@@ -127,7 +133,15 @@ private fun NearbyStopRow(nearby: NearbyStop, onClick: () -> Unit) {
         title = nearby.stop.name,
         subtitle = stopDetails(nearby.stop),
         leading = { ModeBadge(nearby.stop.mode) },
-        trailing = { Text(text = distanceText(nearby.distanceMetres), style = MaterialTheme.typography.bodyMedium) },
+        trailing = {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.small),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                AlertCount(LocalActiveAlerts.current.about(nearby.stop.ref))
+                Text(text = distanceText(nearby.distanceMetres), style = MaterialTheme.typography.bodyMedium)
+            }
+        },
         onClick = onClick,
     )
 }

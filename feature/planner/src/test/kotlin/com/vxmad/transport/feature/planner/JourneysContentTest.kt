@@ -1,5 +1,6 @@
 package com.vxmad.transport.feature.planner
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
@@ -10,8 +11,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.vxmad.transport.core.common.FeedStatus
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.common.alerts.matchedWith
 import com.vxmad.transport.core.common.planner.Itinerary
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
+import com.vxmad.transport.transit.kit.alerts.ActiveAlerts
+import com.vxmad.transport.transit.kit.alerts.LocalActiveAlerts
+import com.vxmad.transport.transit.kit.alerts.previewAlert
 import com.vxmad.transport.transit.kit.location.LocationProblem
 import com.vxmad.transport.transit.kit.previewStop
 import org.junit.Assert.assertEquals
@@ -73,6 +78,21 @@ class JourneysContentTest {
                 " | 2 transbordos · Tiempos aproximados",
             signs = listOf("Línea 1", "Línea C4", "Línea C2"),
         )
+    }
+
+    @Test
+    fun `a ride with alerts has their number, and the others do not`() {
+        val journeys = previewItineraries()
+        val lift = previewAlert("Ascensor", stops = listOf(journeys[1].rides.first().calls.first().stop))
+        val delays = previewAlert("Demoras", lines = listOf("C3"))
+        val rides = journeys.flatMap { it.rides }.filter { it.route.mode == TransportMode.CERCANIAS }
+        val alerts = listOf(lift, delays)
+            .matchedWith(rides.map { it.route }, rides.flatMap { it.calls }.map { it.stop }.distinct(), previewTime)
+        show(JourneysUiState.Found(journeys), alerts = ActiveAlerts(alerts))
+
+        // Both start in Sol, where the lift is.
+        assertCard("10:06 – 10:45", signs = listOf("Línea C3", "2 avisos", "Línea 8"))
+        assertCard("11:00 – 12:05", signs = listOf("Línea C1", "1 aviso"))
     }
 
     @Test
@@ -161,15 +181,18 @@ class JourneysContentTest {
         myPlace: MyPlace = MyPlace.NotNeeded,
         data: DataUiState = DataUiState(emptyList(), isDownloading = false),
         form: PlannerForm = previewForm(),
+        alerts: ActiveAlerts = ActiveAlerts(emptyList()),
     ) = compose.setContent {
         TransporteMadridTheme {
-            JourneysContent(
-                form = form,
-                state = state,
-                myPlace = myPlace,
-                data = data,
-                actions = JourneysActions({}, { clicks += "$it" }, { clicks += "again" }, { clicks += "download" }),
-            )
+            CompositionLocalProvider(LocalActiveAlerts provides alerts) {
+                JourneysContent(
+                    form = form,
+                    state = state,
+                    myPlace = myPlace,
+                    data = data,
+                    actions = JourneysActions({}, { clicks += "$it" }, { clicks += "again" }, { clicks += "download" }),
+                )
+            }
         }
     }
 }

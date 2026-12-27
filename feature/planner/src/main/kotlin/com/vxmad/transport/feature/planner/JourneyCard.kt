@@ -26,6 +26,8 @@ import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.transit.kit.ModeBadge
 import com.vxmad.transport.transit.kit.RouteBadge
+import com.vxmad.transport.transit.kit.alerts.AlertCount
+import com.vxmad.transport.transit.kit.alerts.LocalActiveAlerts
 import com.vxmad.transport.transit.kit.nearby.distanceText
 
 private const val MIN_WALK_METRES = 5
@@ -83,9 +85,13 @@ private fun Legs(legs: List<ItineraryLeg>) {
             when (leg) {
                 is ItineraryLeg.Walk -> if (leg.isWorthShowing) WalkSign(leg.metres)
 
-                is ItineraryLeg.Ride -> Row(horizontalArrangement = Arrangement.spacedBy(Spacing.extraSmall)) {
+                is ItineraryLeg.Ride -> Row(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.extraSmall),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     ModeBadge(leg.route.mode)
                     RouteBadge(leg.route)
+                    AlertCount(LocalActiveAlerts.current.about(leg))
                 }
             }
         }

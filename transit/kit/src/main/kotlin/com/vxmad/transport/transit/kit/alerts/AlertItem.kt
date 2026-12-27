@@ -84,7 +84,13 @@ internal fun AlertItem(
 
 /** What the operator says, in the language of the phone if it can be. */
 @Composable
-internal fun AlertTexts(alert: ServiceAlert) {
+internal fun alertText(alert: ServiceAlert): String {
+    val language = LocalConfiguration.current.locales[0].language
+    return listOfNotNull(alert.title, alert.description).joinToString("\n") { it.inLanguage(language) }
+}
+
+@Composable
+private fun AlertTexts(alert: ServiceAlert) {
     val language = LocalConfiguration.current.locales[0].language
     alert.title?.let { AlertLine(it.inLanguage(language)) }
     alert.description?.let { text ->
@@ -130,7 +136,7 @@ private fun AlertLink(url: String) {
 }
 
 /** For previews and tests. */
-internal fun previewAlert(text: String, lines: List<String> = emptyList(), stops: List<Stop> = emptyList()) =
+fun previewAlert(text: String, lines: List<String> = emptyList(), stops: List<Stop> = emptyList()) =
     ServiceAlert(
         mode = TransportMode.CERCANIAS,
         id = text,

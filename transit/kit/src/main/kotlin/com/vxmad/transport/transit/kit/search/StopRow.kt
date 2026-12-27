@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.vxmad.transport.core.common.GeoPoint
@@ -13,6 +14,8 @@ import com.vxmad.transport.core.designsystem.component.ListCell
 import com.vxmad.transport.transit.kit.FavouriteButton
 import com.vxmad.transport.transit.kit.ModeBadge
 import com.vxmad.transport.transit.kit.R
+import com.vxmad.transport.transit.kit.alerts.AlertCount
+import com.vxmad.transport.transit.kit.alerts.LocalActiveAlerts
 import com.vxmad.transport.transit.kit.nearby.distanceText
 import com.vxmad.transport.transit.kit.stopDetails
 
@@ -25,7 +28,8 @@ internal fun StopRow(stop: Stop, near: GeoPoint?, isFavourite: Boolean, actions:
         subtitle = listOfNotNull(stopDetails(stop), distance).joinToString(" · ").ifEmpty { null },
         leading = { ModeBadge(stop.mode) },
         trailing = {
-            Row {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AlertCount(LocalActiveAlerts.current.about(stop.ref))
                 if (actions.onShowOnMap != null) {
                     IconButton(onClick = { actions.onShowOnMap(stop) }) {
                         Icon(
