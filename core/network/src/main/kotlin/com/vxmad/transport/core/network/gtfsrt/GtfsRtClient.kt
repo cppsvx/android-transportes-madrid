@@ -1,5 +1,6 @@
 package com.vxmad.transport.core.network.gtfsrt
 
+import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.network.TextFetcher
 import com.vxmad.transport.core.network.decode
 import kotlinx.datetime.LocalDate
@@ -8,11 +9,16 @@ import java.io.IOException
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/** Reads the trip updates of a GTFS-RT feed in JSON, which needs no library for protocol buffers. */
+/** Reads the GTFS-RT feeds in JSON, which need no library for protocol buffers. */
 class GtfsRtClient(private val fetcher: TextFetcher) {
     /** It blocks. */
     @Throws(IOException::class)
     fun tripUpdates(url: String): RealTimeFeed = fetcher.decode(url, FeedJson.serializer()).toFeed()
+
+    /** The alerts of the feed, which are those of [mode]. It blocks. */
+    @Throws(IOException::class)
+    fun alerts(url: String, mode: TransportMode): AlertFeed =
+        fetcher.decode(url, FeedJson.serializer()).toAlertFeed(mode)
 }
 
 // The names are those of the JSON form of GTFS-RT. It writes 64-bit numbers as text, which the
@@ -25,7 +31,12 @@ private class FeedJson(val header: HeaderJson, val entity: List<EntityJson> = em
 private class HeaderJson(val timestamp: Long)
 
 @Serializable
-private class EntityJson(val id: String, val isDeleted: Boolean = false, val tripUpdate: TripUpdateJson? = null)
+private class EntityJson(
+    val id: String,
+    val isDeleted: Boolean = false,
+    val tripUpdate: TripUpdateJson? = null,
+    val alert: AlertJson? = null,
+)
 
 @Serializable
 private class TripUpdateJson(
@@ -58,6 +69,11 @@ private class TimeJson(val time: Long? = null, val delay: Int? = null)
 private fun FeedJson.toFeed() = RealTimeFeed(
     timestamp = Instant.fromEpochSeconds(header.timestamp),
     trips = entity.filterNot { it.isDeleted }.mapNotNull { it.tripUpdate?.toTripUpdate(entityId = it.id) },
+)
+
+private fun FeedJson.toAlertFeed(mode: TransportMode) = AlertFeed(
+    timestamp = Instant.fromEpochSeconds(header.timestamp),
+    alerts = entity.filterNot { it.isDeleted }.mapNotNull { it.alert?.toAlert(mode, it.id) },
 )
 
 private fun TripUpdateJson.toTripUpdate(entityId: String) = TripUpdate(

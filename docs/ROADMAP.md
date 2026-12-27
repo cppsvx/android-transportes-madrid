@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is not needed ([D17](DECISIONS.md)). It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 56 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is not needed ([D17](DECISIONS.md)). It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 57 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -127,7 +127,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 | ID | Feature | Size | Tasks | Done |
 |---|---|:-:|:-:|:-:|
 | F15 | Home-screen widgets (Glance) | L | 5 | ✓ |
-| F16 | Service alerts | M | 3 | |
+| F16 | Service alerts | M | 3 | 1 |
 
 **Level 6 — City services**
 
@@ -390,7 +390,7 @@ Each mode is a thin screen over the kit plus its feed ingest. Evidence: in the r
 - [ ] **F10-T3 · Metro incidents** — `Phone` · deps: F10-T1, F16-T1
   - Do: show feed incidents as badges on lines and banners on affected stations.
   - Done when: an injected fixture incident appears and disappears with the feed.
-  - **Blocked** on 2026-12-26: no open source of the incidents of Metro was found ([DATA_SOURCES.md](DATA_SOURCES.md), F10b), and F16-T1, which it needs, is not built.
+  - **Blocked** on 2026-12-26: no open source of the incidents of Metro was found ([DATA_SOURCES.md](DATA_SOURCES.md), F10b). F16-T1, which it needs, is done since 2026-12-27: with a source, only its reader is missing.
 - [ ] **F10-T4 · Real time for metro** — `Phone` · deps: F10-T1, F02-T5
   - Do: wire whichever metro real-time source F02-T1 verified (GTFS-RT or the operator's public API through a cache).
   - Done when: metro departures show delays on a live device.
@@ -515,9 +515,10 @@ Goal: the reference app's four widgets: Metro, EMT bus, Cercanías, CRTM bus. Ev
 
 Goal: disruptions from the feeds (not user reports). Evidence: `domain/entities/busemt/EmtServiceAlert*` (cause/effect/period models) in the reference app.
 
-- [ ] **F16-T1 · Alert model and matcher** — `JVM` · deps: F02-T2
+- [x] **F16-T1 · Alert model and matcher** — `JVM` · deps: F02-T2
   - Do: parse GTFS-RT alerts / feed incident feeds into a common model; match to routes, stops and periods.
   - Done when: unit tests cover cause/effect codes, period windows and multi-route alerts.
+  - Done: 2026-12-27. Only Renfe publishes alerts without a key, so they are those of Cercanías. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [ ] **F16-T2 · Alert centre** — `Phone` · deps: F16-T1
   - Do: one screen listing active alerts per mode, tap-through to the affected route/stop.
   - Done when: a fixture alert appears under the right mode and links correctly.

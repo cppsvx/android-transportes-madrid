@@ -1,0 +1,77 @@
+{
+  "header": {
+    "gtfsRealtimeVersion": "2.0",
+    "incrementality": "FULL_DATASET",
+    "timestamp": "1798372800"
+  },
+  "entity": [
+    {
+      "id": "AVISO_535004",
+      "alert": {
+        "activePeriod": [{ "start": "1798362960" }],
+        "informedEntity": [{ "routeId": "10T0017C5" }, { "routeId": "10T0018C5" }, { "routeId": "10T0001C9" }],
+        "descriptionText": {
+          "translation": [
+            { "text": "#MadC5 #MadC9 Debido a una incidencia,\r\n\r\n los trenes circulan con demoras. ", "language": "es" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "AVISO_512288",
+      "alert": {
+        "activePeriod": [{ "start": "1787000000", "end": "0" }],
+        "informedEntity": [{ "stopId": "10200" }],
+        "descriptionText": {
+          "translation": [
+            { "text": "Ascensor fuera de servicio.", "language": "es" },
+            { "text": "Ascensor fora de servei.", "language": "es" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "strike",
+      "alert": {
+        "activePeriod": [
+          { "start": "1798416000", "end": "1798430400" },
+          { "start": "1798502400", "end": "1798516800" }
+        ],
+        "informedEntity": [{ "agencyId": "1071VC" }],
+        "cause": "STRIKE",
+        "effect": "REDUCED_SERVICE",
+        "url": { "translation": [{ "text": "https://example.com/huelga" }] },
+        "headerText": {
+          "translation": [
+            { "text": "Huelga", "language": "es-ES" },
+            { "text": "Strike", "language": "en" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "one train",
+      "alert": {
+        "informedEntity": [
+          { "trip": { "tripId": "1002X23512C5" }, "routeId": "10T0017C5" },
+          { "trip": { "routeId": "10T0018C5" }, "stopId": "18000" },
+          {}
+        ],
+        "cause": "OTHER_CAUSE",
+        "effect": "NO_EFFECT",
+        "descriptionText": { "translation": [{ "text": "Un tren cancelado" }] }
+      }
+    },
+    {
+      "id": "new codes",
+      "alert": {
+        "cause": "ALIENS",
+        "effect": "UNKNOWN_EFFECT",
+        "descriptionText": { "translation": [{ "text": "Algo pasa" }] }
+      }
+    },
+    { "id": "no text", "alert": { "informedEntity": [{ "stopId": "10200" }] } },
+    { "id": "deleted", "isDeleted": true, "alert": { "descriptionText": { "translation": [{ "text": "Ya no" }] } } },
+    { "id": "a trip", "tripUpdate": { "trip": { "tripId": "1002X23512C5" } } }
+  ]
+}

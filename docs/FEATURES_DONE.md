@@ -429,3 +429,17 @@ Card format:
   - The interurban one says that its timetable is not confirmed, as its stops do (F06-T3).
   - **Sizes:** 2×1, 4×1 and 4×2, and it can be resized. The narrow one has no destinations, no refresh button and no hour of the data. If the cells of the launcher are lower than 64 dp, there is no room for the source of the data either; it is on the screen that the tap opens.
   - The launcher uses the same views again after a refresh, and Glance does not clear their descriptions. So each time always has one: without it, TalkBack said "cancelled" for trains that were not.
+
+---
+
+## F16 · Service alerts
+- **Level:** 5
+- **In progress:** F16-T1 done on 2026-12-27
+- **What it does:** the app can read the alerts of Cercanías and knows which lines and stations of the timetable each one is about. No screen shows them yet.
+- **How to verify:** run `./gradlew :core:common:test :core:network:test`. The tests are `MatchedAlertTest` and `AlertsTest`; the fixture is `src/test/resources/gtfsrt/alerts.json`, with alerts of Renfe and others that Renfe does not make, such as a strike.
+- **Notes:**
+  - **Only Cercanías has alerts.** EMT gives them only with a key, and nobody publishes those of Metro or the interurban buses. `AlertSource` (`:core:network`) is where another operator goes.
+  - **Model:** `ServiceAlert` (`:core:common`, package `alerts`), with the causes and the effects of GTFS-RT. A code that the app does not know is "unknown". Renfe gives neither.
+  - **Matcher:** `matchedWith` leaves out what is not active, and what is not in the timetable of the app, because the feed is for the whole country. An alert of a route is about its whole line, since Renfe has several routes for each one.
+  - An alert about only one trip is left out: it would look like a problem of the whole line.
+  - The lift of a station matters to the station, and to who gets on or off there, but not to its lines.
