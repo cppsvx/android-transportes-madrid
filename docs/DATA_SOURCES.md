@@ -83,6 +83,10 @@ Checked by hand on 2026-12-25, unless another date is given.
   - They have no date, and they do not change with the day of the week. El Corte Inglés has them only for its opening hours.
 - **F18 mistakes.** Two car parks are twice, with an old and a new name: 11 and 71 (Pedro Zerolo), 50 and 87 (Mostenses). The coordinates of 43, 45 and 84 are wrong, and those of all the entrances have the latitude and the longitude swapped.
 - **F18b.** It has the district of 58 of these car parks, and better coordinates, but no rates and no free spaces. On 2026-12-27 it was not valid JSON: a longitude was `--3.65138632197171`.
+- **F19 Fares.** No feed has them, so a person reads the official pages and writes `core/network/src/main/resources/fares/fares.json`. The file has the address of each page, the day when somebody read it (`checkedOn`) and the last day of its prices (`validUntil`).
+  - **To review them** (each January, and when the app says that they can be old): open the pages, correct the prices and the texts in both languages, change the two dates, and type the new prices again in `FareFileTest`. A price that changes on a known day has two entries, with `ends` and `starts`.
+  - Read on 2026-12-27. The pages of Metro and CRTM say the prices of 2026. The regional government [says](https://www.comunidad.madrid/noticias/2026/12/09/comunidad-madrid-fija-150-euros-billete-sencillo-metro-zona-mantiene-descuentos-transporte-publico-2027) that in 2027 only the single ticket of Metro in zone A changes. The page of the tickets of Renfe has no date.
+  - The page of EMT with its fares answers 404, so its prices are from CRTM.
 - **F20 Weather.** AEMET OpenData is out because it needs a key ([D11](DECISIONS.md)).
 - **Real time.** Only Cercanías has it without a key, and EMT with one. None was found for Metro or interurban buses in CRTM's catalogue.
 - **Incidents of Metro.** No open source was found on 2026-12-26: only the web and the app of Metro show them. CRTM's catalogue has a layer of closed entrances ("Accesos y Vestíbulos cerrados"), but it was last edited on 2020-04-06, so it must not be used.

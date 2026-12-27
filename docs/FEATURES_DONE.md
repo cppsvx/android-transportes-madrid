@@ -499,3 +499,16 @@ Card format:
   - `Money` (`:core:common`) keeps the prices as whole numbers, not in floating point.
   - The script asks only for the list and for four car parks, with pauses, so that it is not refused.
   - The regulated zones of the streets (SER) are left out: no feed gives them with their rates.
+
+---
+
+## F19 · Fares and tariffs
+- **Level:** 6
+- **Done:** in progress; F19-T1 on 2026-12-27
+- **What it does:** nothing yet for the user. The app has inside the fares of the four transport modes, in Spanish and in English: single tickets, tickets of ten trips, passes, tourist tickets and the airport supplement.
+- **How to verify:** run `./gradlew :core:network:test`. `FareFileTest` has the prices typed a second time from the official pages.
+- **Notes:**
+  - **Model:** `FareBook` (`:core:common`, package `fares`) has the tickets, and each one has its kind, its modes, its prices and the page that it comes from. The data is `fares.json`, in `:core:network`, and [DATA_SOURCES.md](DATA_SOURCES.md) (F19) says how to review it.
+  - A price can start or end on a day. So the app has the single ticket of Metro in zone A of 2026 and of 2027, and changes by itself on January 1.
+  - The prices are `Money`, not floating point.
+  - Left out: the bus trips to Castilla-La Mancha and Castilla y León, the light rail ML2, ML3 and ML4 alone, and the discounts for large families and for people with disabilities.
