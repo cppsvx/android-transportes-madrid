@@ -62,7 +62,7 @@ The frames of MapLibre are those of its own thread, and those of osmdroid are of
 - **Privacy:** OpenFreeMap receives the IP address and which part of the map is seen. It says that it has no accounts and no cookies. The privacy policy (F25) must mention it.
 - **Permissions:** the library adds the location and Wi-Fi state ones to the manifest. The app removes them; F09 decides about location.
 
-## D5 · Journey planner: on-device first, backend only if the spike fails — DEFERRED to F14-T1
+## D5 · Journey planner: on-device first, backend only if the spike fails — RESOLVED 2026-12-27 by D17
 
 **Context.** The reference app plans entirely server-side. An on-device planner over cached GTFS avoids operating a backend; a hosted engine (OTP-class) is heavier but handles complex multi-modal cases.
 
@@ -218,3 +218,40 @@ The limits are met, so D9 stays deferred. While a feed is replaced, its old and 
 **Ruled out.** The expired GTFS of Mobility Database, whose times are old. The private API of the app of Metro, which has no licence for others.
 
 **When there is a timetable:** give `TransitFeed.METRO` its address and `hasTimetable = true`, and add it to `SnapshotBuilder`. The identifiers of the stations may change, and with them the favourites.
+
+## D17 · The planner runs on the phone, and estimates Metro — 2026-12-27
+
+**Resolves** D5. **Supersedes** the "no invented times" of D16, only inside the planner.
+
+**Context.** F14-T1 had to find out if a phone can look for journeys in all the timetables of Madrid: 11,947 stops and 174,129 trips.
+
+**Chosen.**
+
+- **RAPTOR, written by hand**, in `:core:common`, package `planner`. It goes by rounds, and each one is one more ride, so it knows the fastest way for each number of changes. Our cache already has the patterns that it needs (D12).
+- **Everything in memory.** `PlannerTimetableLoader` (`:core:data`) reads the timetables once, into arrays, and keeps them while Android has memory for them. Each search takes only the trips of its hours.
+- **To arrive before a time**, the same search runs with the time going backwards.
+- **Metro has estimated times.** Without Metro, a planner for Madrid is useless. A ride takes 35 seconds per station plus the distance at 45 km/h, and the wait is always 4 minutes. The planner has to say that these times are approximate. The rest of the app still shows no times of Metro.
+- **Metro opens from 6:00 to 1:30** every day. The app does not know the few holidays with other hours.
+- **Trips that are too fast are left out.** 927 trips of the interurban feed go faster than 120 km/h, such as some of line 664, which get from Moncloa to El Escorial in no time. They would win every search.
+
+**Measured** on 2026-12-27 on the moto g86 5G, with a debug build (`RealJourneysTest`), looking at 10 hours of a Monday. It is one run, so the times are only a guide:
+
+| Journey | Leave at 10:00 | Arrive by 10:00 |
+|---|--:|--:|
+| Sol – Barajas T4 | 1.34 s (the first one) | 0.25 s |
+| Chamberí – Alcalá | 0.58 s | 0.22 s |
+| Atocha – El Escorial | 0.55 s | 0.16 s |
+| Móstoles – San Sebastián de los Reyes | 0.53 s | 0.39 s |
+| Villaverde – Hortaleza | 0.41 s | 0.34 s |
+
+Reading the timetables took between 2.8 and 4.2 seconds in several runs, and it is done once. They take 13 MB of Java memory, and with the searches there were at most 20 MB in use.
+
+**Consequence.** The phone is enough, so F14-T5 (server planner) is not needed.
+
+**Ruled out.** A library: this was decided on paper, and none was tried. OpenTripPlanner and similar engines are made for servers, and read the raw GTFS, which the phone no longer has (D13). A connection scan would need every pair of stops of every trip in memory, instead of the patterns.
+
+**Limits.**
+
+- The walks are the straight distance and 30 % more, at 1.2 m/s. There are no streets, so a motorway or a river in between is not seen.
+- At most 5 rides, and 10 hours.
+- The mistakes of the interurban feed (F13) are also here: some trips run on the wrong type of day.

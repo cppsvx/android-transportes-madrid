@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 46 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 47 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -120,7 +120,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 
 | ID | Feature | Size | Tasks | Done |
 |---|---|:-:|:-:|:-:|
-| F14 | Multi-modal journey planner | XL | 6 | |
+| F14 | Multi-modal journey planner | XL | 6 | 1 |
 
 **Level 5 — Widgets and alerts**
 
@@ -457,9 +457,10 @@ Goal: the hardest mode: thousands of stops and high frequency. It has real time 
 
 Goal: A→B across metro, bus, Cercanías and (stretch) bike, with transfers and real-time awareness. Evidence: the reference app's planner is entirely server-side (`multiplanner3` Cloud Function, `multiplannerkmp` 135 classes client). Ours runs on the device over cached GTFS ([D11](DECISIONS.md)); a spike decides whether that is viable.
 
-- [ ] **F14-T1 · On-device engine spike** — `JVM` · deps: F02-T2, F06-T1
+- [x] **F14-T1 · On-device engine spike** — `JVM` · deps: F02-T2, F06-T1
   - Do: time-boxed spike: evaluate routing-over-GTFS options (an existing JVM library, or a small hand-written RAPTOR or connection-scan algorithm). Write results into DECISIONS.md.
   - Done when: D-decision records latencies and memory for a Madrid-wide query on a mid-range device.
+  - Done: 2026-12-27. The phone is enough: a hand-written RAPTOR finds the ways across Madrid in 0.2 to 1.4 seconds, with 20 MB of memory. Metro has no timetable, so its times are estimated ([D17](DECISIONS.md)). Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [ ] **F14-T2 · Planner contract and UI flow** — `Phone` · deps: F03-T2, F14-T1
   - Do: origin/destination pickers (search, favourites, map pick), depart-at/arrive-by, mode preferences (walk, avoid transfers).
   - Done when: the flow produces a query against a fake engine and renders results.

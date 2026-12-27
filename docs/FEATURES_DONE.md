@@ -372,3 +372,16 @@ Card format:
   - Before, the screen of a line without trips said that it was no longer in the timetable. Now `LineUi.directions` can be empty, for any mode, and there is no button for the map.
   - The signs have the green that CRTM gives in the feed; the stops have the accent of the mode.
   - Checked on an Android 16 emulator with the real data: the list in the light theme, 223 in both, and the search and 824 in the dark one.
+
+---
+
+## F14 · Multi-modal journey planner
+- **Level:** 4
+- **In progress:** F14-T1 done on 2026-12-27
+- **What it does:** the app can find journeys across Metro, Cercanías, EMT and the interurban buses, with walks, without a server. No screen uses it yet.
+- **How to verify:** run `./gradlew :core:common:test :core:data:testDebugUnitTest`; the tests are in `JourneySearchTest`, which also compares 300 random networks with a slow and simple search, and in `PlannerTimetableTest`. With a phone connected, `RealJourneysTest` (`:core:data`) downloads the real timetables, looks for five trips across Madrid, and writes each leg and the times in the log, with the tag `RealJourneys`.
+- **Notes:**
+  - The engine, its measurements and its limits are in [D17](DECISIONS.md).
+  - **Where it is:** the search is in `:core:common`, package `planner`, and knows nothing of Android or of the database. `PlannerTimetable` (`:core:data`, package `planner`) gives it the trips.
+  - A change needs 2 minutes. One more change has to save 3 minutes to be worth it.
+  - Trips with impossible times are left out (`StopPattern.isPossible`). They were found by looking at the legs of Atocha – El Escorial.
