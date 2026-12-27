@@ -36,6 +36,10 @@ private val TransportMode.source: Source
         TransportMode.METRO, TransportMode.INTERURBAN_BUS -> Source.CRTM
     }
 
+/** For where [DataAttribution] cannot be used, such as a widget. */
+@get:StringRes
+val TransportMode.attributionRes: Int get() = source.textRes
+
 /** Credits the operators of [modes]. Every screen with their data must have it. */
 @Composable
 fun DataAttribution(modes: Collection<TransportMode>, modifier: Modifier = Modifier) {

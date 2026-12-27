@@ -24,7 +24,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /** How far ahead the panel looks. At night, some lines have nothing for hours. */
-internal val departuresPeriod = 6.hours
+val departuresPeriod = 6.hours
 
 /** The next one, and two more. */
 private const val DEPARTURES_PER_LINE = 3

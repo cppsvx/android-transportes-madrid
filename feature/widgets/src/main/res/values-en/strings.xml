@@ -1,0 +1,7 @@
+<resources>
+    <string name="widgets_description">The next departures from a stop</string>
+    <string name="widgets_loading">Looking for departures…</string>
+    <string name="widgets_refresh">Refresh the widget</string>
+    <string name="widgets_outdated">The saved departures have already left. Refresh the widget.</string>
+    <string name="widgets_timetable">Timetable, checked at %s</string>
+</resources>

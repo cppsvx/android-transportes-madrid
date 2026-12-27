@@ -23,7 +23,8 @@ data class ModeColors(
     val bikes: ModeAccent,
 )
 
-internal val LightModeColors = ModeColors(
+/** For what Android draws outside of the theme, as [LightColorScheme]. */
+val LightModeColors = ModeColors(
     metro = ModeAccent(container = Color.White, content = Color(0xFF191C20), border = Color(0xFF74777F)),
     cercanias = ModeAccent(container = Color(0xFFC4122F), content = Color.White),
     emtBus = ModeAccent(container = Color(0xFF0B5AA8), content = Color.White),
@@ -31,7 +32,8 @@ internal val LightModeColors = ModeColors(
     bikes = ModeAccent(container = Color(0xFF00696B), content = Color.White),
 )
 
-internal val DarkModeColors = ModeColors(
+/** As [LightModeColors]. */
+val DarkModeColors = ModeColors(
     metro = ModeAccent(container = Color.White, content = Color(0xFF191C20)),
     cercanias = ModeAccent(container = Color(0xFFFF8A8A), content = Color(0xFF5C0011)),
     emtBus = ModeAccent(container = Color(0xFF7FB5F5), content = Color(0xFF00315C)),

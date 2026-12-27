@@ -1,9 +1,12 @@
 package com.vxmad.transport.navigation
 
 import android.content.Intent
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.core.net.toUri
+import androidx.navigation.NavDeepLink
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -34,6 +37,12 @@ import kotlinx.coroutines.flow.Flow
  * filter for it, so only explicit intents to `MainActivity` (widgets, notifications) can use it.
  */
 internal const val DEEP_LINK_BASE = "transportemadrid://app"
+
+private const val STOP_LINK_BASE = "$DEEP_LINK_BASE/stop"
+
+/** The deep link of a [StopRoute]. */
+internal fun stopLink(stop: StopRef): Uri =
+    STOP_LINK_BASE.toUri().buildUpon().appendPath(stop.mode.name).appendPath(stop.id).build()
 
 @Composable
 fun TransportNavHost(
@@ -100,7 +109,7 @@ private fun NavGraphBuilder.homeGraph(navController: NavHostController) {
             )
         }
         nearbyStops(navController)
-        stopsAndLines(navController)
+        stopsAndLines(navController, stopLinks = listOf(navDeepLink<StopRoute>(basePath = STOP_LINK_BASE)))
     }
 }
 
@@ -169,14 +178,25 @@ private fun NavGraphBuilder.mapGraph(navController: NavHostController) {
     }
 }
 
-/** Each tab with stops has its own copy of these screens, so that it stays selected inside them. */
-internal fun NavGraphBuilder.stopsAndLines(navController: NavHostController) {
-    composable<StopRoute> { entry ->
-        StopScreen(
-            stop = entry.toRoute<StopRoute>().toRef(),
-            onBack = navController::navigateUp,
-            onOpenRoute = navController::openLine,
-        )
+/**
+ * Each tab with stops has its own copy of these screens, so that it stays selected inside them. Only one
+ * of them can have the [stopLinks].
+ */
+internal fun NavGraphBuilder.stopsAndLines(
+    navController: NavHostController,
+    stopLinks: List<NavDeepLink> = emptyList(),
+) {
+    composable<StopRoute>(deepLinks = stopLinks) { entry ->
+        val stop = entry.toRoute<StopRoute>().toRefOrNull()
+        if (stop == null) {
+            LaunchedEffect(Unit) { navController.popBackStack() }
+        } else {
+            StopScreen(
+                stop = stop,
+                onBack = navController::navigateUp,
+                onOpenRoute = navController::openLine,
+            )
+        }
     }
     composable<LineRoute> { entry ->
         val line = entry.toRoute<LineRoute>().toRef()

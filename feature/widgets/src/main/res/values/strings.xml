@@ -1,0 +1,10 @@
+<resources>
+    <!-- What the list of widgets of the phone says about them. -->
+    <string name="widgets_description">Las próximas salidas de una parada</string>
+    <string name="widgets_loading">Buscando las salidas…</string>
+    <string name="widgets_refresh">Actualizar el widget</string>
+    <!-- The departures that were saved have all left, and Android has not let the app look for more. -->
+    <string name="widgets_outdated">Las salidas guardadas ya han pasado. Actualiza el widget.</string>
+    <!-- %s is a time, such as 12:40. -->
+    <string name="widgets_timetable">Horario, consultado a las %s</string>
+</resources>

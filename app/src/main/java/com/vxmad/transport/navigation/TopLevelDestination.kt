@@ -59,7 +59,8 @@ data class NearPlaceRoute(val latitude: Double, val longitude: Double) {
 data class StopRoute(val mode: String, val stopId: String) {
     constructor(stop: StopRef) : this(stop.mode.name, stop.id)
 
-    fun toRef() = StopRef(TransportMode.valueOf(mode), stopId)
+    /** Null if the mode does not exist, because a deep link can come from another app. */
+    fun toRefOrNull() = TransportMode.entries.find { it.name == mode }?.let { StopRef(it, stopId) }
 }
 
 /** The map over a stop. [mode] is as in [StopRoute]. */

@@ -403,3 +403,20 @@ Card format:
   - The app does not know if there are stairs on the walks, or if a lift is broken, and the screens say it.
   - Checked on the emulator from Quevedo to Guadalajara: with the option, the journeys start at Bilbao or Iglesia.
   - **Known limit:** late at night, a journey can be a night bus and then hours of waiting for the first train, without the ones that leave later and wait less. It was seen at 1:55 from Quevedo to Guadalajara: it leaves at 2:23 and takes 4 h 21 min.
+
+---
+
+## F15 · Home-screen widgets (Glance)
+- **Level:** 5
+- **In progress:** F15-T1 done on 2026-12-27
+- **What it does:** a widget on the home screen shows the next departures from a stop: each line with its sign, where it goes and its next times, and the cancelled ones struck through. It says from when the times are, and if they are real or only those of the timetable. A tap opens the stop in the app, and a button refreshes the widget. For now there is only a test widget, in the debug builds, with the trains of Atocha.
+- **How to verify:** run `./gradlew :feature:widgets:testDebugUnitTest`; the tests are `WidgetContentTest`, `StopWidgetLayoutTest` and `WidgetRefresherTest`. By hand: install the debug app, open it once so that it downloads the timetables, and add the widget "Atocha (debug)" to the home screen.
+- **Notes:**
+  - **Where it is:** `:feature:widgets`. `WidgetContentLoader` reads the departures, `WidgetUpdater` saves them in the state that Glance keeps for each widget, and `StopWidget` only draws them, without the network or the database.
+  - **When it is refreshed:** every 15 minutes, which is the shortest that WorkManager allows, if the battery is not low; also when a widget is added, after the phone starts, after an update of the app, and with the button. Android can delay it while the phone sleeps. One worker refreshes all the widgets, and without widgets it does not run.
+  - **Clock times:** the widget shows "12:40" and not "3 min", because it can be some minutes old. Each line has 12 saved times, and those that have passed are left out when it is drawn. If all of them have passed, it asks for a refresh and does not say that nothing leaves.
+  - It says "real time" only if the operator said something about that stop. Renfe sometimes answers without a word about it.
+  - If the user chose a direction at the stop, the widget shows only that one.
+  - The number of lines depends on the height and on the size of the text of the phone.
+  - **The tap:** `StopIntents` is what the app gives to the module, because the features do not know its screens. It is a deep link to the stop, `transportemadrid://app/stop/…`, with an explicit intent. Other apps still cannot open it by link.
+  - Glance cannot use the font of the app, so the widgets have the one of the phone.

@@ -88,7 +88,7 @@ internal val Route.accent: ModeAccent
     } ?: mode.accent
 
 /** The text colour of the operator is not used: some, such as white on the yellow of C5, cannot be read. */
-internal fun contentColourOn(container: Color): Color =
+fun contentColourOn(container: Color): Color =
     if (container.luminance() > LIGHT_LUMINANCE) Color.Black else Color.White
 
 @ThemePreviews

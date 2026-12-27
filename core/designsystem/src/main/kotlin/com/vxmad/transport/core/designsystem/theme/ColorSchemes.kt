@@ -4,7 +4,8 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-internal val LightColorScheme = lightColorScheme(
+/** Inside the app, read the colours from the theme. This is for what Android draws outside of it, such as a widget. */
+val LightColorScheme = lightColorScheme(
     primary = Color(0xFF415F91),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFD6E3FF),
@@ -43,7 +44,8 @@ internal val LightColorScheme = lightColorScheme(
     surfaceContainerHighest = Color(0xFFE2E2E9),
 )
 
-internal val DarkColorScheme = darkColorScheme(
+/** As [LightColorScheme]. */
+val DarkColorScheme = darkColorScheme(
     primary = Color(0xFFAAC7FF),
     onPrimary = Color(0xFF0A305F),
     primaryContainer = Color(0xFF284777),

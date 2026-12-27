@@ -17,6 +17,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.designsystem.theme.ModeAccent
+import com.vxmad.transport.core.designsystem.theme.ModeColors
 import com.vxmad.transport.core.designsystem.theme.ModeSurface
 import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
@@ -43,7 +44,7 @@ internal val TransportMode.operatorRes: Int
     }
 
 @get:StringRes
-private val TransportMode.shortNameRes: Int
+val TransportMode.shortNameRes: Int
     get() = when (this) {
         TransportMode.METRO -> R.string.kit_mode_metro_short
         TransportMode.CERCANIAS -> R.string.kit_mode_cercanias_short
@@ -52,14 +53,14 @@ private val TransportMode.shortNameRes: Int
     }
 
 internal val TransportMode.accent: ModeAccent
-    @Composable get() = with(MaterialTheme.modeColors) {
-        when (this@accent) {
-            TransportMode.METRO -> metro
-            TransportMode.CERCANIAS -> cercanias
-            TransportMode.EMT_BUS -> emtBus
-            TransportMode.INTERURBAN_BUS -> interurbanBus
-        }
-    }
+    @Composable get() = MaterialTheme.modeColors.of(this)
+
+fun ModeColors.of(mode: TransportMode): ModeAccent = when (mode) {
+    TransportMode.METRO -> metro
+    TransportMode.CERCANIAS -> cercanias
+    TransportMode.EMT_BUS -> emtBus
+    TransportMode.INTERURBAN_BUS -> interurbanBus
+}
 
 /** A short sign of a mode. TalkBack reads its whole name. */
 @Composable

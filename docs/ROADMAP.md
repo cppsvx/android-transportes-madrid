@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is not needed ([D17](DECISIONS.md)). It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 51 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is not needed ([D17](DECISIONS.md)). It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 52 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -126,7 +126,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 
 | ID | Feature | Size | Tasks | Done |
 |---|---|:-:|:-:|:-:|
-| F15 | Home-screen widgets (Glance) | L | 5 | |
+| F15 | Home-screen widgets (Glance) | L | 5 | 1 |
 | F16 | Service alerts | M | 3 | |
 
 **Level 6 — City services**
@@ -489,9 +489,10 @@ Goal: A→B across metro, bus, Cercanías and (stretch) bike, with transfers and
 
 Goal: the reference app's four widgets: Metro, EMT bus, Cercanías, CRTM bus. Evidence: Glance 1.1.1 + WorkManager refresh; four receiver/config-activity pairs.
 
-- [ ] **F15-T1 · Widget foundation** — `Phone` · deps: F04-T2
+- [x] **F15-T1 · Widget foundation** — `Phone` · deps: F04-T2
   - Do: Glance module, shared refresh worker that writes departures into a cache the widget reads (no network or heavy work while composing the widget).
   - Done when: a debug widget renders three departures for a configured stop.
+  - Done: 2026-12-27. Checked on an emulator with the real trains of Atocha: the widget, its refresh button, and the tap that opens the stop. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [ ] **F15-T2 · Metro widget** — `Phone` · deps: F15-T1
   - Do: next departures for a chosen station, size variants (2×1, 4×1, 4×2).
   - Done when: the widget shows live data on a launcher and updates on the refresh cycle.
