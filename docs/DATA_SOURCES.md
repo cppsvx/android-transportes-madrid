@@ -20,17 +20,17 @@ Status values:
 <!-- feeds:start -->
 | ID | Mode | Source | Format | Real time | Licence | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| F10 | Metro de Madrid, timetables | [CRTM GTFS](https://www.arcgis.com/sharing/rest/content/items/5c7f2951962540d69ffe8f640d94c246/data) | GTFS | none found | [CRTM licence](licenses/crtm.txt) | BROKEN 2026-12-25 |
-| F10b | Metro de Madrid, network only | [CRTM feature service](https://services5.arcgis.com/UxADft6QPcvFyDU1/arcgis/rest/services/M4_Red/FeatureServer) | ArcGIS JSON | none found | [CRTM licence](licenses/crtm.txt) | VERIFIED 2026-12-25 |
-| F11 | Cercanías / Renfe | Static: [GTFS zip](https://ssl.renfe.com/ftransit/Fichero_CER_FOMENTO/fomento_transit.zip). Real time: `https://gtfsrt.renfe.com/` + `trip_updates`, `vehicle_positions`, `alerts` | GTFS, GTFS-RT (`.json` / `.pb`) | **yes, no key**; every 20 s | [CC BY 4.0](licenses/cc-by-4.0.txt) and [Renfe terms](licenses/renfe.txt) | VERIFIED 2026-12-25 |
-| F12 | EMT Madrid bus | [GTFS zip](https://datos.emtmadrid.es/dataset/9b23259a-4491-494b-9695-36a7709b2c12/resource/3cba2058-9833-422c-a704-bf992d31d2ee/download/gtfs_emt.zip) | GTFS | only through our proxy: the EMT API needs a personal key ([D14](DECISIONS.md)) | [ODC-BY 1.0](licenses/odc-by-1.0.txt) and [EMT terms](licenses/emt.txt) | VERIFIED 2026-12-25 |
-| F13 | CRTM interurban buses | [CRTM GTFS](https://www.arcgis.com/sharing/rest/content/items/885399f83408473c8d815e40c5e702b7/data) | GTFS | none found | [CRTM licence](licenses/crtm.txt) | VERIFIED 2026-12-25 |
-| F17a | BiciMAD bikes | [GBFS](https://madrid.publicbikesystem.net/customer/gbfs/v2/gbfs.json) | GBFS 2.3 | yes, no key | Contradictory: [CC BY-NC](licenses/cc-by-nc-2.0.txt) in EMT's portal, [EMT terms](licenses/emt.txt) in the city's. Treat it as non-commercial | VERIFIED 2026-12-25 |
-| F17b | Bibo bikes (Boadilla del Monte) | [GBFS](https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_by/gbfs.json) | GBFS 2.3 | yes, no key | [CC0 1.0](licenses/cc0-1.0.txt) | VERIFIED 2026-12-25 |
-| F17c | BiciBinRivas | [GBFS](https://rivas.publicbikesystem.net/customer/gbfs/v2/gbfs.json) | GBFS 2.3 | yes, no key | **none published** | UNLICENSED 2026-12-25 |
-| F18 | Parking, free spaces | [SOAP service](https://servpub.madrid.es/MTPAR_WSINFO/InfoParking?wsdl) of the city council | SOAP / XML | yes, no key; only some car parks | [CC BY 4.0](licenses/cc-by-4.0.txt) | VERIFIED 2026-12-25 |
-| F18b | Parking, list of public car parks | [JSON](https://datos.madrid.es/dataset/202625-0-aparcamientos-publicos/resource/202625-5-aparcamientos-publicos-json/download/202625-0-aparcamientos-publicos.json) | JSON-LD | no | [CC BY 4.0](licenses/cc-by-4.0.txt) | VERIFIED 2026-12-25 |
-| F20 | Weather | [Open-Meteo](https://api.open-meteo.com/v1/forecast?latitude=40.4168&longitude=-3.7038&hourly=temperature_2m&forecast_days=1) | JSON | hourly forecast, no key | [Open-Meteo terms](licenses/open-meteo.txt): **non-commercial use only**; data under [CC BY 4.0](licenses/cc-by-4.0.txt) | VERIFIED 2026-12-25 |
+| F10 | Metro de Madrid, timetables | [CRTM GTFS](https://www.arcgis.com/sharing/rest/content/items/5c7f2951962540d69ffe8f640d94c246/data) | GTFS | none found | [CRTM licence](licenses/crtm.txt) | BROKEN 2026-12-27 |
+| F10b | Metro de Madrid, network only | [CRTM feature service](https://services5.arcgis.com/UxADft6QPcvFyDU1/arcgis/rest/services/M4_Red/FeatureServer) | ArcGIS JSON | none found | [CRTM licence](licenses/crtm.txt) | VERIFIED 2026-12-27 |
+| F11 | Cercanías / Renfe | Static: [GTFS zip](https://ssl.renfe.com/ftransit/Fichero_CER_FOMENTO/fomento_transit.zip). Real time: `https://gtfsrt.renfe.com/` + `trip_updates`, `vehicle_positions`, `alerts` | GTFS, GTFS-RT (`.json` / `.pb`) | **yes, no key**; every 20 s | [CC BY 4.0](licenses/cc-by-4.0.txt) and [Renfe terms](licenses/renfe.txt) | VERIFIED 2026-12-27 |
+| F12 | EMT Madrid bus | [GTFS zip](https://datos.emtmadrid.es/dataset/9b23259a-4491-494b-9695-36a7709b2c12/resource/3cba2058-9833-422c-a704-bf992d31d2ee/download/gtfs_emt.zip) | GTFS | only through our proxy: the EMT API needs a personal key ([D14](DECISIONS.md)) | [ODC-BY 1.0](licenses/odc-by-1.0.txt) and [EMT terms](licenses/emt.txt) | VERIFIED 2026-12-27 |
+| F13 | CRTM interurban buses | [CRTM GTFS](https://www.arcgis.com/sharing/rest/content/items/885399f83408473c8d815e40c5e702b7/data) | GTFS | none found | [CRTM licence](licenses/crtm.txt) | VERIFIED 2026-12-27 |
+| F17a | BiciMAD bikes | [GBFS](https://madrid.publicbikesystem.net/customer/gbfs/v2/gbfs.json) | GBFS 2.3 | yes, no key | Contradictory: [CC BY-NC](licenses/cc-by-nc-2.0.txt) in EMT's portal, [EMT terms](licenses/emt.txt) in the city's. Treat it as non-commercial | VERIFIED 2026-12-27 |
+| F17b | Bibo bikes (Boadilla del Monte) | [GBFS](https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_by/gbfs.json) | GBFS 2.3 | yes, no key | [CC0 1.0](licenses/cc0-1.0.txt) | VERIFIED 2026-12-27 |
+| F17c | BiciBinRivas | [GBFS](https://rivas.publicbikesystem.net/customer/gbfs/v2/gbfs.json) | GBFS 2.3 | yes, no key | **none published** | UNLICENSED 2026-12-27 |
+| F18 | Parking, free spaces | [SOAP service](https://servpub.madrid.es/MTPAR_WSINFO/InfoParking?wsdl) of the city council | SOAP / XML | yes, no key; only some car parks | [CC BY 4.0](licenses/cc-by-4.0.txt) | BROKEN 2026-12-27 |
+| F18b | Parking, list of public car parks | [JSON](https://datos.madrid.es/dataset/202625-0-aparcamientos-publicos/resource/202625-5-aparcamientos-publicos-json/download/202625-0-aparcamientos-publicos.json) | JSON-LD | no | [CC BY 4.0](licenses/cc-by-4.0.txt) | VERIFIED 2026-12-27 |
+| F20 | Weather | [Open-Meteo](https://api.open-meteo.com/v1/forecast?latitude=40.4168&longitude=-3.7038&hourly=temperature_2m&forecast_days=1) | JSON | hourly forecast, no key | [Open-Meteo terms](licenses/open-meteo.txt): **non-commercial use only**; data under [CC BY 4.0](licenses/cc-by-4.0.txt) | VERIFIED 2026-12-27 |
 <!-- feeds:end -->
 
 ### What the last run found
@@ -40,13 +40,13 @@ Status values:
 | --- | --- | --- | --- |
 | F10 | — | — | **Problem:** HTTP 403 from https://www.arcgis.com/sharing/rest/content/items/5c7f2951962540d69ffe8f640d94c246/data: the file is not in CRTM's public catalogue |
 | F10b | application/json; charset=utf-8 | not stated | 293 station records, 802 entrances, 592 stops in line order |
-| F11 | application/zip | not stated; file dated Wed, 23 Dec 2026 03:08:50 GMT | 273 routes, 1151 stops, 130290 trips, 1802691 stop_times, 124332 shapes; calendar 2026-12-23 to 2027-01-21. `trip_updates.json`: 124 live entries, 124 with a static `trip_id`. `vehicle_positions.json`: 124 live entries. `alerts.json`: 73 live entries |
-| F12 | application/zip | not stated; file dated Fri, 25 Dec 2026 15:02:50 GMT | 238 routes, 4923 stops, 84837 trips, 2219132 stop_times, 190272 shapes, 84801 frequencies; calendar 2026-12-24 to 2027-12-31 |
+| F11 | application/zip | not stated; file dated Wed, 23 Dec 2026 03:09:08 GMT | 273 routes, 1151 stops, 130290 trips, 1802691 stop_times, 124332 shapes; calendar 2026-12-23 to 2027-01-21. `trip_updates.json`: 353 live entries, 352 with a static `trip_id`. `vehicle_positions.json`: 349 live entries. `alerts.json`: 67 live entries |
+| F12 | application/zip | not stated; file dated Sun, 27 Dec 2026 04:01:44 GMT | 238 routes, 4926 stops, 85085 trips, 2223220 stop_times, 192606 shapes, 85049 frequencies; calendar 2026-12-26 to 2027-12-31 |
 | F13 | application/zip | not stated | 354 routes, 8408 stops, 57090 trips, 1430139 stop_times, 2402840 shapes, 0 frequencies; calendar 2026-12-05 to 2028-01-05 |
-| F17a | application/json | new data in 3 s (`ttl`) | 682 stations, 682 with status, 6006 bikes available |
-| F17b | application/json; charset=utf-8 | new data in 60 s (`ttl`) | 39 stations, 39 with status, 102 bikes available |
-| F17c | application/json | new data in 1 s (`ttl`) | 42 stations, 42 with status, 350 bikes available. **Problem:** no licence: neither the feed nor the operator's website gives a licence |
-| F18 | text/xml;charset=UTF-8 | not stated | 75 car parks, 23 give free spaces, 23 of them from the last hour |
+| F17a | application/json | new data in 4 s (`ttl`) | 682 stations, 682 with status, 5736 bikes available |
+| F17b | application/json; charset=utf-8 | new data in 60 s (`ttl`) | 39 stations, 39 with status, 75 bikes available |
+| F17c | application/json | new data in 23 s (`ttl`) | 42 stations, 42 with status, 363 bikes available. **Problem:** no licence: neither the feed nor the operator's website gives a licence |
+| F18 | — | — | **Problem:** HTTP 403 from https://servpub.madrid.es/MTPAR_WSINFO/InfoParking |
 | F18b | application/json | not stated | 63 car parks |
 | F20 | application/json; charset=utf-8 | not stated | 24 hourly values |
 <!-- findings:end -->
@@ -73,7 +73,16 @@ Checked by hand on 2026-12-25, unless another date is given.
 - **F17a BiciMAD.** The two official portals give different licences for the same feed. EMT should be asked which one is right.
 - **F17b Bibo.** It is the system of Boadilla del Monte, run on nextbike. Many of its stations are virtual: they have no docks, but say that they have 0 free.
 - **F17c BiciBinRivas.** The app does not use it (F17-T3): ask the operator or the Rivas council for permission first.
-- **F18 Parking.** Car parks join the service voluntarily: about a third of them send free spaces. The others must be shown as "unknown", never as 0. The service is SOAP and needs one request per car park to read the free spaces.
+- **F18 Parking.** Read on 2026-12-27. The service has 75 public car parks of the city of Madrid. It has no other towns, and nothing about the regulated parking on the street (SER). It is SOAP, with two operations:
+  - `GetListParking` gives all the car parks in one answer, **with their free spaces**. Car parks join voluntarily: about a third of them send free spaces, with the time. The others must be shown as "unknown", never as 0.
+  - `GetDetailParking` gives one car park: its rates, its hours and its services. It needs one request for each. 41 of the 75 have rates.
+- **F18 refuses clients that send many requests.** After some 100 requests in an hour, it answers HTTP 403 ("Access Denied") to everything from that address, for a while. So the app must not ask for the details of every car park. **Fallback chosen:** the app has inside a copy of the car parks and their rates, with its date. It asks the service only for the free spaces, in one request, and for the rates of the car park that the user opens.
+- **F18 rates.** They are the price of each minute in ranges of time, and they add up: at Jacinto Benavente, 30 minutes at 0.0409 €, 60 at 0.0366 € and 570 at 0.0489 € make the maximum of a day, 31.25 €.
+  - A maximum is often marked as a price per minute ("Minutos"). One euro or more is never a price per minute.
+  - A rate of 0 is one that nobody has filled in, not free parking. Some car parks have ranges that contradict each other (Amparo), or lack the first ones (Las Cortes).
+  - They have no date, and they do not change with the day of the week. El Corte Inglés has them only for its opening hours.
+- **F18 mistakes.** Two car parks are twice, with an old and a new name: 11 and 71 (Pedro Zerolo), 50 and 87 (Mostenses). The coordinates of 43, 45 and 84 are wrong, and those of all the entrances have the latitude and the longitude swapped.
+- **F18b.** It has the district of 58 of these car parks, and better coordinates, but no rates and no free spaces. On 2026-12-27 it was not valid JSON: a longitude was `--3.65138632197171`.
 - **F20 Weather.** AEMET OpenData is out because it needs a key ([D11](DECISIONS.md)).
 - **Real time.** Only Cercanías has it without a key, and EMT with one. None was found for Metro or interurban buses in CRTM's catalogue.
 - **Incidents of Metro.** No open source was found on 2026-12-26: only the web and the app of Metro show them. CRTM's catalogue has a layer of closed entrances ("Accesos y Vestíbulos cerrados"), but it was last edited on 2020-04-06, so it must not be used.

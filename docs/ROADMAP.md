@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is not needed ([D17](DECISIONS.md)). It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 63 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is not needed ([D17](DECISIONS.md)). It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 64 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 /gThe feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -134,7 +134,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 | ID | Feature | Size | Tasks | Done |
 |---|---|:-:|:-:|:-:|
 | F17 | Bike sharing: BiciMAD, Bibo, BiciBinRivas | L | 4 | ✓ |
-| F18 | Parking | M | 3 | |
+| F18 | Parking | M | 3 | 1 |
 | F19 | Fares and tariffs | M | 3 | |
 | F20 | Weather | S | 2 | |
 
@@ -557,9 +557,10 @@ Goal: stations with free bikes/docks, favourites, map. Evidence: the reference a
 
 Goal: regulated parking map/detail. Evidence: the reference app has `ParkingStation`, `ParkingRates`, `ParkingDetail`. Data availability must be verified first (EMT/APMMP open data or their public API).
 
-- [ ] **F18-T1 · Parking data verification** — `JVM` · deps: F02-T1
+- [x] **F18-T1 · Parking data verification** — `JVM` · deps: F02-T1
   - Do: verify the parking open-data source (coverage of Madrid city, licence, format); fallback documented in DATA_SOURCES.md.
   - Done when: DATA_SOURCES row F18 is verified or a fallback is chosen.
+  - Done: 2026-12-27, with a fallback. The service has 75 car parks and 41 have rates, but it refuses clients that send many requests, so the app will have a copy inside. Nothing gives the regulated zones of the streets. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [ ] **F18-T2 · Parking map and list** — `Phone` · deps: F18-T1, F07-T1
   - Do: zones/precios on the map, list by district, tap for detail.
   - Done when: three real car parks render with rates.

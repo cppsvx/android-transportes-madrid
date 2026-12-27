@@ -8,7 +8,8 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import org.w3c.dom.Document
-import java.nio.file.Path
+import org.xml.sax.InputSource
+import java.io.StringReader
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -120,22 +121,20 @@ class JsonListProbe(
     }
 }
 
-/** The SOAP service of the city council with the free spaces of the car parks. */
+/**
+ * The SOAP service of the city council with the free spaces and the rates of the car parks.
+ *
+ * It refuses clients that send many requests, so this asks for the rates of only a few car parks, and slowly.
+ */
 class ParkingProbe(private val url: String) : Probe {
     override fun check(client: FeedClient, now: Instant): Evidence {
-        val list = call(client, "GetListParking", "<t:language>ES</t:language>")
-        val ids = list.body.xml().texts("id")
-        if (ids.isEmpty()) throw FeedException("no car parks")
-        val moments = ids.mapNotNull { id ->
-            call(client, "GetDetailParking", detailRequest(id, now)).body.xml().texts("moment").firstOrNull()
+        val answer = call(client, "GetListParking", "<t:language>ES</t:language>")
+        val list = answer.text().toXml()
+        val details = list.texts("id").take(SAMPLE).map { id ->
+            Thread.sleep(PAUSE_MILLIS)
+            call(client, "GetDetailParking", detailRequest(id, now)).text().toXml()
         }
-        val live = moments.count { isRecent(OffsetDateTime.parse(it).toInstant(), now) }
-        if (live == 0) throw FeedException("${ids.size} car parks, none with recent occupancy")
-        return Evidence(
-            contentType = list.contentType,
-            findings = "${ids.size} car parks, ${moments.size} give free spaces, $live of them from the last hour",
-            cadence = "not stated",
-        )
+        return Evidence(answer.contentType, parkingSummary(list, details, now), cadence = "not stated")
     }
 
     private fun detailRequest(id: String, now: Instant): String {
@@ -154,18 +153,36 @@ class ParkingProbe(private val url: String) : Probe {
         return client.postSoap(url, "http://tempuri.org/iInfoParking/$operation", envelope)
     }
 
-    private fun Path.xml(): Document {
-        val factory = DocumentBuilderFactory.newInstance().apply {
-            isNamespaceAware = true
-            setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
-        }
-        return factory.newDocumentBuilder().parse(toFile())
+    private companion object {
+        const val SAMPLE = 4
+        const val PAUSE_MILLIS = 2_000L
     }
+}
 
-    private fun Document.texts(name: String): List<String> {
-        val nodes = getElementsByTagNameNS("*", name)
-        return List(nodes.length) { nodes.item(it).textContent.trim() }
+/** What the [list] of car parks and the [details] of some of them have inside. */
+internal fun parkingSummary(list: Document, details: List<Document>, now: Instant): String {
+    val count = list.texts("id").size
+    val moments = list.texts("moment")
+    val live = moments.count { isRecent(OffsetDateTime.parse(it).toInstant(), now) }
+    if (live == 0) throw FeedException("$count car parks, none with recent occupancy")
+    // A rate of 0 is one that nobody has filled in.
+    val withRates = details.count { detail -> detail.texts("rate").any { it.toBigDecimal().signum() > 0 } }
+    if (withRates == 0) throw FeedException("none of the ${details.size} car parks asked gives rates")
+    return "$count car parks, ${moments.size} give free spaces, $live of them from the last hour; " +
+        "$withRates of the ${details.size} asked give rates"
+}
+
+internal fun String.toXml(): Document {
+    val factory = DocumentBuilderFactory.newInstance().apply {
+        isNamespaceAware = true
+        setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
     }
+    return factory.newDocumentBuilder().parse(InputSource(StringReader(this)))
+}
+
+private fun Document.texts(name: String): List<String> {
+    val nodes = getElementsByTagNameNS("*", name)
+    return List(nodes.length) { nodes.item(it).textContent.trim() }
 }
 
 internal fun Download.json(): JsonObject = Json.parseToJsonElement(text()).jsonObject

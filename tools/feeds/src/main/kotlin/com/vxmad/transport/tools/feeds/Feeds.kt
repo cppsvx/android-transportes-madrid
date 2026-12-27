@@ -137,7 +137,7 @@ private val bikes = listOf(
 private val city = listOf(
     Feed(
         id = "F18",
-        mode = "Parking, free spaces",
+        mode = "Parking, free spaces and rates",
         source = "[SOAP service]($PARKING_SERVICE?wsdl) of the city council",
         format = "SOAP / XML",
         realTime = "yes, no key; only some car parks",

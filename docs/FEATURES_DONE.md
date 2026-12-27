@@ -477,3 +477,16 @@ Card format:
   - If an operator takes a station away, Home says that it no longer exists, and the user can remove its star.
   - The map, the list, the filter and the favourites were checked on an Android 16 emulator, in English and in the light theme, and the map of Bibo also in the dark one.
   - Checked on an Android 16 emulator against the feed, at the same minute: the first ten stations had the same numbers, except one that had just lent a bike. They were not compared with the official app.
+
+---
+
+## F18 · Parking
+- **Level:** 6
+- **Done:** in progress; F18-T1 on 2026-12-27
+- **What it does:** nothing yet for the user. The source of the car parks is known, and what it can and cannot give.
+- **How to verify:** run `./gradlew :tools:feeds:test`, and read the notes of F18 in [DATA_SOURCES.md](DATA_SOURCES.md). `./gradlew :tools:feeds:run` checks the service.
+- **Notes:**
+  - **Source:** the service of the city council has 75 car parks. All of them were read on 2026-12-27: 26 had free spaces and 41 had rates.
+  - **Fallback:** the service refused this computer after some 100 requests, and the last run of the script says that it is broken for that reason. So the app will have a copy of the car parks and their rates.
+  - The script asks only for the list and for four car parks, with pauses, so that it is not refused.
+  - The regulated zones of the streets (SER) are left out: no feed gives them with their rates.
