@@ -5,12 +5,14 @@ import com.vxmad.transport.core.common.bikes.BikeAvailability
 import com.vxmad.transport.core.common.bikes.BikeStationRef
 import com.vxmad.transport.core.common.bikes.BikeSystem
 import com.vxmad.transport.core.common.bikes.BikesState
+import com.vxmad.transport.core.common.bikes.BikesState.LOADING
 import com.vxmad.transport.core.common.bikes.GenericBikeStation
 import com.vxmad.transport.core.common.bikes.SystemBikes
 import com.vxmad.transport.core.network.gbfs.BikeFeed
 import com.vxmad.transport.core.network.gbfs.BikeSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.test.TestScope
@@ -100,14 +102,26 @@ class BikeRepositoryTest {
         assertEquals(9, states.last().bikes())
     }
 
-    private fun TestScope.repository() = BikeRepository(
-        sources = mapOf(
-            BikeSystem.BICIMAD to BikeSource {
-                requestCount++
-                val station = station(bikes ?: throw IOException("No connection"))
-                BikeFeed(feedTime ?: clock.now, listOf(station))
-            },
-        ),
+    @Test
+    fun `an operator that does not answer does not hide the others`() = runTest(UnconfinedTestDispatcher()) {
+        val sources = mapOf(BikeSystem.BICIMAD to bicimad, BikeSystem.BIBO to BikeSource { throw IOException() })
+
+        val (bicimad, bibo) = repository(sources).bikes.first { systems -> systems.none { it.state == LOADING } }
+
+        assertEquals(5, bicimad.bikes())
+        assertEquals(SystemBikes(BikeSystem.BIBO, BikesState.UNAVAILABLE), bibo)
+    }
+
+    private val bicimad = BikeSource {
+        requestCount++
+        val station = station(bikes ?: throw IOException("No connection"))
+        BikeFeed(feedTime ?: clock.now, listOf(station))
+    }
+
+    private fun TestScope.repository(
+        sources: Map<BikeSystem, BikeSource> = mapOf(BikeSystem.BICIMAD to bicimad),
+    ) = BikeRepository(
+        sources = sources,
         clock = clock,
         dispatcher = Dispatchers.Unconfined,
         refreshInterval = 2.minutes,

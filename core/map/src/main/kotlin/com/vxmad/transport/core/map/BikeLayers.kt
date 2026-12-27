@@ -1,5 +1,6 @@
 package com.vxmad.transport.core.map
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import com.vxmad.transport.core.common.bikes.BikeLevel
 import com.vxmad.transport.core.common.bikes.BikeStationRef
@@ -39,17 +40,25 @@ private const val COUNT_PROPERTY = "bikes"
 private const val COUNT_ZOOM = 14f
 private const val COUNT_SIZE = 12f
 
+private const val BORDER_WIDTH = 1f
+private const val RING_WIDTH = 3f
+
 /**
  * Adds the layers of the bike stations, which are empty until [showBikes]. As in [withStops], without
  * [hasFonts] there are no numbers.
  */
-internal fun Style.Builder.withBikes(colours: Map<BikeLevel, ModeAccent>, hasFonts: Boolean): Style.Builder {
+internal fun Style.Builder.withBikes(
+    colours: Map<BikeLevel, ModeAccent>,
+    rings: Map<BikeSystem, Color>,
+    hasFonts: Boolean,
+): Style.Builder {
+    val border = byLevel(colours) { it.content.toArgb() }
     withSource(GeoJsonSource(BIKES))
     withLayer(
         CircleLayer(BIKES, BIKES).withProperties(
             circleColor(byLevel(colours) { it.container.toArgb() }),
-            circleStrokeColor(byLevel(colours) { it.content.toArgb() }),
-            circleStrokeWidth(1f),
+            circleStrokeColor(rings.orElse(border) { Expression.color(it.toArgb()) }),
+            circleStrokeWidth(rings.orElse(Expression.literal(BORDER_WIDTH)) { Expression.literal(RING_WIDTH) }),
             circleRadius(byZoom(far = 3f, near = 15f)),
         ),
     )
@@ -94,6 +103,16 @@ private fun countLayer(colours: Map<BikeLevel, ModeAccent>) = SymbolLayer(BIKE_C
         textIgnorePlacement(true),
     )
     .apply { minZoom = COUNT_ZOOM }
+
+/** [value] for the stations of the operators with a ring, and [other] for the rest. */
+private fun Map<BikeSystem, Color>.orElse(other: Expression, value: (Color) -> Expression): Expression =
+    // The library does not accept a choice without options.
+    if (isEmpty()) {
+        other
+    } else {
+        val stops = map { (system, ring) -> Expression.stop(system.name, value(ring)) }
+        Expression.match(Expression.get(SYSTEM_PROPERTY), other, *stops.toTypedArray())
+    }
 
 private fun byLevel(colours: Map<BikeLevel, ModeAccent>, colour: (ModeAccent) -> Int): Expression =
     Expression.match(

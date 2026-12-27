@@ -2,6 +2,7 @@ package com.vxmad.transport.feature.bikes
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
@@ -18,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.vxmad.transport.core.common.bikes.BikeLevel
+import com.vxmad.transport.core.common.bikes.BikeSystem
 import com.vxmad.transport.core.common.bikes.MAX_FEW_BIKES
 import com.vxmad.transport.core.designsystem.theme.ModeAccent
 import com.vxmad.transport.core.designsystem.theme.Spacing
@@ -26,6 +28,7 @@ import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.core.designsystem.theme.modeColors
 
 private val dotSize = 12.dp
+internal val ringWidth = 3.dp
 
 /** They are the same in the map, its legend and the list. */
 internal val BikeLevel.accent: ModeAccent
@@ -48,29 +51,42 @@ private val BikeLevel.textRes: Int
         BikeLevel.UNKNOWN -> R.string.bikes_level_unknown
     }
 
-/** What the colours of the map mean. */
+/** What the colours of the map mean, and the rings of those [systems] that have one. */
 @Composable
-internal fun BikeLevelLegend(modifier: Modifier = Modifier) {
+internal fun BikesLegend(systems: List<BikeSystem>, modifier: Modifier = Modifier) {
     FlowRow(
         modifier = modifier.padding(horizontal = Spacing.medium, vertical = Spacing.small),
         horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
     ) {
         BikeLevel.entries.forEach { level ->
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(Spacing.extraSmall),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(Modifier.size(dotSize).background(level.accent.container, CircleShape))
-                Text(stringResource(level.textRes, MAX_FEW_BIKES), style = MaterialTheme.typography.bodySmall)
+            LegendEntry(
+                text = stringResource(level.textRes, MAX_FEW_BIKES),
+                dot = Modifier.background(level.accent.container, CircleShape),
+            )
+        }
+        systems.forEach { system ->
+            system.ring?.let { ring ->
+                LegendEntry(stringResource(system.nameRes), Modifier.border(ringWidth, ring, CircleShape))
             }
         }
     }
 }
 
+@Composable
+private fun LegendEntry(text: String, dot: Modifier) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(Spacing.extraSmall),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(dotSize).then(dot))
+        Text(text, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
 @ThemePreviews
 @Composable
-private fun BikeLevelLegendPreview() {
+private fun BikesLegendPreview() {
     TransporteMadridTheme {
-        Surface { BikeLevelLegend() }
+        Surface { BikesLegend(BikeSystem.entries) }
     }
 }

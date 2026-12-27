@@ -1,6 +1,11 @@
 <resources>
     <string name="bikes_title">Bicicletas</string>
     <string name="bikes_bicimad" translatable="false">BiciMAD</string>
+    <string name="bikes_bibo" translatable="false">Bibo</string>
+    <string name="bikes_all">Todas</string>
+    <string name="bikes_attribution_bibo">Origen de los datos: Bibo (CC0). Datos procesados</string>
+    <!-- %s is one or more operators, such as "BiciMAD". -->
+    <string name="bikes_system_unavailable">Ahora no se puede saber cuántas bicis hay en: %s</string>
     <string name="bikes_refresh">Actualizar las estaciones</string>
     <string name="bikes_updated">Actualizado: %s</string>
     <string name="bikes_view_map">Mapa</string>

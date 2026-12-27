@@ -5,16 +5,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,7 +29,6 @@ import com.vxmad.transport.core.common.bikes.BikeSystem
 import com.vxmad.transport.core.common.bikes.BikesState
 import com.vxmad.transport.core.common.bikes.GenericBikeStation
 import com.vxmad.transport.core.common.bikes.SystemBikes
-import com.vxmad.transport.core.designsystem.component.BannerButton
 import com.vxmad.transport.core.designsystem.component.ChipRow
 import com.vxmad.transport.core.designsystem.component.ErrorState
 import com.vxmad.transport.core.designsystem.component.LoadingState
@@ -45,7 +39,6 @@ import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.core.map.BikesMap
 import com.vxmad.transport.transit.kit.ScreenHeader
-import com.vxmad.transport.transit.kit.formatDateAndTime
 import com.vxmad.transport.transit.kit.location.LocationProblem
 import com.vxmad.transport.transit.kit.location.solve
 import com.vxmad.transport.transit.kit.map.rememberFollowing
@@ -58,6 +51,9 @@ internal enum class BikesView(@param:StringRes val labelRes: Int) {
     MAP(R.string.bikes_view_map),
     LIST(R.string.bikes_view_list),
 }
+
+/** What the user has chosen to see. [system] is null for all the operators. */
+internal data class BikesChoice(val view: BikesView = BikesView.MAP, val system: BikeSystem? = null)
 
 private val stationRefSaver: Saver<BikeStationRef?, Any> = listSaver(
     save = { station -> station?.let { listOf(it.system.name, it.id) }.orEmpty() },
@@ -73,18 +69,23 @@ fun BikesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: Bi
     val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     var view by rememberSaveable { mutableStateOf(BikesView.MAP) }
+    var system by rememberSaveable { mutableStateOf<BikeSystem?>(null) }
     var openStation by rememberSaveable(stateSaver = stationRefSaver) { mutableStateOf(null) }
     val following = rememberFollowing()
     val place = following.location?.place
 
     BikesContent(
         state = state,
-        view = view,
+        choice = BikesChoice(view, system),
         user = BikesUser(place, following.problem, canAsk = !following.access.permission.isGranted),
         actions = BikesActions(
             onBack = onBack,
             onRefresh = viewModel::refresh,
             onSelectView = { view = it },
+            onSelectSystem = {
+                system = it
+                if (it != null) following.stop()
+            },
             onOpenStation = { openStation = it },
             onUseLocation = following.access.request,
             onSolve = context::solve,
@@ -95,8 +96,10 @@ fun BikesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: Bi
         BikesMap(
             stations = stations,
             colours = levelAccents(),
+            rings = systemRings(),
             onStationClick = { openStation = it },
             modifier = Modifier.fillMaxSize(),
+            focus = system,
             me = following.me,
             buttons = { following.Button() },
         )
@@ -123,6 +126,7 @@ internal class BikesActions(
     val onBack: () -> Unit = {},
     val onRefresh: () -> Unit = {},
     val onSelectView: (BikesView) -> Unit = {},
+    val onSelectSystem: (BikeSystem?) -> Unit = {},
     val onOpenStation: (BikeStationRef) -> Unit = {},
     val onUseLocation: () -> Unit = {},
     val onSolve: (LocationProblem) -> Unit = {},
@@ -135,13 +139,14 @@ internal class BikesActions(
 @Composable
 internal fun BikesContent(
     state: BikesUiState?,
-    view: BikesView,
+    choice: BikesChoice,
     user: BikesUser,
     actions: BikesActions,
     modifier: Modifier = Modifier,
     notice: @Composable () -> Unit = {},
     map: @Composable (List<GenericBikeStation>) -> Unit,
 ) {
+    val shown = remember(state, choice.system) { state?.only(choice.system) }
     Column(modifier = modifier.fillMaxSize()) {
         ScreenHeader(title = stringResource(R.string.bikes_title), onBack = actions.onBack) {
             IconButton(onClick = actions.onRefresh) {
@@ -150,24 +155,41 @@ internal fun BikesContent(
         }
         ChipRow(
             labels = BikesView.entries.map { stringResource(it.labelRes) },
-            selectedIndex = view.ordinal,
+            selectedIndex = choice.view.ordinal,
             onChipClick = { actions.onSelectView(BikesView.entries[it]) },
         )
+        SystemChips(choice.system, actions.onSelectSystem)
         when {
-            state == null || state.stations.isEmpty() ->
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { NoStations(state, actions) }
+            shown == null || shown.stations.isEmpty() ->
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { NoStations(shown, actions) }
 
-            view == BikesView.MAP -> {
+            choice.view == BikesView.MAP -> {
                 notice()
-                Box(Modifier.weight(1f)) { map(state.stations) }
-                BikeLevelLegend()
-                BikesAttribution(state.systems.map { it.system })
+                UnavailableSystems(shown)
+                Box(Modifier.weight(1f)) { map(shown.stations) }
+                BikesLegend(shown.systems.map { it.system })
+                BikesAttribution(shown.systems.map { it.system })
             }
 
-            else -> RefreshableContent(state.isRefreshing, actions.onRefresh, Modifier.weight(1f)) {
-                BikesList(state, user, actions)
+            else -> {
+                UnavailableSystems(shown)
+                RefreshableContent(shown.isRefreshing, actions.onRefresh, Modifier.weight(1f)) {
+                    BikesList(shown, user, actions)
+                }
             }
         }
+    }
+}
+
+/** Says which operators are missing, when there are others. */
+@Composable
+private fun UnavailableSystems(state: BikesUiState) {
+    val names = state.systems.filter { it.state == BikesState.UNAVAILABLE }.map { stringResource(it.system.nameRes) }
+    if (names.isNotEmpty()) {
+        WarningBanner(
+            message = stringResource(R.string.bikes_system_unavailable, names.joinToString()),
+            modifier = Modifier.padding(horizontal = Spacing.medium, vertical = Spacing.small),
+        )
     }
 }
 
@@ -178,47 +200,6 @@ private fun NoStations(state: BikesUiState?, actions: BikesActions) {
         LoadingState()
     } else {
         ErrorState(stringResource(R.string.bikes_unavailable), actions.onRefresh)
-    }
-}
-
-@Composable
-private fun BikesList(state: BikesUiState, user: BikesUser, actions: BikesActions) {
-    val stations = remember(state.stations, user.place) { state.stations.nearestTo(user.place) }
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
-        item { state.systems.mapNotNull { it.updatedAt }.minOrNull()?.let { UpdatedAt(it) } }
-        item { NearestFirst(user, actions) }
-        // Without keys: with them, the list would scroll after a station that changes its place.
-        items(stations) { BikeStationRow(it, onClick = { actions.onOpenStation(it.station.ref) }) }
-        item { BikesAttribution(state.systems.map { it.system }) }
-    }
-}
-
-@Composable
-private fun UpdatedAt(time: Instant) {
-    Text(
-        text = stringResource(R.string.bikes_updated, formatDateAndTime(time)),
-        modifier = Modifier.padding(horizontal = Spacing.medium, vertical = Spacing.extraSmall),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyMedium,
-    )
-}
-
-/** The way to have the nearest stations first, if they are not. */
-@Composable
-private fun NearestFirst(user: BikesUser, actions: BikesActions) {
-    when {
-        user.place != null -> Unit
-
-        user.problem != null -> WarningBanner(
-            message = stringResource(user.problem.messageRes),
-            modifier = Modifier.padding(horizontal = Spacing.medium, vertical = Spacing.small),
-        ) {
-            BannerButton(stringResource(user.problem.solutionRes), onClick = { actions.onSolve(user.problem) })
-        }
-
-        user.canAsk -> TextButton(actions.onUseLocation, Modifier.padding(horizontal = Spacing.small)) {
-            Text(stringResource(R.string.bikes_nearest_first))
-        }
     }
 }
 
@@ -245,6 +226,6 @@ private fun NoBikesPreview() = BikesPreview(SystemBikes(BikeSystem.BICIMAD, Bike
 @Composable
 private fun BikesPreview(bikes: SystemBikes, user: BikesUser) {
     TransporteMadridTheme {
-        Surface { BikesContent(BikesUiState(listOf(bikes)), BikesView.LIST, user, BikesActions()) {} }
+        Surface { BikesContent(BikesUiState(listOf(bikes)), BikesChoice(BikesView.LIST), user, BikesActions()) {} }
     }
 }

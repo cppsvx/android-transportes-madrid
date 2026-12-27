@@ -6,6 +6,9 @@ import kotlin.time.Instant
 /** A bike sharing operator. Their names are saved with the favourites, so do not change them. */
 enum class BikeSystem {
     BICIMAD,
+
+    /** That of Boadilla del Monte. Many of its stations are areas without docks. */
+    BIBO,
 }
 
 data class BikeStationRef(val system: BikeSystem, val id: String)

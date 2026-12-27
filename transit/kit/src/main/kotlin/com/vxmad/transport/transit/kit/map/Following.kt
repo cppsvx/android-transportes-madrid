@@ -31,6 +31,9 @@ class Following internal constructor(
     /** For the map. */
     val me get() = MyLocation(location, isFollowed = isOn, onLeave = { onChange(false) })
 
+    /** For when the map has to go to another place. */
+    fun stop() = onChange(false)
+
     @Composable
     fun Button() = FollowButton(
         isFollowing = isOn && location != null,

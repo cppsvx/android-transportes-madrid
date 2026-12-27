@@ -54,7 +54,8 @@ class GbfsBikeSource(
 
     private fun BikeStation.toGeneric(status: BikeStationStatus?) = GenericBikeStation(
         ref = BikeStationRef(system, id),
-        name = name,
+        // Some names of Bibo end with spaces.
+        name = name.trim(),
         address = address,
         place = GeoPoint(latitude, longitude),
         availability = status?.let {

@@ -1,6 +1,7 @@
 package com.vxmad.transport.feature.bikes
 
 import androidx.annotation.PluralsRes
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -30,12 +31,20 @@ import com.vxmad.transport.transit.kit.nearby.distanceText
 /** Wide enough for two digits, so that the names start at the same place. */
 private val badgeWidth = 32.dp
 
-/** A station, with how many bikes and docks it has, and how far it is if that is known. */
+/**
+ * A station, with how many bikes and docks it has, and how far it is if that is known. With [showSystem] it
+ * also says its operator.
+ */
 @Composable
-internal fun BikeStationRow(nearby: NearbyBikes, onClick: () -> Unit) {
+internal fun BikeStationRow(nearby: NearbyBikes, onClick: () -> Unit, showSystem: Boolean = false) {
+    val availability = availabilityText(nearby.station.availability)
     ListCell(
         title = nearby.station.name,
-        subtitle = availabilityText(nearby.station.availability),
+        subtitle = if (showSystem) {
+            "${stringResource(nearby.station.ref.system.nameRes)} · $availability"
+        } else {
+            availability
+        },
         leading = { BikeCountBadge(nearby.station) },
         trailing = nearby.distanceMetres?.let {
             { Text(text = distanceText(it), style = MaterialTheme.typography.bodyMedium) }
@@ -48,7 +57,8 @@ internal fun BikeStationRow(nearby: NearbyBikes, onClick: () -> Unit) {
 @Composable
 internal fun BikeCountBadge(station: GenericBikeStation) {
     val availability = station.availability
-    ModeSurface(station.level.accent, Modifier.clearAndSetSemantics {}) {
+    val ring = station.ref.system.ring?.let { Modifier.border(ringWidth, it, MaterialTheme.shapes.small) } ?: Modifier
+    ModeSurface(station.level.accent, Modifier.clearAndSetSemantics {}.then(ring)) {
         Text(
             text = if (availability?.canTake == true) availability.bikes.toString() else "–",
             modifier = Modifier

@@ -162,6 +162,7 @@ val dataModule = module {
 private fun Scope.bikeSource(system: BikeSystem): BikeSource {
     val url = when (system) {
         BikeSystem.BICIMAD -> "https://madrid.publicbikesystem.net/customer/gbfs/v2/gbfs.json"
+        BikeSystem.BIBO -> "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_by/gbfs.json"
     }
     return GbfsBikeSource(system, url, client = get(), clock = get())
 }

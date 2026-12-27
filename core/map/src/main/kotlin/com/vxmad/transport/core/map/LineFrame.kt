@@ -26,7 +26,7 @@ import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
 
 /** The space around a line, so that its ends are not under the credits. */
-private val linePadding = 48.dp
+internal val linePadding = 48.dp
 
 /** That space is never more than this part of the map, which can be only a strip. */
 private const val MAX_PADDING_PART = 6
@@ -35,9 +35,12 @@ private const val MAX_PADDING_PART = 6
 internal fun LinePaths.boundsWith(stops: List<Stop>): LatLngBounds? {
     val places = stops.map { LatLng(it.latitude, it.longitude) } +
         paths.flatten().map { LatLng(it.latitude, it.longitude) }
-    // The library throws an exception for only one place.
-    return if (places.distinct().size > 1) LatLngBounds.Builder().includes(places).build() else null
+    return boundsOf(places)
 }
+
+/** Null if [places] are not two at least: the library throws an exception for only one. */
+internal fun boundsOf(places: List<LatLng>): LatLngBounds? =
+    if (places.distinct().size > 1) LatLngBounds.Builder().includes(places).build() else null
 
 /** The [wanted] padding, or less if the map is small. All in pixels. */
 internal fun paddingFor(width: Float, height: Float, wanted: Float): Int =
@@ -70,7 +73,7 @@ internal fun FitLineButton(map: MapLibreMap?, bounds: LatLngBounds, modifier: Mo
     }
 }
 
-private fun MapLibreMap.cameraFor(bounds: LatLngBounds, padding: Float): CameraUpdate =
+internal fun MapLibreMap.cameraFor(bounds: LatLngBounds, padding: Float): CameraUpdate =
     CameraUpdateFactory.newLatLngBounds(bounds, paddingFor(width, height, padding))
 
 @ThemePreviews

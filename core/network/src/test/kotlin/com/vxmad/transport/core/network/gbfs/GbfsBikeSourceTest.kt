@@ -71,10 +71,11 @@ class GbfsBikeSourceTest {
             ),
             source.load().stations.map { it.availability },
         )
+        assertEquals(listOf("area", "docks"), source.load().stations.map { it.name })
     }
 
     private fun station(id: String, isVirtual: Boolean) =
-        """{"station_id":"$id","name":"$id","lat":40.4,"lon":-3.8,"is_virtual_station":$isVirtual}"""
+        """{"station_id":"$id","name":"$id ","lat":40.4,"lon":-3.8,"is_virtual_station":$isVirtual}"""
 
     private fun status(id: String, isInstalled: Boolean) =
         """{"station_id":"$id","num_bikes_available":2,"num_docks_available":0,"is_installed":$isInstalled,

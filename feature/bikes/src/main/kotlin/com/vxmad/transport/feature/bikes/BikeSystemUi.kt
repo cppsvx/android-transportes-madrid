@@ -1,9 +1,12 @@
 package com.vxmad.transport.feature.bikes
 
 import androidx.annotation.StringRes
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.vxmad.transport.core.common.bikes.BikeSystem
+import com.vxmad.transport.core.designsystem.component.ChipRow
 import com.vxmad.transport.transit.kit.AttributionLinks
 import com.vxmad.transport.transit.kit.R as KitR
 
@@ -11,7 +14,30 @@ import com.vxmad.transport.transit.kit.R as KitR
 internal val BikeSystem.nameRes: Int
     get() = when (this) {
         BikeSystem.BICIMAD -> R.string.bikes_bicimad
+        BikeSystem.BIBO -> R.string.bikes_bibo
     }
+
+/** Around the stations of the smaller operators, to tell them from those of BiciMAD. Null if there is none. */
+internal val BikeSystem.ring: Color?
+    @Composable get() = when (this) {
+        BikeSystem.BICIMAD -> null
+        BikeSystem.BIBO -> MaterialTheme.colorScheme.onSurface
+    }
+
+@Composable
+internal fun systemRings(): Map<BikeSystem, Color> =
+    BikeSystem.entries.mapNotNull { system -> system.ring?.let { system to it } }.toMap()
+
+/** To see the stations of only one operator. Null is all of them. */
+@Composable
+internal fun SystemChips(selected: BikeSystem?, onSelect: (BikeSystem?) -> Unit) {
+    val options = listOf(null) + BikeSystem.entries
+    ChipRow(
+        labels = options.map { stringResource(it?.nameRes ?: R.string.bikes_all) },
+        selectedIndex = options.indexOf(selected),
+        onChipClick = { onSelect(options[it]) },
+    )
+}
 
 /** Credits the operators of [systems], as [com.vxmad.transport.transit.kit.DataAttribution]. */
 @Composable
@@ -20,6 +46,7 @@ internal fun BikesAttribution(systems: List<BikeSystem>) {
         systems.map {
             when (it) {
                 BikeSystem.BICIMAD -> stringResource(KitR.string.kit_attribution_emt) to "https://www.bicimad.com"
+                BikeSystem.BIBO -> stringResource(R.string.bikes_attribution_bibo) to "https://www.biciboadilla.com"
             }
         },
     )

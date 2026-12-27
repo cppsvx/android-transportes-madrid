@@ -2,6 +2,7 @@ package com.vxmad.transport.feature.bikes
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vxmad.transport.core.common.bikes.BikeSystem
 import com.vxmad.transport.core.common.bikes.SystemBikes
 import com.vxmad.transport.core.common.lines.lineNameOrder
 import com.vxmad.transport.core.data.BikeRepository
@@ -19,6 +20,10 @@ private const val STOP_TIMEOUT_MILLIS = 5_000L
 internal data class BikesUiState(val systems: List<SystemBikes>, val isRefreshing: Boolean = false) {
     /** Those of all the operators. The names of BiciMAD start with a number: 2 goes before 10. */
     val stations = systems.flatMap { it.stations }.sortedWith(compareBy(lineNameOrder) { it.name })
+
+    /** Only the stations of [system], or those of all of them if it is null. */
+    fun only(system: BikeSystem?): BikesUiState =
+        if (system == null) this else copy(systems = systems.filter { it.system == system })
 }
 
 class BikesViewModel(private val bikes: BikeRepository) : ViewModel() {

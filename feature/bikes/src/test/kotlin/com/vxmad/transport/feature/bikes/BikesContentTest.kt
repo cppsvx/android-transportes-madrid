@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.bikes.BikeAvailability
+import com.vxmad.transport.core.common.bikes.BikeStationRef
 import com.vxmad.transport.core.common.bikes.BikeSystem
 import com.vxmad.transport.core.common.bikes.BikesState
 import com.vxmad.transport.core.common.bikes.SystemBikes
@@ -35,7 +36,7 @@ class BikesContentTest {
     val compose = createComposeRule()
 
     private val clicks = mutableListOf<String>()
-    private var view by mutableStateOf(BikesView.LIST)
+    private var choice by mutableStateOf(BikesChoice(BikesView.LIST))
 
     @Test
     fun `each station says what it has, or why it cannot be used`() {
@@ -91,7 +92,7 @@ class BikesContentTest {
     fun `without a location the stations go in the order of their numbers`() {
         val names = listOf("10 - Sol", "2 - Metro Callao", "100 - Goya")
         val stations = names.map { previewStation(it, availability = null) }
-        show(previewBikes().copy(stations = stations), BikesUser(canAsk = true))
+        show(previewBikes().copy(stations = stations), user = BikesUser(canAsk = true))
 
         assertInOrder("2 - Metro Callao", "10 - Sol", "100 - Goya")
         compose.onNodeWithText("Ver primero las más cercanas").performClick()
@@ -104,7 +105,7 @@ class BikesContentTest {
         val near = previewStation("10 - Sol", availability = null).copy(place = place)
         val far = previewStation("2 - Metro Callao", availability = null)
             .copy(place = place.copy(latitude = place.latitude + 0.01))
-        show(previewBikes().copy(stations = listOf(far, near)), BikesUser(place))
+        show(previewBikes().copy(stations = listOf(far, near)), user = BikesUser(place))
 
         assertInOrder("10 - Sol", "2 - Metro Callao")
         compose.onNodeWithText("0 m").assertIsDisplayed()
@@ -114,7 +115,7 @@ class BikesContentTest {
 
     @Test
     fun `if the location cannot be used, it says why`() {
-        show(previewBikes(), BikesUser(problem = LocationProblem.DISABLED))
+        show(previewBikes(), user = BikesUser(problem = LocationProblem.DISABLED))
 
         compose.onNodeWithText("Activar la ubicación").performClick()
 
@@ -137,20 +138,63 @@ class BikesContentTest {
         compose.onNodeWithText("Actualizado", substring = true).assertIsDisplayed()
     }
 
+    @Test
+    fun `with several operators each station says its own, and the user can see only one`() {
+        show(previewBikes(), bibo())
+        compose.onNodeWithText("BiciMAD · 5 bicis · 21 anclajes libres").assertIsDisplayed()
+        compose.onNodeWithText("Bibo · 2 bicis · zona sin anclajes").assertIsDisplayed()
+
+        compose.onNodeWithText("Bibo").performClick()
+
+        compose.onNodeWithText("2 bicis · zona sin anclajes").assertIsDisplayed()
+        compose.onNodeWithText("2 - Metro Callao").assertDoesNotExist()
+        compose.onNodeWithText("Powered by EMT de Madrid", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Bibo (CC0)", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `the map says which stations are of each operator`() {
+        choice = BikesChoice(BikesView.MAP)
+        show(previewBikes(), bibo())
+
+        compose.onNodeWithText("map with 6").assertIsDisplayed()
+        // The filter, and the ring of the legend.
+        compose.onAllNodesWithText("Bibo").assertCountEquals(2)
+        compose.onAllNodesWithText("BiciMAD").assertCountEquals(1)
+    }
+
+    @Test
+    fun `if only one operator answers, it says which one is missing`() {
+        show(previewBikes(), SystemBikes(BikeSystem.BIBO, BikesState.UNAVAILABLE))
+
+        compose.onNodeWithText("2 - Metro Callao").assertIsDisplayed()
+        compose.onNodeWithText("Ahora no se puede saber cuántas bicis hay en: Bibo").assertIsDisplayed()
+
+        compose.onNodeWithText("Bibo").performClick()
+        compose.onNodeWithText("Reintentar").assertIsDisplayed()
+    }
+
+    private fun bibo(): SystemBikes {
+        val area = BikeAvailability(bikes = 2, docks = null, canTake = true, canLeave = true)
+        val station = previewStation("PALACIO", area).copy(ref = BikeStationRef(BikeSystem.BIBO, "PALACIO"))
+        return previewBikes().copy(system = BikeSystem.BIBO, stations = listOf(station))
+    }
+
     private fun assertInOrder(vararg names: String) {
         val tops = names.map { compose.onNodeWithText(it).getUnclippedBoundsInRoot().top }
         assertTrue("$tops", tops.zipWithNext().all { (first, second) -> first < second })
     }
 
-    private fun show(bikes: SystemBikes, user: BikesUser = BikesUser()) = compose.setContent {
+    private fun show(vararg bikes: SystemBikes, user: BikesUser = BikesUser()) = compose.setContent {
         TransporteMadridTheme {
             BikesContent(
-                state = BikesUiState(listOf(bikes)),
-                view = view,
+                state = BikesUiState(bikes.toList()),
+                choice = choice,
                 user = user,
                 actions = BikesActions(
                     onRefresh = { clicks += "refresh" },
-                    onSelectView = { view = it },
+                    onSelectView = { choice = choice.copy(view = it) },
+                    onSelectSystem = { choice = choice.copy(system = it) },
                     onOpenStation = { clicks += it.id },
                     onUseLocation = { clicks += "location" },
                     onSolve = { clicks += "solve $it" },
