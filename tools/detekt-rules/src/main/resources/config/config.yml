@@ -1,0 +1,4 @@
+transport:
+  HardcodedText:
+    active: true
+    excludes: ['**/src/test*/**', '**/src/androidTest*/**', '**/src/debug/**']

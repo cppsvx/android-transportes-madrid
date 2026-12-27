@@ -24,6 +24,7 @@ detekt {
 
 dependencies {
     detektPlugins(libs.detekt.rules.ktlint)
+    detektPlugins(project(":tools:detekt-rules"))
 }
 
 // Only Android modules have this task. This one adds the tests of the others, so that
@@ -35,6 +36,7 @@ tasks.register("testDebugUnitTest") {
         ":core:common:test",
         ":core:network:test",
         ":server:emt-proxy:test",
+        ":tools:detekt-rules:test",
         ":tools:feeds:test",
         ":tools:snapshots:test",
         gradle.includedBuild("build-logic").task(":test"),

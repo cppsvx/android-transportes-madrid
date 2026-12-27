@@ -1,0 +1,25 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_17
+    }
+}
+
+dependencies {
+    // Detekt has it when it runs the rules.
+    compileOnly(libs.detekt.api)
+
+    testImplementation(libs.detekt.api)
+    testImplementation(libs.detekt.test)
+    testImplementation(libs.junit)
+}

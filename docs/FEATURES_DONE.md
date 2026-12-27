@@ -534,3 +534,15 @@ Card format:
   - **Requests:** at most one each 30 minutes, and only while Home is visible. A failed one is repeated after 5 minutes, or with the button. Without a connection, the last forecast stays for two hours, with its time. It is not saved on the phone, so the app starts without it.
   - **Card:** `WeatherCard` (`:feature:city`, package `weather`) is below the favourites, because the stops of the user go first.
   - The card was checked on an Android 17 phone, in Spanish and in the light theme, with a connection and without it.
+
+---
+
+## F22 · Localisation (ES/EN)
+- **Level:** 7
+- **Done:** in progress; F22-T1 on 2026-12-27
+- **What it does:** the app is in Spanish, and in English on a phone in English. The build fails if a text is written in the code or is only in one language.
+- **How to verify:** run `./gradlew detekt :tools:detekt-rules:test :app:lintDebug`. Then write `Text("Hola")` in a screen, or delete a text of a `values-en`, and run it again: it fails.
+- **Notes:**
+  - **Texts in the code:** the lint of Android looks only at XML, so `HardcodedText` (`:tools:detekt-rules`) looks at Compose: the text of `Text` and `BasicText`, and arguments such as `contentDescription` or `label`. It ignores the previews and the tests. It does not see a text that reaches the screen through a variable.
+  - **Missing translations:** the lint of `:app` checks all the modules (`checkDependencies`). `MissingTranslation` and `ExtraTranslation` are errors.
+  - The names of stops and lines, and the texts of the alerts, come from the operators in Spanish, and the app does not translate them.

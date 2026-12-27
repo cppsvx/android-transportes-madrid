@@ -41,6 +41,11 @@ android {
         buildConfig = true
         compose = true
     }
+    lint {
+        // The texts are in all the modules.
+        checkDependencies = true
+        error += listOf("HardcodedText", "MissingTranslation", "ExtraTranslation")
+    }
     testOptions {
         // For Robolectric.
         unitTests.isIncludeAndroidResources = true

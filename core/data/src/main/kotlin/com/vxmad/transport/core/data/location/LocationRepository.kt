@@ -2,6 +2,7 @@ package com.vxmad.transport.core.data.location
 
 import android.Manifest.permission.ACCESS_COARSE_LOCATION
 import android.Manifest.permission.ACCESS_FINE_LOCATION
+import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -81,6 +82,8 @@ class LocationRepository(private val context: Context) {
         awaitClose { context.unregisterReceiver(receiver) }
     }.distinctUntilChanged()
 
+    /** Lint does not see that [isGranted] checks the permission. */
+    @SuppressLint("MissingPermission")
     private fun locations(): Flow<UserLocation> = callbackFlow {
         var latest: Location? = null
         val listener = LocationListenerCompat { location ->
