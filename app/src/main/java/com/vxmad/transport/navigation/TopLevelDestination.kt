@@ -42,6 +42,10 @@ data object InterurbanRoute
 @Serializable
 data object AlertsRoute
 
+/** The stations of the shared bikes. */
+@Serializable
+data object BikesRoute
+
 /** The stops near the user. */
 @Serializable
 data object NearbyRoute

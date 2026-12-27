@@ -48,10 +48,11 @@ import com.vxmad.transport.transit.kit.formatDateAndTime
 import com.vxmad.transport.transit.kit.nameRes
 import org.koin.androidx.compose.koinViewModel
 import kotlin.time.Instant
+import com.vxmad.transport.feature.bikes.R as BikesR
 import com.vxmad.transport.transit.kit.R as KitR
 
 /**
- * Leads to the search, the nearby stops and the service alerts, and has the favourite stops, the transport
+ * Leads to the search, the nearby stops, the service alerts and the bikes, and has the favourite stops, the transport
  * modes and the state of their timetables. The modes in [modeScreens] open their own screen.
  */
 @Composable
@@ -59,6 +60,7 @@ fun HomeScreen(
     onSearchClick: () -> Unit,
     onNearbyClick: () -> Unit,
     onAlertsClick: () -> Unit,
+    onBikesClick: () -> Unit,
     onOpenStop: (StopRef) -> Unit,
     modeScreens: Map<TransportMode, () -> Unit>,
     modifier: Modifier = Modifier,
@@ -73,6 +75,7 @@ fun HomeScreen(
         onSearchClick = onSearchClick,
         onNearbyClick = onNearbyClick,
         onAlertsClick = onAlertsClick,
+        onBikesClick = onBikesClick,
         onRefresh = viewModel::refresh,
         modifier = modifier,
         listState = listState,
@@ -87,6 +90,7 @@ private fun HomeContent(
     onSearchClick: () -> Unit,
     onNearbyClick: () -> Unit,
     onAlertsClick: () -> Unit,
+    onBikesClick: () -> Unit,
     onRefresh: (TransportMode) -> Unit,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
@@ -110,6 +114,7 @@ private fun HomeContent(
                 HomeButton(R.string.home_search, KitR.drawable.kit_ic_search, onSearchClick)
                 HomeButton(KitR.string.kit_nearby, KitR.drawable.kit_ic_my_location, onNearbyClick)
                 HomeButton(KitR.string.kit_alerts, KitR.drawable.kit_ic_alert, onAlertsClick)
+                HomeButton(BikesR.string.bikes_title, BikesR.drawable.bikes_ic_bike, onBikesClick)
             }
         }
         favourites()
@@ -202,6 +207,7 @@ private fun HomeContentPreview() {
                 onSearchClick = {},
                 onNearbyClick = {},
                 onAlertsClick = {},
+                onBikesClick = {},
                 onRefresh = {},
             )
         }

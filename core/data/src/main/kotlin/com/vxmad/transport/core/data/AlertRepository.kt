@@ -16,17 +16,10 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.WhileSubscribed
-import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -34,16 +27,12 @@ import java.io.IOException
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 private const val TAG = "Alerts"
 
 /** An alert says nothing when it ends, so after this time without news nobody knows if it still is. */
 internal val maxAlertsAge = 30.minutes
-
-/** The next screen opens before it, so a change of screen does not start again. */
-private val stopTimeout = 5.seconds
 
 /** The lines and the stops of a mode, which tell which alerts are of Madrid. */
 class LinesAndStops(val routes: List<Route>, val stops: List<Stop>)
@@ -54,7 +43,7 @@ class AlertRepository(
     private val timetable: (TransportMode) -> Flow<LinesAndStops>,
     private val clock: Clock,
     private val dispatcher: CoroutineDispatcher,
-    private val refreshInterval: Duration = 1.minutes,
+    refreshInterval: Duration = 1.minutes,
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
 ) {
     private val answers = MutableStateFlow(emptyMap<TransportMode, Answer>())
@@ -64,17 +53,9 @@ class AlertRepository(
      * Those of each mode that has them, in the order of the modes. All the screens share it, and it uses
      * the network while any of them collects it, so collect it only while the screen is visible.
      */
-    val alerts: Flow<List<ModeAlerts>> = channelFlow {
-        launch {
-            while (true) {
-                refresh()
-                delay(refreshInterval)
-            }
-        }
-        combine(sources.keys.sorted().map(::alertsOf)) { it.toList() }.collect { send(it) }
-    }
-        .distinctUntilChanged()
-        .shareIn(scope, SharingStarted.WhileSubscribed(stopTimeout, replayExpiration = refreshInterval), replay = 1)
+    val alerts: Flow<List<ModeAlerts>> =
+        combine(sources.keys.sorted().map(::alertsOf)) { it.toList() }
+            .refreshedEvery(refreshInterval, scope, ::refresh)
 
     /** Asks the operators now. If one does not answer, its last alerts stay until they are [maxAlertsAge] old. */
     suspend fun refresh() = requests.withLock {

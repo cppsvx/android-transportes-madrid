@@ -9,14 +9,24 @@ android {
     buildFeatures {
         compose = true
     }
+    testOptions {
+        // For Robolectric.
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 dependencies {
+    implementation(project(":core:common"))
+    implementation(project(":core:data"))
     implementation(project(":core:designsystem"))
     implementation(project(":transit:kit"))
 
+    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(platform(libs.koin.bom))
-    implementation(libs.koin.core)
+    implementation(libs.koin.androidx.compose)
 
+    testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

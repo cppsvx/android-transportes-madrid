@@ -1,0 +1,24 @@
+<resources>
+    <string name="bikes_title">Bicicletas</string>
+    <string name="bikes_bicimad" translatable="false">BiciMAD</string>
+    <string name="bikes_refresh">Actualizar las estaciones</string>
+    <string name="bikes_updated">Actualizado: %s</string>
+    <string name="bikes_unavailable">Ahora no se puede saber cuántas bicis hay</string>
+    <plurals name="bikes_available">
+        <item quantity="one">%d bici</item>
+        <item quantity="many">%d bicis</item>
+        <item quantity="other">%d bicis</item>
+    </plurals>
+    <!-- Where to leave the bike. -->
+    <plurals name="bikes_docks">
+        <item quantity="one">%d anclaje libre</item>
+        <item quantity="many">%d anclajes libres</item>
+        <item quantity="other">%d anclajes libres</item>
+    </plurals>
+    <!-- The next three go in the place of the previous ones. -->
+    <string name="bikes_cannot_take">no se pueden coger bicis</string>
+    <string name="bikes_cannot_leave">no se pueden dejar bicis</string>
+    <string name="bikes_no_docks">zona sin anclajes</string>
+    <string name="bikes_out_of_service">Fuera de servicio</string>
+    <string name="bikes_unknown">Sin datos de esta estación</string>
+</resources>

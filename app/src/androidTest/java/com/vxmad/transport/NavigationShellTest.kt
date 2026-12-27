@@ -26,6 +26,7 @@ import org.junit.Assert.assertSame
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.vxmad.transport.feature.bikes.R as BikesR
 import com.vxmad.transport.feature.planner.R as PlannerR
 import com.vxmad.transport.transit.kit.R as KitR
 
@@ -130,6 +131,17 @@ class NavigationShellTest {
         launch()
         compose.onNodeWithText(context.getString(KitR.string.kit_alerts)).performClick()
         compose.onNodeWithContentDescription(context.getString(KitR.string.kit_alerts_refresh)).assertIsDisplayed()
+        tab(R.string.tab_home).assertIsSelected()
+
+        pressBack()
+        assertScreen(R.string.tab_home, KitR.string.kit_nearby)
+    }
+
+    @Test
+    fun theBikesOpenInsideHome() {
+        launch()
+        compose.onNodeWithText(context.getString(BikesR.string.bikes_title)).performClick()
+        compose.onNodeWithContentDescription(context.getString(BikesR.string.bikes_refresh)).assertIsDisplayed()
         tab(R.string.tab_home).assertIsSelected()
 
         pressBack()

@@ -1,0 +1,19 @@
+<resources>
+    <string name="bikes_title">Bikes</string>
+    <string name="bikes_refresh">Refresh the stations</string>
+    <string name="bikes_updated">Updated: %s</string>
+    <string name="bikes_unavailable">It is not possible to know how many bikes there are now</string>
+    <plurals name="bikes_available">
+        <item quantity="one">%d bike</item>
+        <item quantity="other">%d bikes</item>
+    </plurals>
+    <plurals name="bikes_docks">
+        <item quantity="one">%d free dock</item>
+        <item quantity="other">%d free docks</item>
+    </plurals>
+    <string name="bikes_cannot_take">bikes cannot be taken</string>
+    <string name="bikes_cannot_leave">bikes cannot be left</string>
+    <string name="bikes_no_docks">area without docks</string>
+    <string name="bikes_out_of_service">Out of service</string>
+    <string name="bikes_unknown">No data for this station</string>
+</resources>

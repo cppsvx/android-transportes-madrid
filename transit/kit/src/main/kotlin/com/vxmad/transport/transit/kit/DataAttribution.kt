@@ -43,6 +43,15 @@ val TransportMode.attributionRes: Int get() = source.textRes
 /** Credits the operators of [modes]. Every screen with their data must have it. */
 @Composable
 fun DataAttribution(modes: Collection<TransportMode>, modifier: Modifier = Modifier) {
+    AttributionLinks(
+        links = modes.map { it.source }.distinct().map { stringResource(it.textRes) to it.url },
+        modifier = modifier,
+    )
+}
+
+/** The credits of sources that are not of a mode: what they ask to show, and their address. */
+@Composable
+fun AttributionLinks(links: List<Pair<String, String>>, modifier: Modifier = Modifier) {
     val linkStyles = TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline))
     // On a wide screen they share a line, to leave more room for the rest.
     FlowRow(
@@ -52,11 +61,10 @@ fun DataAttribution(modes: Collection<TransportMode>, modifier: Modifier = Modif
         horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
         verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall),
     ) {
-        modes.map { it.source }.distinct().forEach { source ->
-            val text = stringResource(source.textRes)
+        links.forEach { (text, url) ->
             Text(
                 text = buildAnnotatedString {
-                    withLink(LinkAnnotation.Url(source.url, linkStyles)) { append(text) }
+                    withLink(LinkAnnotation.Url(url, linkStyles)) { append(text) }
                 },
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,

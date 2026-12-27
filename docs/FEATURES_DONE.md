@@ -100,7 +100,7 @@ Card format:
   - Trains more than 2 hours late are not found. Trips of `frequencies.txt` cannot be matched, and Cercanías has none.
   - The check with real trains was made at 00:37, with 16 trains running and only one that still had stops left at the end; it had its prediction. Repeat it in the daytime, with more trains. Renfe had no cancelled or added trains then, so those are checked only with fixtures.
   - The screen of a stop uses it since F04-T2.
-  - **Bikes:** `GbfsClient` (`:core:network`, package `gbfs`) reads GBFS 2: `discover`, and then the stations, their status and the number of free bikes. They are separate because the stations change rarely and the status every few seconds; `LiveValue.timeToLive` says how long to wait. It has no Koin binding until F17 uses it.
+  - **Bikes:** `GbfsClient` (`:core:network`, package `gbfs`) reads GBFS 2: `discover`, and then the stations, their status and the number of free bikes. They are separate because the stations change rarely and the status every few seconds; `LiveValue.timeToLive` says how long to wait. F17 uses it.
   - BiciMAD counts apart the bikes left next to a full station (`num_bikes_overflow`); they are not in `bikesAvailable`. It publishes no free bikes, so their count is null and not 0.
   - **Snapshots (F02-T7):** the design is in [D13](DECISIONS.md). `:tools:snapshots` makes the files, `tools/snapshots/publish.sh` uploads them, and `PublishedSnapshots` (`:core:data`, package `feed`) downloads them. `FeedUpdater` tries it first, and the feed of the operator if it fails; the Logcat tag `FeedUpdater` says why.
   - The code that turns GTFS into rows, `TransitFeed` and the tables moved from `:core:data` to the new `:core:feeds`, which has no Android. The schema of the database did not change.
@@ -451,3 +451,17 @@ Card format:
   - A journey for another day has the alerts of now, except those that will have ended. Renfe never says when they end.
   - The widgets do not show alerts.
   - Checked on an Android 16 emulator with the real alerts, in the light theme and in English: the screen of the alerts, the list of lines and C5. The badges of the planner are checked only with tests.
+
+---
+
+## F17 · Bike sharing: BiciMAD, Bibo, BiciBinRivas
+- **Level:** 6
+- **In progress:** F17-T1 done on 2026-12-27
+- **What it does:** "Bikes" in Home opens the stations of BiciMAD, with the bikes and the free docks that each one has now. If a station is out of service, or does not take bikes back, it says so. The data is refreshed every two minutes while the screen is open, and with a button.
+- **How to verify:** run `./gradlew :core:network:test testDebugUnitTest`. The tests are `GbfsBikeSourceTest`, `BikeRepositoryTest` and `BikesContentTest`. By hand: tap "Bikes" in Home, and compare some stations with the app of BiciMAD.
+- **Notes:**
+  - **Model:** `GenericBikeStation` (`:core:common`, package `bikes`) is a station of any operator, and `BikeSystem` lists the operators. `BikeSource` (`:core:network`, package `gbfs`) reads each one.
+  - **Refresh:** `BikeRepository` (`:core:data`) asks for the bikes while a screen shows them, and all the screens share the same request. The list of stations is read only once a day, or when the app starts again.
+  - Without a connection, the last data stays for 10 minutes; then the app says that it does not know. Nothing is saved on the phone, because old numbers of bikes are no use.
+  - The bikes are those that can be taken: the broken ones do not count, nor those left next to a full station.
+  - Checked on an Android 16 emulator against the feed, at the same minute: the first ten stations had the same numbers, except one that had just lent a bike. They were not compared with the official app.

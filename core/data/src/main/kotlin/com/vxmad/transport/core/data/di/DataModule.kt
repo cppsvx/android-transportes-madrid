@@ -1,8 +1,10 @@
 package com.vxmad.transport.core.data.di
 
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.common.bikes.BikeSystem
 import com.vxmad.transport.core.common.planner.JourneyPlanner
 import com.vxmad.transport.core.data.AlertRepository
+import com.vxmad.transport.core.data.BikeRepository
 import com.vxmad.transport.core.data.DepartureRepository
 import com.vxmad.transport.core.data.FavouriteRepository
 import com.vxmad.transport.core.data.FeedStatusRepository
@@ -36,6 +38,9 @@ import com.vxmad.transport.core.network.HttpTextFetcher
 import com.vxmad.transport.core.network.TextFetcher
 import com.vxmad.transport.core.network.crtm.CrtmMetroClient
 import com.vxmad.transport.core.network.emt.EmtProxyClient
+import com.vxmad.transport.core.network.gbfs.BikeSource
+import com.vxmad.transport.core.network.gbfs.GbfsBikeSource
+import com.vxmad.transport.core.network.gbfs.GbfsClient
 import com.vxmad.transport.core.network.gtfsrt.GtfsRtClient
 import com.vxmad.transport.core.network.gtfsrt.RenfeAlerts
 import com.vxmad.transport.core.network.gtfsrt.RenfeTripUpdates
@@ -143,6 +148,22 @@ val dataModule = module {
             dispatcher = Dispatchers.IO,
         )
     }
+
+    single { GbfsClient(fetcher = get()) }
+    single {
+        BikeRepository(
+            sources = BikeSystem.entries.associateWith { bikeSource(it) },
+            clock = get(),
+            dispatcher = Dispatchers.IO,
+        )
+    }
+}
+
+private fun Scope.bikeSource(system: BikeSystem): BikeSource {
+    val url = when (system) {
+        BikeSystem.BICIMAD -> "https://madrid.publicbikesystem.net/customer/gbfs/v2/gbfs.json"
+    }
+    return GbfsBikeSource(system, url, client = get(), clock = get())
 }
 
 private fun Scope.emtSource(): RealTimeSource? {
