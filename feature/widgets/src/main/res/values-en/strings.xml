@@ -2,7 +2,8 @@
     <string name="widgets_description">The next departures from a stop</string>
     <string name="widgets_metro_description">A station and its lines. No Metro timetable is published.</string>
     <string name="widgets_loading">Looking for departures…</string>
-    <string name="widgets_no_stop">Star a stop in the app and refresh the widget</string>
+    <string name="widgets_choose_stop">Choose the stop of the widget</string>
+    <string name="widgets_no_stop">Tap to choose a stop</string>
     <string name="widgets_refresh">Refresh the widget</string>
     <string name="widgets_outdated">The saved departures have already left. Refresh the widget.</string>
     <string name="widgets_timetable">Timetable, checked at %s</string>

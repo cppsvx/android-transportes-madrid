@@ -3,7 +3,9 @@
     <string name="widgets_description">Las próximas salidas de una parada</string>
     <string name="widgets_metro_description">Una estación y sus líneas. No hay horarios de Metro publicados.</string>
     <string name="widgets_loading">Buscando las salidas…</string>
-    <string name="widgets_no_stop">Marca una parada con la estrella en la app y actualiza el widget</string>
+    <string name="widgets_choose_stop">Elegir la parada del widget</string>
+    <!-- On a widget without a stop. A tap opens the search. -->
+    <string name="widgets_no_stop">Toca para elegir una parada</string>
     <string name="widgets_refresh">Actualizar el widget</string>
     <!-- The departures that were saved have all left, and Android has not let the app look for more. -->
     <string name="widgets_outdated">Las salidas guardadas ya han pasado. Actualiza el widget.</string>

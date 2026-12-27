@@ -2,6 +2,7 @@
 <!-- WorkManager refreshes the widgets, so Android does not have to: updatePeriodMillis is 0. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
+    android:configure="com.vxmad.transport.feature.widgets.WidgetConfigurationActivity"
     android:description="@string/widgets_description"
     android:initialLayout="@layout/glance_default_loading_layout"
     android:minWidth="250dp"
@@ -13,4 +14,5 @@
     android:targetCellHeight="2"
     android:updatePeriodMillis="0"
     android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable"
     tools:targetApi="s" />

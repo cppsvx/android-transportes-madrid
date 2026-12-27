@@ -2,6 +2,20 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application>
+        <!-- Some launchers open it themselves, so it is exported. It has its own task: the user goes back to
+             the home screen from it, and not to the app. -->
+        <activity
+            android:name=".WidgetConfigurationActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/widgets_choose_stop"
+            android:taskAffinity=""
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <!-- The system can call the receivers without exporting them, and nobody else has to. -->
         <receiver
             android:name=".MetroWidgetReceiver"

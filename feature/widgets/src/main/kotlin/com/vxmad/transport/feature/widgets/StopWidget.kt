@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.glance.GlanceId
 import androidx.glance.GlanceTheme
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity
@@ -33,14 +34,22 @@ internal class StopWidget(val mode: TransportMode) :
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val clock = get<Clock>()
         val intents = get<StopIntents>()
+        val configuration = WidgetConfigurationActivity.intent(
+            context,
+            appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id),
+        )
         provideContent {
-            val content = currentState<Preferences>().content
+            val state = currentState<Preferences>()
+            val stopId = state.stopId
             GlanceTheme(widgetColours) {
                 StopWidgetLayout(
                     mode = mode,
-                    content = content,
+                    hasStop = stopId != null,
+                    content = state.content,
                     now = clock.now(),
-                    onClick = content?.stopId?.let { actionStartActivity(intents.open(StopRef(mode, it))) },
+                    onClick = actionStartActivity(
+                        if (stopId == null) configuration else intents.open(StopRef(mode, stopId)),
+                    ),
                 )
             }
         }

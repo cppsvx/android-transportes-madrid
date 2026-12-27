@@ -23,6 +23,8 @@ dependencies {
     implementation(project(":core:feeds"))
     implementation(project(":transit:kit"))
 
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.material3)
     implementation(libs.androidx.work.runtime)

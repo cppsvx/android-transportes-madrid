@@ -11,7 +11,7 @@ import org.koin.dsl.module
 /** The home-screen widgets. The app has to add its [com.vxmad.transport.feature.widgets.StopIntents]. */
 val widgetsModule = module {
     singleOf(::WidgetContentLoader)
-    single { WidgetUpdater(androidContext(), loader = get(), favourites = get()) }
+    single { WidgetUpdater(androidContext(), loader = get()) }
     single { WidgetRefresher(androidContext()) }
     single { WidgetWorkerFactory(updater = get()) }
 }

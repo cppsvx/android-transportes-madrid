@@ -18,6 +18,9 @@ import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.Espresso.pressBackUnconditionally
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.vxmad.transport.core.common.StopRef
+import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.navigation.stopLink
 import org.junit.After
 import org.junit.Assert.assertSame
 import org.junit.Rule
@@ -186,6 +189,26 @@ class NavigationShellTest {
         assertScreen(R.string.tab_map, KitR.string.kit_map_all)
 
         pressBack()
+        assertScreen(R.string.tab_home, KitR.string.kit_mode_metro)
+    }
+
+    /** It is what the widgets open. */
+    @Test
+    fun theLinkOfAStopOpensItInsideHome() {
+        launch()
+        tab(R.string.tab_map).performClick()
+
+        sendToOpenApp(Intent().setData(stopLink(StopRef(TransportMode.CERCANIAS, "18000"))))
+        tab(R.string.tab_home).assertIsSelected()
+        compose.onNodeWithContentDescription(context.getString(KitR.string.kit_back)).assertIsDisplayed()
+
+        pressBack()
+        assertScreen(R.string.tab_home, KitR.string.kit_mode_metro)
+    }
+
+    @Test
+    fun theLinkOfAStopOfAnUnknownModeStaysInHome() {
+        launch(Uri.parse("transportemadrid://app/stop/TRAM/1"))
         assertScreen(R.string.tab_home, KitR.string.kit_mode_metro)
     }
 

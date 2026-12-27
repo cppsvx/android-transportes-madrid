@@ -67,10 +67,16 @@ private fun linesThatFit(height: Dp, fontScale: Float): Int =
  * A widget of any size. The times are those of the clock and not the minutes that are left, because it
  * is drawn again only every some minutes.
  *
- * [content] is null until it is loaded, and [onClick] opens the stop.
+ * [content] is null until it is loaded. [onClick] opens the stop or, if the widget has none, the search.
  */
 @Composable
-internal fun StopWidgetLayout(mode: TransportMode, content: WidgetContent?, now: Instant, onClick: Action?) {
+internal fun StopWidgetLayout(
+    mode: TransportMode,
+    hasStop: Boolean,
+    content: WidgetContent?,
+    now: Instant,
+    onClick: Action,
+) {
     val size = LocalSize.current
     val isWide = size.width >= wideWidth
     val isTall = size.height >= tallHeight
@@ -82,7 +88,7 @@ internal fun StopWidgetLayout(mode: TransportMode, content: WidgetContent?, now:
             .appWidgetBackground()
             .background(GlanceTheme.colors.widgetBackground)
             .cornerRadius(16.dp)
-            .then(if (onClick == null) GlanceModifier else GlanceModifier.clickable(onClick)),
+            .clickable(onClick),
         contentAlignment = Alignment.CenterStart,
     ) {
         Column(modifier = GlanceModifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
@@ -94,13 +100,17 @@ internal fun StopWidgetLayout(mode: TransportMode, content: WidgetContent?, now:
                     style = WidgetText.title,
                     maxLines = 1,
                 )
-                if (isTall) RefreshButton()
+                if (isTall && hasStop) RefreshButton()
             }
             Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = GlanceModifier.defaultWeight()) {
-                    WidgetBody(mode, content, now, isWide, maxLines)
+                    if (hasStop) {
+                        WidgetBody(mode, content, now, isWide, maxLines)
+                    } else {
+                        Message(context.getString(R.string.widgets_no_stop), maxLines = 2)
+                    }
                 }
-                if (isWide && !isTall) RefreshButton()
+                if (isWide && !isTall && hasStop) RefreshButton()
             }
             if (size.height >= creditHeight) Footer(mode, content, hasStatus = isWide)
         }
@@ -122,8 +132,6 @@ private fun WidgetBody(mode: TransportMode, content: WidgetContent?, now: Instan
 
 private fun emptyMessage(context: Context, content: WidgetContent?): String = when {
     content == null -> context.getString(R.string.widgets_loading)
-
-    content.source == WidgetSource.NO_STOP -> context.getString(R.string.widgets_no_stop)
 
     content.source == WidgetSource.NOT_DOWNLOADED -> context.getString(KitR.string.kit_favourite_no_timetable)
 
@@ -166,8 +174,7 @@ private fun statusOf(context: Context, mode: TransportMode, content: WidgetConte
             context.getString(R.string.widgets_timetable, time)
         }
 
-        WidgetSource.NO_STOP, WidgetSource.NOT_DOWNLOADED, WidgetSource.STOP_NOT_FOUND, WidgetSource.UNPUBLISHED ->
-            null
+        WidgetSource.NOT_DOWNLOADED, WidgetSource.STOP_NOT_FOUND, WidgetSource.UNPUBLISHED -> null
     }
 }
 

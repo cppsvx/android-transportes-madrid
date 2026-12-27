@@ -66,9 +66,27 @@ class WidgetContentTest {
         val content = testContent(lines = departures.toWidgetLines(testNow, directionId = null))
         val preferences = mutablePreferencesOf()
 
+        preferences.chooseStop(content.stopId)
         preferences.save(content)
 
+        assertEquals(content.stopId, preferences.stopId)
         assertEquals(content, preferences.content)
+    }
+
+    @Test
+    fun `another stop does not show the departures of the last one`() {
+        val content = testContent()
+        val preferences = mutablePreferencesOf()
+        preferences.chooseStop(content.stopId)
+        preferences.save(content)
+
+        preferences.chooseStop("17000")
+        assertNull(preferences.content)
+
+        // They were being read when the user chose the other one.
+        preferences.save(content)
+        assertNull(preferences.content)
+        assertEquals("17000", preferences.stopId)
     }
 
     @Test

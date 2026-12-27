@@ -1,9 +1,11 @@
 package com.vxmad.transport.feature.widgets
 
 import android.content.Context
+import android.content.Intent
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceTheme
+import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.testing.unit.GlanceAppWidgetUnitTest
 import androidx.glance.appwidget.testing.unit.runGlanceAppWidgetUnitTest
 import androidx.glance.testing.unit.hasContentDescription
@@ -73,13 +75,21 @@ class StopWidgetLayoutTest {
     fun `it says why there are no departures`() {
         val messages = mapOf(
             null to "Buscando las salidas",
-            WidgetSource.NO_STOP to "Marca una parada con la estrella",
             WidgetSource.NOT_DOWNLOADED to "Todavía no se han descargado los horarios",
             WidgetSource.STOP_NOT_FOUND to "Esta parada ya no está",
             WidgetSource.TIMETABLE to "No hay salidas en las próximas 6 horas",
         )
         messages.forEach { (source, message) ->
             widget(tall, source?.let { testContent(it, lines = emptyList()) }) { assertText(message) }
+        }
+    }
+
+    @Test
+    fun `without a stop it asks for one`() = listOf(small, wide, tall).forEach { size ->
+        widget(size, content = null, hasStop = false) {
+            assertText("Toca para elegir una parada")
+            assertNoText("Buscando las salidas")
+            onNode(hasContentDescription("Actualizar el widget")).assertDoesNotExist()
         }
     }
 
@@ -142,12 +152,15 @@ class StopWidgetLayoutTest {
         content: WidgetContent?,
         mode: TransportMode = TransportMode.CERCANIAS,
         now: Instant = testNow,
+        hasStop: Boolean = true,
         test: GlanceAppWidgetUnitTest.() -> Unit,
     ) = runGlanceAppWidgetUnitTest {
         setContext(ApplicationProvider.getApplicationContext<Context>())
         setAppWidgetSize(size)
         provideComposable {
-            GlanceTheme(widgetColours) { StopWidgetLayout(mode, content, now, onClick = null) }
+            GlanceTheme(widgetColours) {
+                StopWidgetLayout(mode, hasStop, content, now, onClick = actionStartActivity(Intent()))
+            }
         }
         test()
     }
