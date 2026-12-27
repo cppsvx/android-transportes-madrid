@@ -255,3 +255,24 @@ Reading the timetables took between 2.8 and 4.2 seconds in several runs, and it 
 - The walks are the straight distance and 30 % more, at 1.2 m/s. There are no streets, so a motorway or a river in between is not seen.
 - At most 5 rides, and 10 hours.
 - The mistakes of the interurban feed (F13) are also here: some trips run on the wrong type of day.
+
+## D18 · The snapshot file has a version, and can be migrated — 2026-12-27
+
+**Adds to** D13, whose rule of one release per format stays.
+
+**Context.** The tables are in three places: the cache of the app, the files of the daily job and, since F23-T1, the files that the app can export from its cache. When they change, a file with the old tables must still be useful.
+
+**Chosen.**
+
+- **One description of the tables**, `snapshotTables` in `:core:feeds`. The daily job, the export and the import use it, and a test compares it with the cache of the app.
+- **The version is inside the file**, in the `user_version` of SQLite. The import brings an old file to the current tables before it copies the rows, in one transaction. A file from a newer format, or from an unknown one, is rejected and changes nothing.
+- **The migrations are plain SQL**, one for each step from a format to the next one.
+
+**To change the tables**, in one commit:
+
+1. Change the entities and `snapshotTables`.
+2. Increase `SNAPSHOT_FORMAT` and add a `SnapshotMigration` to `SnapshotFormat.current`.
+3. Increase the version of `TransitDatabase`, with a Room migration that runs the same SQL.
+4. Use a new release name in the daily job and in the app (D13).
+
+**Trade-off.** There is only one format so far, so the tests migrate from an invented older one.

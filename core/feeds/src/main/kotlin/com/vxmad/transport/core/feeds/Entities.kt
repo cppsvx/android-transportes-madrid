@@ -8,8 +8,8 @@ import androidx.room.PrimaryKey
 // snapshot is part of every key (see SnapshotKeys), so the rows of an old and a new one do not mix.
 // Days are counted from 1970-01-01, and times are in seconds.
 //
-// The files that :tools:snapshots publishes have the same tables. After changing one, increase
-// SNAPSHOT_FORMAT too.
+// The snapshot files have the same tables: see SnapshotFormat.kt. After changing one, change it there
+// too, with a migration (docs/DECISIONS.md, D18).
 
 @Entity(tableName = "routes")
 data class RouteEntity(

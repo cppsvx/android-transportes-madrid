@@ -570,3 +570,14 @@ Card format:
   - The names of stops and lines, and the texts of the alerts, come from the operators in Spanish, and the app does not translate them.
   - **Dates and times:** use only `toClock()`, `formatDateAndTime()`, `formatDay()` and `formatDate()` of `DateUi.kt` (`:transit:kit`). The language decides the order of a date ("Dec 27, 22:06" or "27 Dec, 22:06"), but the hours are always 24, as in the timetables, also if the phone uses 12.
   - On a phone in another language, such as French, the texts are in Spanish. The dates too: they follow `kit_language`, which is a text of the app.
+
+---
+
+## F23 · Offline resilience
+- **Level:** 7
+- **In progress** (tasks done: F23-T1)
+- **What it does:** a downloaded timetable can be written to a file with a version, and read again, also when the tables of the app have changed.
+- **How to verify:** run `./gradlew :core:data:testDebugUnitTest --tests "*SnapshotFileTest"`. It takes a timetable from one database to another, and brings a file with old tables to the current ones.
+- **Notes:**
+  - **To change the tables of the timetables**, follow [D18](DECISIONS.md).
+  - `FeedImporter.exportSnapshot` has no screen yet.

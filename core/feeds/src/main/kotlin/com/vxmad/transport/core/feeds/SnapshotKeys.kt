@@ -4,12 +4,6 @@ package com.vxmad.transport.core.feeds
 const val KEYS_PER_SNAPSHOT = 16_777_216L
 
 /**
- * The version of the tables in the published files. An app reads only its own, and each one is
- * published in its own place, so old apps keep working.
- */
-const val SNAPSHOT_FORMAT = 1
-
-/**
  * Gives the rows of a snapshot their keys. They are numbers because the identifiers of the feeds
  * are long texts (up to 60 characters), which would be repeated in every table.
  */

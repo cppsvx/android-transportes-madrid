@@ -5,13 +5,14 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.core.database.getIntOrNull
 import androidx.core.database.getLongOrNull
 import androidx.core.database.getStringOrNull
+import androidx.core.database.sqlite.transaction
 import com.vxmad.transport.core.feeds.KEYS_PER_SNAPSHOT
 import com.vxmad.transport.core.feeds.PatternStopEntity
 import com.vxmad.transport.core.feeds.RouteEntity
-import com.vxmad.transport.core.feeds.SNAPSHOT_FORMAT
 import com.vxmad.transport.core.feeds.ServiceEntity
 import com.vxmad.transport.core.feeds.ServiceExceptionEntity
 import com.vxmad.transport.core.feeds.ShapeEntity
+import com.vxmad.transport.core.feeds.SnapshotFormat
 import com.vxmad.transport.core.feeds.SnapshotRows
 import com.vxmad.transport.core.feeds.StopEntity
 import com.vxmad.transport.core.feeds.TripEntity
@@ -21,14 +22,28 @@ import java.io.IOException
 private const val PAGE_SIZE = 1_000
 
 /**
- * Copies a published snapshot, whose keys start at 0, as the snapshot [snapshotId].
- * [checkActive] is called often, and can throw to cancel it.
+ * Copies a snapshot file, whose keys start at 0, as the snapshot [snapshotId]. If the file has an older format, it
+ * is first changed to the current one. [checkActive] is called often, and can throw to cancel it.
  */
-internal fun copySnapshot(file: File, snapshotId: Long, rows: SnapshotRows, checkActive: () -> Unit) =
+internal fun copySnapshot(file: File, snapshotId: Long, rows: SnapshotRows, checkActive: () -> Unit) {
+    migrateSnapshot(file)
     SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { database ->
-        if (database.version != SNAPSHOT_FORMAT) throw IOException("Unknown snapshot format ${database.version}")
         SnapshotCopy(database, snapshotId * KEYS_PER_SNAPSHOT, checkActive).copyTo(rows)
     }
+}
+
+/** Changes the tables of the [file] to those of the [format]. Throws an [IOException] if it does not know how. */
+internal fun migrateSnapshot(file: File, format: SnapshotFormat = SnapshotFormat.current) {
+    val version = SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { it.version }
+    if (version == format.version) return
+    val statements = format.statementsFrom(version)
+    SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READWRITE).use { database ->
+        database.transaction {
+            statements.forEach(::execSQL)
+            this.version = format.version
+        }
+    }
+}
 
 private class SnapshotCopy(
     private val database: SQLiteDatabase,

@@ -1,5 +1,6 @@
 package com.vxmad.transport.core.data.feed
 
+import android.database.sqlite.SQLiteException
 import androidx.room.withTransaction
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.cache.FeedEntity
@@ -7,7 +8,9 @@ import com.vxmad.transport.core.data.cache.SnapshotEntity
 import com.vxmad.transport.core.data.cache.TransitDatabase
 import com.vxmad.transport.core.feeds.SnapshotKeys
 import com.vxmad.transport.core.feeds.TransitFeed
+import com.vxmad.transport.core.feeds.UnusableFeedException
 import com.vxmad.transport.core.feeds.madridTimeZone
+import com.vxmad.transport.core.feeds.snapshotTables
 import com.vxmad.transport.core.feeds.writeMetroNetwork
 import com.vxmad.transport.core.feeds.writeSnapshot
 import com.vxmad.transport.core.network.FileVersion
@@ -24,17 +27,6 @@ import java.io.File
 import java.io.IOException
 import kotlin.time.Clock
 import kotlin.time.Instant
-
-/** The tables with rows of a snapshot, and the column with their key. */
-private val snapshotTables = mapOf(
-    "routes" to "key",
-    "stops" to "key",
-    "services" to "key",
-    "service_exceptions" to "serviceKey",
-    "pattern_stops" to "key",
-    "trips" to "key",
-    "shapes" to "key",
-)
 
 /**
  * Saves a feed as a new snapshot, and makes it the current one only when it is complete
@@ -80,6 +72,21 @@ internal class FeedImporter(
             null
         }
 
+    /**
+     * Saves the data of a feed in a new [file], which [importSnapshot] can read, also in a later version of the
+     * app. Throws an [IOException] if there is no data. No screen uses it yet.
+     */
+    suspend fun exportSnapshot(feed: TransitFeed, file: File) = withContext(dispatcher) {
+        val context = currentCoroutineContext()
+        val snapshotId = database.feedDao().find(feed.mode)?.snapshotId?.takeIf { it != 0L }
+            ?: throw UnusableFeedException("There is no data of $feed")
+        try {
+            writeSnapshotFile(database, snapshotId, file, context::ensureActive)
+        } catch (e: SQLiteException) {
+            throw IOException("Cannot save the snapshot of $feed", e)
+        }
+    }
+
     /** The next snapshots get new numbers, so what the app keeps in memory by number is still right. */
     fun deleteAll() = database.clearAllTables()
 
@@ -121,10 +128,10 @@ internal class FeedImporter(
     private suspend fun deleteSnapshotsExcept(mode: TransportMode, currentId: Long) {
         database.snapshotDao().findOthers(mode, currentId).forEach { id ->
             val keys = SnapshotKeys(id).all
-            snapshotTables.forEach { (table, key) ->
+            snapshotTables.forEach { table ->
                 database.withTransaction {
                     database.openHelper.writableDatabase.execSQL(
-                        "DELETE FROM $table WHERE $key BETWEEN ? AND ?",
+                        "DELETE FROM ${table.name} WHERE ${table.columns.first()} BETWEEN ? AND ?",
                         arrayOf(keys.first, keys.last),
                     )
                 }
