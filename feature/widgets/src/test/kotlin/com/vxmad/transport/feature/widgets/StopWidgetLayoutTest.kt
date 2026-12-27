@@ -116,6 +116,17 @@ class StopWidgetLayoutTest {
     }
 
     @Test
+    fun `EMT has the badges of its lines, also those of the night`() {
+        val lines = listOf(testLine("51", "Pza. Perú", 3), testLine("N16", "Moncloa", 9).copy(isNight = true))
+        widget(tall, testContent(WidgetSource.TIMETABLE, lines), TransportMode.EMT_BUS) {
+            listOf("Autobús EMT", "Línea 51", "Línea N16, nocturna").forEach {
+                onNode(hasContentDescription(it)).assertExists()
+            }
+            assertText("Horario, consultado a las 12:37")
+        }
+    }
+
+    @Test
     fun `TalkBack says that a departure is cancelled`() {
         val line = testLine("C1", "Aeropuerto T4", 3)
         val withCancelled = line.copy(times = listOf(WidgetTime(testNow, isCancelled = true)) + line.times)
