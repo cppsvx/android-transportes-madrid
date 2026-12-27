@@ -10,6 +10,14 @@
     <string name="timetable_waiting">Waiting for a connection…</string>
     <string name="timetable_updating">Updating the data…</string>
     <string name="timetable_refresh">Update %s</string>
+    <string name="preload_title">Timetables to use offline</string>
+    <string name="preload_progress">%1$d of %2$d transport modes downloaded</string>
+    <string name="preload_running">Downloading… You can use the app meanwhile.</string>
+    <string name="preload_needs_wifi">They will be downloaded by themselves when there is Wi-Fi, battery and storage. You can also download them now over any network: they can be up to about 110 MB.</string>
+    <string name="preload_needs_network">They will be downloaded by themselves when there is a connection, battery and storage. They can be up to about 110 MB.</string>
+    <string name="preload_waiting">They will be downloaded by themselves as soon as there is a connection.</string>
+    <string name="preload_failed">Some of them could not be downloaded. Check the connection and the free storage of the phone.</string>
+    <string name="preload_now">Download now</string>
     <string name="tab_home">Home</string>
     <string name="tab_map">Map</string>
     <string name="tab_planner">Planner</string>

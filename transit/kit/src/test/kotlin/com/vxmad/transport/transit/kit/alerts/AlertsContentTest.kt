@@ -102,7 +102,7 @@ class AlertsContentTest {
             downloads = mapOf(TransportMode.CERCANIAS to RefreshState.WAITING),
         )
 
-        compose.onNodeWithText("No hay conexión", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("en cuanto haya conexión", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Reintentar").assertDoesNotExist()
     }
 

@@ -49,6 +49,7 @@ import com.vxmad.transport.feature.bikes.rememberFavouriteBikes
 import com.vxmad.transport.feature.city.weather.WeatherCard
 import com.vxmad.transport.flags.FeatureFlag
 import com.vxmad.transport.flags.FeatureFlags
+import com.vxmad.transport.preloadOf
 import com.vxmad.transport.transit.kit.favourites.rememberFavouriteStops
 import com.vxmad.transport.transit.kit.formatDateAndTime
 import com.vxmad.transport.transit.kit.nameRes
@@ -62,6 +63,7 @@ import com.vxmad.transport.transit.kit.R as KitR
 /**
  * Leads to the search, the nearby stops, the service alerts, the bikes, the car parks, the fares and the settings,
  * and has the favourite stops and bike stations, the weather, the transport modes and the state of their timetables.
+ * Until all of them are downloaded, a card at the top has the progress.
  * The modes in [modeScreens] open their own screen.
  */
 @Composable
@@ -101,6 +103,7 @@ fun HomeScreen(
         onFaresClick = onFaresClick,
         onSettingsClick = onSettingsClick,
         onRefresh = viewModel::refresh,
+        onDownload = viewModel::downloadMissing,
         modifier = modifier,
         listState = listState,
     )
@@ -120,15 +123,18 @@ private fun HomeContent(
     onFaresClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onRefresh: (TransportMode) -> Unit,
+    onDownload: () -> Unit,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
 ) {
+    val preload = preloadOf(modes)
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         state = listState,
         contentPadding = PaddingValues(vertical = Spacing.medium),
     ) {
         item { HomeTitle(onSettingsClick) }
+        if (preload != null) item(key = "preload") { PreloadCard(preload, onDownload) }
         item {
             Column(Modifier.padding(Spacing.medium), verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
                 HomeButton(R.string.home_search, KitR.drawable.kit_ic_search, onSearchClick)
@@ -256,6 +262,7 @@ private fun HomeContentPreview() {
                 onFaresClick = {},
                 onSettingsClick = {},
                 onRefresh = {},
+                onDownload = {},
             )
         }
     }

@@ -9,6 +9,7 @@ import com.vxmad.transport.core.data.settings.SettingsRepository
 import com.vxmad.transport.core.data.settings.ThemeChoice
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -21,7 +22,12 @@ class SettingsEffects(
     private val scope: CoroutineScope,
 ) {
     fun start() {
-        repository.settings.map { it.usesMobileData }.distinctUntilChanged().onEach(refresher::schedule).launchIn(scope)
+        // The first download starts when the introduction ends.
+        repository.settings.filter { it.isOnboardingDone }
+            .map { it.usesMobileData }
+            .distinctUntilChanged()
+            .onEach(refresher::schedule)
+            .launchIn(scope)
         repository.settings.map { it.theme }.distinctUntilChanged().onEach(::tellSystem).launchIn(scope)
     }
 

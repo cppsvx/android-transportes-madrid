@@ -98,7 +98,7 @@ class MapContentTest {
     fun `without a connection, it says that the download waits for one`() {
         show(MapUiState.NoStops(RefreshState.WAITING))
 
-        compose.onNodeWithText("No hay conexión", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("en cuanto haya conexión", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Reintentar").assertDoesNotExist()
     }
 

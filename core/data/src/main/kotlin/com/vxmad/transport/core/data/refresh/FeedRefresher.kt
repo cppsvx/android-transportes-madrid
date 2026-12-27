@@ -10,6 +10,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import androidx.work.WorkRequest
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.feeds.TransitFeed
 import kotlinx.coroutines.flow.Flow
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.toJavaDuration
 
@@ -29,7 +31,7 @@ private val firstBackoff = 10.minutes
 enum class RefreshState {
     IDLE,
 
-    /** The user asked for an update, and there is no connection. */
+    /** The user asked for an update. There is no connection, or something stopped it and it starts again soon. */
     WAITING,
     RUNNING,
 }
@@ -73,6 +75,8 @@ class FeedRefresher(private val context: Context) {
         val request = OneTimeWorkRequestBuilder<FeedRefreshWorker>()
             .setInputData(FeedRefreshWorker.inputFor(feed, maxAttempts = 1))
             .setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED))
+            // If the app is closed in the middle, the user is waiting: the least time that Android lets.
+            .setBackoffCriteria(BackoffPolicy.LINEAR, WorkRequest.MIN_BACKOFF_MILLIS, TimeUnit.MILLISECONDS)
             .addTag(feed.name)
             .build()
         workManager.enqueueUniqueWork(feed.manualWork, ExistingWorkPolicy.REPLACE, request)

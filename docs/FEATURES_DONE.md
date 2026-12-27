@@ -575,14 +575,18 @@ Card format:
 
 ## F23 · Offline resilience
 - **Level:** 7
-- **In progress** (tasks done: F23-T1 and F23-T2)
-- **What it does:** without a connection, each screen works with the downloaded data, or says what is missing with a button to try again. If the stops are not downloaded yet, it says that they will be when there is a connection, and they arrive by themselves. A downloaded timetable can also be written to a file with a version, and read again, even when the tables of the app have changed.
+- **Done:** 2026-12-28 (tasks: F23-T1, F23-T2 and F23-T3)
+- **What it does:** when the introduction ends, the app downloads the timetables of the four transport modes with Wi-Fi. A card at the top of Home has the progress, with a button to download them now with any network, and disappears at the end. Then, without a connection, each screen works with the downloaded data, or says what is missing with a button to try again. If the stops are not downloaded yet, it says that they will be when there is a connection, and they arrive by themselves. A downloaded timetable can also be written to a file with a version, and read again, even when the tables of the app have changed.
 - **How to verify:**
   - Run `./gradlew :core:data:testDebugUnitTest --tests "*SnapshotFileTest"`. It takes a timetable from one database to another, and brings a file with old tables to the current ones.
+  - Run `./gradlew :app:testDebugUnitTest --tests "*PreloadTest" --tests "*SettingsEffectsTest"`. They have each state of the card, and that nothing is downloaded before the introduction ends.
   - On an emulator, follow the cases of F23 in the [test plan](testing/TEST_PLAN.md) with `OfflineTest`. The last results are those of [2026-12-28](testing/results/2026-12-28-emulator-api30.md).
 - **Notes:**
   - **To change the tables of the timetables**, follow [D18](DECISIONS.md).
   - `FeedImporter.exportSnapshot` has no screen yet.
+  - **First download:** `SettingsEffects` (`:app`) schedules it when the introduction ends. It is the periodic update of `FeedRefresher`, so WorkManager continues it after the app or the phone restarts: about 10 minutes later, or in some seconds if the user asked for it. Meanwhile "Download now" is there. `preloadOf` turns the state of the four modes into the card. The card also appears after the user deletes the data.
+  - The progress counts transport modes and not megabytes, because the size is not known before. It is less than 10 MB with the copies of the daily job, and about 110 MB if they fail and the app has to use the files of the operators.
+  - "Download now" does not ask for free storage first, unlike the download that starts by itself. If there is not enough, it fails and the card says it.
   - **Without data:** a screen gives the `RefreshState` of the download to `NoStops` (`:transit:kit`), which has the text of each state.
   - **Without an answer:** a request for data of the moment goes through `answerInTime` (`:core:data`), which ends after 15 seconds. The limit of a connection is not enough, because it is for each address of the server.
   - The background of the map is only there for the places that were already seen with a connection.

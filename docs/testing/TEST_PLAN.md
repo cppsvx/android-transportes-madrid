@@ -210,7 +210,8 @@ Known and documented. Do not report them, unless the app behaves worse than desc
 
 - The Favourites tab is a placeholder. EMT's row in Home does not open a screen.
 - The widgets follow the theme of the phone, not the one of the settings.
-- The download on the first run (F23-T3), the accessibility pass (F24) and the release tasks (F25) are not built.
+- The accessibility pass (F24) and the release tasks (F25) are not built.
+- With no free storage at all, the app closes when it starts, because it cannot create its database.
 - Metro has no departures, and its times in the planner are approximate. EMT has no real time.
 - Interurban timetables can show departures that do not exist, with a warning. 19 of its lines, such as 223, have no stops or times.
 - C2c can say "No service" for every type of day. There is no line C6.
@@ -722,8 +723,14 @@ adb -s $D shell am instrument -w -e class com.vxmad.transport.OfflineTest com.vx
 | F23-01 | 1 | E | With the data of the four modes and the map already seen, airplane mode; `OfflineTest` | It passes. The test without data is skipped |
 | F23-02 | 1 | E | Clear data, airplane mode; `OfflineTest` | It passes. The tests that need data are skipped |
 | F23-03 | 2 | E | With data, a network that does not answer; `OfflineTest` with `-e network broken` | It passes: each screen says that there is no answer in less than 30 s |
-| F23-04 | 1 | E | Clear data, airplane mode, tap "Try again" in the search; airplane mode off | It says that the download waits for a connection. Then the stops arrive by themselves |
+| F23-04 | 1 | E | Clear data, airplane mode, tap "Retry" in the search; airplane mode off | It says that the download waits for a connection. Then the stops arrive by themselves |
 | F23-05 | 1 | A | Airplane mode, force-stop, and open by hand each screen of the [results of 2026-12-28](results/2026-12-28-emulator-api30.md) | The same as there |
+| F23-06 | 1 | E | With Wi-Fi, clear data and open. Finish the introduction | The downloads start then, not before. A card at the top of Home counts the transport modes, and disappears at the end |
+| F23-07 | 1 | E | After F23-06, airplane mode, force-stop; `OfflineTest` | It passes, except perhaps the map, whose background was never seen |
+| F23-08 | 1 | E | `shell cmd netpolicy set metered-network <SSID> true` (back with `false`), clear data, open, "Skip" | The card says that it waits for Wi-Fi. "Download now" downloads the four modes |
+| F23-09 | 2 | E | Clear data, airplane mode, open, "Skip", "Download now"; airplane mode off | The card says that it waits for a connection. Then it downloads by itself |
+| F23-10 | 2 | E | Force-stop in the middle of the first download; open | It continues, and all the modes end with data |
+| F23-11 | 2 | E | Clear data, open, leave about 12 MB for the apps (`shell fallocate -l <size> /data/local/tmp/fill`; the system keeps some more for itself), "Download now" | It says that it could not, with "Retry". No crash. After deleting the file, "Retry" downloads the rest |
 
 ### X — Cross-cutting
 

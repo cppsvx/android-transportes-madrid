@@ -13,6 +13,14 @@
     <string name="timetable_updating">Actualizando los datos…</string>
     <!-- %s is a transport mode, such as Cercanías. -->
     <string name="timetable_refresh">Actualizar %s</string>
+    <string name="preload_title">Horarios para usar sin conexión</string>
+    <string name="preload_progress">%1$d de %2$d transportes descargados</string>
+    <string name="preload_running">Descargando… Puedes usar la app mientras tanto.</string>
+    <string name="preload_needs_wifi">Se descargarán solos cuando haya wifi, batería y espacio. También puedes descargarlos ahora con cualquier red: pueden ocupar hasta unos 110 MB.</string>
+    <string name="preload_needs_network">Se descargarán solos cuando haya conexión, batería y espacio. Pueden ocupar hasta unos 110 MB.</string>
+    <string name="preload_waiting">Se descargarán solos en cuanto haya conexión.</string>
+    <string name="preload_failed">No se han podido descargar todos. Comprueba la conexión y el espacio libre del teléfono.</string>
+    <string name="preload_now">Descargar ahora</string>
     <string name="tab_home">Inicio</string>
     <string name="tab_map">Mapa</string>
     <string name="tab_planner">Rutas</string>

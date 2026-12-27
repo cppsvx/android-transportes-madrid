@@ -24,9 +24,13 @@ data class ModeUiState(
     /** Whether its timetables are downloaded also without Wi-Fi. */
     val usesMobileData: Boolean = false,
 ) {
+    /** It was never downloaded, or the user deleted it. */
+    val isMissing: Boolean
+        get() = status != null && status.updatedAt == null
+
     /** Not needed when the data is fine: it is updated on its own. */
     val canRefresh: Boolean
-        get() = refresh == RefreshState.IDLE && status != null && (status.isStale || status.updatedAt == null)
+        get() = refresh == RefreshState.IDLE && (isMissing || status?.isStale == true)
 }
 
 /** Backs the Home tab. The default mode of the user goes first. */
@@ -56,4 +60,7 @@ class TransportModesViewModel(
         )
 
     fun refresh(mode: TransportMode) = refresher.refreshNow(mode)
+
+    /** Downloads now, with any network, the modes that have no data. */
+    fun downloadMissing() = modes.value.filter { it.isMissing && it.canRefresh }.forEach { refresh(it.mode) }
 }
