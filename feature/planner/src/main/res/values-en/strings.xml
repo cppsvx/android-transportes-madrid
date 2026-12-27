@@ -48,4 +48,31 @@
     <string name="planner_stale">The timetables may be out of date.</string>
     <string name="planner_download">Download the data</string>
     <string name="planner_downloading">Downloading the data…</string>
+    <string name="planner_journey">Your journey</string>
+    <string name="planner_leave_in">Leave in %d min</string>
+    <string name="planner_leave_now_hint">Leave now</string>
+    <string name="planner_started">The journey has already started</string>
+    <string name="planner_finished">The journey has already ended</string>
+    <string name="planner_delay">+%d min</string>
+    <string name="planner_early">−%d min</string>
+    <string name="planner_on_time">On time</string>
+    <plurals name="planner_delay_spoken">
+        <item quantity="one">%d minute late</item>
+        <item quantity="other">%d minutes late</item>
+    </plurals>
+    <plurals name="planner_early_spoken">
+        <item quantity="one">%d minute early</item>
+        <item quantity="other">%d minutes early</item>
+    </plurals>
+    <string name="planner_cancelled">Cancelled</string>
+    <string name="planner_missed">You do not arrive in time</string>
+    <string name="planner_problem">You can no longer make this journey as planned.</string>
+    <string name="planner_walk_to">To %s</string>
+    <string name="planner_walk_to_destination">To your destination</string>
+    <plurals name="planner_show_stops">
+        <item quantity="one">Show %d stop in between</item>
+        <item quantity="other">Show %d stops in between</item>
+    </plurals>
+    <string name="planner_hide_stops">Hide the stops in between</string>
+    <string name="planner_show_on_map">Show on the map</string>
 </resources>

@@ -20,6 +20,7 @@ import com.vxmad.transport.core.data.feed.FeedUpdater
 import com.vxmad.transport.core.data.feed.PublishedSnapshots
 import com.vxmad.transport.core.data.feed.SNAPSHOTS_URL
 import com.vxmad.transport.core.data.location.LocationRepository
+import com.vxmad.transport.core.data.planner.LiveJourneys
 import com.vxmad.transport.core.data.planner.TimetableJourneyPlanner
 import com.vxmad.transport.core.data.realtime.EmtRealTimeSource
 import com.vxmad.transport.core.data.realtime.GtfsRealTimeSource
@@ -124,6 +125,7 @@ val dataModule = module {
     single {
         LiveDepartureRepository(timetable = get(), sources = listOfNotNull(get(), emtSource()), clock = get())
     }
+    single { LiveJourneys(departures = get(), clock = get()) }
 }
 
 private fun Scope.emtSource(): RealTimeSource? {

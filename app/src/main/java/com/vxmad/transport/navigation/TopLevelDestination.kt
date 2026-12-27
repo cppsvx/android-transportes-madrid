@@ -141,6 +141,14 @@ data class ChooseOnMapRoute(val end: String) {
 @Serializable
 data object JourneysRoute
 
+/** The journey in the position [index] of [JourneysRoute]. */
+@Serializable
+data class JourneyRoute(val index: Int)
+
+/** The map of a ride. [journey] is as in [JourneyRoute], and [leg] is the position in it. */
+@Serializable
+data class RideOnMapRoute(val journey: Int, val leg: Int)
+
 @Serializable
 data object FavouritesRoute
 

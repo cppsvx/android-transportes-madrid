@@ -29,6 +29,7 @@ import com.vxmad.transport.core.feeds.madridTimeZone
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.formatDateAndTime
 import com.vxmad.transport.transit.kit.nameRes
+import kotlin.time.Instant
 
 /** Says where the departures come from and from when they are, and warns if they are worse than usual. */
 @Composable
@@ -49,7 +50,7 @@ internal fun DeparturesStatus(
         if (state.timetable.isStale) StaleTimetable(timetableRefresh, onUpdate = onUpdateTimetable)
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                RealTimeText(state)
+                RealTimeText(state.board.realTime, state.realTimeUpdatedAt)
                 state.timetable.updatedAt?.let {
                     StatusText(stringResource(R.string.kit_timetable_updated, formatDateAndTime(it)))
                 }
@@ -90,9 +91,10 @@ internal fun TimetableStatus(
     }
 }
 
+/** Says if the times are real, and from when. It says nothing if they should be and are not: that needs a warning. */
 @Composable
-private fun RealTimeText(state: DeparturesUiState) {
-    when (state.board.realTime) {
+fun RealTimeText(realTime: RealTimeState, updatedAt: Instant?) {
+    when (realTime) {
         RealTimeState.UNSUPPORTED -> StatusText(stringResource(R.string.kit_live_unsupported))
 
         RealTimeState.LOADING -> StatusText(stringResource(R.string.kit_live_loading))
@@ -102,11 +104,10 @@ private fun RealTimeText(state: DeparturesUiState) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             LiveIcon(contentDescription = null)
-            val time = state.realTimeUpdatedAt?.let { clockTime(it, madridTimeZone) }
+            val time = updatedAt?.let { clockTime(it, madridTimeZone) }
             StatusText(time?.let { stringResource(R.string.kit_live_updated, it) } ?: stringResource(R.string.kit_live))
         }
 
-        // The banner says it.
         RealTimeState.UNAVAILABLE -> Unit
     }
 }

@@ -34,6 +34,9 @@ private val maxDelay = 2.hours
 /** Predictions older than this are never shown as live, in any mode. Renfe makes new ones every 20 seconds. */
 internal val maxLiveAge = 3.minutes
 
+/** A trip at one of its stops. */
+class CallOfTrip(val stopId: String, val departure: ScheduledDeparture)
+
 /**
  * The next departures from a stop, with real time where the operator gives it.
  *
@@ -76,6 +79,39 @@ class LiveDepartureRepository(
             emit(Cached(withRealTime(source, stopId, scheduled.value, period), scheduled.status))
             delay(refreshInterval)
         }
+    }
+
+    fun hasRealTime(mode: TransportMode): Boolean = mode in sources
+
+    /**
+     * What is known now of one trip at some of its stops, also at those where it was already. A stop is
+     * missing if nothing is known.
+     *
+     * Throws an [IOException] if there is no real time now.
+     */
+    suspend fun trip(mode: TransportMode, calls: List<CallOfTrip>): RealTimeAnswer {
+        val source = sources[mode] ?: throw IOException("$mode has no real time")
+        val answers = if (source.knowsTrips) {
+            listOf(source.freshAnswer(calls.first().stopId, calls.map { it.departure }))
+        } else {
+            // Each stop is a request, and where the user gets on and off is what matters.
+            setOf(calls.first(), calls.last()).map { call ->
+                source.freshAnswer(call.stopId, scheduledAround(mode, call))
+            }
+        }
+        val trips = calls.mapTo(HashSet()) { it.departure.run { Triple(tripId, serviceDay, stopSequence) } }
+        return RealTimeAnswer(
+            departures = answers.flatMap { it.departures }
+                .filter { Triple(it.tripId, it.serviceDay, it.stopSequence) in trips }
+                .filter { it.predicted != null || it.isCancelled },
+            updatedAt = answers.minOf { it.updatedAt },
+        )
+    }
+
+    private suspend fun scheduledAround(mode: TransportMode, call: CallOfTrip): List<ScheduledDeparture> {
+        val from = clock.now() - maxDelay
+        val duration = maxOf(call.departure.time - from, maxDelay) + maxDelay
+        return timetable.departures(mode, call.stopId, from, duration).first().value
     }
 
     private suspend fun withRealTime(

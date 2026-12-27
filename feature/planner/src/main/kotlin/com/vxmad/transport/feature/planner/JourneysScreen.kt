@@ -32,9 +32,14 @@ import com.vxmad.transport.transit.kit.ScreenHeader
 import com.vxmad.transport.transit.kit.nameRes
 import com.vxmad.transport.transit.kit.R as KitR
 
-/** The journeys that the form of [viewModel] asks for. */
+/** The journeys that the form of [viewModel] asks for. [onOpen] receives the position of one of them. */
 @Composable
-fun JourneysScreen(onBack: () -> Unit, viewModel: PlannerViewModel, modifier: Modifier = Modifier) {
+fun JourneysScreen(
+    onBack: () -> Unit,
+    onOpen: (Int) -> Unit,
+    viewModel: PlannerViewModel,
+    modifier: Modifier = Modifier,
+) {
     val form by viewModel.form.collectAsStateWithLifecycle()
     val state by viewModel.journeys.collectAsStateWithLifecycle()
     val statuses by viewModel.statuses.collectAsStateWithLifecycle()
@@ -54,6 +59,7 @@ fun JourneysScreen(onBack: () -> Unit, viewModel: PlannerViewModel, modifier: Mo
         data = DataUiState(statuses, isDownloading),
         actions = JourneysActions(
             onBack = onBack,
+            onOpen = onOpen,
             onSearchAgain = viewModel::forgetJourneys,
             onDownload = viewModel::download,
         ),
@@ -61,7 +67,12 @@ fun JourneysScreen(onBack: () -> Unit, viewModel: PlannerViewModel, modifier: Mo
     )
 }
 
-internal class JourneysActions(val onBack: () -> Unit, val onSearchAgain: () -> Unit, val onDownload: () -> Unit)
+internal class JourneysActions(
+    val onBack: () -> Unit,
+    val onOpen: (Int) -> Unit,
+    val onSearchAgain: () -> Unit,
+    val onDownload: () -> Unit,
+)
 
 /** The state of the data that the journeys come from. */
 internal class DataUiState(statuses: List<FeedStatus>, val isDownloading: Boolean) {
@@ -101,7 +112,7 @@ internal fun JourneysContent(
 
                 is JourneysUiState.Found -> {
                     item { DataWarnings(data, actions.onDownload) }
-                    journeys(state.itineraries)
+                    journeys(state.itineraries, actions.onOpen)
                 }
             }
         }
@@ -168,7 +179,7 @@ private fun JourneysPreview(state: JourneysUiState) {
                 state = state,
                 myPlace = MyPlace.NotNeeded,
                 data = DataUiState(emptyList(), isDownloading = false),
-                actions = JourneysActions({}, {}, {}),
+                actions = JourneysActions({}, {}, {}, {}),
             )
         }
     }

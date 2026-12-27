@@ -34,6 +34,8 @@ internal class GtfsRealTimeSource(
     private val clock: Clock,
     private val dispatcher: CoroutineDispatcher,
 ) : RealTimeSource {
+    override val knowsTrips = true
+
     /** The feed has every stop, so several screens can share one download. */
     private val mutex = Mutex()
     private var lastFeed: RealTimeFeed? = null

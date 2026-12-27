@@ -60,4 +60,38 @@
     <string name="planner_stale">Los horarios pueden estar desactualizados.</string>
     <string name="planner_download">Descargar los datos</string>
     <string name="planner_downloading">Descargando los datos…</string>
+    <string name="planner_journey">Tu viaje</string>
+    <!-- When the user has to leave. -->
+    <string name="planner_leave_in">Sal en %d min</string>
+    <string name="planner_leave_now_hint">Sal ahora</string>
+    <string name="planner_started">El viaje ya ha empezado</string>
+    <string name="planner_finished">El viaje ya ha terminado</string>
+    <!-- How late or early a vehicle is. -->
+    <string name="planner_delay">+%d min</string>
+    <string name="planner_early">−%d min</string>
+    <string name="planner_on_time">Puntual</string>
+    <plurals name="planner_delay_spoken">
+        <item quantity="one">%d minuto de retraso</item>
+        <item quantity="many">%d minutos de retraso</item>
+        <item quantity="other">%d minutos de retraso</item>
+    </plurals>
+    <plurals name="planner_early_spoken">
+        <item quantity="one">%d minuto de adelanto</item>
+        <item quantity="many">%d minutos de adelanto</item>
+        <item quantity="other">%d minutos de adelanto</item>
+    </plurals>
+    <string name="planner_cancelled">Cancelado</string>
+    <string name="planner_missed">No llegas a tiempo</string>
+    <string name="planner_problem">Ya no puedes hacer este viaje como estaba previsto.</string>
+    <!-- Where a walk ends. %s is a stop. -->
+    <string name="planner_walk_to">Hasta %s</string>
+    <string name="planner_walk_to_destination">Hasta tu destino</string>
+    <!-- The button that shows the stops between where the user gets on and off. -->
+    <plurals name="planner_show_stops">
+        <item quantity="one">Ver %d parada intermedia</item>
+        <item quantity="many">Ver %d paradas intermedias</item>
+        <item quantity="other">Ver %d paradas intermedias</item>
+    </plurals>
+    <string name="planner_hide_stops">Ocultar las paradas intermedias</string>
+    <string name="planner_show_on_map">Ver en el mapa</string>
 </resources>

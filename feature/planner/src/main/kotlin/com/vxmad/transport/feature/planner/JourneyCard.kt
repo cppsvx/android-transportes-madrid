@@ -28,13 +28,17 @@ import com.vxmad.transport.transit.kit.ModeBadge
 import com.vxmad.transport.transit.kit.RouteBadge
 import com.vxmad.transport.transit.kit.nearby.distanceText
 
-/** A shorter one is only the way between two platforms, and its distance would be rounded to 0 m. */
 private const val MIN_WALK_METRES = 5
+
+/** A shorter one is only the way between two platforms, and its distance would be rounded to 0 m. */
+internal val ItineraryLeg.Walk.isWorthShowing: Boolean get() = metres >= MIN_WALK_METRES
 
 /** When a journey starts and ends, how long it takes, and its legs in order. */
 @Composable
-internal fun JourneyCard(itinerary: Itinerary, modifier: Modifier = Modifier) {
+internal fun JourneyCard(itinerary: Itinerary, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    // TalkBack reads the card at once, as any button.
     Surface(
+        onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = Spacing.medium, vertical = Spacing.small),
@@ -42,10 +46,7 @@ internal fun JourneyCard(itinerary: Itinerary, modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Column(
-            // TalkBack reads the card at once.
-            modifier = Modifier
-                .semantics(mergeDescendants = true) {}
-                .padding(Spacing.medium),
+            modifier = Modifier.padding(Spacing.medium),
             verticalArrangement = Arrangement.spacedBy(Spacing.small),
         ) {
             TimesAndDuration(itinerary)
@@ -80,7 +81,7 @@ private fun Legs(legs: List<ItineraryLeg>) {
     ) {
         legs.forEach { leg ->
             when (leg) {
-                is ItineraryLeg.Walk -> if (leg.metres >= MIN_WALK_METRES) WalkSign(leg.metres)
+                is ItineraryLeg.Walk -> if (leg.isWorthShowing) WalkSign(leg.metres)
 
                 is ItineraryLeg.Ride -> Row(horizontalArrangement = Arrangement.spacedBy(Spacing.extraSmall)) {
                     ModeBadge(leg.route.mode)
@@ -132,7 +133,7 @@ private fun Summary(itinerary: Itinerary) {
 private fun JourneyCardPreview() {
     TransporteMadridTheme {
         Surface {
-            Column { previewItineraries().forEach { JourneyCard(it) } }
+            Column { previewItineraries().forEach { JourneyCard(it, onClick = {}) } }
         }
     }
 }

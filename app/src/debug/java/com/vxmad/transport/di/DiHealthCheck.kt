@@ -6,9 +6,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.CreationExtras
+import com.vxmad.transport.core.common.Route
 import com.vxmad.transport.core.common.RouteRef
+import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.common.planner.Itinerary
+import com.vxmad.transport.core.common.planner.ItineraryLeg
+import com.vxmad.transport.core.common.planner.StopCall
 import com.vxmad.transport.transit.kit.timetable.TimetableRef
 import org.koin.core.Koin
 import org.koin.core.annotation.KoinInternalApi
@@ -17,6 +22,7 @@ import org.koin.core.parameter.ParametersDefinition
 import org.koin.core.parameter.parametersOf
 import kotlin.reflect.KClass
 import kotlin.reflect.cast
+import kotlin.time.Instant
 
 private const val TAG = "DiHealth"
 
@@ -27,7 +33,21 @@ private const val TAG = "DiHealth"
 private val sampleParameters: ParametersDefinition = {
     val stop = StopRef(TransportMode.CERCANIAS, "18000")
     val route = RouteRef(TransportMode.CERCANIAS, "10T0001C1")
-    parametersOf(stop.mode, stop, route, TimetableRef(route, directionId = 0, stop.id), SavedStateHandle())
+    val timetable = TimetableRef(route, directionId = 0, stop.id)
+    val ride = sampleRide(stop, route)
+    parametersOf(stop.mode, stop, route, timetable, ride, Itinerary(listOf(ride)), SavedStateHandle())
+}
+
+private fun sampleRide(stop: StopRef, route: RouteRef): ItineraryLeg.Ride {
+    val place = Stop(stop.mode, stop.id, null, "", null, latitude = 0.0, longitude = 0.0, null)
+    val call = StopCall(place, arrival = Instant.DISTANT_FUTURE, departure = Instant.DISTANT_FUTURE, sequence = null)
+    return ItineraryLeg.Ride(
+        route = Route(route.mode, route.id, shortName = null, longName = null, colour = null, textColour = null),
+        destination = null,
+        directionId = null,
+        calls = listOf(call, call),
+        trip = null,
+    )
 }
 
 /** Outcome of [resolveAllBindings]: how many bindings were tried, and why the broken ones failed. */

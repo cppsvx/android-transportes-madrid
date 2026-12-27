@@ -11,6 +11,12 @@ interface RealTimeSource {
     val mode: TransportMode
 
     /**
+     * It knows each trip by its id, so one question can have all the stops of a trip, whatever the stop is.
+     * The others only compare the vehicles that they expect at a stop with its whole timetable.
+     */
+    val knowsTrips: Boolean get() = false
+
+    /**
      * Returns the [scheduled] departures of a stop with what is known about each one, and the
      * departures that are not in the timetable. The order does not matter.
      *

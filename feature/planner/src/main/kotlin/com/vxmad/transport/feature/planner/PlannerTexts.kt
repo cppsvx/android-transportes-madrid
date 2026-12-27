@@ -64,7 +64,8 @@ internal fun durationText(start: Instant, end: Instant): String {
     }
 }
 
-private val Instant.wholeMinutes: Long get() = epochSeconds.floorDiv(1.minutes.inWholeSeconds)
+/** The minute that the clock shows, from any moment. */
+internal val Instant.wholeMinutes: Long get() = epochSeconds.floorDiv(1.minutes.inWholeSeconds)
 
 /** Null if it is all on foot. */
 @Composable

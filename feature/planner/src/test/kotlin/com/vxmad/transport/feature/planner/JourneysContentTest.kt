@@ -44,8 +44,9 @@ class JourneysContentTest {
         compose.onNodeWithText("Nadie publica los horarios de Metro", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Las distancias a pie son aproximadas", substring = true).assertIsDisplayed()
 
+        compose.onNodeWithText("11:00 – 12:05").performClick()
         compose.onNodeWithContentDescription("Volver a buscar").performClick()
-        assertEquals(listOf("again"), clicks)
+        assertEquals(listOf("1", "again"), clicks)
     }
 
     @Test
@@ -151,7 +152,7 @@ class JourneysContentTest {
                 state = state,
                 myPlace = myPlace,
                 data = data,
-                actions = JourneysActions({}, { clicks += "again" }, { clicks += "download" }),
+                actions = JourneysActions({}, { clicks += "$it" }, { clicks += "again" }, { clicks += "download" }),
             )
         }
     }

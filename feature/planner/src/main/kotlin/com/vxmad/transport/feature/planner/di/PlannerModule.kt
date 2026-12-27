@@ -5,11 +5,16 @@ import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.FavouriteRepository
 import com.vxmad.transport.core.data.FeedStatusRepository
+import com.vxmad.transport.core.data.LineRepository
 import com.vxmad.transport.core.data.StopRepository
+import com.vxmad.transport.core.data.planner.LiveJourneys
 import com.vxmad.transport.core.data.refresh.FeedRefresher
 import com.vxmad.transport.feature.planner.PlannerStops
 import com.vxmad.transport.feature.planner.PlannerTimetables
 import com.vxmad.transport.feature.planner.PlannerViewModel
+import com.vxmad.transport.feature.planner.journey.JourneyDetails
+import com.vxmad.transport.feature.planner.journey.JourneyViewModel
+import com.vxmad.transport.feature.planner.journey.RideMapViewModel
 import com.vxmad.transport.transit.kit.downloadAll
 import com.vxmad.transport.transit.kit.isDownloading
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -25,7 +30,10 @@ import org.koin.dsl.module
 val plannerModule = module {
     factory { plannerStops(favourites = get(), stops = get()) }
     factory { plannerTimetables(feeds = get(), refresher = get()) }
+    factory { journeyDetails(live = get(), lines = get()) }
     viewModelOf(::PlannerViewModel)
+    viewModelOf(::JourneyViewModel)
+    viewModelOf(::RideMapViewModel)
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -40,6 +48,9 @@ private fun plannerStops(favourites: FavouriteRepository, stops: StopRepository)
         find = { stop(it).first() },
     )
 }
+
+private fun journeyDetails(live: LiveJourneys, lines: LineRepository) =
+    JourneyDetails(follow = live::follow, path = { lines.path(it) })
 
 private fun plannerTimetables(feeds: FeedStatusRepository, refresher: FeedRefresher) = PlannerTimetables(
     statuses = combine(TransportMode.entries.map(feeds::status)) { it.toList() },

@@ -3,7 +3,7 @@ package com.vxmad.transport.feature.planner
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,12 +15,13 @@ import com.vxmad.transport.core.designsystem.component.EmptyState
 import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.transit.kit.DataAttribution
 
-internal fun LazyListScope.journeys(itineraries: List<Itinerary>) {
+/** [onOpen] receives the position of a journey. */
+internal fun LazyListScope.journeys(itineraries: List<Itinerary>, onOpen: (Int) -> Unit) {
     if (itineraries.isEmpty()) {
         item { EmptyState(message = stringResource(R.string.planner_none)) }
         return
     }
-    items(itineraries) { JourneyCard(it) }
+    itemsIndexed(itineraries) { index, itinerary -> JourneyCard(itinerary, onClick = { onOpen(index) }) }
     item { Notes(itineraries) }
     val modes = itineraries.flatMapTo(LinkedHashSet()) { it.modes }
     if (modes.isNotEmpty()) item { DataAttribution(modes) }

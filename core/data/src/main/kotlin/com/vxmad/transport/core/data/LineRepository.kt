@@ -18,6 +18,8 @@ import com.vxmad.transport.core.common.lines.TripPattern
 import com.vxmad.transport.core.common.lines.daysToCompare
 import com.vxmad.transport.core.common.lines.lineDirections
 import com.vxmad.transport.core.common.lines.typicalTimetable
+import com.vxmad.transport.core.common.planner.ItineraryLeg
+import com.vxmad.transport.core.common.sectionBetween
 import com.vxmad.transport.core.data.cache.LineDao
 import com.vxmad.transport.core.data.cache.LineRows
 import com.vxmad.transport.core.feeds.bit
@@ -28,6 +30,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.todayIn
@@ -77,6 +80,14 @@ class LineRepository(
      */
     suspend fun path(branch: LineBranch): List<GeoPoint>? =
         branch.pathKey?.let { dao.findShape(it) }?.let(::decodePolyline)
+
+    /** The same for a ride of a journey, only between the stops where the user gets on and off. */
+    suspend fun path(ride: ItineraryLeg.Ride): List<GeoPoint>? {
+        val path = ride.pathKey?.let { dao.findShape(it) } ?: return null
+        return withContext(dispatcher) {
+            decodePolyline(path).sectionBetween(ride.calls.first().stop.place, ride.calls.last().stop.place)
+        }
+    }
 
     private suspend fun LineRows.toLine(ref: RouteRef): Line {
         val route = nightLines.toRoutes(ref.mode, routes).first { it.id == ref.id }

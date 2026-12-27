@@ -118,7 +118,7 @@ fun MapScreen(
 }
 
 @Composable
-internal fun mapColours() = MapColours(
+fun mapColours() = MapColours(
     modes = TransportMode.entries.associateWith { it.accent },
     // Not the primary colour, which is too similar to that of EMT.
     mixed = ModeAccent(MaterialTheme.colorScheme.inverseSurface, MaterialTheme.colorScheme.inverseOnSurface),

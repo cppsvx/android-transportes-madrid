@@ -111,7 +111,7 @@ private fun CountdownText(countdown: Countdown) {
 
 /** Marks what comes from real time. Never next to a time of the timetable. */
 @Composable
-internal fun LiveIcon(contentDescription: String?) {
+fun LiveIcon(contentDescription: String?) {
     Icon(
         painter = painterResource(R.drawable.kit_ic_live),
         contentDescription = contentDescription,
