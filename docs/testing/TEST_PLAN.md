@@ -208,7 +208,7 @@ An offline-first app for public transport in Madrid. Its timetables are on the p
 Known and documented. Do not report them, unless the app behaves worse than described.
 
 - The Favourites tab is a placeholder. EMT's row in Home does not open a screen.
-- Onboarding, settings (F21), full offline mode (F23), the accessibility pass (F24) and the release tasks (F25) are not built.
+- The settings (F21), full offline mode (F23), the accessibility pass (F24) and the release tasks (F25) are not built.
 - Metro has no departures, and its times in the planner are approximate. EMT has no real time.
 - Interurban timetables can show departures that do not exist, with a warning. 19 of its lines, such as 223, have no stops or times.
 - C2c can say "No service" for every type of day. There is no line C6.
@@ -685,6 +685,19 @@ Prices change on 1 January 2027. Write down the date of the device.
 | F20-10 | 2 | A | 200 % text, dark theme | Nothing cut; the icons can be seen |
 | F20-11 | 2 | A | Leave Home and return ten times | No more than one request each 30 min, except after a failure |
 | F20-12 | 2 | A | Attribution | Open-Meteo, with a link that opens |
+
+### F21 — Onboarding and settings
+
+After clearing the data, every case starts with the introduction. Tap "Skip" ("Saltar") to go to Home.
+
+| ID | Pr | Dev | Steps | Expected |
+|---|---|---|---|---|
+| F21-01 | 1 | E | Clear data, open, "Next" to the end | Four pages, and then Home |
+| F21-02 | 1 | E | Clear data, open, "Skip"; force-stop; open | Home both times: the introduction does not return |
+| F21-03 | 2 | E | In the second page, tap each source | Its page opens |
+| F21-04 | 2 | E | Rotate and press back in the third page | It stays in the page; back goes to the second one |
+| F21-05 | 2 | E | Clear data, open the link of a stop, "Skip" | The stop opens after the introduction |
+| F21-06 | 2 | E | Text at 200 % and landscape in the four pages | All the text can be reached, and the buttons can be seen |
 
 ### X — Cross-cutting
 

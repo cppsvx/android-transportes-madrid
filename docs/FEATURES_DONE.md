@@ -537,6 +537,20 @@ Card format:
 
 ---
 
+## F21 · Onboarding and settings
+- **Level:** 7
+- **Done:** in progress; F21-T1 on 2026-12-27
+- **What it does:** the first time, the app explains in four pages what it covers, where its data comes from, what the location is for, and that it sends no notifications. The user can skip it.
+- **How to verify:** clear the data of the app and open it. Press "Siguiente" to the end, or "Saltar". Close the app and open it again: it starts in Home. Run `./gradlew :app:testDebugUnitTest :core:data:testDebugUnitTest`; the tests are `OnboardingTest` and `SettingsRepositoryTest`.
+- **Notes:**
+  - **Shown once:** `SettingsRepository` (`:core:data`, package `settings`) remembers it, in its own file of preferences. Those who already had the app see it once too, after they update it.
+  - A link that opens the app for the first time, such as that of a widget, waits until the introduction ends.
+  - It does not ask for any permission. Android asks for the location when a screen needs it (F09).
+  - `DataCredits` (`:app`) has the sources of all the data, with their links. A new source has to be added there too.
+  - If the app gets notifications one day, change the last page and ask for their permission when the user turns them on.
+
+---
+
 ## F22 · Localisation (ES/EN)
 - **Level:** 7
 - **Done:** 2026-12-27 (tasks: F22-T1 and F22-T2)

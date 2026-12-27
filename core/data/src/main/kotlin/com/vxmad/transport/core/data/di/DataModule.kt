@@ -34,6 +34,7 @@ import com.vxmad.transport.core.data.realtime.GtfsRealTimeSource
 import com.vxmad.transport.core.data.realtime.RealTimeSource
 import com.vxmad.transport.core.data.refresh.FeedRefresher
 import com.vxmad.transport.core.data.refresh.FeedWorkerFactory
+import com.vxmad.transport.core.data.settings.SettingsRepository
 import com.vxmad.transport.core.data.user.UserDatabase
 import com.vxmad.transport.core.network.FileDownloader
 import com.vxmad.transport.core.network.HttpFileDownloader
@@ -98,6 +99,7 @@ val dataModule = module {
     single { StopDirections(androidContext(), Dispatchers.IO) }
     single { LocationRepository(androidContext()) }
 
+    single { SettingsRepository(androidContext(), Dispatchers.IO) }
     single { UserDatabase.open(androidContext()) }
     single { get<UserDatabase>().favouriteDao() }
     singleOf(::FavouriteRepository)

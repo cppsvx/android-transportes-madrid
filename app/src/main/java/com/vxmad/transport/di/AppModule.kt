@@ -2,6 +2,7 @@ package com.vxmad.transport.di
 
 import android.content.Intent
 import com.vxmad.transport.MainActivity
+import com.vxmad.transport.MainViewModel
 import com.vxmad.transport.TransportModesViewModel
 import com.vxmad.transport.core.data.di.dataModule
 import com.vxmad.transport.feature.bikes.di.bikesModule
@@ -31,6 +32,7 @@ val appModule = module {
         transitKitModule,
         widgetsModule,
     )
+    viewModelOf(::MainViewModel)
     viewModelOf(::TransportModesViewModel)
     single<StopIntents> {
         val context = androidContext()

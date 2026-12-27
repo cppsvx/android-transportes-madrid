@@ -56,7 +56,7 @@ internal fun UnavailableSystems(systems: List<BikeSystem>) {
 
 /** Credits the operators of [systems], as [com.vxmad.transport.transit.kit.DataAttribution]. */
 @Composable
-internal fun BikesAttribution(systems: List<BikeSystem>) {
+fun BikesAttribution(systems: List<BikeSystem> = BikeSystem.entries) {
     AttributionLinks(
         systems.map {
             when (it) {

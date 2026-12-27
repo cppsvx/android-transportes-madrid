@@ -27,7 +27,7 @@ private enum class Credit(@param:StringRes val textRes: Int, val url: String) {
 
 /** Who makes the background map. Their licences ask for it to be always visible, not behind a button. */
 @Composable
-internal fun MapCredits(modifier: Modifier = Modifier) {
+fun MapCredits(modifier: Modifier = Modifier) {
     val linkStyles = TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline))
     val credits = Credit.entries.map { it to stringResource(it.textRes) }
     Surface(modifier = modifier, shape = MaterialTheme.shapes.extraSmall) {

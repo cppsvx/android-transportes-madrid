@@ -22,12 +22,16 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.data.settings.SettingsRepository
 import com.vxmad.transport.navigation.stopLink
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertSame
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.koin.core.context.GlobalContext
 import com.vxmad.transport.feature.bikes.R as BikesR
 import com.vxmad.transport.feature.city.R as CityR
 import com.vxmad.transport.feature.planner.R as PlannerR
@@ -40,6 +44,10 @@ class NavigationShellTest {
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private lateinit var scenario: ActivityScenario<MainActivity>
+
+    /** The introduction goes before the tabs the first time. OnboardingTest is for it. */
+    @Before
+    fun finishOnboarding() = runBlocking { GlobalContext.get().get<SettingsRepository>().finishOnboarding() }
 
     @After
     fun closeActivity() = scenario.close()

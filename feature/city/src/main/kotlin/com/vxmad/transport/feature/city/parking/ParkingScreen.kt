@@ -199,8 +199,9 @@ private fun CarParksList(parking: Parking, origin: ListOrigin, actions: ParkingA
     }
 }
 
+/** Credits the city council, as [com.vxmad.transport.transit.kit.DataAttribution]. */
 @Composable
-private fun ParkingAttribution() {
+fun ParkingAttribution() {
     AttributionLinks(listOf(stringResource(R.string.parking_attribution) to SOURCE_URL))
 }
 

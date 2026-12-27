@@ -9,6 +9,7 @@ import com.vxmad.transport.core.common.weather.SkyCondition
 import com.vxmad.transport.core.common.weather.WeatherState
 import com.vxmad.transport.core.feeds.madridTimeZone
 import com.vxmad.transport.feature.city.R
+import com.vxmad.transport.transit.kit.AttributionLinks
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
@@ -17,6 +18,14 @@ import kotlin.math.roundToInt
 import com.vxmad.transport.transit.kit.R as KitR
 
 private const val HOUR_COUNT = 12
+
+private const val SOURCE_URL = "https://open-meteo.com/"
+
+/** Credits Open-Meteo, as [com.vxmad.transport.transit.kit.DataAttribution]. */
+@Composable
+fun WeatherAttribution() {
+    AttributionLinks(listOf(stringResource(R.string.weather_attribution) to SOURCE_URL))
+}
 
 internal fun nextHours(state: WeatherState.Loaded): List<HourWeather> = state.forecast.hoursAfter(state.at, HOUR_COUNT)
 

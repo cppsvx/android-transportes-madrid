@@ -32,12 +32,9 @@ import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.feature.city.R
-import com.vxmad.transport.transit.kit.AttributionLinks
 import com.vxmad.transport.transit.kit.toClock
 import org.koin.androidx.compose.koinViewModel
 import com.vxmad.transport.core.designsystem.R as DesignR
-
-private const val SOURCE_URL = "https://open-meteo.com/"
 
 /** The weather in the centre of Madrid: now, the next hours and tomorrow. */
 @Composable
@@ -96,7 +93,7 @@ private fun Forecast(state: WeatherState.Loaded) {
     Now(state.forecast.now)
     NextHours(nextHours(state))
     state.forecast.day(tomorrowOf(state))?.let { Tomorrow(it) }
-    AttributionLinks(listOf(stringResource(R.string.weather_attribution) to SOURCE_URL))
+    WeatherAttribution()
 }
 
 /** The sky goes below the temperature if the text is large. */
