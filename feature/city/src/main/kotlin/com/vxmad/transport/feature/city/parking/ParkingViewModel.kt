@@ -22,6 +22,11 @@ class ParkingViewModel(private val repository: ParkingRepository) : ViewModel() 
     internal val state: StateFlow<ParkingUiState?> = combine(repository.parking, isRefreshing, ::ParkingUiState)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
 
+    /** The rates of the car park [id] can be newer than those of the app. */
+    fun refreshDetails(id: String) {
+        viewModelScope.launch { repository.refreshDetails(id) }
+    }
+
     fun refresh() {
         // A second request would only wait for the first one.
         if (!isRefreshing.compareAndSet(expect = false, update = true)) return

@@ -2,7 +2,7 @@ package com.vxmad.transport.tools.feeds
 
 import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.parking.CarPark
-import com.vxmad.transport.core.common.parking.ParkingRate
+import com.vxmad.transport.core.common.parking.CarParkDetails
 import com.vxmad.transport.core.network.parking.ListedCarPark
 
 /** The service does not say the district. These are from the list of public car parks (F18b), or from their place. */
@@ -39,9 +39,10 @@ private val places = mapOf(
 /** The service gives them with broken letters. */
 private val addresses = mapOf("63" to "Calle del Marqués de Urquijo")
 
-/** The car parks of the service as the app wants them. [ratesOf] gives the rates of the one with that id. */
-internal fun correctedCarParks(listed: List<ListedCarPark>, ratesOf: (String) -> List<ParkingRate>): List<CarPark> =
+/** The car parks of the service as the app wants them. [detailsOf] gives those of the one with that id. */
+internal fun correctedCarParks(listed: List<ListedCarPark>, detailsOf: (String) -> CarParkDetails): List<CarPark> =
     listed.filter { it.id !in repeated }.map {
+        val details = detailsOf(it.id)
         CarPark(
             id = it.id,
             name = it.name,
@@ -49,6 +50,7 @@ internal fun correctedCarParks(listed: List<ListedCarPark>, ratesOf: (String) ->
             place = places[it.id] ?: it.place,
             district = districts[it.id]
                 ?: throw FeedException("write the district of car park ${it.id} (${it.name}) in CarParkCorrections.kt"),
-            rates = ratesOf(it.id),
+            rates = details.rates,
+            hours = details.hours,
         )
     }

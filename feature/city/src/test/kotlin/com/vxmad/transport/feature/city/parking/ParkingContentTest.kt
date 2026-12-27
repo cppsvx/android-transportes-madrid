@@ -7,15 +7,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.vxmad.transport.core.common.parking.FreeSpacesState
+import com.vxmad.transport.core.common.parking.OpeningHours
 import com.vxmad.transport.core.common.parking.Parking
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.transit.kit.location.ListOrigin
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -103,19 +107,62 @@ class ParkingContentTest {
     }
 
     @Test
-    fun `a car park opens with its address, its district and its price`() {
-        val plazaMayor = previewParking().carParks.first { it.carPark.name == "Plaza Mayor" }
-        compose.setContent {
-            TransporteMadridTheme {
-                CarParkSheetContent(NearbyCarPark(plazaMayor, distanceMetres = 164.0), previewParking().ratesFrom)
-            }
-        }
+    fun `a car park opens with its address, its hours and its rates`() {
+        open("Plaza Mayor")
 
         compose.onNodeWithText("Plaza Mayor s/n · Centro · 160 m").assertIsDisplayed()
         compose.onNodeWithText("33 plazas libres").assertIsDisplayed()
-        compose.onNodeWithText("1 h: 2,42 €".withPriceSpaces()).assertIsDisplayed()
         compose.onNodeWithText("Actualizado", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("De lunes a viernes, 24 horas").assertIsDisplayed()
         compose.onNodeWithText("Tarifas del 27 de diciembre de 2026", substring = true).assertIsDisplayed()
+        listOf(
+            "30 min" to "1,28 €",
+            "1 h" to "2,42 €",
+            "2 h" to "5,09 €",
+            "24 h" to "32,50 €",
+            "Hasta 30 min" to "0,0425 € por minuto",
+            "Hasta 1 h 30 min" to "0,0381 € por minuto",
+            "Hasta 11 h" to "0,0508 € por minuto",
+            "Hasta 24 h" to "32,50 € en total",
+        ).forEach { (time, price) -> assertRow(time, price) }
+
+        compose.onNodeWithText("Cómo llegar").performClick()
+        assertEquals(listOf("directions"), clicks)
+    }
+
+    @Test
+    fun `a car park without rates, or with strange ones, says so instead of a table`() {
+        open("Amparo")
+
+        compose.onNodeWithText("Tarifas sin datos claros").assertIsDisplayed()
+        compose.onAllNodesWithText("por minuto", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun `the hours say the days`() {
+        val hours = OpeningHours(setOf(DayOfWeek.SATURDAY, DayOfWeek.MONDAY), LocalTime(10, 0), LocalTime(22, 0))
+        val texts = listOf(hours, hours.copy(days = DayOfWeek.entries.toSet()))
+        compose.setContent { texts.forEach { Text(hoursText(it)) } }
+
+        compose.onNodeWithText("Lunes, sábado, de 10:00 a 22:00").assertExists()
+        compose.onNodeWithText("Todos los días, de 10:00 a 22:00").assertExists()
+    }
+
+    private fun open(name: String) {
+        val carPark = previewParking().carParks.first { it.carPark.name == name }
+        compose.setContent {
+            TransporteMadridTheme {
+                CarParkSheetContent(
+                    nearby = NearbyCarPark(carPark, distanceMetres = 164.0),
+                    onDirections = { clicks += "directions" },
+                )
+            }
+        }
+    }
+
+    private fun assertRow(name: String, value: String) {
+        val row = hasText(name) and hasText(value.withPriceSpaces())
+        compose.onNode(row).assertIsDisplayed()
     }
 
     /** Android writes a space that does not break the line before the symbol of the euro. */

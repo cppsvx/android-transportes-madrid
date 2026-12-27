@@ -5,6 +5,7 @@ import com.vxmad.transport.core.common.parking.CarPark
 import com.vxmad.transport.core.common.parking.CarParkNow
 import com.vxmad.transport.core.common.parking.FreeSpaces
 import com.vxmad.transport.core.common.parking.ParkingLevel
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.maplibre.geojson.Point
@@ -25,7 +26,8 @@ class CarParkFeaturesTest {
     }
 
     private fun carPark(free: Int?) = CarParkNow(
-        carPark = CarPark("15", "Jacinto Benavente", null, GeoPoint(40.4143, -3.7034), "Centro", emptyList()),
+        carPark = CarPark("15", "Jacinto Benavente", null, GeoPoint(40.4143, -3.7034), "Centro", emptyList(), null),
         freeSpaces = free?.let { FreeSpaces(it, Instant.DISTANT_PAST) },
+        ratesFrom = LocalDate(2026, 12, 27),
     )
 }

@@ -27,7 +27,7 @@ fun main(args: Array<String>) {
     // The day of the oldest answer.
     val checkedAt = Instant.ofEpochMilli(File(answers, "list.xml").lastModified()).atZone(madrid)
     val now = LocalDateTime.parse(checkedAt.toLocalDateTime().truncatedTo(ChronoUnit.SECONDS).toString())
-    val carParks = correctedCarParks(listed) { client.rates(it, now) }
+    val carParks = correctedCarParks(listed) { client.details(it, now) }
 
     copy.parentFile.mkdirs()
     copy.writeText(CarParkCopy(LocalDate.parse(checkedAt.toLocalDate().toString()), carParks).toJson() + "\n")

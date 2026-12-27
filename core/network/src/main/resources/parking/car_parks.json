@@ -7,7 +7,20 @@
             "address": "Calle Corazón de María",
             "district": "Ciudad Lineal",
             "latitude": 40.438524,
-            "longitude": -3.645525
+            "longitude": -3.645525,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "4",
@@ -15,7 +28,20 @@
             "address": "Plaza Encuentro",
             "district": "Moratalaz",
             "latitude": 40.405464,
-            "longitude": -3.651354
+            "longitude": -3.651354,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "5",
@@ -24,6 +50,19 @@
             "district": "Chamartín",
             "latitude": 40.472181,
             "longitude": -3.67916,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -57,7 +96,20 @@
             "address": "Calle Perez de Victoria",
             "district": "Moncloa-Aravaca",
             "latitude": 40.4568,
-            "longitude": -3.7832
+            "longitude": -3.7832,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "7",
@@ -66,6 +118,19 @@
             "district": "Latina",
             "latitude": 40.415415,
             "longitude": -3.727515,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -100,6 +165,19 @@
             "district": "Salamanca",
             "latitude": 40.421191,
             "longitude": -3.691953,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -133,7 +211,20 @@
             "address": "Plaza Condesa de Gavia",
             "district": "Tetuán",
             "latitude": 40.4490039,
-            "longitude": -3.7019123
+            "longitude": -3.7019123,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "12",
@@ -142,6 +233,19 @@
             "district": "Chamberí",
             "latitude": 40.429801,
             "longitude": -3.693238,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -176,6 +280,19 @@
             "district": "Centro",
             "latitude": 40.414267,
             "longitude": -3.703448,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -209,7 +326,20 @@
             "address": "Avda. América (intercambiador)",
             "district": "Chamartín",
             "latitude": 40.4380932,
-            "longitude": -3.67669
+            "longitude": -3.67669,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "18",
@@ -217,7 +347,20 @@
             "address": "Avda. Brasil (entre General Yagüe y Pedro Texeira)",
             "district": "Tetuán",
             "latitude": 40.45615,
-            "longitude": -3.69374
+            "longitude": -3.69374,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "21",
@@ -225,7 +368,20 @@
             "address": "Avda. Capital de España, s/n",
             "district": "Barajas",
             "latitude": 40.46190431,
-            "longitude": -3.6160214
+            "longitude": -3.6160214,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "22",
@@ -234,6 +390,19 @@
             "district": "Tetuán",
             "latitude": 40.453019,
             "longitude": -3.694009,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -267,7 +436,20 @@
             "address": "Avda. Ciudad de Barcelona ( C/ Alberche y C/ Téllez)",
             "district": "Retiro",
             "latitude": 40.4030883,
-            "longitude": -3.6784287
+            "longitude": -3.6784287,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "25",
@@ -276,6 +458,19 @@
             "district": "Salamanca",
             "latitude": 40.430293,
             "longitude": -3.679197,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -309,7 +504,20 @@
             "address": "Avda. Felipe II y C/ Goya)",
             "district": "Salamanca",
             "latitude": 40.424015,
-            "longitude": -3.67567
+            "longitude": -3.67567,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "28",
@@ -317,7 +525,20 @@
             "address": "Avda. Brasil, 15 Nº15 al 19",
             "district": "Tetuán",
             "latitude": 40.4543339,
-            "longitude": -3.6939585
+            "longitude": -3.6939585,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "29",
@@ -325,7 +546,20 @@
             "address": "C/ Hernani (entre C/ Orense y Comandante Zorita)",
             "district": "Tetuán",
             "latitude": 40.4482467,
-            "longitude": -3.6999184
+            "longitude": -3.6999184,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "30",
@@ -333,7 +567,20 @@
             "address": "C/ José Castán Tobeñas",
             "district": "Tetuán",
             "latitude": 40.46473,
-            "longitude": -3.69225
+            "longitude": -3.69225,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "31",
@@ -341,7 +588,20 @@
             "address": "C/ Miguel Yuste s/n",
             "district": "San Blas-Canillejas",
             "latitude": 40.43733,
-            "longitude": -3.62371
+            "longitude": -3.62371,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "33",
@@ -349,7 +609,20 @@
             "address": "Avda. Presidente Carmona",
             "district": "Tetuán",
             "latitude": 40.4541445,
-            "longitude": -3.697261
+            "longitude": -3.697261,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "35",
@@ -357,7 +630,20 @@
             "address": "Plaza Reyes Magos",
             "district": "Retiro",
             "latitude": 40.4089554,
-            "longitude": -3.6759568
+            "longitude": -3.6759568,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "36",
@@ -365,7 +651,20 @@
             "address": "Plaza San Cayetano",
             "district": "Salamanca",
             "latitude": 40.434403,
-            "longitude": -3.670343
+            "longitude": -3.670343,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "39",
@@ -373,7 +672,20 @@
             "address": "C/ Serrano entre Ortega y Gasset y Hermosilla",
             "district": "Salamanca",
             "latitude": 40.42865,
-            "longitude": -3.68715
+            "longitude": -3.68715,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "40",
@@ -381,7 +693,20 @@
             "address": "C/ Serrano entre Jorge Juan y Pza. Independencia",
             "district": "Salamanca",
             "latitude": 40.4197583,
-            "longitude": -3.6884056
+            "longitude": -3.6884056,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "41",
@@ -389,7 +714,20 @@
             "address": "C/ Sevilla y C/ Alcalá",
             "district": "Centro",
             "latitude": 40.418054,
-            "longitude": -3.6992503
+            "longitude": -3.6992503,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "42",
@@ -397,7 +735,20 @@
             "address": "C/ Velázquez ( y C/ Ayala)",
             "district": "Salamanca",
             "latitude": 40.42761,
-            "longitude": -3.68379
+            "longitude": -3.68379,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "43",
@@ -405,7 +756,20 @@
             "address": "C/ Velázquez ( y C/ Jorge Juan)",
             "district": "Salamanca",
             "latitude": 40.424299,
-            "longitude": -3.684358
+            "longitude": -3.684358,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "44",
@@ -413,7 +777,20 @@
             "address": "C/ Verdaguer y García",
             "district": "Ciudad Lineal",
             "latitude": 40.4403579,
-            "longitude": -3.6546779
+            "longitude": -3.6546779,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "45",
@@ -421,7 +798,20 @@
             "address": "C/ Príncipe de Vergara (Junto Auditorio)",
             "district": "Chamartín",
             "latitude": 40.444295,
-            "longitude": -3.677697
+            "longitude": -3.677697,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "47",
@@ -429,7 +819,20 @@
             "address": "C/ Carlos y Guillermo Fernández Shaw",
             "district": "Retiro",
             "latitude": 40.4043224,
-            "longitude": -3.668314
+            "longitude": -3.668314,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "51",
@@ -437,7 +840,20 @@
             "address": "C/ Príncipe de Vergara, 152 ( y C/ Pechuán )",
             "district": "Chamartín",
             "latitude": 40.4474968,
-            "longitude": -3.6779271
+            "longitude": -3.6779271,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "53",
@@ -446,6 +862,19 @@
             "district": "Centro",
             "latitude": 40.423636,
             "longitude": -3.711583,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -479,7 +908,20 @@
             "address": "C/ Velázquez ( y C/ Juán Bravo)",
             "district": "Salamanca",
             "latitude": 40.4321,
-            "longitude": -3.6834
+            "longitude": -3.6834,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "60",
@@ -487,7 +929,20 @@
             "address": "C/Diego de León,64(Príncipe de Vergara-Cde. Peñalver)",
             "district": "Salamanca",
             "latitude": 40.4345198,
-            "longitude": -3.675167
+            "longitude": -3.675167,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "61",
@@ -495,7 +950,20 @@
             "address": "Pza Rep Dominicana C/Costa Rica y C/Alberto Alcocer",
             "district": "Chamartín",
             "latitude": 40.45869,
-            "longitude": -3.67647
+            "longitude": -3.67647,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "62",
@@ -503,7 +971,20 @@
             "address": "C/Serrano entre Hnos. Becquer y Marq. de Villamejor",
             "district": "Salamanca",
             "latitude": 40.4359971,
-            "longitude": -3.6872468
+            "longitude": -3.6872468,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "63",
@@ -511,7 +992,20 @@
             "address": "Calle del Marqués de Urquijo",
             "district": "Moncloa-Aravaca",
             "latitude": 40.4298028,
-            "longitude": -3.7188502
+            "longitude": -3.7188502,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "64",
@@ -519,7 +1013,20 @@
             "address": "Glorieta Puerta Toledo C/V Cptan. Salazar Martínez",
             "district": "Centro",
             "latitude": 40.407036,
-            "longitude": -3.7110512
+            "longitude": -3.7110512,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            }
         },
         {
             "id": "67",
@@ -528,6 +1035,19 @@
             "district": "Centro",
             "latitude": 40.425848,
             "longitude": -3.693658,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -562,6 +1082,19 @@
             "district": "Centro",
             "latitude": 40.41303,
             "longitude": -3.703171,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 1,
@@ -578,6 +1111,19 @@
             "district": "Centro",
             "latitude": 40.42080587,
             "longitude": -3.699301,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -612,6 +1158,19 @@
             "district": "Centro",
             "latitude": 40.409253799999,
             "longitude": -3.6941255,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -646,6 +1205,19 @@
             "district": "Centro",
             "latitude": 40.419967,
             "longitude": -3.712986,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -680,6 +1252,19 @@
             "district": "Centro",
             "latitude": 40.420215,
             "longitude": -3.695741,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -714,6 +1299,19 @@
             "district": "Centro",
             "latitude": 40.407933,
             "longitude": -3.701445,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "08:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -748,6 +1346,19 @@
             "district": "Centro",
             "latitude": 40.418793,
             "longitude": -3.703406,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -782,6 +1393,19 @@
             "district": "Centro",
             "latitude": 40.414533,
             "longitude": -3.700645,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -816,6 +1440,19 @@
             "district": "Centro",
             "latitude": 40.421059,
             "longitude": -3.705773,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -850,6 +1487,19 @@
             "district": "Centro",
             "latitude": 40.41562,
             "longitude": -3.695354,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 91,
@@ -872,6 +1522,19 @@
             "district": "Salamanca",
             "latitude": 40.424525,
             "longitude": -3.690138,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -906,6 +1569,19 @@
             "district": "Centro",
             "latitude": 40.418482,
             "longitude": -3.706983,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -940,6 +1616,19 @@
             "district": "Centro",
             "latitude": 40.4266495,
             "longitude": -3.700138,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -974,6 +1663,17 @@
             "district": "Centro",
             "latitude": 40.415868,
             "longitude": -3.706896,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -1008,6 +1708,19 @@
             "district": "Centro",
             "latitude": 40.407031,
             "longitude": -3.703733,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -1042,6 +1755,19 @@
             "district": "Centro",
             "latitude": 40.408782,
             "longitude": -3.710914,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -1076,6 +1802,19 @@
             "district": "Centro",
             "latitude": 40.422778,
             "longitude": -3.708806,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -1110,6 +1849,19 @@
             "district": "Centro",
             "latitude": 40.421107,
             "longitude": -3.702918,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -1150,6 +1902,19 @@
             "district": "Centro",
             "latitude": 40.422704,
             "longitude": -3.696436,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -1190,6 +1955,19 @@
             "district": "Centro",
             "latitude": 40.41049,
             "longitude": -3.709082,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -1224,6 +2002,19 @@
             "district": "Centro",
             "latitude": 40.4197702,
             "longitude": -3.7055168,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "10:00",
+                "closes": "22:00"
+            },
             "rates": [
                 {
                     "from": 1,
@@ -1240,6 +2031,19 @@
             "district": "Centro",
             "latitude": 40.4182355,
             "longitude": -3.7048936,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "10:00",
+                "closes": "22:00"
+            },
             "rates": [
                 {
                     "from": 1,
@@ -1256,6 +2060,19 @@
             "district": "Centro",
             "latitude": 40.424419,
             "longitude": -3.699445,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -1278,6 +2095,19 @@
             "district": "Centro",
             "latitude": 40.421693,
             "longitude": -3.697468,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -1294,6 +2124,19 @@
             "district": "Centro",
             "latitude": 40.418258,
             "longitude": -3.698411,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -1328,6 +2171,19 @@
             "district": "Centro",
             "latitude": 40.42305,
             "longitude": -3.694675,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -1350,6 +2206,19 @@
             "district": "Centro",
             "latitude": 40.408671,
             "longitude": -3.714779,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -1366,6 +2235,19 @@
             "district": "Centro",
             "latitude": 40.421829,
             "longitude": -3.709122,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 1,
@@ -1388,6 +2270,19 @@
             "district": "Chamberí",
             "latitude": 40.431717,
             "longitude": -3.700565,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -1404,6 +2299,19 @@
             "district": "Chamberí",
             "latitude": 40.43009,
             "longitude": -3.702953,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -1420,6 +2328,19 @@
             "district": "Centro",
             "latitude": 40.420471377,
             "longitude": -3.708230879,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 0,
@@ -1454,6 +2375,19 @@
             "district": "Fuencarral-El Pardo",
             "latitude": 40.495468,
             "longitude": -3.725125,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 661,
@@ -1470,6 +2404,19 @@
             "district": "Hortaleza",
             "latitude": 40.484881,
             "longitude": -3.666177,
+            "hours": {
+                "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ],
+                "opens": "00:00",
+                "closes": "23:59"
+            },
             "rates": [
                 {
                     "from": 661,

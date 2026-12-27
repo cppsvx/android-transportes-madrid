@@ -3,9 +3,13 @@ package com.vxmad.transport.core.network.parking
 import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.Money
 import com.vxmad.transport.core.common.parking.CarPark
+import com.vxmad.transport.core.common.parking.OpeningHours
 import com.vxmad.transport.core.common.parking.ParkingRate
 import com.vxmad.transport.core.common.parking.RateUnit
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.isoDayNumber
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -46,8 +50,13 @@ private data class SavedCarPark(
     val district: String,
     val latitude: Double,
     val longitude: Double,
+    val hours: SavedHours? = null,
     val rates: List<SavedRate> = emptyList(),
 )
+
+/** In [days], 1 is Monday. */
+@Serializable
+private data class SavedHours(val days: List<Int>, val opens: LocalTime, val closes: LocalTime)
 
 /** [price] is a text, so that nobody reads it as a floating-point number. */
 @Serializable
@@ -60,6 +69,7 @@ private fun CarPark.toSaved() = SavedCarPark(
     district = district,
     latitude = place.latitude,
     longitude = place.longitude,
+    hours = hours?.let { SavedHours(it.days.map(DayOfWeek::isoDayNumber).sorted(), it.opens, it.closes) },
     rates = rates.map { SavedRate(it.fromMinute, it.toMinute, it.price.toBigDecimal().toPlainString(), it.unit) },
 )
 
@@ -70,4 +80,5 @@ private fun SavedCarPark.toCarPark() = CarPark(
     place = GeoPoint(latitude, longitude),
     district = district,
     rates = rates.map { ParkingRate(it.from, it.to, requireNotNull(Money.parse(it.price)) { it.price }, it.unit) },
+    hours = hours?.let { OpeningHours(it.days.map(::DayOfWeek).toSet(), it.opens, it.closes) },
 )

@@ -1,7 +1,9 @@
 package com.vxmad.transport.core.common.parking
 
 import com.vxmad.transport.core.common.GeoPoint
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlin.time.Instant
 
 /** A public car park of the city. */
@@ -14,13 +16,31 @@ data class CarPark(
     val district: String,
     /** Empty if nobody says them. */
     val rates: List<ParkingRate>,
+    /** Null if they are not clear. */
+    val hours: OpeningHours?,
 )
+
+/** What the service says of only one car park at a time. */
+data class CarParkDetails(val rates: List<ParkingRate>, val hours: OpeningHours?)
+
+/** When a car park is open. It closes after the minute [closes]. */
+data class OpeningHours(val days: Set<DayOfWeek>, val opens: LocalTime, val closes: LocalTime) {
+    val isAllDay get() = opens == startOfDay && closes >= lastMinute
+
+    private companion object {
+        val startOfDay = LocalTime(0, 0)
+        val lastMinute = LocalTime(23, 59)
+    }
+}
 
 /** How many cars fit in a car park at a moment. */
 data class FreeSpaces(val count: Int, val at: Instant)
 
-/** A car park now. [freeSpaces] is null if nobody knows them, which is not the same as none. */
-data class CarParkNow(val carPark: CarPark, val freeSpaces: FreeSpaces?) {
+/**
+ * A car park now. [freeSpaces] is null if nobody knows them, which is not the same as none. Its rates are those
+ * of the day [ratesFrom].
+ */
+data class CarParkNow(val carPark: CarPark, val freeSpaces: FreeSpaces?, val ratesFrom: LocalDate) {
     val level get() = parkingLevel(freeSpaces?.count)
 }
 
@@ -56,7 +76,7 @@ enum class FreeSpacesState {
 /** All the car parks. They and their rates are always there; the free spaces need a connection. */
 data class Parking(
     val carParks: List<CarParkNow>,
-    /** The day of the car parks and the rates. */
+    /** The day of the car parks and the rates, unless a car park has newer ones. */
     val ratesFrom: LocalDate,
     val freeSpaces: FreeSpacesState,
 )

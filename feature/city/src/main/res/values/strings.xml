@@ -24,6 +24,28 @@
     <string name="parking_rates_contradictory">Tarifas sin datos claros</string>
     <!-- %s is a date. -->
     <string name="parking_rates_from">Tarifas del %s. Pueden haber cambiado: compruébalas en la entrada.</string>
+    <!-- Over what some stays cost: a length of time and its price. -->
+    <string name="parking_costs">Cuánto cuesta</string>
+    <string name="parking_rates">Tarifas</string>
+    <!-- A price that is paid only to go in. -->
+    <string name="parking_rate_entry">Al entrar</string>
+    <!-- They are lengths of time, such as 1 h 30 min. -->
+    <string name="parking_rate_until">Hasta %s</string>
+    <string name="parking_rate_range">De %1$s a %2$s</string>
+    <!-- %s is a price. -->
+    <string name="parking_rate_per_minute">%s por minuto</string>
+    <string name="parking_rate_total">%s en total</string>
+    <string name="parking_minutes">%d min</string>
+    <string name="parking_hours">%d h</string>
+    <string name="parking_hours_minutes">%1$d h %2$d min</string>
+    <string name="parking_every_day">Todos los días</string>
+    <string name="parking_weekdays">De lunes a viernes</string>
+    <!-- %s is some days, such as the two above. -->
+    <string name="parking_open_all_day">%s, 24 horas</string>
+    <!-- Some days and two times. -->
+    <string name="parking_open">%1$s, de %2$s a %3$s</string>
+    <string name="parking_directions">Cómo llegar</string>
+    <string name="parking_directions_failed">No hay ninguna aplicación que muestre el camino</string>
     <!-- What the colours of the map mean. %d is 10, and it is always the same number. -->
     <string name="parking_level_many">Más de %d plazas</string>
     <string name="parking_level_few">De 1 a %d</string>

@@ -169,6 +169,7 @@ val dataModule = module {
             freeSpaces = {
                 client.list().mapNotNull { carPark -> carPark.freeSpaces?.let { carPark.id to it } }.toMap()
             },
+            details = client::details,
             clock = get(),
             dispatcher = Dispatchers.IO,
         )

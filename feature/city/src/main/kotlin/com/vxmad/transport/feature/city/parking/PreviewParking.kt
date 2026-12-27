@@ -9,11 +9,19 @@ import com.vxmad.transport.core.common.parking.CarPark
 import com.vxmad.transport.core.common.parking.CarParkNow
 import com.vxmad.transport.core.common.parking.FreeSpaces
 import com.vxmad.transport.core.common.parking.FreeSpacesState
+import com.vxmad.transport.core.common.parking.OpeningHours
 import com.vxmad.transport.core.common.parking.Parking
 import com.vxmad.transport.core.common.parking.ParkingRate
 import com.vxmad.transport.core.common.parking.RateUnit
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlin.time.Instant
+
+private val copyDay = LocalDate(2026, 12, 27)
+
+/** From Monday to Friday, like the one of Plaza Mayor. */
+private val hours = OpeningHours(DayOfWeek.entries.take(5).toSet(), LocalTime(0, 0), LocalTime(23, 59))
 
 /** For previews and tests. */
 internal fun previewParking() = Parking(
@@ -24,7 +32,7 @@ internal fun previewParking() = Parking(
         carPark("4", "Encuentro", "Moratalaz", GeoPoint(40.405464, -3.651354), emptyList()),
         carPark("75", "Amparo", "Centro", GeoPoint(40.407933, -3.701445), contradictoryRates()),
     ),
-    ratesFrom = LocalDate(2026, 12, 27),
+    ratesFrom = copyDay,
     freeSpaces = FreeSpacesState.LOADED,
 )
 
@@ -50,6 +58,7 @@ private fun carPark(
     rates: List<ParkingRate>,
     free: Int? = null,
 ) = CarParkNow(
-    carPark = CarPark(id, name, "$name s/n", place, district, rates),
+    carPark = CarPark(id, name, "$name s/n", place, district, rates, hours),
     freeSpaces = free?.let { FreeSpaces(it, Instant.parse("2026-12-27T15:35:10Z")) },
+    ratesFrom = copyDay,
 )

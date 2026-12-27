@@ -70,6 +70,10 @@ fun ParkingScreen(onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: 
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
     val following = rememberFollowing()
     val place = following.location?.place
+    val openCarPark = { id: String ->
+        openId = id
+        viewModel.refreshDetails(id)
+    }
 
     ParkingContent(
         state = state,
@@ -79,7 +83,7 @@ fun ParkingScreen(onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: 
             onBack = onBack,
             onRefresh = viewModel::refresh,
             onSelectView = { view = it },
-            onOpenCarPark = { openId = it },
+            onOpenCarPark = openCarPark,
             onUseLocation = following.access.request,
             onSolve = context::solve,
         ),
@@ -89,15 +93,14 @@ fun ParkingScreen(onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: 
         CarParksMap(
             carParks = carParks,
             colours = levelAccents(),
-            onCarParkClick = { openId = it },
+            onCarParkClick = openCarPark,
             modifier = Modifier.fillMaxSize(),
             me = following.me,
             buttons = { following.Button() },
         )
     }
-    val parking = state?.parking
-    parking?.carParks?.find { it.carPark.id == openId }?.let { found ->
-        CarParkSheet(found.from(place), parking.ratesFrom, onDismiss = { openId = null })
+    state?.parking?.carParks?.find { it.carPark.id == openId }?.let {
+        CarParkSheet(it.from(place), onDismiss = { openId = null })
     }
 }
 

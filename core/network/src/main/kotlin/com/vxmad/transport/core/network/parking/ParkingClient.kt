@@ -2,11 +2,15 @@ package com.vxmad.transport.core.network.parking
 
 import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.Money
+import com.vxmad.transport.core.common.parking.CarParkDetails
 import com.vxmad.transport.core.common.parking.FreeSpaces
+import com.vxmad.transport.core.common.parking.OpeningHours
 import com.vxmad.transport.core.common.parking.ParkingRate
 import com.vxmad.transport.core.common.parking.RateUnit
 import com.vxmad.transport.core.network.SoapSender
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.format
 import kotlinx.datetime.format.char
 import org.w3c.dom.Element
@@ -28,6 +32,11 @@ private val dateFormat = LocalDateTime.Format {
     char(':')
     second()
 }
+
+/** Such as "[24 Horas][Lunes,Martes][00:00][23:59]". The first text is for people. */
+private val schedule = Regex("""\[[^\]]*]\[([^\]]*)]\[([\d:]+)]\[([\d:]+)]""")
+
+private val dayNames = listOf("Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado", "Domingo")
 
 /** A car park in the list of the service, which does not have the rates. */
 data class ListedCarPark(
@@ -53,9 +62,9 @@ class ParkingClient(private val sender: SoapSender) {
         return answer.all("lstParking").mapNotNull { it.toCarPark() }.ifEmpty { throw IOException("No car parks") }
     }
 
-    /** Those of the car park [id] at the moment [at], in order. Empty if it does not say them. It blocks. */
+    /** The rates, in order, and the hours of the car park [id] at the moment [at]. It blocks. */
     @Throws(IOException::class)
-    fun rates(id: String, at: LocalDateTime): List<ParkingRate> {
+    fun details(id: String, at: LocalDateTime): CarParkDetails {
         val answer = ask(
             operation = "GetDetailParking",
             body = "<t:parametersDetailParking><d:date>${at.format(dateFormat)}</d:date><d:family>001</d:family>" +
@@ -63,7 +72,10 @@ class ParkingClient(private val sender: SoapSender) {
                 "</t:parametersDetailParking>",
         )
         val details = answer.all("parkingDetails").firstOrNull() ?: throw IOException("No car park $id")
-        return details.all("rates").mapNotNull { it.toRate() }.sortedBy { it.fromMinute }
+        return CarParkDetails(
+            rates = details.all("rates").mapNotNull { it.toRate() }.sortedBy { it.fromMinute },
+            hours = details.text("schedule")?.toOpeningHours(),
+        )
     }
 
     private fun ask(operation: String, body: String): Element {
@@ -94,6 +106,16 @@ private fun Element.toFreeSpaces(): FreeSpaces? {
     if (count == null || at == null) return null
     // When more cars come in than fit, the counter can go below zero.
     return FreeSpaces(count.coerceAtLeast(0), at)
+}
+
+private fun String.toOpeningHours(): OpeningHours? {
+    val (names, opens, closes) = schedule.matchEntire(this)?.destructured ?: return null
+    val days = names.split(",").map { DayOfWeek.entries.getOrNull(dayNames.indexOf(it.trim())) }
+    val from = LocalTime.Formats.ISO.parseOrNull(opens)
+    val to = LocalTime.Formats.ISO.parseOrNull(closes)
+    // Without one of the days, the others would say that it is closed.
+    val isClear = null !in days
+    return if (from != null && to != null && isClear) OpeningHours(days.filterNotNull().toSet(), from, to) else null
 }
 
 private fun Element.toRate(): ParkingRate? {
