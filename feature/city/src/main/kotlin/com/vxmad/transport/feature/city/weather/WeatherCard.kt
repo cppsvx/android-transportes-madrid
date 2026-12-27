@@ -33,6 +33,7 @@ import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.feature.city.R
 import com.vxmad.transport.transit.kit.AttributionLinks
+import com.vxmad.transport.transit.kit.toClock
 import org.koin.androidx.compose.koinViewModel
 import com.vxmad.transport.core.designsystem.R as DesignR
 

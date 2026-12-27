@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is not needed ([D17](DECISIONS.md)). It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 72 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is not needed ([D17](DECISIONS.md)). It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 73 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 /gThe feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -143,7 +143,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 | ID | Feature | Size | Tasks | Done |
 |---|---|:-:|:-:|:-:|
 | F21 | Onboarding and settings | M | 3 | |
-| F22 | Localisation (ES/EN) | S | 2 | 1 |
+| F22 | Localisation (ES/EN) | S | 2 | 2 |
 | F23 | Offline resilience | M | 3 | |
 | F24 | Accessibility pass | M | 3 | |
 
@@ -624,9 +624,10 @@ Goal: a small weather card on Home. Evidence: `com/bidea/weatherkmp` (72 classes
   - Do: all user-visible strings in `values` and `values-en`; lint rule against hardcoded text.
   - Done when: the whole app renders in English with no missing translations.
   - Done: 2026-12-27. The texts were already in both languages; now detekt and lint fail if one is missing. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
-- [ ] **F22-T2 · Locale-aware times** — `Phone` · deps: F02-T2
+- [x] **F22-T2 · Locale-aware times** — `Phone` · deps: F02-T2
   - Do: 24h clocks, relative times in the active locale, feed timezone handling.
   - Done when: tests cover both locales and a DST transition.
+  - Done: 2026-12-27. Every date and time is that of Madrid, with 24 hours, in the language of the texts. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 
 #### F23 — Offline resilience
 **Level 7** · **Size M**

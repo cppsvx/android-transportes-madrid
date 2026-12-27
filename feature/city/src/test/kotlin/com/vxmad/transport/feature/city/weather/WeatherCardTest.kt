@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.vxmad.transport.core.common.weather.WeatherState
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
+import com.vxmad.transport.transit.kit.toClock
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

@@ -20,9 +20,9 @@ import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.core.feeds.madridTimeZone
 import com.vxmad.transport.feature.planner.R
 import com.vxmad.transport.feature.planner.previewTime
-import com.vxmad.transport.feature.planner.toClock
 import com.vxmad.transport.feature.planner.wholeMinutes
 import com.vxmad.transport.transit.kit.formatDay
+import com.vxmad.transport.transit.kit.toClock
 import kotlinx.datetime.toLocalDateTime
 import kotlin.math.absoluteValue
 import kotlin.time.Duration.Companion.minutes

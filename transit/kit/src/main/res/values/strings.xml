@@ -1,4 +1,6 @@
 <resources>
+    <!-- The code of the language of this file. The dates use it. -->
+    <string name="kit_language">es</string>
     <string name="kit_mode_metro">Metro</string>
     <string name="kit_mode_cercanias">Cercanías</string>
     <string name="kit_mode_emt_bus">Autobús EMT</string>

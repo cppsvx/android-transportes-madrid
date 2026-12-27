@@ -4,10 +4,8 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import com.vxmad.transport.core.common.departures.clockTime
 import com.vxmad.transport.core.common.planner.Itinerary
 import com.vxmad.transport.core.common.planner.JourneyPreference
-import com.vxmad.transport.core.feeds.madridTimeZone
 import com.vxmad.transport.transit.kit.formatDay
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
@@ -49,9 +47,6 @@ internal fun timeText(form: PlannerForm): String {
         dateTime.time.toString(),
     )
 }
-
-/** On the clocks of Madrid, such as "10:04". */
-internal fun Instant.toClock(): String = clockTime(this, madridTimeZone).toString()
 
 /** Such as "35 min" or "1 h 5 min". It is the time between the two clocks, which do not show the seconds. */
 @Composable

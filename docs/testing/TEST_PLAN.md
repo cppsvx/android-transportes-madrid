@@ -208,7 +208,7 @@ An offline-first app for public transport in Madrid. Its timetables are on the p
 Known and documented. Do not report them, unless the app behaves worse than described.
 
 - The Favourites tab is a placeholder. EMT's row in Home does not open a screen.
-- Onboarding, settings (F21), full offline mode (F23), the accessibility pass (F24) and the release tasks (F25) are not built. F22 has no card either: the app is already in Spanish and English.
+- Onboarding, settings (F21), full offline mode (F23), the accessibility pass (F24) and the release tasks (F25) are not built.
 - Metro has no departures, and its times in the planner are approximate. EMT has no real time.
 - Interurban timetables can show departures that do not exist, with a warning. 19 of its lines, such as 223, have no stops or times.
 - C2c can say "No service" for every type of day. There is no line C6.
@@ -299,7 +299,7 @@ Columns: **Pr** is the priority (1 = essential, 2 = important, 3 = less common).
 | F02-11 | 2 | E | During the download, use the search, the map and the planner | No freeze or crash. What is missing is said, not shown as empty |
 | F02-12 | 3 | E | Clear data with the network marked as metered (network settings) | It waits for Wi-Fi, says so, and the button does download |
 | F02-13 | 3 | E | Fill the storage (`shell fallocate -l <size> /data/local/tmp/fill`), clear data, open. Delete the file after | An error that can be tried again; no crash |
-| F02-14 | 2 | A | Compare the hour of the update with the clock, and repeat with the zone of New York (E) | The date is that of the phone's zone; the departures stay in Madrid time |
+| F02-14 | 2 | A | Compare the hour of the update with the clock, and repeat with the zone of New York (E) | The date of the update and the departures stay in Madrid time, with 24 hours |
 | F02-15 | 2 | E | Star some stops, then update the data | The favourites are still there |
 | F02-16 | 3 | P | First start with the screen off for some minutes | The data is there when you return, or it goes on |
 | F02-17 | 3 | E | Install an older commit, open it, and install the current one with `-r` | Opens without a crash, with its favourites and data |

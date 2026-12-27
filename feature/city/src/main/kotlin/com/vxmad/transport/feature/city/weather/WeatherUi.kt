@@ -4,7 +4,6 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import com.vxmad.transport.core.common.departures.clockTime
 import com.vxmad.transport.core.common.weather.HourWeather
 import com.vxmad.transport.core.common.weather.SkyCondition
 import com.vxmad.transport.core.common.weather.WeatherState
@@ -15,7 +14,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.math.roundToInt
-import kotlin.time.Instant
 import com.vxmad.transport.transit.kit.R as KitR
 
 private const val HOUR_COUNT = 12
@@ -25,8 +23,6 @@ internal fun nextHours(state: WeatherState.Loaded): List<HourWeather> = state.fo
 /** The day after today in Madrid, wherever the phone is. */
 internal fun tomorrowOf(state: WeatherState.Loaded): LocalDate =
     state.at.toLocalDateTime(madridTimeZone).date.plus(1, DateTimeUnit.DAY)
-
-internal fun Instant.toClock(): String = clockTime(this, madridTimeZone).toString()
 
 @Composable
 internal fun degrees(temperature: Double): String = stringResource(R.string.weather_degrees, temperature.roundToInt())

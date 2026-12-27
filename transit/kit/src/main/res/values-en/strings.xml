@@ -1,4 +1,5 @@
 <resources>
+    <string name="kit_language">en</string>
     <string name="kit_mode_metro">Metro</string>
     <string name="kit_mode_cercanias">Cercanías</string>
     <string name="kit_mode_emt_bus">EMT bus</string>

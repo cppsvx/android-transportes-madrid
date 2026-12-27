@@ -29,6 +29,7 @@ import com.vxmad.transport.transit.kit.RouteBadge
 import com.vxmad.transport.transit.kit.alerts.AlertCount
 import com.vxmad.transport.transit.kit.alerts.LocalActiveAlerts
 import com.vxmad.transport.transit.kit.nearby.distanceText
+import com.vxmad.transport.transit.kit.toClock
 
 private const val MIN_WALK_METRES = 5
 

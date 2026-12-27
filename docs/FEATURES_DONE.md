@@ -539,10 +539,14 @@ Card format:
 
 ## F22 · Localisation (ES/EN)
 - **Level:** 7
-- **Done:** in progress; F22-T1 on 2026-12-27
-- **What it does:** the app is in Spanish, and in English on a phone in English. The build fails if a text is written in the code or is only in one language.
-- **How to verify:** run `./gradlew detekt :tools:detekt-rules:test :app:lintDebug`. Then write `Text("Hola")` in a screen, or delete a text of a `values-en`, and run it again: it fails.
+- **Done:** 2026-12-27 (tasks: F22-T1 and F22-T2)
+- **What it does:** the app is in Spanish, and in English on a phone in English. All the dates and times are those of Madrid, with 24 hours, wherever the phone is. The build fails if a text is written in the code or is only in one language.
+- **How to verify:**
+  - Run `./gradlew detekt :tools:detekt-rules:test :app:lintDebug`. Then write `Text("Hola")` in a screen, or delete a text of a `values-en`, and run it again: it fails.
+  - Run `./gradlew :transit:kit:testDebugUnitTest`. `DateUiTest` has the dates in both languages, on a phone in New Zealand, and the two clock changes.
 - **Notes:**
   - **Texts in the code:** the lint of Android looks only at XML, so `HardcodedText` (`:tools:detekt-rules`) looks at Compose: the text of `Text` and `BasicText`, and arguments such as `contentDescription` or `label`. It ignores the previews and the tests. It does not see a text that reaches the screen through a variable.
   - **Missing translations:** the lint of `:app` checks all the modules (`checkDependencies`). `MissingTranslation` and `ExtraTranslation` are errors.
   - The names of stops and lines, and the texts of the alerts, come from the operators in Spanish, and the app does not translate them.
+  - **Dates and times:** use only `toClock()`, `formatDateAndTime()`, `formatDay()` and `formatDate()` of `DateUi.kt` (`:transit:kit`). The language decides the order of a date ("Dec 27, 22:06" or "27 Dec, 22:06"), but the hours are always 24, as in the timetables, also if the phone uses 12.
+  - On a phone in another language, such as French, the texts are in Spanish. The dates too: they follow `kit_language`, which is a text of the app.
