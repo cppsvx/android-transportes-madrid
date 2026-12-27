@@ -408,9 +408,9 @@ Card format:
 
 ## F15 · Home-screen widgets (Glance)
 - **Level:** 5
-- **In progress:** F15-T1, F15-T2 and F15-T3 done on 2026-12-27
-- **What it does:** a widget on the home screen shows the next departures from a stop: each line with its sign, where it goes and its next times, and the cancelled ones struck through. It says from when the times are, and if they are real or only those of the timetable. A tap opens the stop in the app, and a button refreshes the widget. There is one for the EMT buses. The widget of Metro shows a station and its lines, and says that no times are published. The debug builds also have a test widget with the trains of Atocha.
-- **How to verify:** run `./gradlew :feature:widgets:testDebugUnitTest`; the tests are `WidgetContentTest`, `StopWidgetLayoutTest` and `WidgetRefresherTest`. By hand: install the debug app, open it once so that it downloads the timetables, and add the widget "Atocha (debug)" to the home screen. Add also "Metro": it asks for a starred station. Star Sol in the app and tap the refresh button of the widget: it has the lines 1, 2 and 3. Hold it and make it smaller and bigger. Do the same with "EMT bus" and the stop 2711.
+- **In progress:** F15-T1..T4 done on 2026-12-27
+- **What it does:** a widget on the home screen shows the next departures from a stop: each line with its sign, where it goes and its next times, and the cancelled ones struck through. It says from when the times are, and if they are real or only those of the timetable. A tap opens the stop in the app, and a button refreshes the widget. There is one for each mode: Metro, Cercanías, EMT and the interurban buses. The one of Metro shows a station and its lines, and says that no times are published.
+- **How to verify:** run `./gradlew :feature:widgets:testDebugUnitTest`; the tests are `WidgetContentTest`, `StopWidgetLayoutTest`, `WidgetTypesTest` and `WidgetRefresherTest`. By hand: open the app once so that it downloads the timetables, and add the widget "Metro" to the home screen: it asks for a starred station. Star Sol in the app and tap the refresh button of the widget: it has the lines 1, 2 and 3. Hold it and make it smaller and bigger. Do the same with "Cercanías" and Atocha, "EMT bus" and the stop 2711, and "Interurban bus" and the stop 12242.
 - **Notes:**
   - **Where it is:** `:feature:widgets`. `WidgetContentLoader` reads the departures, `WidgetUpdater` saves them in the state that Glance keeps for each widget, and `StopWidget` only draws them, without the network or the database.
   - **When it is refreshed:** every 15 minutes, which is the shortest that WorkManager allows, if the battery is not low; also when a widget is added, after the phone starts, after an update of the app, and with the button. Android can delay it while the phone sleeps. One worker refreshes all the widgets, and without widgets it does not run.
@@ -423,5 +423,7 @@ Card format:
   - **Metro has no departures:** the plan asked for them, but nobody publishes its times ([D16](DECISIONS.md)), and the widget does not invent them. The interval between trains of D17 is an estimate for the planner, so it is not shown either.
   - **Which stop:** until F15-T5, a widget shows the first stop of its mode that the user starred.
   - EMT uses the times of its timetable until its proxy runs (F02-T8). Its widget needs no change for the real time.
+  - A new widget needs its receiver in `WidgetTypes.kt` and in the manifest; `WidgetTypesTest` checks that both have the same ones.
+  - The interurban one says that its timetable is not confirmed, as its stops do (F06-T3).
   - **Sizes:** 2×1, 4×1 and 4×2, and it can be resized. The narrow one has no destinations, no refresh button and no hour of the data. If the cells of the launcher are lower than 64 dp, there is no room for the source of the data either; it is on the screen that the tap opens.
   - The launcher uses the same views again after a refresh, and Glance does not clear their descriptions. So each time always has one: without it, TalkBack said "cancelled" for trains that were not.

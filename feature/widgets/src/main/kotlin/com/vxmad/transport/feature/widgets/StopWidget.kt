@@ -25,11 +25,8 @@ fun interface StopIntents {
 }
 
 /** The next departures from a stop of [mode]. It only draws what [refresh.WidgetUpdater] saved. */
-internal class StopWidget(
-    val mode: TransportMode,
-    /** Without it, the widget shows the first stop of the mode that the user starred. */
-    val fixedStop: StopRef? = null,
-) : GlanceAppWidget(),
+internal class StopWidget(val mode: TransportMode) :
+    GlanceAppWidget(),
     KoinComponent {
     override val sizeMode = SizeMode.Responsive(widgetSizes)
 

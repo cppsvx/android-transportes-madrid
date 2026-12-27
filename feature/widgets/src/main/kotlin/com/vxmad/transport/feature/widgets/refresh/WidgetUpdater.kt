@@ -21,12 +21,13 @@ internal class WidgetUpdater(
     suspend fun updateAll() = placedWidgets(context).forEach { update(it) }
 
     private suspend fun update(placed: PlacedWidget) {
-        val content = loader.load(placed.widget.fixedStop ?: firstFavourite(placed.widget.mode))
+        val content = loader.load(firstFavourite(placed.widget.mode))
         val id = GlanceAppWidgetManager(context).getGlanceIdBy(placed.appWidgetId)
         updateAppWidgetState(context, id) { it.save(content) }
         placed.widget.update(context, id)
     }
 
+    /** The stop that a widget shows: the first one of its mode that the user starred. */
     private suspend fun firstFavourite(mode: TransportMode): StopRef? =
         favourites.favourites.first().firstNotNullOfOrNull { it.toStopRef()?.takeIf { stop -> stop.mode == mode } }
 }

@@ -25,6 +25,28 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widgets_info" />
         </receiver>
+        <receiver
+            android:name=".CercaniasWidgetReceiver"
+            android:exported="false"
+            android:label="@string/kit_mode_cercanias">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widgets_info" />
+        </receiver>
+        <receiver
+            android:name=".InterurbanBusWidgetReceiver"
+            android:exported="false"
+            android:label="@string/kit_mode_interurban_bus">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widgets_info" />
+        </receiver>
     </application>
 
 </manifest>
