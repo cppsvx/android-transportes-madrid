@@ -19,7 +19,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 import java.io.IOException
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -57,7 +56,7 @@ class BikeRepository(
 
     private suspend fun ask(system: BikeSystem, source: BikeSource) {
         val feed = try {
-            withContext(dispatcher) { source.load() }.also {
+            answerInTime(dispatcher) { source.load() }.also {
                 if (!it.isRecent()) throw IOException("The bikes are from ${it.updatedAt}")
             }
         } catch (e: IOException) {

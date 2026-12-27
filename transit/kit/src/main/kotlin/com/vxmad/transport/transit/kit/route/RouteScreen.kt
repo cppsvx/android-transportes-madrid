@@ -107,7 +107,7 @@ internal fun RouteContent(
         when (state) {
             RouteUiState.Loading -> item { LoadingState() }
 
-            is RouteUiState.NoTimetable -> item { NoStops(state.isDownloading, actions.onUpdateTimetable) }
+            is RouteUiState.NoTimetable -> item { NoStops(state.download, actions.onUpdateTimetable) }
 
             RouteUiState.NotFound -> item { EmptyState(message = stringResource(R.string.kit_line_not_found)) }
 

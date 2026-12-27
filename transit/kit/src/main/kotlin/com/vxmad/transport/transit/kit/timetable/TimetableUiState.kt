@@ -20,7 +20,7 @@ sealed interface TimetableUiState {
     data object Loading : TimetableUiState
 
     /** No timetable was downloaded yet. */
-    data class NoTimetable(val isDownloading: Boolean) : TimetableUiState
+    data class NoTimetable(val download: RefreshState) : TimetableUiState
 
     /** The line does not stop there: a new timetable can change it. */
     data object NotFound : TimetableUiState
@@ -69,7 +69,7 @@ internal fun timetableState(
     val status = timetable.status
     return when {
         found != null -> TimetableUiState.Found(found, status, refresh, today)
-        status.updatedAt == null -> TimetableUiState.NoTimetable(isDownloading = refresh == RefreshState.RUNNING)
+        status.updatedAt == null -> TimetableUiState.NoTimetable(refresh)
         else -> TimetableUiState.NotFound
     }
 }

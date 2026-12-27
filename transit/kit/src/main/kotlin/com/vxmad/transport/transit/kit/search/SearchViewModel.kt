@@ -11,8 +11,9 @@ import com.vxmad.transport.core.data.FavouriteRepository
 import com.vxmad.transport.core.data.RecentSearches
 import com.vxmad.transport.core.data.StopSearchRepository
 import com.vxmad.transport.core.data.refresh.FeedRefresher
+import com.vxmad.transport.core.data.refresh.RefreshState
+import com.vxmad.transport.transit.kit.download
 import com.vxmad.transport.transit.kit.downloadAll
-import com.vxmad.transport.transit.kit.isDownloading
 import com.vxmad.transport.transit.kit.location.withoutSmallMoves
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -45,7 +46,7 @@ sealed interface SearchUiState {
     data object Loading : SearchUiState
 
     /** No timetable was downloaded yet, so there is nothing to search. */
-    data class NoStops(val isDownloading: Boolean) : SearchUiState
+    data class NoStops(val download: RefreshState) : SearchUiState
 
     /** Nothing is typed. */
     data class Recents(val searches: List<String>) : SearchUiState
@@ -69,7 +70,7 @@ class SearchViewModel(
         place = place,
         index = repository.index,
         recents = recents.texts,
-        isDownloading = refresher.isDownloading(),
+        download = refresher.download(),
         dispatcher = Dispatchers.Default,
     ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), SearchUiState.Loading)
 
@@ -111,11 +112,11 @@ internal fun searchStates(
     place: Flow<GeoPoint?>,
     index: Flow<StopSearchIndex>,
     recents: Flow<List<String>>,
-    isDownloading: Flow<Boolean>,
+    download: Flow<RefreshState>,
     dispatcher: CoroutineDispatcher,
 ): Flow<SearchUiState> {
     val typed = query.debounce { if (it.isBlank()) Duration.ZERO else typingPause }
-    return combine(index, typed, place.withoutSmallMoves(), recents, isDownloading, ::SearchInput)
+    return combine(index, typed, place.withoutSmallMoves(), recents, download, ::SearchInput)
         .mapLatest { it.toState() }
         .flowOn(dispatcher)
 }
@@ -125,10 +126,10 @@ private class SearchInput(
     val query: String,
     val place: GeoPoint?,
     val recents: List<String>,
-    val isDownloading: Boolean,
+    val download: RefreshState,
 ) {
     fun toState(): SearchUiState = when {
-        index.isEmpty -> SearchUiState.NoStops(isDownloading)
+        index.isEmpty -> SearchUiState.NoStops(download)
         query.isBlank() -> SearchUiState.Recents(recents)
         else -> SearchUiState.Results(query, index.search(query, MAX_RESULTS_PER_MODE, place), place)
     }

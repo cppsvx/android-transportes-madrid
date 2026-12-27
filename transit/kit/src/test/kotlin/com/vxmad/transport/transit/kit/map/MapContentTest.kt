@@ -51,22 +51,23 @@ class MapContentTest {
             MapUiState.Found(listOf(stop), listOf(TransportMode.METRO)),
             state(listOf(stop), RefreshState.RUNNING),
         )
-        assertEquals(MapUiState.NoStops(isDownloading = true), state(emptyList(), RefreshState.RUNNING))
-        assertEquals(MapUiState.NoStops(isDownloading = false), state(emptyList(), RefreshState.IDLE))
+        RefreshState.entries.forEach { assertEquals(MapUiState.NoStops(it), state(emptyList(), it)) }
     }
 
     @Test
     fun `all the modes together show the stops that there are`() {
         val bus = previewStop(TransportMode.EMT_BUS, "Cibeles")
         val buses = MapUiState.Found(listOf(bus), listOf(TransportMode.EMT_BUS))
-        val downloading = MapUiState.NoStops(isDownloading = true)
-        val missing = MapUiState.NoStops(isDownloading = false)
+        val downloading = MapUiState.NoStops(RefreshState.RUNNING)
+        val waiting = MapUiState.NoStops(RefreshState.WAITING)
+        val missing = MapUiState.NoStops(RefreshState.IDLE)
 
         assertEquals(
             MapUiState.Found(listOf(stop, bus), listOf(TransportMode.CERCANIAS, TransportMode.EMT_BUS)),
             listOf(found, buses, missing).together(),
         )
-        assertEquals(downloading, listOf(missing, downloading).together())
+        assertEquals(downloading, listOf(missing, waiting, downloading).together())
+        assertEquals(waiting, listOf(missing, waiting).together())
         assertEquals(missing, listOf(missing, missing).together())
     }
 
@@ -86,11 +87,19 @@ class MapContentTest {
 
     @Test
     fun `without stops there is no map, but there is a way out`() {
-        show(MapUiState.NoStops(isDownloading = false))
+        show(MapUiState.NoStops(RefreshState.IDLE))
 
         compose.onNodeWithText("map with", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Reintentar").performClick()
         assertEquals(listOf("download"), clicks)
+    }
+
+    @Test
+    fun `without a connection, it says that the download waits for one`() {
+        show(MapUiState.NoStops(RefreshState.WAITING))
+
+        compose.onNodeWithText("No hay conexión", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Reintentar").assertDoesNotExist()
     }
 
     @Test

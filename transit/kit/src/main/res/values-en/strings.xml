@@ -16,6 +16,7 @@
     <string name="kit_search_by_distance">Show the nearest ones first</string>
     <string name="kit_search_no_stops">The stops have not been downloaded yet. You can download them now if you have a connection.</string>
     <string name="kit_search_downloading">Downloading the stops…</string>
+    <string name="kit_search_waiting">There is no connection. The stops will be downloaded as soon as there is one.</string>
     <string name="kit_stop_code">Stop %s</string>
     <string name="kit_stop_not_found">This stop is no longer in the timetable of the operator</string>
     <string name="kit_stop_accessible">Wheelchair accessible</string>

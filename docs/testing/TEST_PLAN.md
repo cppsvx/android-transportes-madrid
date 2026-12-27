@@ -13,7 +13,7 @@ The goal is **to find errors**, not to confirm that the app works. The expected 
 5. [What the app is](#5-what-the-app-is)
 6. [Not bugs](#6-not-bugs)
 7. [Order of execution](#7-order-of-execution)
-8. [Test cases](#8-test-cases): F00 to F20, and cross-cutting
+8. [Test cases](#8-test-cases): F00 to F23, and cross-cutting
 9. [Reporting](#9-reporting)
 
 ---
@@ -117,6 +117,7 @@ With Android Studio's tools, `ui_state`, `take_screenshot`, `adb_shell_input` an
 |---|---|---|
 | No network (API 30+) | `shell cmd connectivity airplane-mode enable` | `… disable` |
 | Network that fails instead of missing (root) | `root`, then `shell iptables -I OUTPUT -p tcp --dport 443 -j REJECT` and the same with `ip6tables` | the same with `-D` instead of `-I` |
+| Network that does not answer (root) | As the previous one, with `DROP` instead of `REJECT` | the same with `-D` instead of `-I` |
 | Dark theme | `shell cmd uimode night yes` | `… no` |
 | Text at 200 % | `shell settings put system font_scale 2.0` | the original value, usually `1.0` |
 | App in English (API 33+) | `shell cmd locale set-app-locales com.vxmad.transport --user 0 --locales en-GB` (Spanish: `es-ES`) | `--locales ""` |
@@ -209,7 +210,7 @@ Known and documented. Do not report them, unless the app behaves worse than desc
 
 - The Favourites tab is a placeholder. EMT's row in Home does not open a screen.
 - The widgets follow the theme of the phone, not the one of the settings.
-- Full offline mode (F23), the accessibility pass (F24) and the release tasks (F25) are not built.
+- The download on the first run (F23-T3), the accessibility pass (F24) and the release tasks (F25) are not built.
 - Metro has no departures, and its times in the planner are approximate. EMT has no real time.
 - Interurban timetables can show departures that do not exist, with a warning. 19 of its lines, such as 223, have no stops or times.
 - C2c can say "No service" for every type of day. There is no line C6.
@@ -707,6 +708,22 @@ After clearing the data, every case starts with the introduction. Tap "Skip" ("S
 | F21-12 | 2 | A | Sources and licences: open each licence and each source | The text or the page opens |
 | F21-13 | 2 | A | Settings, "Features (debug)"; hide the favourites tab and the weather; restart; restore them | Each one disappears at once, stays hidden, and returns |
 | F21-14 | 1 | E | Release build: open the settings | There is no "Features (debug)" |
+
+### F23 — Offline resilience
+
+`OfflineTest` goes through every screen. It never changes the connection or the data of the device, so prepare them first; otherwise its tests are skipped. It sets the settings of the app to their defaults. Install the two APKs with `adb -s $D install -r` and run it with:
+
+```powershell
+adb -s $D shell am instrument -w -e class com.vxmad.transport.OfflineTest com.vxmad.transport.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+| ID | Pr | Dev | Steps | Expected |
+|---|---|---|---|---|
+| F23-01 | 1 | E | With the data of the four modes and the map already seen, airplane mode; `OfflineTest` | It passes. The test without data is skipped |
+| F23-02 | 1 | E | Clear data, airplane mode; `OfflineTest` | It passes. The tests that need data are skipped |
+| F23-03 | 2 | E | With data, a network that does not answer; `OfflineTest` with `-e network broken` | It passes: each screen says that there is no answer in less than 30 s |
+| F23-04 | 1 | E | Clear data, airplane mode, tap "Try again" in the search; airplane mode off | It says that the download waits for a connection. Then the stops arrive by themselves |
+| F23-05 | 1 | A | Airplane mode, force-stop, and open by hand each screen of the [results of 2026-12-28](results/2026-12-28-emulator-api30.md) | The same as there |
 
 ### X — Cross-cutting
 

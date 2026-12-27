@@ -66,7 +66,7 @@ class LineMapContentTest {
 
     @Test
     fun `without a timetable there is a way out`() {
-        show(LineMapUiState.NoTimetable(isDownloading = false))
+        show(LineMapUiState.NoTimetable(RefreshState.IDLE))
 
         compose.onNodeWithText("Reintentar").performClick()
 
@@ -77,8 +77,7 @@ class LineMapContentTest {
     fun `a line that is missing was not downloaded, or was removed`() {
         val status = FeedStatus(TransportMode.EMT_BUS, null, hasLastUpdateFailed = false, isStale = false)
         val missing = Cached(null, status)
-        assertEquals(LineMapUiState.NoTimetable(false), lineMapState(missing, RefreshState.IDLE))
-        assertEquals(LineMapUiState.NoTimetable(true), lineMapState(missing, RefreshState.RUNNING))
+        RefreshState.entries.forEach { assertEquals(LineMapUiState.NoTimetable(it), lineMapState(missing, it)) }
         val removed = Cached(null, status.copy(updatedAt = previewNow))
         assertEquals(LineMapUiState.NotFound, lineMapState(removed, RefreshState.IDLE))
     }

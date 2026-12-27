@@ -575,9 +575,14 @@ Card format:
 
 ## F23 · Offline resilience
 - **Level:** 7
-- **In progress** (tasks done: F23-T1)
-- **What it does:** a downloaded timetable can be written to a file with a version, and read again, also when the tables of the app have changed.
-- **How to verify:** run `./gradlew :core:data:testDebugUnitTest --tests "*SnapshotFileTest"`. It takes a timetable from one database to another, and brings a file with old tables to the current ones.
+- **In progress** (tasks done: F23-T1 and F23-T2)
+- **What it does:** without a connection, each screen works with the downloaded data, or says what is missing with a button to try again. If the stops are not downloaded yet, it says that they will be when there is a connection, and they arrive by themselves. A downloaded timetable can also be written to a file with a version, and read again, even when the tables of the app have changed.
+- **How to verify:**
+  - Run `./gradlew :core:data:testDebugUnitTest --tests "*SnapshotFileTest"`. It takes a timetable from one database to another, and brings a file with old tables to the current ones.
+  - On an emulator, follow the cases of F23 in the [test plan](testing/TEST_PLAN.md) with `OfflineTest`. The last results are those of [2026-12-28](testing/results/2026-12-28-emulator-api30.md).
 - **Notes:**
   - **To change the tables of the timetables**, follow [D18](DECISIONS.md).
   - `FeedImporter.exportSnapshot` has no screen yet.
+  - **Without data:** a screen gives the `RefreshState` of the download to `NoStops` (`:transit:kit`), which has the text of each state.
+  - **Without an answer:** a request for data of the moment goes through `answerInTime` (`:core:data`), which ends after 15 seconds. The limit of a connection is not enough, because it is for each address of the server.
+  - The background of the map is only there for the places that were already seen with a connection.

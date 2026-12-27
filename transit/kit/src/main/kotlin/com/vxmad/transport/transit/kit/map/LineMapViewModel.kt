@@ -24,7 +24,7 @@ sealed interface LineMapUiState {
     data object Loading : LineMapUiState
 
     /** No timetable was downloaded yet. */
-    data class NoTimetable(val isDownloading: Boolean) : LineMapUiState
+    data class NoTimetable(val download: RefreshState) : LineMapUiState
 
     /** The line is not in the timetable: a new one can remove it. */
     data object NotFound : LineMapUiState
@@ -58,7 +58,7 @@ class LineMapViewModel(private val ref: RouteRef, lines: LineRepository, private
 
 internal fun lineMapState(line: Cached<LineMapUiState.Found?>, refresh: RefreshState): LineMapUiState =
     line.value ?: if (line.status.updatedAt == null) {
-        LineMapUiState.NoTimetable(isDownloading = refresh == RefreshState.RUNNING)
+        LineMapUiState.NoTimetable(refresh)
     } else {
         LineMapUiState.NotFound
     }

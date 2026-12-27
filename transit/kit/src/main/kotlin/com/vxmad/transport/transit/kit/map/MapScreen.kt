@@ -25,6 +25,7 @@ import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.data.refresh.RefreshState
 import com.vxmad.transport.core.designsystem.component.ChipRow
 import com.vxmad.transport.core.designsystem.component.LoadingState
 import com.vxmad.transport.core.designsystem.theme.ModeAccent
@@ -144,14 +145,14 @@ internal fun MapContent(
 private fun NoMap(state: MapUiState, onDownload: () -> Unit) {
     when (state) {
         MapUiState.Loading -> LoadingState()
-        is MapUiState.NoStops -> NoStops(state.isDownloading, onDownload)
+        is MapUiState.NoStops -> NoStops(state.download, onDownload)
         is MapUiState.Found -> Unit
     }
 }
 
 @ThemePreviews
 @Composable
-private fun NoStopsMapPreview() = MapPreview(MapUiState.NoStops(isDownloading = false))
+private fun NoStopsMapPreview() = MapPreview(MapUiState.NoStops(RefreshState.IDLE))
 
 @Composable
 private fun MapPreview(state: MapUiState) {

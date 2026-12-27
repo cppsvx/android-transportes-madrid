@@ -65,7 +65,7 @@ class LinesContentTest {
 
     @Test
     fun `without lines it offers to download them`() {
-        show(LinesUiState.NoLines(isDownloading = false))
+        show(LinesUiState.NoLines(RefreshState.IDLE))
 
         compose.onNodeWithText("Reintentar").performClick()
 
@@ -80,7 +80,9 @@ class LinesContentTest {
             LinesUiState.Found(lines.take(2), status, RefreshState.IDLE),
             linesState(Cached(routes, status), RefreshState.IDLE),
         )
-        assertEquals(LinesUiState.NoLines(true), linesState(Cached(emptyList(), status), RefreshState.RUNNING))
+        RefreshState.entries.forEach {
+            assertEquals(LinesUiState.NoLines(it), linesState(Cached(emptyList(), status), it))
+        }
     }
 
     @Test

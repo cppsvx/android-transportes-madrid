@@ -107,7 +107,7 @@ internal fun LinesContent(
         when (state) {
             LinesUiState.Loading -> item { LoadingState() }
 
-            is LinesUiState.NoLines -> item { NoStops(state.isDownloading, actions.onUpdate) }
+            is LinesUiState.NoLines -> item { NoStops(state.download, actions.onUpdate) }
 
             is LinesUiState.Found -> {
                 item { TimetableStatus(state.status, state.refresh, actions.onUpdate) }

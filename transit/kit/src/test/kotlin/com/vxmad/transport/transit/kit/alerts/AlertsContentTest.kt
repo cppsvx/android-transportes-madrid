@@ -16,6 +16,7 @@ import com.vxmad.transport.core.common.alerts.AlertText
 import com.vxmad.transport.core.common.alerts.AlertsState
 import com.vxmad.transport.core.common.alerts.ModeAlerts
 import com.vxmad.transport.core.common.alerts.matchedWith
+import com.vxmad.transport.core.data.refresh.RefreshState
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.transit.kit.departures.previewNow
 import com.vxmad.transport.transit.kit.previewRoute
@@ -94,13 +95,27 @@ class AlertsContentTest {
         assertEquals(listOf("download CERCANIAS"), clicks)
     }
 
+    @Test
+    fun `without the timetable and without a connection, it says that the download waits for one`() {
+        show(
+            ModeAlerts(TransportMode.CERCANIAS, AlertsState.NO_TIMETABLE),
+            downloads = mapOf(TransportMode.CERCANIAS to RefreshState.WAITING),
+        )
+
+        compose.onNodeWithText("No hay conexión", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Reintentar").assertDoesNotExist()
+    }
+
     private fun headerTop(text: String) =
         compose.onNode(hasText(text) and isHeading()).getUnclippedBoundsInRoot().top
 
-    private fun show(vararg modes: ModeAlerts) = compose.setContent {
+    private fun show(
+        vararg modes: ModeAlerts,
+        downloads: Map<TransportMode, RefreshState> = emptyMap(),
+    ) = compose.setContent {
         TransporteMadridTheme {
             AlertsContent(
-                state = AlertsUiState(modes.toList()),
+                state = AlertsUiState(modes.toList(), downloads = downloads),
                 actions = AlertsActions(
                     onBack = { clicks += "back" },
                     onOpenLine = { clicks += "line ${it.id}" },

@@ -113,7 +113,7 @@ private fun LazyListScope.nearbyStops(state: NearbyUiState, actions: NearbyActio
     when (state) {
         NearbyUiState.Loading -> item { LoadingState() }
 
-        is NearbyUiState.NoStops -> item { NoStops(state.isDownloading, actions.onDownload) }
+        is NearbyUiState.NoStops -> item { NoStops(state.download, actions.onDownload) }
 
         is NearbyUiState.Found -> {
             item { StraightLineNote() }

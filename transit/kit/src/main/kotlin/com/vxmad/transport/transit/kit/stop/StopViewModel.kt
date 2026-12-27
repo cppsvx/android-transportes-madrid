@@ -32,7 +32,7 @@ sealed interface StopUiState {
     data object Loading : StopUiState
 
     /** No timetable was downloaded yet. */
-    data class NoTimetable(val isDownloading: Boolean) : StopUiState
+    data class NoTimetable(val download: RefreshState) : StopUiState
 
     /** The stop is not in the timetable: a new one can remove it. */
     data object NotFound : StopUiState
@@ -104,7 +104,7 @@ internal fun stopState(
     val found = stop.value
     return when {
         found != null -> StopUiState.Found(found, isFavourite, refresh, directionId, routes.eachLineOnce())
-        stop.status.updatedAt == null -> StopUiState.NoTimetable(isDownloading = refresh == RefreshState.RUNNING)
+        stop.status.updatedAt == null -> StopUiState.NoTimetable(refresh)
         else -> StopUiState.NotFound
     }
 }

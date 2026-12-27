@@ -26,6 +26,7 @@ import com.vxmad.transport.core.common.Favourite
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.location.LocationState
+import com.vxmad.transport.core.data.refresh.RefreshState
 import com.vxmad.transport.core.designsystem.component.EmptyState
 import com.vxmad.transport.core.designsystem.component.ListCell
 import com.vxmad.transport.core.designsystem.component.LoadingState
@@ -132,7 +133,7 @@ internal fun SearchContent(
         when (state) {
             SearchUiState.Loading -> item { LoadingState() }
 
-            is SearchUiState.NoStops -> item { NoStops(state.isDownloading, actions.onDownload) }
+            is SearchUiState.NoStops -> item { NoStops(state.download, actions.onDownload) }
 
             is SearchUiState.Recents -> recentSearches(state.searches, actions.onRecentClick)
 
@@ -194,7 +195,7 @@ private fun NoResultsPreview() = SearchPreview(SearchUiState.Results("xyz", empt
 
 @ThemePreviews
 @Composable
-private fun NoStopsPreview() = SearchPreview(SearchUiState.NoStops(isDownloading = false))
+private fun NoStopsPreview() = SearchPreview(SearchUiState.NoStops(RefreshState.IDLE))
 
 @Composable
 private fun SearchPreview(state: SearchUiState) {

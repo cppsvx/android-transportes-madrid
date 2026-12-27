@@ -24,7 +24,7 @@ sealed interface LinesUiState {
     data object Loading : LinesUiState
 
     /** Nothing was downloaded yet. */
-    data class NoLines(val isDownloading: Boolean) : LinesUiState
+    data class NoLines(val download: RefreshState) : LinesUiState
 
     /** [lines] are in the order of [eachLineOnce]. */
     data class Found(val lines: List<Route>, val status: FeedStatus, val refresh: RefreshState) : LinesUiState
@@ -54,7 +54,7 @@ class LinesViewModel(
 
 internal fun linesState(routes: Cached<List<Route>>, refresh: RefreshState): LinesUiState =
     if (routes.value.isEmpty()) {
-        LinesUiState.NoLines(isDownloading = refresh == RefreshState.RUNNING)
+        LinesUiState.NoLines(refresh)
     } else {
         LinesUiState.Found(routes.value.eachLineOnce(), routes.status, refresh)
     }

@@ -9,8 +9,9 @@ import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.common.nearestTo
 import com.vxmad.transport.core.data.StopRepository
 import com.vxmad.transport.core.data.refresh.FeedRefresher
+import com.vxmad.transport.core.data.refresh.RefreshState
+import com.vxmad.transport.transit.kit.download
 import com.vxmad.transport.transit.kit.downloadAll
-import com.vxmad.transport.transit.kit.isDownloading
 import com.vxmad.transport.transit.kit.location.withoutSmallMoves
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -36,7 +37,7 @@ sealed interface NearbyUiState {
     data object Loading : NearbyUiState
 
     /** No timetable was downloaded yet. */
-    data class NoStops(val isDownloading: Boolean) : NearbyUiState
+    data class NoStops(val download: RefreshState) : NearbyUiState
 
     /** The nearest stops of each mode, from near to far. The modes without stops are not there. */
     data class Found(val stops: Map<TransportMode, List<NearbyStop>>) : NearbyUiState
@@ -50,7 +51,7 @@ class NearbyViewModel(stops: StopRepository, private val refresher: FeedRefreshe
         stops = combine(
             TransportMode.entries.map { mode -> stops.stops(mode).map { it.value }.distinctUntilChanged() },
         ) { it.toList() },
-        isDownloading = refresher.isDownloading(),
+        download = refresher.download(),
         dispatcher = Dispatchers.Default,
     ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), NearbyUiState.Loading)
 
@@ -65,13 +66,13 @@ class NearbyViewModel(stops: StopRepository, private val refresher: FeedRefreshe
 internal fun nearbyStates(
     place: Flow<GeoPoint>,
     stops: Flow<List<List<Stop>>>,
-    isDownloading: Flow<Boolean>,
+    download: Flow<RefreshState>,
     dispatcher: CoroutineDispatcher,
 ): Flow<NearbyUiState> {
     val nearest = combine(place.withoutSmallMoves(), stops) { from, lists ->
         lists.filter { it.isNotEmpty() }.associate { it.first().mode to it.nearestTo(from, STOPS_PER_MODE) }
     }
-    return combine(nearest.conflate(), isDownloading) { found, downloading ->
-        if (found.isEmpty()) NearbyUiState.NoStops(downloading) else NearbyUiState.Found(found)
+    return combine(nearest.conflate(), download) { found, state ->
+        if (found.isEmpty()) NearbyUiState.NoStops(state) else NearbyUiState.Found(found)
     }.distinctUntilChanged().flowOn(dispatcher)
 }

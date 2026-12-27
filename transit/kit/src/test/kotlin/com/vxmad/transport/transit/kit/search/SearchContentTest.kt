@@ -20,6 +20,7 @@ import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.common.search.StopSearchIndex
 import com.vxmad.transport.core.data.location.LocationState
+import com.vxmad.transport.core.data.refresh.RefreshState
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.transit.kit.location.LocationAccess
 import com.vxmad.transport.transit.kit.location.LocationPermission
@@ -85,7 +86,7 @@ class SearchContentTest {
     @Test
     fun `without stops it offers to download them`() {
         var downloads = 0
-        show(SearchUiState.NoStops(isDownloading = false), actions(onDownload = { downloads++ }))
+        show(SearchUiState.NoStops(RefreshState.IDLE), actions(onDownload = { downloads++ }))
 
         compose.onNodeWithText("Reintentar").performClick()
 

@@ -104,7 +104,7 @@ internal fun LazyListScope.stopItems(
 ) {
     when (state) {
         StopUiState.Loading -> item { LoadingState() }
-        is StopUiState.NoTimetable -> item { NoStops(state.isDownloading, actions.onUpdateTimetable) }
+        is StopUiState.NoTimetable -> item { NoStops(state.download, actions.onUpdateTimetable) }
         StopUiState.NotFound -> item { EmptyState(message = stringResource(R.string.kit_stop_not_found)) }
         is StopUiState.Found -> departures(state, departures, actions)
     }

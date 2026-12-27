@@ -178,8 +178,7 @@ class RouteContentTest {
 
         val status = FeedStatus(TransportMode.CERCANIAS, null, hasLastUpdateFailed = false, isStale = false)
         val missing = Cached(null, status)
-        assertEquals(RouteUiState.NoTimetable(false), routeState(missing, RefreshState.IDLE))
-        assertEquals(RouteUiState.NoTimetable(true), routeState(missing, RefreshState.RUNNING))
+        RefreshState.entries.forEach { assertEquals(RouteUiState.NoTimetable(it), routeState(missing, it)) }
         val removed = Cached(null, status.copy(updatedAt = previewNow))
         assertEquals(RouteUiState.NotFound, routeState(removed, RefreshState.IDLE))
     }

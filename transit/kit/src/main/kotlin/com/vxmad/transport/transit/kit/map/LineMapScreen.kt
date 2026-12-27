@@ -116,7 +116,7 @@ internal fun LineMapContent(
 private fun NoLine(state: LineMapUiState, onDownload: () -> Unit) {
     when (state) {
         LineMapUiState.Loading -> LoadingState()
-        is LineMapUiState.NoTimetable -> NoStops(state.isDownloading, onDownload)
+        is LineMapUiState.NoTimetable -> NoStops(state.download, onDownload)
         LineMapUiState.NotFound -> EmptyState(message = stringResource(R.string.kit_line_not_found))
         is LineMapUiState.Found -> Unit
     }

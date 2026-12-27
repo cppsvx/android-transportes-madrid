@@ -3,6 +3,7 @@ package com.vxmad.transport.transit.kit.nearby
 import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.data.refresh.RefreshState
 import com.vxmad.transport.transit.kit.previewStop
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,7 +27,7 @@ class NearbyStatesTest {
             listOf(stop(TransportMode.EMT_BUS, latitude = 40.405)),
         ),
     )
-    private val isDownloading = MutableStateFlow(false)
+    private val download = MutableStateFlow(RefreshState.IDLE)
     private val states = mutableListOf<NearbyUiState>()
 
     @Test
@@ -57,9 +58,9 @@ class NearbyStatesTest {
         val downloaded = stops.value
         stops.value = listOf(emptyList(), emptyList())
         collectStates()
-        isDownloading.value = true
+        download.value = RefreshState.RUNNING
         runCurrent()
-        assertEquals(listOf(NearbyUiState.NoStops(false), NearbyUiState.NoStops(true)), states)
+        assertEquals(listOf(RefreshState.IDLE, RefreshState.RUNNING).map(NearbyUiState::NoStops), states)
 
         stops.value = downloaded
         runCurrent()
@@ -68,7 +69,7 @@ class NearbyStatesTest {
 
     private fun TestScope.collectStates() {
         val dispatcher = StandardTestDispatcher(testScheduler)
-        backgroundScope.launch { nearbyStates(place, stops, isDownloading, dispatcher).collect { states += it } }
+        backgroundScope.launch { nearbyStates(place, stops, download, dispatcher).collect { states += it } }
         runCurrent()
     }
 

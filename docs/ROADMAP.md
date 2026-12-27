@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is not needed ([D17](DECISIONS.md)). It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 77 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is not needed ([D17](DECISIONS.md)). It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 78 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 /gThe feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -144,7 +144,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 |---|---|:-:|:-:|:-:|
 | F21 | Onboarding and settings | M | 3 | 3 |
 | F22 | Localisation (ES/EN) | S | 2 | 2 |
-| F23 | Offline resilience | M | 3 | 1 |
+| F23 | Offline resilience | M | 3 | 2 |
 | F24 | Accessibility pass | M | 3 | |
 
 **Level 8 — Release**
@@ -641,9 +641,10 @@ Goal: the reference app has nothing here (fully live). Ours is a differentiator:
   - Do: serialise the static cache to a versioned snapshot; tests for migration.
   - Done when: an old snapshot migrates to the new schema.
   - Done: 2026-12-27. `FeedImporter.exportSnapshot` writes the same file as the daily job, and the import migrates an old one first ([D18](DECISIONS.md)). No screen uses the export yet.
-- [ ] **F23-T2 · Offline states audit** — `Phone` · deps: F04-T2, F07-T1, F12-T4
+- [x] **F23-T2 · Offline states audit** — `Phone` · deps: F04-T2, F07-T1, F12-T4
   - Do: every screen with airplane mode on: stale banner, retry, no crashes; map works from cache.
   - Done when: a manual matrix of screens × offline passes.
+  - Done: 2026-12-28. The matrix is in [the results](testing/results/2026-12-28-emulator-api30.md), and `OfflineTest` repeats most of it. Two problems were found and fixed. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [ ] **F23-T3 · Preload on first run** — `Phone` · deps: F23-T1, F10-T1
   - Do: after onboarding, download and import the operators' feeds in the background with progress; Wi-Fi by default, because the zips are 15–75 MB each.
   - Done when: a fresh install works offline after the preload completes.

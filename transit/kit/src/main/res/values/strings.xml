@@ -27,6 +27,7 @@
     <string name="kit_search_by_distance">Ver primero las más cercanas</string>
     <string name="kit_search_no_stops">Todavía no se han descargado las paradas. Puedes descargarlas ahora si tienes conexión.</string>
     <string name="kit_search_downloading">Descargando las paradas…</string>
+    <string name="kit_search_waiting">No hay conexión. Las paradas se descargarán en cuanto la haya.</string>
     <!-- %s is the number on the sign of the stop. -->
     <string name="kit_stop_code">Parada %s</string>
     <string name="kit_stop_not_found">Esta parada ya no está en los horarios del operador</string>

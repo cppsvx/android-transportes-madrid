@@ -15,8 +15,8 @@ import com.vxmad.transport.feature.planner.PlannerViewModel
 import com.vxmad.transport.feature.planner.journey.JourneyDetails
 import com.vxmad.transport.feature.planner.journey.JourneyViewModel
 import com.vxmad.transport.feature.planner.journey.RideMapViewModel
+import com.vxmad.transport.transit.kit.download
 import com.vxmad.transport.transit.kit.downloadAll
-import com.vxmad.transport.transit.kit.isDownloading
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -55,6 +55,6 @@ private fun journeyDetails(live: LiveJourneys, lines: LineRepository) =
 
 private fun plannerTimetables(feeds: FeedStatusRepository, refresher: FeedRefresher) = PlannerTimetables(
     statuses = combine(TransportMode.entries.map(feeds::status)) { it.toList() },
-    isDownloading = refresher.isDownloading(),
+    downloadState = refresher.download(),
     download = refresher::downloadAll,
 )

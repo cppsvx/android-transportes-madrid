@@ -78,7 +78,7 @@ internal fun TimetableContent(
         when (state) {
             TimetableUiState.Loading -> item { LoadingState() }
 
-            is TimetableUiState.NoTimetable -> item { NoStops(state.isDownloading, onUpdateTimetable) }
+            is TimetableUiState.NoTimetable -> item { NoStops(state.download, onUpdateTimetable) }
 
             TimetableUiState.NotFound -> item {
                 EmptyState(message = stringResource(R.string.kit_timetable_not_found))

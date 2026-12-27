@@ -65,7 +65,7 @@ class ParkingRepository(
     suspend fun refresh() = requests.withLock {
         val saved = answers.value ?: Answer(withContext(dispatcher) { copy() }).also { answers.value = it }
         val answer = try {
-            withContext(dispatcher) { freeSpaces() }
+            answerInTime(dispatcher) { freeSpaces() }
         } catch (e: IOException) {
             Log.w(TAG, "No free spaces", e)
             null
@@ -78,7 +78,7 @@ class ParkingRepository(
         val now = clock.now().toLocalDateTime(madridTimeZone)
         if (opened.value[id]?.day == now.date) return
         try {
-            val answer = withContext(dispatcher) { details(id, now) }
+            val answer = answerInTime(dispatcher) { details(id, now) }
             opened.update { it + (id to DatedDetails(answer, now.date)) }
         } catch (e: IOException) {
             Log.w(TAG, "No details of $id", e)

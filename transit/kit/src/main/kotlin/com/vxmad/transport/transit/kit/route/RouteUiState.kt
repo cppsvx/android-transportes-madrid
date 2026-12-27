@@ -14,7 +14,7 @@ sealed interface RouteUiState {
     data object Loading : RouteUiState
 
     /** No timetable was downloaded yet. */
-    data class NoTimetable(val isDownloading: Boolean) : RouteUiState
+    data class NoTimetable(val download: RefreshState) : RouteUiState
 
     /** The line is not in the timetable: a new one can remove it. */
     data object NotFound : RouteUiState
@@ -50,7 +50,7 @@ internal fun routeState(line: Cached<LineUi?>, refresh: RefreshState): RouteUiSt
     val found = line.value
     return when {
         found != null -> RouteUiState.Found(found, line.status, refresh)
-        line.status.updatedAt == null -> RouteUiState.NoTimetable(isDownloading = refresh == RefreshState.RUNNING)
+        line.status.updatedAt == null -> RouteUiState.NoTimetable(refresh)
         else -> RouteUiState.NotFound
     }
 }

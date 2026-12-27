@@ -9,15 +9,11 @@ import com.vxmad.transport.core.common.ScheduledDeparture
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.realtime.RealTimeAnswer
 import com.vxmad.transport.core.data.realtime.RealTimeSource
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -48,15 +44,12 @@ class LiveDepartureRepository(
     sources: List<RealTimeSource>,
     private val clock: Clock,
     private val refreshInterval: Duration = 30.seconds,
-    private val answerTimeout: Duration = 15.seconds,
+    private val answerTimeout: Duration = defaultAnswerTimeout,
 ) {
     private val sources = sources.associateBy { it.mode }
 
     /** An answer is on the screen until the next one, which can take all this time to arrive or fail. */
     private val maxAnswerAge = maxLiveAge - refreshInterval - answerTimeout
-
-    /** A request that blocks its thread cannot be stopped, so it runs where nobody has to wait for it. */
-    private val requests = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /**
      * What leaves from now until [duration] later. It gives the timetable at once, and then a new
@@ -135,12 +128,7 @@ class LiveDepartureRepository(
         stopId: String,
         scheduled: List<ScheduledDeparture>,
     ): RealTimeAnswer {
-        val request = requests.async { liveDepartures(stopId, scheduled) }
-        val answer = try {
-            withTimeoutOrNull(answerTimeout) { request.await() }
-        } finally {
-            request.cancel()
-        } ?: throw IOException("No answer in $answerTimeout")
+        val answer = answerInTime(Dispatchers.Default, answerTimeout) { liveDepartures(stopId, scheduled) }
         // The clock of the phone can be wrong in both directions.
         if ((clock.now() - answer.updatedAt).absoluteValue > maxAnswerAge) {
             throw IOException("The predictions are from ${answer.updatedAt}")

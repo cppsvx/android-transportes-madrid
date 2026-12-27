@@ -22,7 +22,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 import java.io.IOException
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -65,7 +64,7 @@ class AlertRepository(
 
     private suspend fun ask(mode: TransportMode, source: AlertSource) {
         val feed = try {
-            withContext(dispatcher) { source.load() }.also {
+            answerInTime(dispatcher) { source.load() }.also {
                 if (!it.isRecent(clock.now())) throw IOException("The alerts are from ${it.timestamp}")
             }
         } catch (e: IOException) {

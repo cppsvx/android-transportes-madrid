@@ -80,7 +80,7 @@ class TimetableContentTest {
         val removed = Cached(null, status.copy(updatedAt = previewNow))
 
         assertEquals(
-            TimetableUiState.NoTimetable(true),
+            TimetableUiState.NoTimetable(RefreshState.RUNNING),
             timetableState(missing, RefreshState.RUNNING, DayType.WEEKDAY),
         )
         assertEquals(TimetableUiState.NotFound, timetableState(removed, RefreshState.IDLE, DayType.WEEKDAY))

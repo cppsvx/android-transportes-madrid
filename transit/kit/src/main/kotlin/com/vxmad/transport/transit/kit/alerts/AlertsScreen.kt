@@ -22,6 +22,7 @@ import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.common.alerts.AlertsState
 import com.vxmad.transport.core.common.alerts.ModeAlerts
+import com.vxmad.transport.core.data.refresh.RefreshState
 import com.vxmad.transport.core.designsystem.component.EmptyState
 import com.vxmad.transport.core.designsystem.component.ErrorState
 import com.vxmad.transport.core.designsystem.component.LoadingState
@@ -78,7 +79,7 @@ internal fun AlertsContent(state: AlertsUiState?, actions: AlertsActions, modifi
                 if (state == null) {
                     item { LoadingState() }
                 } else {
-                    state.modes.forEach { alertsOf(it, actions) }
+                    state.modes.forEach { alertsOf(it, state.downloads[it.mode] ?: RefreshState.IDLE, actions) }
                     item { Sources(state.modes.map { it.mode }) }
                 }
             }
@@ -86,13 +87,13 @@ internal fun AlertsContent(state: AlertsUiState?, actions: AlertsActions, modifi
     }
 }
 
-private fun LazyListScope.alertsOf(mode: ModeAlerts, actions: AlertsActions) {
+private fun LazyListScope.alertsOf(mode: ModeAlerts, download: RefreshState, actions: AlertsActions) {
     item { SectionHeader(stringResource(mode.mode.nameRes)) }
     when (mode.state) {
         AlertsState.LOADING -> item { LoadingState() }
 
         AlertsState.NO_TIMETABLE -> item {
-            NoStops(isDownloading = false, onDownload = { actions.onDownloadTimetable(mode.mode) })
+            NoStops(download, onDownload = { actions.onDownloadTimetable(mode.mode) })
         }
 
         AlertsState.UNAVAILABLE -> item {

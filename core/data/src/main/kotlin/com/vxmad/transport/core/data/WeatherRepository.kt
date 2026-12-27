@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 import java.io.IOException
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -50,7 +49,7 @@ class WeatherRepository(
     private suspend fun update(isForced: Boolean) = requests.withLock {
         if (isForced || last.age() >= requestInterval) {
             try {
-                last = Answer(withContext(dispatcher) { fetch() }, clock.now())
+                last = Answer(answerInTime(dispatcher) { fetch() }, clock.now())
             } catch (e: IOException) {
                 Log.w(TAG, "No forecast", e)
             }

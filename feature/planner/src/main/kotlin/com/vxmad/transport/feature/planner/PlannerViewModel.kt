@@ -11,6 +11,7 @@ import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.common.planner.Itinerary
 import com.vxmad.transport.core.common.planner.JourneyAnswer
 import com.vxmad.transport.core.common.planner.JourneyPlanner
+import com.vxmad.transport.core.data.refresh.RefreshState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,7 +53,7 @@ class PlannerStops(
 /** The state of the data of every mode, and how to get it. */
 class PlannerTimetables(
     val statuses: Flow<List<FeedStatus>>,
-    val isDownloading: Flow<Boolean>,
+    val downloadState: Flow<RefreshState>,
     val download: () -> Unit,
 )
 
@@ -80,7 +81,7 @@ class PlannerViewModel(
 
     /** Empty while it is not known. */
     val statuses: StateFlow<List<FeedStatus>> = timetables.statuses.whileVisible(emptyList())
-    val isDownloading: StateFlow<Boolean> = timetables.isDownloading.whileVisible(false)
+    val downloadState: StateFlow<RefreshState> = timetables.downloadState.whileVisible(RefreshState.IDLE)
 
     fun choose(end: JourneyEnd, place: PlaceChoice) = change { with(end, place) }
 

@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vxmad.transport.core.common.FeedStatus
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.data.refresh.RefreshState
 import com.vxmad.transport.core.designsystem.component.BannerButton
 import com.vxmad.transport.core.designsystem.component.EmptyState
 import com.vxmad.transport.core.designsystem.component.LoadingState
@@ -43,7 +44,7 @@ fun JourneysScreen(
     val form by viewModel.form.collectAsStateWithLifecycle()
     val state by viewModel.journeys.collectAsStateWithLifecycle()
     val statuses by viewModel.statuses.collectAsStateWithLifecycle()
-    val isDownloading by viewModel.isDownloading.collectAsStateWithLifecycle()
+    val download by viewModel.downloadState.collectAsStateWithLifecycle()
 
     val isPending = state == JourneysUiState.NotPlanned
     val myPlace = rememberMyPlace(isNeeded = isPending && form.usesMyLocation)
@@ -56,7 +57,7 @@ fun JourneysScreen(
         form = form,
         state = state,
         myPlace = myPlace,
-        data = DataUiState(statuses, isDownloading),
+        data = DataUiState(statuses, download),
         actions = JourneysActions(
             onBack = onBack,
             onOpen = onOpen,
@@ -75,7 +76,7 @@ internal class JourneysActions(
 )
 
 /** The state of the data that the journeys come from. */
-internal class DataUiState(statuses: List<FeedStatus>, val isDownloading: Boolean) {
+internal class DataUiState(statuses: List<FeedStatus>, val download: RefreshState) {
     /** The journeys do not use them. */
     val missing: List<TransportMode> = statuses.filter { it.updatedAt == null }.map { it.mode }
     val isStale: Boolean = statuses.any { it.updatedAt != null && it.isStale }
@@ -108,7 +109,7 @@ internal fun JourneysContent(
                     EmptyState(message = stringResource(R.string.planner_searching))
                 }
 
-                JourneysUiState.NoTimetables -> item { NoStops(data.isDownloading, actions.onDownload) }
+                JourneysUiState.NoTimetables -> item { NoStops(data.download, actions.onDownload) }
 
                 is JourneysUiState.Found -> {
                     item { DataWarnings(data, actions.onDownload) }
@@ -155,10 +156,15 @@ private fun DataWarnings(data: DataUiState, onDownload: () -> Unit) {
         stringResource(R.string.planner_missing, modes.joinToString())
     }
     WarningBanner(message, Modifier.padding(horizontal = Spacing.medium, vertical = Spacing.small)) {
-        if (data.isDownloading) {
-            Text(stringResource(R.string.planner_downloading), style = MaterialTheme.typography.bodyMedium)
-        } else {
-            BannerButton(text = stringResource(R.string.planner_download), onClick = onDownload)
+        when (data.download) {
+            RefreshState.RUNNING ->
+                Text(stringResource(R.string.planner_downloading), style = MaterialTheme.typography.bodyMedium)
+
+            RefreshState.WAITING ->
+                Text(stringResource(KitR.string.kit_data_waiting), style = MaterialTheme.typography.bodyMedium)
+
+            RefreshState.IDLE ->
+                BannerButton(text = stringResource(R.string.planner_download), onClick = onDownload)
         }
     }
 }
@@ -183,7 +189,7 @@ private fun JourneysPreview(state: JourneysUiState) {
                 form = previewForm(),
                 state = state,
                 myPlace = MyPlace.NotNeeded,
-                data = DataUiState(emptyList(), isDownloading = false),
+                data = DataUiState(emptyList(), RefreshState.IDLE),
                 actions = JourneysActions({}, {}, {}, {}),
             )
         }

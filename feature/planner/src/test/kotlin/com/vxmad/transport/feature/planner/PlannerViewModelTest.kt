@@ -8,6 +8,7 @@ import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.common.planner.JourneyAnswer
 import com.vxmad.transport.core.common.planner.JourneyPlanner
 import com.vxmad.transport.core.common.planner.JourneyQuery
+import com.vxmad.transport.core.data.refresh.RefreshState
 import com.vxmad.transport.transit.kit.previewStop
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -131,7 +132,7 @@ class PlannerViewModelTest {
             accessibleModes = flowOf(emptyList()),
             find = { ref -> sol.takeIf { it.id == ref.id } },
         ),
-        timetables = PlannerTimetables(statuses, flowOf(false), download = {}),
+        timetables = PlannerTimetables(statuses, flowOf(RefreshState.IDLE), download = {}),
         clock = object : Clock {
             override fun now() = previewTime
         },

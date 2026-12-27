@@ -13,6 +13,7 @@ import com.vxmad.transport.core.common.FeedStatus
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.common.alerts.matchedWith
 import com.vxmad.transport.core.common.planner.Itinerary
+import com.vxmad.transport.core.data.refresh.RefreshState
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.transit.kit.alerts.ActiveAlerts
 import com.vxmad.transport.transit.kit.alerts.LocalActiveAlerts
@@ -148,7 +149,7 @@ class JourneysContentTest {
     @Test
     fun `it says which modes are missing`() {
         val missing = FeedStatus(TransportMode.METRO, updatedAt = null, hasLastUpdateFailed = true, isStale = true)
-        show(JourneysUiState.Found(previewItineraries()), data = DataUiState(listOf(missing), isDownloading = false))
+        show(JourneysUiState.Found(previewItineraries()), data = DataUiState(listOf(missing), RefreshState.IDLE))
 
         compose.onNodeWithText("Estas rutas no usan Metro", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Descargar los datos").performClick()
@@ -179,7 +180,7 @@ class JourneysContentTest {
     private fun show(
         state: JourneysUiState,
         myPlace: MyPlace = MyPlace.NotNeeded,
-        data: DataUiState = DataUiState(emptyList(), isDownloading = false),
+        data: DataUiState = DataUiState(emptyList(), RefreshState.IDLE),
         form: PlannerForm = previewForm(),
         alerts: ActiveAlerts = ActiveAlerts(emptyList()),
     ) = compose.setContent {

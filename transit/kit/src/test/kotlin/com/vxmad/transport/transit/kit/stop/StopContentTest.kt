@@ -123,11 +123,12 @@ class StopContentTest {
         val missing = Cached(null, status)
         val removed = Cached(null, status.copy(updatedAt = previewNow))
 
-        assertEquals(StopUiState.NoTimetable(false), stopState(missing, false, RefreshState.IDLE, null, emptyList()))
-        assertEquals(StopUiState.NoTimetable(true), stopState(missing, false, RefreshState.RUNNING, null, emptyList()))
+        RefreshState.entries.forEach {
+            assertEquals(StopUiState.NoTimetable(it), stopState(missing, false, it, null, emptyList()))
+        }
         assertEquals(StopUiState.NotFound, stopState(removed, false, RefreshState.IDLE, null, emptyList()))
 
-        show(departures = null, state = StopUiState.NoTimetable(isDownloading = false))
+        show(departures = null, state = StopUiState.NoTimetable(RefreshState.IDLE))
         compose.onNodeWithText("Reintentar").performClick()
         assertEquals(listOf("timetable"), clicks)
     }

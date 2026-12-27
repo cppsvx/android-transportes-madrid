@@ -8,6 +8,7 @@ import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.StopRepository
 import com.vxmad.transport.core.data.refresh.FeedRefresher
 import com.vxmad.transport.core.data.refresh.RefreshState
+import com.vxmad.transport.transit.kit.together
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -24,7 +25,7 @@ sealed interface MapUiState {
     data object Loading : MapUiState
 
     /** No timetable was downloaded yet. */
-    data class NoStops(val isDownloading: Boolean) : MapUiState
+    data class NoStops(val download: RefreshState) : MapUiState
 
     /** [modes] are those of the stops, whose operators have to be credited. */
     data class Found(val stops: List<Stop>, val modes: List<TransportMode>) : MapUiState
@@ -54,7 +55,7 @@ class MapViewModel(stops: StopRepository, private val refresher: FeedRefresher) 
 
 internal fun mapState(stops: Cached<List<Stop>>, refresh: RefreshState): MapUiState = when {
     stops.value.isNotEmpty() -> MapUiState.Found(stops.value, listOf(stops.status.mode))
-    else -> MapUiState.NoStops(isDownloading = refresh == RefreshState.RUNNING)
+    else -> MapUiState.NoStops(refresh)
 }
 
 /** The state of several modes. If some have stops, the map shows those, and says nothing about the others. */
@@ -64,7 +65,7 @@ internal fun List<MapUiState>.together(): MapUiState {
     return when {
         size == 1 -> single()
         found.isNotEmpty() -> MapUiState.Found(found.flatMap { it.stops }, found.flatMap { it.modes })
-        missing.isNotEmpty() -> MapUiState.NoStops(isDownloading = missing.any { it.isDownloading })
+        missing.isNotEmpty() -> MapUiState.NoStops(missing.map { it.download }.together())
         else -> first()
     }
 }

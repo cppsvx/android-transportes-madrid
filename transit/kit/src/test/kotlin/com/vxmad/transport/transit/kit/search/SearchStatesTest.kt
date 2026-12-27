@@ -3,6 +3,7 @@ package com.vxmad.transport.transit.kit.search
 import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.common.search.StopSearchIndex
+import com.vxmad.transport.core.data.refresh.RefreshState
 import com.vxmad.transport.transit.kit.previewStop
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,7 +23,7 @@ class SearchStatesTest {
     private val place = MutableStateFlow<GeoPoint?>(null)
     private val index = MutableStateFlow(index("Sol", "Atocha"))
     private val recents = MutableStateFlow(listOf("Moncloa"))
-    private val isDownloading = MutableStateFlow(false)
+    private val download = MutableStateFlow(RefreshState.IDLE)
     private val states = mutableListOf<SearchUiState>()
 
     @Test
@@ -64,11 +65,11 @@ class SearchStatesTest {
         query.value = "sol"
         collectStates()
         advanceTimeBy(300)
-        assertEquals(SearchUiState.NoStops(isDownloading = false), states.last())
+        assertEquals(SearchUiState.NoStops(RefreshState.IDLE), states.last())
 
-        isDownloading.value = true
+        download.value = RefreshState.RUNNING
         runCurrent()
-        assertEquals(SearchUiState.NoStops(isDownloading = true), states.last())
+        assertEquals(SearchUiState.NoStops(RefreshState.RUNNING), states.last())
 
         index.value = index("Sol")
         runCurrent()
@@ -107,7 +108,7 @@ class SearchStatesTest {
     private fun TestScope.collectStates() {
         val dispatcher = StandardTestDispatcher(testScheduler)
         backgroundScope.launch {
-            searchStates(query, place, index, recents, isDownloading, dispatcher).collect { states += it }
+            searchStates(query, place, index, recents, download, dispatcher).collect { states += it }
         }
         runCurrent()
     }
