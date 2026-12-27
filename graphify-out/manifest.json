@@ -1,0 +1,3428 @@
+{
+  ".agents/skills/kotlin-tooling-agp9-migration/scripts/analyze-project.sh": {
+    "mtime": 1796280518.8525527,
+    "seen": 1798334226.1851077,
+    "ast_hash": "bc4cd07b8c8fa71b7b08980fa54c9a52",
+    "semantic_hash": "bc4cd07b8c8fa71b7b08980fa54c9a52"
+  },
+  ".agents/skills/kotlin-tooling-kotlin-toolchain/evals/evals.json": {
+    "mtime": 1796280518.863799,
+    "seen": 1798334226.1851122,
+    "ast_hash": "614e3005bf79fd82ca66eaff94c3996f",
+    "semantic_hash": "614e3005bf79fd82ca66eaff94c3996f"
+  },
+  ".agents/skills/kotlin-tooling-native-build-performance/scripts/audit-native-build.sh": {
+    "mtime": 1796280518.8657992,
+    "seen": 1798334226.1851144,
+    "ast_hash": "35573229b4c707ff85e4df880c78efe3",
+    "semantic_hash": "35573229b4c707ff85e4df880c78efe3"
+  },
+  ".claude/settings.json": {
+    "mtime": 1794867596.2004652,
+    "seen": 1798334226.1851153,
+    "ast_hash": "0191a8c50844652cc50de151b0795d59",
+    "semantic_hash": "0191a8c50844652cc50de151b0795d59"
+  },
+  ".claude/skills/kotlin-tooling-agp9-migration/scripts/analyze-project.sh": {
+    "mtime": 1796280518.8525527,
+    "seen": 1798334226.1851165,
+    "ast_hash": "bc4cd07b8c8fa71b7b08980fa54c9a52",
+    "semantic_hash": "bc4cd07b8c8fa71b7b08980fa54c9a52"
+  },
+  ".claude/skills/kotlin-tooling-kotlin-toolchain/evals/evals.json": {
+    "mtime": 1796280518.863799,
+    "seen": 1798334226.185117,
+    "ast_hash": "614e3005bf79fd82ca66eaff94c3996f",
+    "semantic_hash": "614e3005bf79fd82ca66eaff94c3996f"
+  },
+  ".claude/skills/kotlin-tooling-native-build-performance/scripts/audit-native-build.sh": {
+    "mtime": 1796280518.8657992,
+    "seen": 1798334226.185118,
+    "ast_hash": "35573229b4c707ff85e4df880c78efe3",
+    "semantic_hash": "35573229b4c707ff85e4df880c78efe3"
+  },
+  ".codestudio/skills/kotlin-tooling-agp9-migration/scripts/analyze-project.sh": {
+    "mtime": 1796280518.8525527,
+    "seen": 1798334226.1851187,
+    "ast_hash": "bc4cd07b8c8fa71b7b08980fa54c9a52",
+    "semantic_hash": "bc4cd07b8c8fa71b7b08980fa54c9a52"
+  },
+  ".codestudio/skills/kotlin-tooling-kotlin-toolchain/evals/evals.json": {
+    "mtime": 1796280518.863799,
+    "seen": 1798334226.1851192,
+    "ast_hash": "614e3005bf79fd82ca66eaff94c3996f",
+    "semantic_hash": "614e3005bf79fd82ca66eaff94c3996f"
+  },
+  ".codestudio/skills/kotlin-tooling-native-build-performance/scripts/audit-native-build.sh": {
+    "mtime": 1796280518.8657992,
+    "seen": 1798334226.18512,
+    "ast_hash": "35573229b4c707ff85e4df880c78efe3",
+    "semantic_hash": "35573229b4c707ff85e4df880c78efe3"
+  },
+  ".github/workflows/snapshots.yml": {
+    "mtime": 1798243541.995,
+    "seen": 1798334226.1851208,
+    "ast_hash": "48cc51901527c9b691f57da839f13804",
+    "semantic_hash": "48cc51901527c9b691f57da839f13804"
+  },
+  "app/build.gradle.kts": {
+    "mtime": 1798245677.151,
+    "seen": 1798334226.1851215,
+    "ast_hash": "7e8b007929f0fe793ac767e278fee6cb",
+    "semantic_hash": "7e8b007929f0fe793ac767e278fee6cb"
+  },
+  "app/src/androidTest/java/com/vxmad/transport/NavigationShellTest.kt": {
+    "mtime": 1798330548.417,
+    "seen": 1798334226.1851223,
+    "ast_hash": "e6c22aef435e3a53119d0eeab7c1fb95",
+    "semantic_hash": "e6c22aef435e3a53119d0eeab7c1fb95"
+  },
+  "app/src/debug/java/com/vxmad/transport/di/DiHealthCheck.kt": {
+    "mtime": 1798331949.687,
+    "seen": 1798334226.185123,
+    "ast_hash": "99b868523434543205ce744e0815f1ad",
+    "semantic_hash": "99b868523434543205ce744e0815f1ad"
+  },
+  "app/src/main/java/com/vxmad/transport/MainActivity.kt": {
+    "mtime": 1798224071.726,
+    "seen": 1798334226.185124,
+    "ast_hash": "4c57b66714f049ee4c8920e545df1a50",
+    "semantic_hash": "4c57b66714f049ee4c8920e545df1a50"
+  },
+  "app/src/main/java/com/vxmad/transport/TransportApplication.kt": {
+    "mtime": 1798245678.15,
+    "seen": 1798334226.1851246,
+    "ast_hash": "76f5b48e67b6a5cdc21238c571570685",
+    "semantic_hash": "76f5b48e67b6a5cdc21238c571570685"
+  },
+  "app/src/main/java/com/vxmad/transport/TransportModesViewModel.kt": {
+    "mtime": 1798239667.005,
+    "seen": 1798334226.1851254,
+    "ast_hash": "005743703c66522a39af5c7199ee71fd",
+    "semantic_hash": "005743703c66522a39af5c7199ee71fd"
+  },
+  "app/src/main/java/com/vxmad/transport/di/AppModule.kt": {
+    "mtime": 1798246585.956,
+    "seen": 1798334226.1851258,
+    "ast_hash": "72809ca3450b0a35163f57a94a090465",
+    "semantic_hash": "72809ca3450b0a35163f57a94a090465"
+  },
+  "app/src/main/java/com/vxmad/transport/navigation/PlannerNavigation.kt": {
+    "mtime": 1798332007.956,
+    "seen": 1798334226.1851265,
+    "ast_hash": "490a42a802484109cec7a56d05dfac60",
+    "semantic_hash": "490a42a802484109cec7a56d05dfac60"
+  },
+  "app/src/main/java/com/vxmad/transport/navigation/TopLevelDestination.kt": {
+    "mtime": 1798331948.503,
+    "seen": 1798334226.1851275,
+    "ast_hash": "aab781ee4cd6b9ee81c0c3cc2d7d040d",
+    "semantic_hash": "aab781ee4cd6b9ee81c0c3cc2d7d040d"
+  },
+  "app/src/main/java/com/vxmad/transport/navigation/TransportNavHost.kt": {
+    "mtime": 1798332030.893,
+    "seen": 1798334226.185128,
+    "ast_hash": "198faa3166cce2e8f99013d1e07b9d1f",
+    "semantic_hash": "198faa3166cce2e8f99013d1e07b9d1f"
+  },
+  "app/src/main/java/com/vxmad/transport/ui/HomeScreen.kt": {
+    "mtime": 1798309173.55,
+    "seen": 1798334226.1851287,
+    "ast_hash": "28b229cfcc21c81b1f1e84968dfa438e",
+    "semantic_hash": "28b229cfcc21c81b1f1e84968dfa438e"
+  },
+  "app/src/main/java/com/vxmad/transport/ui/PlaceholderScreen.kt": {
+    "mtime": 1798330334.694,
+    "seen": 1798334226.18513,
+    "ast_hash": "f5ca1c026646943a5181736145d0e29d",
+    "semantic_hash": "f5ca1c026646943a5181736145d0e29d"
+  },
+  "app/src/main/java/com/vxmad/transport/ui/TransportApp.kt": {
+    "mtime": 1798246584.855,
+    "seen": 1798334226.185131,
+    "ast_hash": "7e32e3bc19d4d08634a009fd3c49571e",
+    "semantic_hash": "7e32e3bc19d4d08634a009fd3c49571e"
+  },
+  "app/src/release/java/com/vxmad/transport/di/DiHealthCheck.kt": {
+    "mtime": 1798121970.7908278,
+    "seen": 1798334226.1851318,
+    "ast_hash": "55e0cc0bd4d76ee5d6bde36d7d210c17",
+    "semantic_hash": "55e0cc0bd4d76ee5d6bde36d7d210c17"
+  },
+  "app/src/testDebug/java/com/vxmad/transport/di/DiHealthCheckTest.kt": {
+    "mtime": 1798239554.911,
+    "seen": 1798334226.1851323,
+    "ast_hash": "6e020c060123e1b6a6c7a02fbd8f7585",
+    "semantic_hash": "6e020c060123e1b6a6c7a02fbd8f7585"
+  },
+  "build-logic/build.gradle.kts": {
+    "mtime": 1798121970.7918274,
+    "seen": 1798334226.185133,
+    "ast_hash": "1a0859a7d099cb7e3d016e9fe6ea45f1",
+    "semantic_hash": "1a0859a7d099cb7e3d016e9fe6ea45f1"
+  },
+  "build-logic/settings.gradle.kts": {
+    "mtime": 1798121970.7918274,
+    "seen": 1798334226.185134,
+    "ast_hash": "499dc56e0f7a8cf3fa4055a1664d889b",
+    "semantic_hash": "499dc56e0f7a8cf3fa4055a1664d889b"
+  },
+  "build-logic/src/main/kotlin/com/vxmad/transport/buildlogic/AppVersion.kt": {
+    "mtime": 1798121970.7938287,
+    "seen": 1798334226.1851346,
+    "ast_hash": "50121b173d4a162f778b906c93c34f44",
+    "semantic_hash": "50121b173d4a162f778b906c93c34f44"
+  },
+  "build-logic/src/main/kotlin/com/vxmad/transport/buildlogic/BuildHygienePlugin.kt": {
+    "mtime": 1798121970.7938287,
+    "seen": 1798334226.1851354,
+    "ast_hash": "7a712863299cadb7497a8c17687860fc",
+    "semantic_hash": "7a712863299cadb7497a8c17687860fc"
+  },
+  "build-logic/src/main/kotlin/com/vxmad/transport/buildlogic/BuildKeys.kt": {
+    "mtime": 1798123358.114,
+    "seen": 1798334226.185136,
+    "ast_hash": "910edf09ef385fbf4ed27a9942a1e620",
+    "semantic_hash": "910edf09ef385fbf4ed27a9942a1e620"
+  },
+  "build-logic/src/main/kotlin/com/vxmad/transport/buildlogic/CheckCommittedSecretsTask.kt": {
+    "mtime": 1798231074.434,
+    "seen": 1798334226.1851368,
+    "ast_hash": "64198c7de7074aaff5bb166f5f5c8eed",
+    "semantic_hash": "64198c7de7074aaff5bb166f5f5c8eed"
+  },
+  "build-logic/src/main/kotlin/com/vxmad/transport/buildlogic/GitVersionSource.kt": {
+    "mtime": 1798121970.7958274,
+    "seen": 1798334226.1851375,
+    "ast_hash": "bf872d139420e8aa7e3a2ea584e47f1f",
+    "semantic_hash": "bf872d139420e8aa7e3a2ea584e47f1f"
+  },
+  "build-logic/src/main/kotlin/com/vxmad/transport/buildlogic/SecretScanner.kt": {
+    "mtime": 1798231073.232,
+    "seen": 1798334226.1851382,
+    "ast_hash": "eff19dad559bd8ca0498c5dc3ccba9c8",
+    "semantic_hash": "eff19dad559bd8ca0498c5dc3ccba9c8"
+  },
+  "build-logic/src/test/kotlin/com/vxmad/transport/buildlogic/AppVersionTest.kt": {
+    "mtime": 1798121970.796875,
+    "seen": 1798334226.185139,
+    "ast_hash": "447c33b82e7ff948a38679fef10e25e5",
+    "semantic_hash": "447c33b82e7ff948a38679fef10e25e5"
+  },
+  "build-logic/src/test/kotlin/com/vxmad/transport/buildlogic/BuildKeysTest.kt": {
+    "mtime": 1798123351.245,
+    "seen": 1798334226.1851397,
+    "ast_hash": "5edbeb5d3835aa3d9b5d87c4bcd2d1a8",
+    "semantic_hash": "5edbeb5d3835aa3d9b5d87c4bcd2d1a8"
+  },
+  "build-logic/src/test/kotlin/com/vxmad/transport/buildlogic/SecretScannerTest.kt": {
+    "mtime": 1798231104.523,
+    "seen": 1798334226.1851404,
+    "ast_hash": "830ad768e9aaa5d165ab222071ef4262",
+    "semantic_hash": "830ad768e9aaa5d165ab222071ef4262"
+  },
+  "build.gradle.kts": {
+    "mtime": 1798245675.361,
+    "seen": 1798334226.1851413,
+    "ast_hash": "db2d63f22e53abd64b04928b8c6c8c6a",
+    "semantic_hash": "db2d63f22e53abd64b04928b8c6c8c6a"
+  },
+  "config/detekt/detekt.yml": {
+    "mtime": 1798121970.797875,
+    "seen": 1798334226.185142,
+    "ast_hash": "cbfc8b15cb1d48565d2e25761965e4be",
+    "semantic_hash": "cbfc8b15cb1d48565d2e25761965e4be"
+  },
+  "core/common/build.gradle.kts": {
+    "mtime": 1798238542.273,
+    "seen": 1798334226.1851428,
+    "ast_hash": "c43ed1e3d69bc98effbb0981a1dfcb8f",
+    "semantic_hash": "c43ed1e3d69bc98effbb0981a1dfcb8f"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/Favourite.kt": {
+    "mtime": 1798282726.5,
+    "seen": 1798334226.1851435,
+    "ast_hash": "d485ae2124fbf97ec21334212320ad9b",
+    "semantic_hash": "d485ae2124fbf97ec21334212320ad9b"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/GeoPoint.kt": {
+    "mtime": 1798292646.027,
+    "seen": 1798334226.1851444,
+    "ast_hash": "f8f993629c653e787e6448c09667eec8",
+    "semantic_hash": "f8f993629c653e787e6448c09667eec8"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/LiveModels.kt": {
+    "mtime": 1798247971.685,
+    "seen": 1798334226.185145,
+    "ast_hash": "c56a25d903b26d05e43ffd7bd152d8e5",
+    "semantic_hash": "c56a25d903b26d05e43ffd7bd152d8e5"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/NearbyStops.kt": {
+    "mtime": 1798311175.046,
+    "seen": 1798334226.1851459,
+    "ast_hash": "30c97a15df1a32761a06dc122cdf220d",
+    "semantic_hash": "30c97a15df1a32761a06dc122cdf220d"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/PathSection.kt": {
+    "mtime": 1798332291.799,
+    "seen": 1798334226.1851466,
+    "ast_hash": "a0c1c8959a1043ec7b8557b4a733e417",
+    "semantic_hash": "a0c1c8959a1043ec7b8557b4a733e417"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/PathSimplifier.kt": {
+    "mtime": 1798292648.231,
+    "seen": 1798334226.1851473,
+    "ast_hash": "e7276e0c1e7fbca4ee2489d67343fab9",
+    "semantic_hash": "e7276e0c1e7fbca4ee2489d67343fab9"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/PolylineEncoder.kt": {
+    "mtime": 1798292647.152,
+    "seen": 1798334226.185148,
+    "ast_hash": "2e6b86f7112e053a65bfb8c598f92aea",
+    "semantic_hash": "2e6b86f7112e053a65bfb8c598f92aea"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/TransitModels.kt": {
+    "mtime": 1798311549.059,
+    "seen": 1798334226.1851487,
+    "ast_hash": "5ed1925848ead89c5b7cdf5ca081d592",
+    "semantic_hash": "5ed1925848ead89c5b7cdf5ca081d592"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/TransportMode.kt": {
+    "mtime": 1798121970.8003037,
+    "seen": 1798334226.1851494,
+    "ast_hash": "b53d97590ff70a920863a795b6017e82",
+    "semantic_hash": "b53d97590ff70a920863a795b6017e82"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/UserLocation.kt": {
+    "mtime": 1798300517.008,
+    "seen": 1798334226.18515,
+    "ast_hash": "83928d523b4b5470483cd4f5212aae98",
+    "semantic_hash": "83928d523b4b5470483cd4f5212aae98"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/departures/Countdown.kt": {
+    "mtime": 1798247620.868,
+    "seen": 1798334226.1851506,
+    "ast_hash": "5a11507ed89cffb33bb3ea105f9956cd",
+    "semantic_hash": "5a11507ed89cffb33bb3ea105f9956cd"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/departures/DepartureBoard.kt": {
+    "mtime": 1798248461.815,
+    "seen": 1798334226.1851516,
+    "ast_hash": "859cc9b8853a886a74e81feb00752533",
+    "semantic_hash": "859cc9b8853a886a74e81feb00752533"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/lines/DayTimetable.kt": {
+    "mtime": 1798284223.643,
+    "seen": 1798334226.1851523,
+    "ast_hash": "d431e751bf2ebdef18d14ed8ce6f4bf2",
+    "semantic_hash": "d431e751bf2ebdef18d14ed8ce6f4bf2"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/lines/LineDirection.kt": {
+    "mtime": 1798293032.99,
+    "seen": 1798334226.185153,
+    "ast_hash": "0013e44c2e7e18d10add810d7e7c844f",
+    "semantic_hash": "0013e44c2e7e18d10add810d7e7c844f"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/lines/LineNameOrder.kt": {
+    "mtime": 1798310211.328,
+    "seen": 1798334226.1851537,
+    "ast_hash": "b31facec7878bb58ec4cdc84da079f93",
+    "semantic_hash": "b31facec7878bb58ec4cdc84da079f93"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/lines/LineTrip.kt": {
+    "mtime": 1798293034.729,
+    "seen": 1798334226.1851542,
+    "ast_hash": "707d48b7f0ebdf6698b6bf9c94dc0433",
+    "semantic_hash": "707d48b7f0ebdf6698b6bf9c94dc0433"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/lines/NightLine.kt": {
+    "mtime": 1798311544.939,
+    "seen": 1798334226.1851552,
+    "ast_hash": "67fd3fe89bae817d542c87c93a772367",
+    "semantic_hash": "67fd3fe89bae817d542c87c93a772367"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/planner/EstimatedPattern.kt": {
+    "mtime": 1798329060.042,
+    "seen": 1798334226.1851559,
+    "ast_hash": "167375b6fa902b321ea1d5645e55153d",
+    "semantic_hash": "167375b6fa902b321ea1d5645e55153d"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/planner/FoundJourney.kt": {
+    "mtime": 1798329063.522,
+    "seen": 1798334226.1851566,
+    "ast_hash": "cdf09f0378ae5e7649e6fe103d06e504",
+    "semantic_hash": "cdf09f0378ae5e7649e6fe103d06e504"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/planner/Itinerary.kt": {
+    "mtime": 1798329831.217,
+    "seen": 1798334226.185157,
+    "ast_hash": "7b866c5c2316fc25bbe70a8fbd19132c",
+    "semantic_hash": "7b866c5c2316fc25bbe70a8fbd19132c"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/planner/JourneyPlanner.kt": {
+    "mtime": 1798332632.0,
+    "seen": 1798334226.1851578,
+    "ast_hash": "156eaa436fda762adcb2155779963b42",
+    "semantic_hash": "156eaa436fda762adcb2155779963b42"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/planner/JourneySearch.kt": {
+    "mtime": 1798332629.888,
+    "seen": 1798334226.1851587,
+    "ast_hash": "f5809c7a6c5c7b47cb89b5149a0d1e99",
+    "semantic_hash": "f5809c7a6c5c7b47cb89b5149a0d1e99"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/planner/LiveItinerary.kt": {
+    "mtime": 1798331579.11,
+    "seen": 1798334226.1851594,
+    "ast_hash": "3aef9885bdbd1709babce597bfbf466b",
+    "semantic_hash": "3aef9885bdbd1709babce597bfbf466b"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/planner/Raptor.kt": {
+    "mtime": 1798332631.102,
+    "seen": 1798334226.1851602,
+    "ast_hash": "b674df7d2d3bd80637fef9e7421ce52c",
+    "semantic_hash": "b674df7d2d3bd80637fef9e7421ce52c"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/planner/SearchLines.kt": {
+    "mtime": 1798329062.137,
+    "seen": 1798334226.1851606,
+    "ast_hash": "0824b05f30825d8b6f441fadefe60e12",
+    "semantic_hash": "0824b05f30825d8b6f441fadefe60e12"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/planner/StopPattern.kt": {
+    "mtime": 1798329479.4,
+    "seen": 1798334226.1851616,
+    "ast_hash": "de040a2ac5fc5f0b2daccfdd1dc52d15",
+    "semantic_hash": "de040a2ac5fc5f0b2daccfdd1dc52d15"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/planner/TransitNetwork.kt": {
+    "mtime": 1798332628.847,
+    "seen": 1798334226.1851623,
+    "ast_hash": "47ac5ca332c540f69c820e20e4f694c8",
+    "semantic_hash": "47ac5ca332c540f69c820e20e4f694c8"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/planner/WalkGraph.kt": {
+    "mtime": 1798329235.924,
+    "seen": 1798334226.1851628,
+    "ast_hash": "d1b54e4ea2e272cd1eec15d7cdbc7a42",
+    "semantic_hash": "d1b54e4ea2e272cd1eec15d7cdbc7a42"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/search/SearchWord.kt": {
+    "mtime": 1798311195.801,
+    "seen": 1798334226.1851635,
+    "ast_hash": "45a156ea58bcff3e2506c33e15c6fbc7",
+    "semantic_hash": "45a156ea58bcff3e2506c33e15c6fbc7"
+  },
+  "core/common/src/main/kotlin/com/vxmad/transport/core/common/search/StopSearchIndex.kt": {
+    "mtime": 1798311194.804,
+    "seen": 1798334226.1851642,
+    "ast_hash": "57af735fd98a8b1e4101e465a13421c9",
+    "semantic_hash": "57af735fd98a8b1e4101e465a13421c9"
+  },
+  "core/common/src/test/kotlin/com/vxmad/transport/core/common/FavouriteTest.kt": {
+    "mtime": 1798282727.467,
+    "seen": 1798334226.1851647,
+    "ast_hash": "3e56bdf80be80290b3405e259752004a",
+    "semantic_hash": "3e56bdf80be80290b3405e259752004a"
+  },
+  "core/common/src/test/kotlin/com/vxmad/transport/core/common/NearbyStopsTest.kt": {
+    "mtime": 1798301689.163,
+    "seen": 1798334226.1851656,
+    "ast_hash": "42a707bd25bb02e69819cf848af6efdd",
+    "semantic_hash": "42a707bd25bb02e69819cf848af6efdd"
+  },
+  "core/common/src/test/kotlin/com/vxmad/transport/core/common/PathSectionTest.kt": {
+    "mtime": 1798332273.579,
+    "seen": 1798334226.1851664,
+    "ast_hash": "129311a464da0240f29027d7b8d50da0",
+    "semantic_hash": "129311a464da0240f29027d7b8d50da0"
+  },
+  "core/common/src/test/kotlin/com/vxmad/transport/core/common/PathSimplifierTest.kt": {
+    "mtime": 1798292685.916,
+    "seen": 1798334226.185167,
+    "ast_hash": "cb5a0dd1916d4c646df3c59435207830",
+    "semantic_hash": "cb5a0dd1916d4c646df3c59435207830"
+  },
+  "core/common/src/test/kotlin/com/vxmad/transport/core/common/PolylineDecoderTest.kt": {
+    "mtime": 1798292669.763,
+    "seen": 1798334226.1851676,
+    "ast_hash": "34759f3ec9104521602408bd71e81827",
+    "semantic_hash": "34759f3ec9104521602408bd71e81827"
+  },
+  "core/common/src/test/kotlin/com/vxmad/transport/core/common/PolylineEncoderTest.kt": {
+    "mtime": 1798238544.764,
+    "seen": 1798334226.1851683,
+    "ast_hash": "749b5b16426fb79ba32b70a17474a2aa",
+    "semantic_hash": "749b5b16426fb79ba32b70a17474a2aa"
+  },
+  "core/common/src/test/kotlin/com/vxmad/transport/core/common/ShapeFixtures.kt": {
+    "mtime": 1798292670.502,
+    "seen": 1798334226.1851692,
+    "ast_hash": "39338a055227eb15ae6e9165181d6c08",
+    "semantic_hash": "39338a055227eb15ae6e9165181d6c08"
+  },
+  "core/common/src/test/kotlin/com/vxmad/transport/core/common/TransportModeTest.kt": {
+    "mtime": 1798121970.8013048,
+    "seen": 1798334226.18517,
+    "ast_hash": "77fd3a8c6a76bf99a146a5c8f3156905",
+    "semantic_hash": "77fd3a8c6a76bf99a146a5c8f3156905"
+  },
+  "core/common/src/test/kotlin/com/vxmad/transport/core/common/departures/CountdownTest.kt": {
+    "mtime": 1798247622.328,
+    "seen": 1798334226.1851707,
+    "ast_hash": "b9e1a5b7db515efcf1137c9ea456ca97",
+    "semantic_hash": "b9e1a5b7db515efcf1137c9ea456ca97"
+  },
+  "core/common/src/test/kotlin/com/vxmad/transport/core/common/departures/DepartureBoardTest.kt": {
+    "mtime": 1798248462.934,
+    "seen": 1798334226.1851714,
+    "ast_hash": "e8ece787630e14ba403ddf07ae446d8c",
+    "semantic_hash": "e8ece787630e14ba403ddf07ae446d8c"
+  },
+  "core/common/src/test/kotlin/com/vxmad/transport/core/common/lines/DayTimetableTest.kt": {
+    "mtime": 1798284224.726,
+    "seen": 1798334226.185172,
+    "ast_hash": "4bec15c80d171386525e6d45b1a186dc",
+    "semantic_hash": "4bec15c80d171386525e6d45b1a186dc"
+  },
+  "core/common/src/test/kotlin/com/vxmad/transport/core/common/lines/LineDirectionTest.kt": {
+    "mtime": 1798293038.397,
+    "seen": 1798334226.1851728,
+    "ast_hash": "2570f6a1f34c592dfedf5b11eeb79c1c",
+    "semantic_hash": "2570f6a1f34c592dfedf5b11eeb79c1c"
+  },
+  "core/common/src/test/kotlin/com/vxmad/transport/core/common/lines/LineNameOrderTest.kt": {
+    "mtime": 1798310191.888,
+    "seen": 1798334226.1851735,
+    "ast_hash": "cb94daf027f2364a9d36b4a831762619",
+    "semantic_hash": "cb94daf027f2364a9d36b4a831762619"
+  },
+  "core/common/src/test/kotlin/com/vxmad/transport/core/common/lines/NightLineTest.kt": {
+    "mtime": 1798311545.588,
+    "seen": 1798334226.1851745,
+    "ast_hash": "b7c00e14bb74b7cce79870bf1212d4a3",
+    "semantic_hash": "b7c00e14bb74b7cce79870bf1212d4a3"
+  },
+  "core/common/src/test/kotlin/com/vxmad/transport/core/common/planner/JourneySearchTest.kt": {
+    "mtime": 1798332740.244,
+    "seen": 1798334226.185175,
+    "ast_hash": "4fa9f47650a191395493626a42deeef6",
+    "semantic_hash": "4fa9f47650a191395493626a42deeef6"
+  },
+  "core/common/src/test/kotlin/com/vxmad/transport/core/common/planner/LiveItineraryTest.kt": {
+    "mtime": 1798331582.025,
+    "seen": 1798334226.185176,
+    "ast_hash": "adb6ffde9aeafb0a1267df7f94d3ba70",
+    "semantic_hash": "adb6ffde9aeafb0a1267df7f94d3ba70"
+  },
+  "core/common/src/test/kotlin/com/vxmad/transport/core/common/search/StopSearchIndexTest.kt": {
+    "mtime": 1798311197.475,
+    "seen": 1798334226.1851773,
+    "ast_hash": "ea9a4c332dfa9e54c10b5b6fcde106db",
+    "semantic_hash": "ea9a4c332dfa9e54c10b5b6fcde106db"
+  },
+  "core/data/build.gradle.kts": {
+    "mtime": 1798242546.105,
+    "seen": 1798334226.185178,
+    "ast_hash": "2735eb14385b883854a29d4f832bf2bc",
+    "semantic_hash": "2735eb14385b883854a29d4f832bf2bc"
+  },
+  "core/data/schemas/com.vxmad.transport.core.data.cache.TransitDatabase/1.json": {
+    "mtime": 1798238708.4044771,
+    "seen": 1798334226.185179,
+    "ast_hash": "676925dbd3a91b4266418c8aeb2c7429",
+    "semantic_hash": "676925dbd3a91b4266418c8aeb2c7429"
+  },
+  "core/data/schemas/com.vxmad.transport.core.data.user.UserDatabase/1.json": {
+    "mtime": 1798247230.7603278,
+    "seen": 1798334226.1851795,
+    "ast_hash": "1518f497c6b72abac60d207db8737151",
+    "semantic_hash": "1518f497c6b72abac60d207db8737151"
+  },
+  "core/data/src/androidTest/kotlin/com/vxmad/transport/core/data/feed/RealFeedsImportTest.kt": {
+    "mtime": 1798308390.1,
+    "seen": 1798334226.1851802,
+    "ast_hash": "29d6272f94659848da727ba25ea52ebc",
+    "semantic_hash": "29d6272f94659848da727ba25ea52ebc"
+  },
+  "core/data/src/androidTest/kotlin/com/vxmad/transport/core/data/feed/RealSnapshotsImportTest.kt": {
+    "mtime": 1798324863.407,
+    "seen": 1798334226.185181,
+    "ast_hash": "6bbb51823bdc845ef8c60f6206fbe5ef",
+    "semantic_hash": "6bbb51823bdc845ef8c60f6206fbe5ef"
+  },
+  "core/data/src/androidTest/kotlin/com/vxmad/transport/core/data/planner/RealJourneysTest.kt": {
+    "mtime": 1798329482.655,
+    "seen": 1798334226.1851816,
+    "ast_hash": "8a25e9324f38748a5acef9847eb2eb27",
+    "semantic_hash": "8a25e9324f38748a5acef9847eb2eb27"
+  },
+  "core/data/src/androidTest/kotlin/com/vxmad/transport/core/data/realtime/RealTimeEmtTest.kt": {
+    "mtime": 1798312191.68,
+    "seen": 1798334226.185182,
+    "ast_hash": "afc9c8f88393017ed77c67a66b7104a5",
+    "semantic_hash": "afc9c8f88393017ed77c67a66b7104a5"
+  },
+  "core/data/src/androidTest/kotlin/com/vxmad/transport/core/data/realtime/RealTimeRenfeTest.kt": {
+    "mtime": 1798242537.479,
+    "seen": 1798334226.185183,
+    "ast_hash": "0c0c6d84e82da97b2d05597449850e28",
+    "semantic_hash": "0c0c6d84e82da97b2d05597449850e28"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/FavouriteRepository.kt": {
+    "mtime": 1798282729.875,
+    "seen": 1798334226.1851838,
+    "ast_hash": "3ef70374bc4167305e910f15b612964f",
+    "semantic_hash": "3ef70374bc4167305e910f15b612964f"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/FeedStatusRepository.kt": {
+    "mtime": 1798308634.577,
+    "seen": 1798334226.1851845,
+    "ast_hash": "718dd054d24e1a7a80f32b8ecfa4c71f",
+    "semantic_hash": "718dd054d24e1a7a80f32b8ecfa4c71f"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/LineRepository.kt": {
+    "mtime": 1798331664.807,
+    "seen": 1798334226.185185,
+    "ast_hash": "c50ebcb0f6c28804bd088c0e37c6bbd5",
+    "semantic_hash": "c50ebcb0f6c28804bd088c0e37c6bbd5"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/LiveDepartureRepository.kt": {
+    "mtime": 1798331662.366,
+    "seen": 1798334226.185186,
+    "ast_hash": "87a13f36458a5684abede947a003ad73",
+    "semantic_hash": "87a13f36458a5684abede947a003ad73"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/NightLines.kt": {
+    "mtime": 1798311773.498,
+    "seen": 1798334226.1851866,
+    "ast_hash": "3a336f6874939bc2ff98cdf9229fd21d",
+    "semantic_hash": "3a336f6874939bc2ff98cdf9229fd21d"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/RecentSearches.kt": {
+    "mtime": 1798246501.223,
+    "seen": 1798334226.1851873,
+    "ast_hash": "49d469608edd4ff4e057b0a562623a9b",
+    "semantic_hash": "49d469608edd4ff4e057b0a562623a9b"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/StopDirections.kt": {
+    "mtime": 1798248575.015,
+    "seen": 1798334226.1851878,
+    "ast_hash": "76f75c70cb71f913acd3940489d5988e",
+    "semantic_hash": "76f75c70cb71f913acd3940489d5988e"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/StopSearchRepository.kt": {
+    "mtime": 1798246723.987,
+    "seen": 1798334226.1851885,
+    "ast_hash": "882f12678d6b58f235998fa6a35e0450",
+    "semantic_hash": "882f12678d6b58f235998fa6a35e0450"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/TransitRepositories.kt": {
+    "mtime": 1798332703.874,
+    "seen": 1798334226.1851895,
+    "ast_hash": "c0737dd5134f568a93552535513194e6",
+    "semantic_hash": "c0737dd5134f568a93552535513194e6"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/TransportModeRepository.kt": {
+    "mtime": 1798121970.8023033,
+    "seen": 1798334226.1851902,
+    "ast_hash": "502b982c96780e43e9389b8f493061b0",
+    "semantic_hash": "502b982c96780e43e9389b8f493061b0"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/cache/Entities.kt": {
+    "mtime": 1798242523.272,
+    "seen": 1798334226.185191,
+    "ast_hash": "2e57e8cbc881f1da1c71e5462a8916cf",
+    "semantic_hash": "2e57e8cbc881f1da1c71e5462a8916cf"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/cache/FeedDao.kt": {
+    "mtime": 1798238600.029,
+    "seen": 1798334226.1851916,
+    "ast_hash": "25f82d94e34c2060118ed633564fc556",
+    "semantic_hash": "25f82d94e34c2060118ed633564fc556"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/cache/LineDao.kt": {
+    "mtime": 1798293035.722,
+    "seen": 1798334226.185192,
+    "ast_hash": "3171c13b429f3800a1be5c4a8807878d",
+    "semantic_hash": "3171c13b429f3800a1be5c4a8807878d"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/cache/PlannerDao.kt": {
+    "mtime": 1798329911.614,
+    "seen": 1798334226.1851933,
+    "ast_hash": "d0f51f70d73989d327859f25359ae5a6",
+    "semantic_hash": "d0f51f70d73989d327859f25359ae5a6"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/cache/SnapshotDao.kt": {
+    "mtime": 1798242524.064,
+    "seen": 1798334226.1851938,
+    "ast_hash": "2dd6de38c8903cbaf6dd79b7755ee8d8",
+    "semantic_hash": "2dd6de38c8903cbaf6dd79b7755ee8d8"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/cache/TimetableDao.kt": {
+    "mtime": 1798332702.831,
+    "seen": 1798334226.1851945,
+    "ast_hash": "b1a01c26d6dc51e49b7028c41ddcc2fd",
+    "semantic_hash": "b1a01c26d6dc51e49b7028c41ddcc2fd"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/cache/TransitDatabase.kt": {
+    "mtime": 1798329196.928,
+    "seen": 1798334226.1851952,
+    "ast_hash": "8beb958034a4977bc3f320b8a8016520",
+    "semantic_hash": "8beb958034a4977bc3f320b8a8016520"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/di/DataModule.kt": {
+    "mtime": 1798331666.247,
+    "seen": 1798334226.185196,
+    "ast_hash": "003714a1aa7948831177197771e9838c",
+    "semantic_hash": "003714a1aa7948831177197771e9838c"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/feed/CancellableInputStream.kt": {
+    "mtime": 1798238681.099,
+    "seen": 1798334226.1851969,
+    "ast_hash": "28cc77e0e83eb3a0511670b5eae6ea7a",
+    "semantic_hash": "28cc77e0e83eb3a0511670b5eae6ea7a"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/feed/FeedImporter.kt": {
+    "mtime": 1798308381.055,
+    "seen": 1798334226.1851974,
+    "ast_hash": "0709131abe2b62b7023b88486b2a5987",
+    "semantic_hash": "0709131abe2b62b7023b88486b2a5987"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/feed/FeedUpdater.kt": {
+    "mtime": 1798308382.383,
+    "seen": 1798334226.185198,
+    "ast_hash": "6d44e4827133c9eb0217c43441dad9d0",
+    "semantic_hash": "6d44e4827133c9eb0217c43441dad9d0"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/feed/PublishedSnapshots.kt": {
+    "mtime": 1798242525.645,
+    "seen": 1798334226.1851988,
+    "ast_hash": "57a7f86d7daace19e263c3c8e7ae4da6",
+    "semantic_hash": "57a7f86d7daace19e263c3c8e7ae4da6"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/feed/SnapshotFile.kt": {
+    "mtime": 1798242733.359,
+    "seen": 1798334226.1851995,
+    "ast_hash": "60eec343260c0310d848af3e69886d04",
+    "semantic_hash": "60eec343260c0310d848af3e69886d04"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/location/LocationRepository.kt": {
+    "mtime": 1798300518.549,
+    "seen": 1798334226.1852005,
+    "ast_hash": "19c1fea4a840dc259a45c6e170529f1c",
+    "semantic_hash": "19c1fea4a840dc259a45c6e170529f1c"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/planner/ItineraryBuilder.kt": {
+    "mtime": 1798329884.39,
+    "seen": 1798334226.185201,
+    "ast_hash": "48c8fbe7ad083bb5ef12e94113860b44",
+    "semantic_hash": "48c8fbe7ad083bb5ef12e94113860b44"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/planner/LiveJourneys.kt": {
+    "mtime": 1798331761.611,
+    "seen": 1798334226.185202,
+    "ast_hash": "a01317c8ca079f2958829acbe0acb0d5",
+    "semantic_hash": "a01317c8ca079f2958829acbe0acb0d5"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/planner/PlannerTimetable.kt": {
+    "mtime": 1798329880.454,
+    "seen": 1798334226.1852024,
+    "ast_hash": "3e5026aad431b5626771caeb9406f70a",
+    "semantic_hash": "3e5026aad431b5626771caeb9406f70a"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/planner/PlannerTimetableLoader.kt": {
+    "mtime": 1798332634.703,
+    "seen": 1798334226.1852033,
+    "ast_hash": "2766442b5ec3c4011a59af07a28a066a",
+    "semantic_hash": "2766442b5ec3c4011a59af07a28a066a"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/planner/TimetableJourneyPlanner.kt": {
+    "mtime": 1798332633.306,
+    "seen": 1798334226.185204,
+    "ast_hash": "45f32b5c5c9cebfc18269ce36befadea",
+    "semantic_hash": "45f32b5c5c9cebfc18269ce36befadea"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/realtime/EmtRealTimeSource.kt": {
+    "mtime": 1798312175.548,
+    "seen": 1798334226.1852045,
+    "ast_hash": "8622bd1e544306887760cd69bced007e",
+    "semantic_hash": "8622bd1e544306887760cd69bced007e"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/realtime/GtfsRealTimeSource.kt": {
+    "mtime": 1798331661.343,
+    "seen": 1798334226.1852052,
+    "ast_hash": "72505893b9aa47d65501636812c5753c",
+    "semantic_hash": "72505893b9aa47d65501636812c5753c"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/realtime/RealTimeSource.kt": {
+    "mtime": 1798331660.336,
+    "seen": 1798334226.185206,
+    "ast_hash": "d6704dc57a71a64289b4302bb4644c8f",
+    "semantic_hash": "d6704dc57a71a64289b4302bb4644c8f"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/refresh/FeedRefreshWorker.kt": {
+    "mtime": 1798242534.342,
+    "seen": 1798334226.185207,
+    "ast_hash": "e96cfdc96b87d7f0334da63aa582d506",
+    "semantic_hash": "e96cfdc96b87d7f0334da63aa582d506"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/refresh/FeedRefresher.kt": {
+    "mtime": 1798308633.642,
+    "seen": 1798334226.1852076,
+    "ast_hash": "7d9b3c89ead34fa5e7fa592bf2a5ec5a",
+    "semantic_hash": "7d9b3c89ead34fa5e7fa592bf2a5ec5a"
+  },
+  "core/data/src/main/kotlin/com/vxmad/transport/core/data/user/UserDatabase.kt": {
+    "mtime": 1798282960.781,
+    "seen": 1798334226.1852083,
+    "ast_hash": "43c5d5e4f7a085c19837af63cd4dc134",
+    "semantic_hash": "43c5d5e4f7a085c19837af63cd4dc134"
+  },
+  "core/data/src/test/kotlin/com/vxmad/transport/core/data/FavouriteRepositoryTest.kt": {
+    "mtime": 1798282730.678,
+    "seen": 1798334226.1852088,
+    "ast_hash": "363310063f0ba585ad08f6dcc290caee",
+    "semantic_hash": "363310063f0ba585ad08f6dcc290caee"
+  },
+  "core/data/src/test/kotlin/com/vxmad/transport/core/data/LineRepositoryTest.kt": {
+    "mtime": 1798311712.714,
+    "seen": 1798334226.1852095,
+    "ast_hash": "35722aec851e3577183bfb6b4e317cb8",
+    "semantic_hash": "35722aec851e3577183bfb6b4e317cb8"
+  },
+  "core/data/src/test/kotlin/com/vxmad/transport/core/data/LiveDepartureRepositoryTest.kt": {
+    "mtime": 1798312222.4,
+    "seen": 1798334226.1852105,
+    "ast_hash": "d8386fb0403a5e74263d51003ecfc070",
+    "semantic_hash": "d8386fb0403a5e74263d51003ecfc070"
+  },
+  "core/data/src/test/kotlin/com/vxmad/transport/core/data/NightBusTest.kt": {
+    "mtime": 1798311771.355,
+    "seen": 1798334226.1852112,
+    "ast_hash": "65f86841464058a1ee9d52abae8b9944",
+    "semantic_hash": "65f86841464058a1ee9d52abae8b9944"
+  },
+  "core/data/src/test/kotlin/com/vxmad/transport/core/data/SearchTest.kt": {
+    "mtime": 1798246502.146,
+    "seen": 1798334226.185212,
+    "ast_hash": "deceda3525cf2452c78024f619513d5f",
+    "semantic_hash": "deceda3525cf2452c78024f619513d5f"
+  },
+  "core/data/src/test/kotlin/com/vxmad/transport/core/data/StopDirectionsTest.kt": {
+    "mtime": 1798248575.764,
+    "seen": 1798334226.1852124,
+    "ast_hash": "69d76833e7ade11a6758eb9758cb94a4",
+    "semantic_hash": "69d76833e7ade11a6758eb9758cb94a4"
+  },
+  "core/data/src/test/kotlin/com/vxmad/transport/core/data/TestClock.kt": {
+    "mtime": 1798238919.563,
+    "seen": 1798334226.185213,
+    "ast_hash": "e50af1dbef523fc0dc87774aff7c69f0",
+    "semantic_hash": "e50af1dbef523fc0dc87774aff7c69f0"
+  },
+  "core/data/src/test/kotlin/com/vxmad/transport/core/data/TestTimetable.kt": {
+    "mtime": 1798332750.52,
+    "seen": 1798334226.185214,
+    "ast_hash": "e8660f3ffa7d6bd0f8a4f3e675007a84",
+    "semantic_hash": "e8660f3ffa7d6bd0f8a4f3e675007a84"
+  },
+  "core/data/src/test/kotlin/com/vxmad/transport/core/data/TransitRepositoriesTest.kt": {
+    "mtime": 1798332742.801,
+    "seen": 1798334226.1852148,
+    "ast_hash": "840c5adf782a8205cd540dc60557374b",
+    "semantic_hash": "840c5adf782a8205cd540dc60557374b"
+  },
+  "core/data/src/test/kotlin/com/vxmad/transport/core/data/di/DataModuleTest.kt": {
+    "mtime": 1798121970.804304,
+    "seen": 1798334226.1852155,
+    "ast_hash": "1377a44cf6b44f652819cd597910368e",
+    "semantic_hash": "1377a44cf6b44f652819cd597910368e"
+  },
+  "core/data/src/test/kotlin/com/vxmad/transport/core/data/feed/FeedImporterTest.kt": {
+    "mtime": 1798242539.46,
+    "seen": 1798334226.185216,
+    "ast_hash": "480239e93c02f094557ea08632f236da",
+    "semantic_hash": "480239e93c02f094557ea08632f236da"
+  },
+  "core/data/src/test/kotlin/com/vxmad/transport/core/data/feed/FeedUpdaterTest.kt": {
+    "mtime": 1798308522.748,
+    "seen": 1798334226.1852167,
+    "ast_hash": "93bea0db9d2b114201e6060ad0f03d8b",
+    "semantic_hash": "93bea0db9d2b114201e6060ad0f03d8b"
+  },
+  "core/data/src/test/kotlin/com/vxmad/transport/core/data/feed/MetroImportTest.kt": {
+    "mtime": 1798311713.695,
+    "seen": 1798334226.1852176,
+    "ast_hash": "a86d29793020db3ebd69756466c0a79d",
+    "semantic_hash": "a86d29793020db3ebd69756466c0a79d"
+  },
+  "core/data/src/test/kotlin/com/vxmad/transport/core/data/feed/PublishedSnapshotsTest.kt": {
+    "mtime": 1798308524.75,
+    "seen": 1798334226.1852183,
+    "ast_hash": "0c5feb78fc4f216b9bf1502ba05ea021",
+    "semantic_hash": "0c5feb78fc4f216b9bf1502ba05ea021"
+  },
+  "core/data/src/test/kotlin/com/vxmad/transport/core/data/location/LocationRepositoryTest.kt": {
+    "mtime": 1798300660.981,
+    "seen": 1798334226.185219,
+    "ast_hash": "af6dca9b35fe47536861cd74aeed9ade",
+    "semantic_hash": "af6dca9b35fe47536861cd74aeed9ade"
+  },
+  "core/data/src/test/kotlin/com/vxmad/transport/core/data/planner/LiveJourneysTest.kt": {
+    "mtime": 1798331762.696,
+    "seen": 1798334226.1852195,
+    "ast_hash": "f5fce00d8bc74c13bae9e2243a0aaf08",
+    "semantic_hash": "f5fce00d8bc74c13bae9e2243a0aaf08"
+  },
+  "core/data/src/test/kotlin/com/vxmad/transport/core/data/planner/PlannerTimetableTest.kt": {
+    "mtime": 1798329197.687,
+    "seen": 1798334226.1852202,
+    "ast_hash": "023b29e6044da89596163420e9ec4d98",
+    "semantic_hash": "023b29e6044da89596163420e9ec4d98"
+  },
+  "core/data/src/test/kotlin/com/vxmad/transport/core/data/planner/TimetableJourneyPlannerTest.kt": {
+    "mtime": 1798332744.391,
+    "seen": 1798334226.1852212,
+    "ast_hash": "96c07e48537f4c477bd6c2009cde3711",
+    "semantic_hash": "96c07e48537f4c477bd6c2009cde3711"
+  },
+  "core/data/src/test/kotlin/com/vxmad/transport/core/data/realtime/EmtRealTimeSourceTest.kt": {
+    "mtime": 1798312178.035,
+    "seen": 1798334226.185222,
+    "ast_hash": "ec6f29014cfdf0f5aa785c23c09363fc",
+    "semantic_hash": "ec6f29014cfdf0f5aa785c23c09363fc"
+  },
+  "core/data/src/test/kotlin/com/vxmad/transport/core/data/refresh/FeedRefresherTest.kt": {
+    "mtime": 1798308546.851,
+    "seen": 1798334226.1852226,
+    "ast_hash": "caa6d44dace92ee5300d531769aefab8",
+    "semantic_hash": "caa6d44dace92ee5300d531769aefab8"
+  },
+  "core/designsystem/build.gradle.kts": {
+    "mtime": 1798224009.056,
+    "seen": 1798334226.1852233,
+    "ast_hash": "425c387c3af942655d3dbbb754ee7b5b",
+    "semantic_hash": "425c387c3af942655d3dbbb754ee7b5b"
+  },
+  "core/designsystem/src/main/kotlin/com/vxmad/transport/core/designsystem/component/AlertBadge.kt": {
+    "mtime": 1798224617.048,
+    "seen": 1798334226.1852243,
+    "ast_hash": "517cb8d4ef8a9bd3068fecbbd189bbb2",
+    "semantic_hash": "517cb8d4ef8a9bd3068fecbbd189bbb2"
+  },
+  "core/designsystem/src/main/kotlin/com/vxmad/transport/core/designsystem/component/ChipRow.kt": {
+    "mtime": 1798248799.213,
+    "seen": 1798334226.1852248,
+    "ast_hash": "bf913c5cd6d5275b975ddda08e3f4da8",
+    "semantic_hash": "bf913c5cd6d5275b975ddda08e3f4da8"
+  },
+  "core/designsystem/src/main/kotlin/com/vxmad/transport/core/designsystem/component/ListCell.kt": {
+    "mtime": 1798224631.348,
+    "seen": 1798334226.1852255,
+    "ast_hash": "24ed0f53fb4ee61258243643fa224400",
+    "semantic_hash": "24ed0f53fb4ee61258243643fa224400"
+  },
+  "core/designsystem/src/main/kotlin/com/vxmad/transport/core/designsystem/component/RefreshableContent.kt": {
+    "mtime": 1798224719.855,
+    "seen": 1798334226.1852262,
+    "ast_hash": "5408f1372326919ae992b9256f7ef23b",
+    "semantic_hash": "5408f1372326919ae992b9256f7ef23b"
+  },
+  "core/designsystem/src/main/kotlin/com/vxmad/transport/core/designsystem/component/ScreenStates.kt": {
+    "mtime": 1798224621.333,
+    "seen": 1798334226.185227,
+    "ast_hash": "a1d068317460b6cc26714e09a0212ce2",
+    "semantic_hash": "a1d068317460b6cc26714e09a0212ce2"
+  },
+  "core/designsystem/src/main/kotlin/com/vxmad/transport/core/designsystem/component/SectionHeader.kt": {
+    "mtime": 1798224619.668,
+    "seen": 1798334226.1852276,
+    "ast_hash": "125b06456887c1efdbf6c3c0d4119738",
+    "semantic_hash": "125b06456887c1efdbf6c3c0d4119738"
+  },
+  "core/designsystem/src/main/kotlin/com/vxmad/transport/core/designsystem/component/StaleBadge.kt": {
+    "mtime": 1798239549.947,
+    "seen": 1798334226.1852283,
+    "ast_hash": "168a18294318e400379558a1b48a0a9c",
+    "semantic_hash": "168a18294318e400379558a1b48a0a9c"
+  },
+  "core/designsystem/src/main/kotlin/com/vxmad/transport/core/designsystem/component/WarningBanner.kt": {
+    "mtime": 1798248093.847,
+    "seen": 1798334226.185229,
+    "ast_hash": "7781fbecde008faf846cf5df0696ec7d",
+    "semantic_hash": "7781fbecde008faf846cf5df0696ec7d"
+  },
+  "core/designsystem/src/main/kotlin/com/vxmad/transport/core/designsystem/theme/ColorSchemes.kt": {
+    "mtime": 1798224009.653,
+    "seen": 1798334226.1852298,
+    "ast_hash": "03eb5ae92ce85b6897d40d34a24f2d72",
+    "semantic_hash": "03eb5ae92ce85b6897d40d34a24f2d72"
+  },
+  "core/designsystem/src/main/kotlin/com/vxmad/transport/core/designsystem/theme/ModeColors.kt": {
+    "mtime": 1798224267.448,
+    "seen": 1798334226.1852303,
+    "ast_hash": "f86df786553e3a0898edf551a7433560",
+    "semantic_hash": "f86df786553e3a0898edf551a7433560"
+  },
+  "core/designsystem/src/main/kotlin/com/vxmad/transport/core/designsystem/theme/ModeSurface.kt": {
+    "mtime": 1798224145.397,
+    "seen": 1798334226.1852312,
+    "ast_hash": "6449ff13af2b385a7801fa34c48d30d1",
+    "semantic_hash": "6449ff13af2b385a7801fa34c48d30d1"
+  },
+  "core/designsystem/src/main/kotlin/com/vxmad/transport/core/designsystem/theme/Shapes.kt": {
+    "mtime": 1798224268.937,
+    "seen": 1798334226.185232,
+    "ast_hash": "926911660f7e1a43e0232cfbeb987a2c",
+    "semantic_hash": "926911660f7e1a43e0232cfbeb987a2c"
+  },
+  "core/designsystem/src/main/kotlin/com/vxmad/transport/core/designsystem/theme/Spacing.kt": {
+    "mtime": 1798224268.159,
+    "seen": 1798334226.1852326,
+    "ast_hash": "9127f46d569674ae7ac1ad399918ceba",
+    "semantic_hash": "9127f46d569674ae7ac1ad399918ceba"
+  },
+  "core/designsystem/src/main/kotlin/com/vxmad/transport/core/designsystem/theme/Theme.kt": {
+    "mtime": 1798224487.613,
+    "seen": 1798334226.1852334,
+    "ast_hash": "33d866bb6ad2a7fa5daf114bf59999b6",
+    "semantic_hash": "33d866bb6ad2a7fa5daf114bf59999b6"
+  },
+  "core/designsystem/src/main/kotlin/com/vxmad/transport/core/designsystem/theme/ThemePreviews.kt": {
+    "mtime": 1798224009.925,
+    "seen": 1798334226.185234,
+    "ast_hash": "c48651f2f861052ca6fb87fdbb6758e9",
+    "semantic_hash": "c48651f2f861052ca6fb87fdbb6758e9"
+  },
+  "core/designsystem/src/main/kotlin/com/vxmad/transport/core/designsystem/theme/Typography.kt": {
+    "mtime": 1798224516.974,
+    "seen": 1798334226.185235,
+    "ast_hash": "54d6b99df37cbe185c5b5131fb25feba",
+    "semantic_hash": "54d6b99df37cbe185c5b5131fb25feba"
+  },
+  "core/designsystem/src/test/kotlin/com/vxmad/transport/core/designsystem/theme/ModeColorsTest.kt": {
+    "mtime": 1798224010.038,
+    "seen": 1798334226.1852357,
+    "ast_hash": "e18a691ce95c911fc007d6091b8c3216",
+    "semantic_hash": "e18a691ce95c911fc007d6091b8c3216"
+  },
+  "core/feeds/build.gradle.kts": {
+    "mtime": 1798242519.562,
+    "seen": 1798334226.1852365,
+    "ast_hash": "42dec33c322efd62faa10fd682aecf73",
+    "semantic_hash": "42dec33c322efd62faa10fd682aecf73"
+  },
+  "core/feeds/src/main/kotlin/com/vxmad/transport/core/feeds/Batch.kt": {
+    "mtime": 1798242520.147,
+    "seen": 1798334226.1852372,
+    "ast_hash": "da7c175107a919c0557e9bb0b0e5f81d",
+    "semantic_hash": "da7c175107a919c0557e9bb0b0e5f81d"
+  },
+  "core/feeds/src/main/kotlin/com/vxmad/transport/core/feeds/CalendarWriter.kt": {
+    "mtime": 1798311715.572,
+    "seen": 1798334226.1852381,
+    "ast_hash": "36367af9dd2d09c49fd4f6aa374044c9",
+    "semantic_hash": "36367af9dd2d09c49fd4f6aa374044c9"
+  },
+  "core/feeds/src/main/kotlin/com/vxmad/transport/core/feeds/Entities.kt": {
+    "mtime": 1798242519.821,
+    "seen": 1798334226.1852415,
+    "ast_hash": "46d05cba470c6e15fb78f667a6844aed",
+    "semantic_hash": "46d05cba470c6e15fb78f667a6844aed"
+  },
+  "core/feeds/src/main/kotlin/com/vxmad/transport/core/feeds/GtfsImport.kt": {
+    "mtime": 1798311717.563,
+    "seen": 1798334226.1852422,
+    "ast_hash": "b32012b537c3600946e06849a516721a",
+    "semantic_hash": "b32012b537c3600946e06849a516721a"
+  },
+  "core/feeds/src/main/kotlin/com/vxmad/transport/core/feeds/MetroImport.kt": {
+    "mtime": 1798308743.902,
+    "seen": 1798334226.185243,
+    "ast_hash": "a607f31319d9a20378ef36c90ad509db",
+    "semantic_hash": "a607f31319d9a20378ef36c90ad509db"
+  },
+  "core/feeds/src/main/kotlin/com/vxmad/transport/core/feeds/PatternWriter.kt": {
+    "mtime": 1798242520.269,
+    "seen": 1798334226.1852436,
+    "ast_hash": "100cc82b3ca4927c2c25dd13818702cb",
+    "semantic_hash": "100cc82b3ca4927c2c25dd13818702cb"
+  },
+  "core/feeds/src/main/kotlin/com/vxmad/transport/core/feeds/SnapshotKeys.kt": {
+    "mtime": 1798242520.081,
+    "seen": 1798334226.1852443,
+    "ast_hash": "3f87bf4cc71e625bd2fd9121aa41f73a",
+    "semantic_hash": "3f87bf4cc71e625bd2fd9121aa41f73a"
+  },
+  "core/feeds/src/main/kotlin/com/vxmad/transport/core/feeds/SnapshotRows.kt": {
+    "mtime": 1798242519.934,
+    "seen": 1798334226.1852453,
+    "ast_hash": "49de1adbea3985dbdbd60880886452a7",
+    "semantic_hash": "49de1adbea3985dbdbd60880886452a7"
+  },
+  "core/feeds/src/main/kotlin/com/vxmad/transport/core/feeds/SnapshotWriter.kt": {
+    "mtime": 1798311716.5,
+    "seen": 1798334226.185246,
+    "ast_hash": "49d392936ab0ce1fdfa253725fe734b8",
+    "semantic_hash": "49d392936ab0ce1fdfa253725fe734b8"
+  },
+  "core/feeds/src/main/kotlin/com/vxmad/transport/core/feeds/TransitFeed.kt": {
+    "mtime": 1798311714.671,
+    "seen": 1798334226.1852467,
+    "ast_hash": "7f6a0ca59e2701927163e5f73980570e",
+    "semantic_hash": "7f6a0ca59e2701927163e5f73980570e"
+  },
+  "core/map/build.gradle.kts": {
+    "mtime": 1798289232.009,
+    "seen": 1798334226.1852472,
+    "ast_hash": "9beb3080456232392ff51502ec64fe23",
+    "semantic_hash": "9beb3080456232392ff51502ec64fe23"
+  },
+  "core/map/src/main/kotlin/com/vxmad/transport/core/map/LineFrame.kt": {
+    "mtime": 1798294253.76,
+    "seen": 1798334226.185248,
+    "ast_hash": "cfbf4f6b3519a82e7cc27cc4f5869a90",
+    "semantic_hash": "cfbf4f6b3519a82e7cc27cc4f5869a90"
+  },
+  "core/map/src/main/kotlin/com/vxmad/transport/core/map/LineLayers.kt": {
+    "mtime": 1798293055.256,
+    "seen": 1798334226.1852489,
+    "ast_hash": "a9191d5e47c6fefe51ffb315684ab96f",
+    "semantic_hash": "a9191d5e47c6fefe51ffb315684ab96f"
+  },
+  "core/map/src/main/kotlin/com/vxmad/transport/core/map/MapCredits.kt": {
+    "mtime": 1798289084.563,
+    "seen": 1798334226.1852493,
+    "ast_hash": "c56190b05893796d6617d5a6526148d7",
+    "semantic_hash": "c56190b05893796d6617d5a6526148d7"
+  },
+  "core/map/src/main/kotlin/com/vxmad/transport/core/map/MapStyle.kt": {
+    "mtime": 1798289143.191,
+    "seen": 1798334226.18525,
+    "ast_hash": "ac2570847c31e03b10efdbe9a23c63cb",
+    "semantic_hash": "ac2570847c31e03b10efdbe9a23c63cb"
+  },
+  "core/map/src/main/kotlin/com/vxmad/transport/core/map/MapViewLifecycle.kt": {
+    "mtime": 1798287635.156,
+    "seen": 1798334226.1852508,
+    "ast_hash": "f233d3b04d78768a43fa0630078b62f8",
+    "semantic_hash": "f233d3b04d78768a43fa0630078b62f8"
+  },
+  "core/map/src/main/kotlin/com/vxmad/transport/core/map/MyLocation.kt": {
+    "mtime": 1798301044.911,
+    "seen": 1798334226.1852515,
+    "ast_hash": "864838818d865ef3c2a8701892e5a4fe",
+    "semantic_hash": "864838818d865ef3c2a8701892e5a4fe"
+  },
+  "core/map/src/main/kotlin/com/vxmad/transport/core/map/PlacePicker.kt": {
+    "mtime": 1798329973.661,
+    "seen": 1798334226.1852524,
+    "ast_hash": "81bb102dfcbeea4e74ec60eaa8164038",
+    "semantic_hash": "81bb102dfcbeea4e74ec60eaa8164038"
+  },
+  "core/map/src/main/kotlin/com/vxmad/transport/core/map/StopFeatures.kt": {
+    "mtime": 1798288687.898,
+    "seen": 1798334226.1852531,
+    "ast_hash": "f8ece4b2daeeba94860d8db6d54bb974",
+    "semantic_hash": "f8ece4b2daeeba94860d8db6d54bb974"
+  },
+  "core/map/src/main/kotlin/com/vxmad/transport/core/map/StopIcons.kt": {
+    "mtime": 1798292038.623,
+    "seen": 1798334226.1852536,
+    "ast_hash": "29475aa7f2c3f67df6622aef657a3bcf",
+    "semantic_hash": "29475aa7f2c3f67df6622aef657a3bcf"
+  },
+  "core/map/src/main/kotlin/com/vxmad/transport/core/map/StopLayers.kt": {
+    "mtime": 1798293056.817,
+    "seen": 1798334226.1852543,
+    "ast_hash": "c1ad27aa7daea18c995b3ea01fd47778",
+    "semantic_hash": "c1ad27aa7daea18c995b3ea01fd47778"
+  },
+  "core/map/src/main/kotlin/com/vxmad/transport/core/map/StopsMap.kt": {
+    "mtime": 1798329972.47,
+    "seen": 1798334226.185255,
+    "ast_hash": "490320a041e1fef50bab53f0937e1b14",
+    "semantic_hash": "490320a041e1fef50bab53f0937e1b14"
+  },
+  "core/map/src/main/kotlin/com/vxmad/transport/core/map/Tapped.kt": {
+    "mtime": 1798292042.944,
+    "seen": 1798334226.185256,
+    "ast_hash": "8bf060f8feb49d0b199858f8cb97a73b",
+    "semantic_hash": "8bf060f8feb49d0b199858f8cb97a73b"
+  },
+  "core/map/src/test/kotlin/com/vxmad/transport/core/map/LineFeaturesTest.kt": {
+    "mtime": 1798293059.236,
+    "seen": 1798334226.1852567,
+    "ast_hash": "0055b4b6c2ad1b288897a964662842cf",
+    "semantic_hash": "0055b4b6c2ad1b288897a964662842cf"
+  },
+  "core/map/src/test/kotlin/com/vxmad/transport/core/map/LineFrameTest.kt": {
+    "mtime": 1798294254.878,
+    "seen": 1798334226.1852574,
+    "ast_hash": "e981df68bd1a74aa7f168141845a1844",
+    "semantic_hash": "e981df68bd1a74aa7f168141845a1844"
+  },
+  "core/map/src/test/kotlin/com/vxmad/transport/core/map/MapCreditsTest.kt": {
+    "mtime": 1798289087.931,
+    "seen": 1798334226.185258,
+    "ast_hash": "acb8b4afe10259f9aca526082b5132f8",
+    "semantic_hash": "acb8b4afe10259f9aca526082b5132f8"
+  },
+  "core/map/src/test/kotlin/com/vxmad/transport/core/map/StopFeaturesTest.kt": {
+    "mtime": 1798288629.953,
+    "seen": 1798334226.1852589,
+    "ast_hash": "0d78eb4f68fa143f4c911e91b6fdfb1a",
+    "semantic_hash": "0d78eb4f68fa143f4c911e91b6fdfb1a"
+  },
+  "core/network/build.gradle.kts": {
+    "mtime": 1798241297.794,
+    "seen": 1798334226.1852596,
+    "ast_hash": "c4c85cdfa62264c92dd3cd1b4fb20cd4",
+    "semantic_hash": "c4c85cdfa62264c92dd3cd1b4fb20cd4"
+  },
+  "core/network/src/main/kotlin/com/vxmad/transport/core/network/FileDownloader.kt": {
+    "mtime": 1798241197.199,
+    "seen": 1798334226.1852603,
+    "ast_hash": "dc1b000aa887c3d59ba47587b46651d6",
+    "semantic_hash": "dc1b000aa887c3d59ba47587b46651d6"
+  },
+  "core/network/src/main/kotlin/com/vxmad/transport/core/network/Http.kt": {
+    "mtime": 1798241195.086,
+    "seen": 1798334226.1852608,
+    "ast_hash": "8bd6bf74b111078db0ddc4ad9948c625",
+    "semantic_hash": "8bd6bf74b111078db0ddc4ad9948c625"
+  },
+  "core/network/src/main/kotlin/com/vxmad/transport/core/network/TextFetcher.kt": {
+    "mtime": 1798241191.574,
+    "seen": 1798334226.1852615,
+    "ast_hash": "25b023b3c5fb018a9bd986863d001352",
+    "semantic_hash": "25b023b3c5fb018a9bd986863d001352"
+  },
+  "core/network/src/main/kotlin/com/vxmad/transport/core/network/crtm/CrtmMetroClient.kt": {
+    "mtime": 1798308899.692,
+    "seen": 1798334226.1852624,
+    "ast_hash": "70c5afd1d8fc351145f29f3e3577c286",
+    "semantic_hash": "70c5afd1d8fc351145f29f3e3577c286"
+  },
+  "core/network/src/main/kotlin/com/vxmad/transport/core/network/crtm/MetroNetwork.kt": {
+    "mtime": 1798308372.089,
+    "seen": 1798334226.1852632,
+    "ast_hash": "165859894b9e18cf05bfcba26c81cef0",
+    "semantic_hash": "165859894b9e18cf05bfcba26c81cef0"
+  },
+  "core/network/src/main/kotlin/com/vxmad/transport/core/network/crtm/StationName.kt": {
+    "mtime": 1798308377.124,
+    "seen": 1798334226.1852636,
+    "ast_hash": "918fc0bf02c861c28485e29b16144c97",
+    "semantic_hash": "918fc0bf02c861c28485e29b16144c97"
+  },
+  "core/network/src/main/kotlin/com/vxmad/transport/core/network/emt/EmtArrivalMatcher.kt": {
+    "mtime": 1798245819.612,
+    "seen": 1798334226.1852643,
+    "ast_hash": "31f3a6d0d910cce46a44a486e86339d4",
+    "semantic_hash": "31f3a6d0d910cce46a44a486e86339d4"
+  },
+  "core/network/src/main/kotlin/com/vxmad/transport/core/network/emt/EmtArrivals.kt": {
+    "mtime": 1798245663.755,
+    "seen": 1798334226.1852648,
+    "ast_hash": "a3a9e033585e336692ea351f13a9e84f",
+    "semantic_hash": "a3a9e033585e336692ea351f13a9e84f"
+  },
+  "core/network/src/main/kotlin/com/vxmad/transport/core/network/gbfs/GbfsClient.kt": {
+    "mtime": 1798241973.795,
+    "seen": 1798334226.1852658,
+    "ast_hash": "a6e5f93a51afc19c9c3cb469031c300a",
+    "semantic_hash": "a6e5f93a51afc19c9c3cb469031c300a"
+  },
+  "core/network/src/main/kotlin/com/vxmad/transport/core/network/gbfs/GbfsModels.kt": {
+    "mtime": 1798241973.071,
+    "seen": 1798334226.1852665,
+    "ast_hash": "e40aea465d0ce637f3f8669d61f1db26",
+    "semantic_hash": "e40aea465d0ce637f3f8669d61f1db26"
+  },
+  "core/network/src/main/kotlin/com/vxmad/transport/core/network/gtfs/CsvReader.kt": {
+    "mtime": 1798239262.545,
+    "seen": 1798334226.1852672,
+    "ast_hash": "2f041fe73979864f6d911d2afee0bdae",
+    "semantic_hash": "2f041fe73979864f6d911d2afee0bdae"
+  },
+  "core/network/src/main/kotlin/com/vxmad/transport/core/network/gtfs/GtfsErrors.kt": {
+    "mtime": 1798238308.144,
+    "seen": 1798334226.1852677,
+    "ast_hash": "af06fc788a86fb3ee79994cdacdb7cc3",
+    "semantic_hash": "af06fc788a86fb3ee79994cdacdb7cc3"
+  },
+  "core/network/src/main/kotlin/com/vxmad/transport/core/network/gtfs/GtfsModels.kt": {
+    "mtime": 1798238139.173,
+    "seen": 1798334226.1852684,
+    "ast_hash": "a0c409b75f038965aaf187f6a8a433a6",
+    "semantic_hash": "a0c409b75f038965aaf187f6a8a433a6"
+  },
+  "core/network/src/main/kotlin/com/vxmad/transport/core/network/gtfs/GtfsReader.kt": {
+    "mtime": 1798238282.713,
+    "seen": 1798334226.1852694,
+    "ast_hash": "4a827b62542d1c58603f1a5eccd3eaa8",
+    "semantic_hash": "4a827b62542d1c58603f1a5eccd3eaa8"
+  },
+  "core/network/src/main/kotlin/com/vxmad/transport/core/network/gtfs/GtfsTable.kt": {
+    "mtime": 1798239203.183,
+    "seen": 1798334226.18527,
+    "ast_hash": "001d5ffd2f28d3e9e41970e8221a87c2",
+    "semantic_hash": "001d5ffd2f28d3e9e41970e8221a87c2"
+  },
+  "core/network/src/main/kotlin/com/vxmad/transport/core/network/gtfs/GtfsTime.kt": {
+    "mtime": 1798239202.221,
+    "seen": 1798334226.1852705,
+    "ast_hash": "2ce1b2e5be11e929ce93320040dff2a0",
+    "semantic_hash": "2ce1b2e5be11e929ce93320040dff2a0"
+  },
+  "core/network/src/main/kotlin/com/vxmad/transport/core/network/gtfsrt/GtfsRtClient.kt": {
+    "mtime": 1798241194.235,
+    "seen": 1798334226.1852713,
+    "ast_hash": "f2de7a40624f5af93748b49e858e9f6d",
+    "semantic_hash": "f2de7a40624f5af93748b49e858e9f6d"
+  },
+  "core/network/src/main/kotlin/com/vxmad/transport/core/network/gtfsrt/RealTimeFeed.kt": {
+    "mtime": 1798241193.378,
+    "seen": 1798334226.185272,
+    "ast_hash": "e2d5856e9f0c78da28892ef187f26212",
+    "semantic_hash": "e2d5856e9f0c78da28892ef187f26212"
+  },
+  "core/network/src/main/kotlin/com/vxmad/transport/core/network/gtfsrt/TripUpdateFeed.kt": {
+    "mtime": 1798241604.154,
+    "seen": 1798334226.185273,
+    "ast_hash": "7c6c4b0a37627f80044da2f8cb6f5ac0",
+    "semantic_hash": "7c6c4b0a37627f80044da2f8cb6f5ac0"
+  },
+  "core/network/src/main/kotlin/com/vxmad/transport/core/network/gtfsrt/TripUpdateMatcher.kt": {
+    "mtime": 1798241608.094,
+    "seen": 1798334226.1852736,
+    "ast_hash": "940e5ac7707bbe23929b12e9c3bc8c7e",
+    "semantic_hash": "940e5ac7707bbe23929b12e9c3bc8c7e"
+  },
+  "core/network/src/main/kotlin/com/vxmad/transport/core/network/snapshot/SnapshotClient.kt": {
+    "mtime": 1798242521.748,
+    "seen": 1798334226.1852744,
+    "ast_hash": "770c09bc7510d2ce8564e2d82d118cec",
+    "semantic_hash": "770c09bc7510d2ce8564e2d82d118cec"
+  },
+  "core/network/src/main/kotlin/com/vxmad/transport/core/network/snapshot/SnapshotManifest.kt": {
+    "mtime": 1798242520.811,
+    "seen": 1798334226.1852748,
+    "ast_hash": "76f67f1ed9035e15c85b93686463c83f",
+    "semantic_hash": "76f67f1ed9035e15c85b93686463c83f"
+  },
+  "core/network/src/test/kotlin/com/vxmad/transport/core/network/HttpFileDownloaderTest.kt": {
+    "mtime": 1798238546.226,
+    "seen": 1798334226.1852758,
+    "ast_hash": "a7d0f6006057e3bfd23ee49de6aee3de",
+    "semantic_hash": "a7d0f6006057e3bfd23ee49de6aee3de"
+  },
+  "core/network/src/test/kotlin/com/vxmad/transport/core/network/HttpTextFetcherTest.kt": {
+    "mtime": 1798241301.614,
+    "seen": 1798334226.1852765,
+    "ast_hash": "965fb2d20d01b901af0963e55552557e",
+    "semantic_hash": "965fb2d20d01b901af0963e55552557e"
+  },
+  "core/network/src/test/kotlin/com/vxmad/transport/core/network/crtm/CrtmMetroClientTest.kt": {
+    "mtime": 1798308900.793,
+    "seen": 1798334226.1852772,
+    "ast_hash": "fad76b35a26f75fe5a82109359166ec1",
+    "semantic_hash": "fad76b35a26f75fe5a82109359166ec1"
+  },
+  "core/network/src/test/kotlin/com/vxmad/transport/core/network/crtm/StationNameTest.kt": {
+    "mtime": 1798308521.122,
+    "seen": 1798334226.185278,
+    "ast_hash": "efc94000411e330c8cc16eb56b38b404",
+    "semantic_hash": "efc94000411e330c8cc16eb56b38b404"
+  },
+  "core/network/src/test/kotlin/com/vxmad/transport/core/network/emt/EmtArrivalMatcherTest.kt": {
+    "mtime": 1798245820.736,
+    "seen": 1798334226.1852787,
+    "ast_hash": "d7fb0ff3239786d6e31f82f00474e973",
+    "semantic_hash": "d7fb0ff3239786d6e31f82f00474e973"
+  },
+  "core/network/src/test/kotlin/com/vxmad/transport/core/network/gbfs/GbfsClientTest.kt": {
+    "mtime": 1798242008.057,
+    "seen": 1798334226.1852794,
+    "ast_hash": "feb3c25bb477d8e197cc198955fc60e0",
+    "semantic_hash": "feb3c25bb477d8e197cc198955fc60e0"
+  },
+  "core/network/src/test/kotlin/com/vxmad/transport/core/network/gtfs/CsvReaderTest.kt": {
+    "mtime": 1798238329.481,
+    "seen": 1798334226.18528,
+    "ast_hash": "3a70b81a3c5e5eb352bfda5a22ff81e8",
+    "semantic_hash": "3a70b81a3c5e5eb352bfda5a22ff81e8"
+  },
+  "core/network/src/test/kotlin/com/vxmad/transport/core/network/gtfs/GtfsReaderTest.kt": {
+    "mtime": 1798238311.329,
+    "seen": 1798334226.1852808,
+    "ast_hash": "dbf3acb80c86a2c92e02b6207f2c0c56",
+    "semantic_hash": "dbf3acb80c86a2c92e02b6207f2c0c56"
+  },
+  "core/network/src/test/kotlin/com/vxmad/transport/core/network/gtfs/GtfsTimeTest.kt": {
+    "mtime": 1798238215.077,
+    "seen": 1798334226.1852813,
+    "ast_hash": "ddda8190e3ca6853fb3086e7298d6315",
+    "semantic_hash": "ddda8190e3ca6853fb3086e7298d6315"
+  },
+  "core/network/src/test/kotlin/com/vxmad/transport/core/network/gtfsrt/GtfsRtClientTest.kt": {
+    "mtime": 1798241300.082,
+    "seen": 1798334226.1852822,
+    "ast_hash": "22b80126efeaeff53cb25eee1e08bbf5",
+    "semantic_hash": "22b80126efeaeff53cb25eee1e08bbf5"
+  },
+  "core/network/src/test/kotlin/com/vxmad/transport/core/network/gtfsrt/RenfeTripUpdatesTest.kt": {
+    "mtime": 1798241743.463,
+    "seen": 1798334226.1852827,
+    "ast_hash": "4f2f624c43ec743fd133a5f51133ad92",
+    "semantic_hash": "4f2f624c43ec743fd133a5f51133ad92"
+  },
+  "core/network/src/test/kotlin/com/vxmad/transport/core/network/gtfsrt/TripUpdateMatcherTest.kt": {
+    "mtime": 1798241357.808,
+    "seen": 1798334226.1852837,
+    "ast_hash": "f28b6ef5dc265ab9de9eb1291323855e",
+    "semantic_hash": "f28b6ef5dc265ab9de9eb1291323855e"
+  },
+  "core/network/src/test/kotlin/com/vxmad/transport/core/network/snapshot/SnapshotClientTest.kt": {
+    "mtime": 1798242659.997,
+    "seen": 1798334226.1852844,
+    "ast_hash": "0c955244d683196e34010dc57f6fae59",
+    "semantic_hash": "0c955244d683196e34010dc57f6fae59"
+  },
+  "core/network/src/test/resources/gbfs/bicimad/gbfs.json": {
+    "mtime": 1798241974.613,
+    "seen": 1798334226.185285,
+    "ast_hash": "defebefce07ccdd31ea4895d75f8cff6",
+    "semantic_hash": "defebefce07ccdd31ea4895d75f8cff6"
+  },
+  "core/network/src/test/resources/gbfs/bicimad/station_information.json": {
+    "mtime": 1798241975.265,
+    "seen": 1798334226.1852856,
+    "ast_hash": "5c26bec180c05bcd25311aefe40ca37a",
+    "semantic_hash": "5c26bec180c05bcd25311aefe40ca37a"
+  },
+  "core/network/src/test/resources/gbfs/bicimad/station_status.json": {
+    "mtime": 1798241975.937,
+    "seen": 1798334226.1852863,
+    "ast_hash": "04fe5989b6d3fd3fad0136d2d43d0301",
+    "semantic_hash": "04fe5989b6d3fd3fad0136d2d43d0301"
+  },
+  "core/network/src/test/resources/gtfsrt/trip_updates.json": {
+    "mtime": 1798241299.39,
+    "seen": 1798334226.1852875,
+    "ast_hash": "1114e7735d35d602ba99959ab857073c",
+    "semantic_hash": "1114e7735d35d602ba99959ab857073c"
+  },
+  "feature/bikes/build.gradle.kts": {
+    "mtime": 1798224150.983,
+    "seen": 1798334226.185288,
+    "ast_hash": "845b60fdd037b09132417a0ef8999955",
+    "semantic_hash": "845b60fdd037b09132417a0ef8999955"
+  },
+  "feature/bikes/src/debug/kotlin/com/vxmad/transport/feature/bikes/BikesThemePreview.kt": {
+    "mtime": 1798224147.984,
+    "seen": 1798334226.1852887,
+    "ast_hash": "56b90b1a9b81f5ccddfe4543abe2cb35",
+    "semantic_hash": "56b90b1a9b81f5ccddfe4543abe2cb35"
+  },
+  "feature/bikes/src/main/kotlin/com/vxmad/transport/feature/bikes/di/BikesModule.kt": {
+    "mtime": 1798121970.8078072,
+    "seen": 1798334226.1852894,
+    "ast_hash": "d088cf60a7ee9dcebd767f89c185b8ba",
+    "semantic_hash": "d088cf60a7ee9dcebd767f89c185b8ba"
+  },
+  "feature/bus/build.gradle.kts": {
+    "mtime": 1798324970.628,
+    "seen": 1798334226.18529,
+    "ast_hash": "2e3caefa0a0c75973b119f367910d019",
+    "semantic_hash": "2e3caefa0a0c75973b119f367910d019"
+  },
+  "feature/bus/src/debug/kotlin/com/vxmad/transport/feature/bus/BusThemePreview.kt": {
+    "mtime": 1798224148.527,
+    "seen": 1798334226.1852908,
+    "ast_hash": "63c38898d06630a49c6f743b9326476f",
+    "semantic_hash": "63c38898d06630a49c6f743b9326476f"
+  },
+  "feature/bus/src/main/kotlin/com/vxmad/transport/feature/bus/InterurbanFeature.kt": {
+    "mtime": 1798324968.15,
+    "seen": 1798334226.1852915,
+    "ast_hash": "0a99169d9859fce82db39d98dba5d4a3",
+    "semantic_hash": "0a99169d9859fce82db39d98dba5d4a3"
+  },
+  "feature/bus/src/main/kotlin/com/vxmad/transport/feature/bus/InterurbanScreen.kt": {
+    "mtime": 1798324968.973,
+    "seen": 1798334226.1852922,
+    "ast_hash": "02289dfd53e2419094a7d984a7df215d",
+    "semantic_hash": "02289dfd53e2419094a7d984a7df215d"
+  },
+  "feature/bus/src/main/kotlin/com/vxmad/transport/feature/bus/di/BusModule.kt": {
+    "mtime": 1798324969.648,
+    "seen": 1798334226.185293,
+    "ast_hash": "a8285164bab4d31c6cd1d29ca05efe5a",
+    "semantic_hash": "a8285164bab4d31c6cd1d29ca05efe5a"
+  },
+  "feature/bus/src/test/kotlin/com/vxmad/transport/feature/bus/InterurbanFeatureTest.kt": {
+    "mtime": 1798324969.543,
+    "seen": 1798334226.185294,
+    "ast_hash": "0badc4a83e777fc54cc9123d4b35f265",
+    "semantic_hash": "0badc4a83e777fc54cc9123d4b35f265"
+  },
+  "feature/cercanias/build.gradle.kts": {
+    "mtime": 1798310198.526,
+    "seen": 1798334226.1852944,
+    "ast_hash": "47b2f46f9a31d6a20c8c864315e9fb63",
+    "semantic_hash": "47b2f46f9a31d6a20c8c864315e9fb63"
+  },
+  "feature/cercanias/src/debug/kotlin/com/vxmad/transport/feature/cercanias/CercaniasThemePreview.kt": {
+    "mtime": 1798224147.555,
+    "seen": 1798334226.185295,
+    "ast_hash": "e8dc59dadfae30ac5207152d50cacec0",
+    "semantic_hash": "e8dc59dadfae30ac5207152d50cacec0"
+  },
+  "feature/cercanias/src/main/kotlin/com/vxmad/transport/feature/cercanias/CercaniasFeature.kt": {
+    "mtime": 1798310196.32,
+    "seen": 1798334226.1852958,
+    "ast_hash": "bb2744d5955a2b75a925c7dc1da41f44",
+    "semantic_hash": "bb2744d5955a2b75a925c7dc1da41f44"
+  },
+  "feature/cercanias/src/main/kotlin/com/vxmad/transport/feature/cercanias/CercaniasScreen.kt": {
+    "mtime": 1798310831.027,
+    "seen": 1798334226.1852965,
+    "ast_hash": "26f64abe0137ae3900c439b6890594e0",
+    "semantic_hash": "26f64abe0137ae3900c439b6890594e0"
+  },
+  "feature/cercanias/src/main/kotlin/com/vxmad/transport/feature/cercanias/di/CercaniasModule.kt": {
+    "mtime": 1798310199.771,
+    "seen": 1798334226.1852975,
+    "ast_hash": "cecf2229ccd198f16bb29af4107748ac",
+    "semantic_hash": "cecf2229ccd198f16bb29af4107748ac"
+  },
+  "feature/cercanias/src/test/kotlin/com/vxmad/transport/feature/cercanias/CercaniasFeatureTest.kt": {
+    "mtime": 1798310197.735,
+    "seen": 1798334226.185298,
+    "ast_hash": "50f9953adfc1d8605f47656d551f5038",
+    "semantic_hash": "50f9953adfc1d8605f47656d551f5038"
+  },
+  "feature/city/build.gradle.kts": {
+    "mtime": 1798224153.123,
+    "seen": 1798334226.1852987,
+    "ast_hash": "9b66d2aeb940b2cd90eed579730191c3",
+    "semantic_hash": "9b66d2aeb940b2cd90eed579730191c3"
+  },
+  "feature/city/src/debug/kotlin/com/vxmad/transport/feature/city/CityThemePreview.kt": {
+    "mtime": 1798224148.898,
+    "seen": 1798334226.1852994,
+    "ast_hash": "618f0cbb67b71c025df79158b43eab8a",
+    "semantic_hash": "618f0cbb67b71c025df79158b43eab8a"
+  },
+  "feature/city/src/main/kotlin/com/vxmad/transport/feature/city/di/CityModule.kt": {
+    "mtime": 1798121970.8118122,
+    "seen": 1798334226.1853,
+    "ast_hash": "a9d1fec4afef23978107f1b8be2984f3",
+    "semantic_hash": "a9d1fec4afef23978107f1b8be2984f3"
+  },
+  "feature/metro/build.gradle.kts": {
+    "mtime": 1798224150.263,
+    "seen": 1798334226.185301,
+    "ast_hash": "a323e45a4b9592e13d1e879d4913aebc",
+    "semantic_hash": "a323e45a4b9592e13d1e879d4913aebc"
+  },
+  "feature/metro/src/debug/kotlin/com/vxmad/transport/feature/metro/MetroThemePreview.kt": {
+    "mtime": 1798224147.103,
+    "seen": 1798334226.1853015,
+    "ast_hash": "88c2eb13399c2ab372a46fb28a05e9d0",
+    "semantic_hash": "88c2eb13399c2ab372a46fb28a05e9d0"
+  },
+  "feature/metro/src/main/kotlin/com/vxmad/transport/feature/metro/MetroFeature.kt": {
+    "mtime": 1798121970.813316,
+    "seen": 1798334226.1853023,
+    "ast_hash": "cc269d39ad2fc00c26ee61ddfab1fda0",
+    "semantic_hash": "cc269d39ad2fc00c26ee61ddfab1fda0"
+  },
+  "feature/metro/src/main/kotlin/com/vxmad/transport/feature/metro/MetroScreen.kt": {
+    "mtime": 1798309168.108,
+    "seen": 1798334226.185303,
+    "ast_hash": "87efc47650844be29c50b2c09bf12d28",
+    "semantic_hash": "87efc47650844be29c50b2c09bf12d28"
+  },
+  "feature/metro/src/main/kotlin/com/vxmad/transport/feature/metro/di/MetroModule.kt": {
+    "mtime": 1798309168.917,
+    "seen": 1798334226.185304,
+    "ast_hash": "7dc79bd78b87fa37533221f37b2949ad",
+    "semantic_hash": "7dc79bd78b87fa37533221f37b2949ad"
+  },
+  "feature/metro/src/test/kotlin/com/vxmad/transport/feature/metro/MetroFeatureTest.kt": {
+    "mtime": 1798121970.8153217,
+    "seen": 1798334226.1853046,
+    "ast_hash": "98aad272bfed48e5a8c78fc8e5bba53d",
+    "semantic_hash": "98aad272bfed48e5a8c78fc8e5bba53d"
+  },
+  "feature/planner/build.gradle.kts": {
+    "mtime": 1798330046.673,
+    "seen": 1798334226.185305,
+    "ast_hash": "de473a3c7b08917c617cf2624061c1a9",
+    "semantic_hash": "de473a3c7b08917c617cf2624061c1a9"
+  },
+  "feature/planner/src/debug/kotlin/com/vxmad/transport/feature/planner/PlannerThemePreview.kt": {
+    "mtime": 1798224149.364,
+    "seen": 1798334226.1853058,
+    "ast_hash": "65a5728b6461eba0faab04af1ff21d3d",
+    "semantic_hash": "65a5728b6461eba0faab04af1ff21d3d"
+  },
+  "feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/ChoosePlaceScreen.kt": {
+    "mtime": 1798330185.112,
+    "seen": 1798334226.1853065,
+    "ast_hash": "d1248b126ae08b67f3af61025a1782f1",
+    "semantic_hash": "d1248b126ae08b67f3af61025a1782f1"
+  },
+  "feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/DateTimeButtons.kt": {
+    "mtime": 1798330184.223,
+    "seen": 1798334226.1853075,
+    "ast_hash": "72998fc24e56fb3a9a7e2533a96dc783",
+    "semantic_hash": "72998fc24e56fb3a9a7e2533a96dc783"
+  },
+  "feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/JourneyCard.kt": {
+    "mtime": 1798331937.301,
+    "seen": 1798334226.1853082,
+    "ast_hash": "5ad527071e636ff2927110f92f1fcafe",
+    "semantic_hash": "5ad527071e636ff2927110f92f1fcafe"
+  },
+  "feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/JourneyList.kt": {
+    "mtime": 1798332710.877,
+    "seen": 1798334226.1853087,
+    "ast_hash": "3c164ed1fc67b2e878513a987b1c492b",
+    "semantic_hash": "3c164ed1fc67b2e878513a987b1c492b"
+  },
+  "feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/JourneysScreen.kt": {
+    "mtime": 1798332711.962,
+    "seen": 1798334226.1853094,
+    "ast_hash": "9a4750c4f097c7337da7cc1878416bd3",
+    "semantic_hash": "9a4750c4f097c7337da7cc1878416bd3"
+  },
+  "feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/MyPlace.kt": {
+    "mtime": 1798330186.108,
+    "seen": 1798334226.1853101,
+    "ast_hash": "333cd5712dfe41ce3446fdf3e6a91238",
+    "semantic_hash": "333cd5712dfe41ce3446fdf3e6a91238"
+  },
+  "feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/PlannerForm.kt": {
+    "mtime": 1798332705.113,
+    "seen": 1798334226.185311,
+    "ast_hash": "258a896bae63d97f53e8dc388f4b3dbf",
+    "semantic_hash": "258a896bae63d97f53e8dc388f4b3dbf"
+  },
+  "feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/PlannerScreen.kt": {
+    "mtime": 1798332709.574,
+    "seen": 1798334226.1853116,
+    "ast_hash": "ebf37180060a18cb9de51abd172e378a",
+    "semantic_hash": "ebf37180060a18cb9de51abd172e378a"
+  },
+  "feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/PlannerTexts.kt": {
+    "mtime": 1798331769.28,
+    "seen": 1798334226.1853123,
+    "ast_hash": "103c6fe9144a08433be38779897762df",
+    "semantic_hash": "103c6fe9144a08433be38779897762df"
+  },
+  "feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/PlannerViewModel.kt": {
+    "mtime": 1798332706.328,
+    "seen": 1798334226.185313,
+    "ast_hash": "32b3479906e86ca7c971801285ce3067",
+    "semantic_hash": "32b3479906e86ca7c971801285ce3067"
+  },
+  "feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/PreviewItineraries.kt": {
+    "mtime": 1798330955.366,
+    "seen": 1798334226.1853137,
+    "ast_hash": "0707d6982982493101d40692b4b55a9e",
+    "semantic_hash": "0707d6982982493101d40692b4b55a9e"
+  },
+  "feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/StepFreeOption.kt": {
+    "mtime": 1798332708.375,
+    "seen": 1798334226.1853147,
+    "ast_hash": "4731a35c2ef93b255e129ee14727c856",
+    "semantic_hash": "4731a35c2ef93b255e129ee14727c856"
+  },
+  "feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/di/PlannerModule.kt": {
+    "mtime": 1798332707.568,
+    "seen": 1798334226.1853154,
+    "ast_hash": "5eec8d7b33f1f2402fd865127651dc53",
+    "semantic_hash": "5eec8d7b33f1f2402fd865127651dc53"
+  },
+  "feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/journey/JourneyLegs.kt": {
+    "mtime": 1798331770.099,
+    "seen": 1798334226.1853158,
+    "ast_hash": "4284882db0d307133864a3066d68f2df",
+    "semantic_hash": "4284882db0d307133864a3066d68f2df"
+  },
+  "feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/journey/JourneyNavigation.kt": {
+    "mtime": 1798332009.089,
+    "seen": 1798334226.1853166,
+    "ast_hash": "c57c86e1c34694fd53388ce8cdd8bbae",
+    "semantic_hash": "c57c86e1c34694fd53388ce8cdd8bbae"
+  },
+  "feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/journey/JourneyScreen.kt": {
+    "mtime": 1798332713.301,
+    "seen": 1798334226.1853173,
+    "ast_hash": "4d5588fa5a69b43752e0b0136cd65780",
+    "semantic_hash": "4d5588fa5a69b43752e0b0136cd65780"
+  },
+  "feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/journey/JourneyTimes.kt": {
+    "mtime": 1798332011.78,
+    "seen": 1798334226.185318,
+    "ast_hash": "65837f2a5cd635ddeec027c03317b5f8",
+    "semantic_hash": "65837f2a5cd635ddeec027c03317b5f8"
+  },
+  "feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/journey/JourneyViewModel.kt": {
+    "mtime": 1798331767.39,
+    "seen": 1798334226.185319,
+    "ast_hash": "efe928bee4a37c8171d95141c27b0772",
+    "semantic_hash": "efe928bee4a37c8171d95141c27b0772"
+  },
+  "feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/journey/RideMapScreen.kt": {
+    "mtime": 1798331942.342,
+    "seen": 1798334226.1853194,
+    "ast_hash": "05a1f79de001868b9396ede8261922aa",
+    "semantic_hash": "05a1f79de001868b9396ede8261922aa"
+  },
+  "feature/planner/src/test/kotlin/com/vxmad/transport/feature/planner/JourneysContentTest.kt": {
+    "mtime": 1798332716.996,
+    "seen": 1798334226.1853201,
+    "ast_hash": "e22b8c53cea21bd4fb319c629420e238",
+    "semantic_hash": "e22b8c53cea21bd4fb319c629420e238"
+  },
+  "feature/planner/src/test/kotlin/com/vxmad/transport/feature/planner/PlannerContentTest.kt": {
+    "mtime": 1798332717.958,
+    "seen": 1798334226.1853209,
+    "ast_hash": "c048055bce8d8b8e7cff776affbc9eea",
+    "semantic_hash": "c048055bce8d8b8e7cff776affbc9eea"
+  },
+  "feature/planner/src/test/kotlin/com/vxmad/transport/feature/planner/PlannerFormTest.kt": {
+    "mtime": 1798332718.814,
+    "seen": 1798334226.1853216,
+    "ast_hash": "c09f12a7ed869b8518344ccee047c0df",
+    "semantic_hash": "c09f12a7ed869b8518344ccee047c0df"
+  },
+  "feature/planner/src/test/kotlin/com/vxmad/transport/feature/planner/PlannerViewModelTest.kt": {
+    "mtime": 1798332781.436,
+    "seen": 1798334226.1853223,
+    "ast_hash": "604f6fb5ec69fff72ca732ef93fdd323",
+    "semantic_hash": "604f6fb5ec69fff72ca732ef93fdd323"
+  },
+  "feature/planner/src/test/kotlin/com/vxmad/transport/feature/planner/journey/JourneyContentTest.kt": {
+    "mtime": 1798332716.072,
+    "seen": 1798334226.185323,
+    "ast_hash": "ce1566dbf357d2393b68de329e3f1323",
+    "semantic_hash": "ce1566dbf357d2393b68de329e3f1323"
+  },
+  "feature/planner/src/test/kotlin/com/vxmad/transport/feature/planner/journey/JourneyViewModelTest.kt": {
+    "mtime": 1798331952.879,
+    "seen": 1798334226.1853251,
+    "ast_hash": "8c50a64c3f283fb8b8198a3288efb958",
+    "semantic_hash": "8c50a64c3f283fb8b8198a3288efb958"
+  },
+  "feature/planner/src/test/kotlin/com/vxmad/transport/feature/planner/journey/LeaveHintTest.kt": {
+    "mtime": 1798331952.097,
+    "seen": 1798334226.1853259,
+    "ast_hash": "8786ba1773bdd6f32f89a55ba3b5fac5",
+    "semantic_hash": "8786ba1773bdd6f32f89a55ba3b5fac5"
+  },
+  "feature/widgets/build.gradle.kts": {
+    "mtime": 1798224154.543,
+    "seen": 1798334226.1853266,
+    "ast_hash": "4f213a2ef763927f7990822f878afa8a",
+    "semantic_hash": "4f213a2ef763927f7990822f878afa8a"
+  },
+  "feature/widgets/src/debug/kotlin/com/vxmad/transport/feature/widgets/WidgetsThemePreview.kt": {
+    "mtime": 1798224149.855,
+    "seen": 1798334226.1853273,
+    "ast_hash": "5c13ab86838dfb0613e35b37de06f6bc",
+    "semantic_hash": "5c13ab86838dfb0613e35b37de06f6bc"
+  },
+  "feature/widgets/src/main/kotlin/com/vxmad/transport/feature/widgets/di/WidgetsModule.kt": {
+    "mtime": 1798121970.8188343,
+    "seen": 1798334226.1853282,
+    "ast_hash": "ebbd45f75602d6d095abb66772ede4f7",
+    "semantic_hash": "ebbd45f75602d6d095abb66772ede4f7"
+  },
+  "gradlew": {
+    "mtime": 1798075573.352,
+    "seen": 1798334226.185329,
+    "ast_hash": "266606e78242737ef3da02a80ea0564d",
+    "semantic_hash": "266606e78242737ef3da02a80ea0564d"
+  },
+  "server/emt-proxy/build.gradle.kts": {
+    "mtime": 1798245671.727,
+    "seen": 1798334226.1853297,
+    "ast_hash": "a71655261b95b03a23875a889239c522",
+    "semantic_hash": "a71655261b95b03a23875a889239c522"
+  },
+  "server/emt-proxy/src/main/kotlin/com/vxmad/transport/server/emtproxy/ArrivalsCache.kt": {
+    "mtime": 1798245672.388,
+    "seen": 1798334226.1853304,
+    "ast_hash": "c08d9eccb1b7bb6468bc9e5769398efb",
+    "semantic_hash": "c08d9eccb1b7bb6468bc9e5769398efb"
+  },
+  "server/emt-proxy/src/main/kotlin/com/vxmad/transport/server/emtproxy/Configuration.kt": {
+    "mtime": 1798245724.307,
+    "seen": 1798334226.185331,
+    "ast_hash": "5b99e10f0b28cedb7f951de8a85dc6e3",
+    "semantic_hash": "5b99e10f0b28cedb7f951de8a85dc6e3"
+  },
+  "server/emt-proxy/src/main/kotlin/com/vxmad/transport/server/emtproxy/EmtApi.kt": {
+    "mtime": 1798245748.352,
+    "seen": 1798334226.1853318,
+    "ast_hash": "d37998c7e2a59a0127911bc85437b158",
+    "semantic_hash": "d37998c7e2a59a0127911bc85437b158"
+  },
+  "server/emt-proxy/src/main/kotlin/com/vxmad/transport/server/emtproxy/EmtProxy.kt": {
+    "mtime": 1798245724.421,
+    "seen": 1798334226.1853325,
+    "ast_hash": "efad0b7725c8f1f11791739f2b55734f",
+    "semantic_hash": "efad0b7725c8f1f11791739f2b55734f"
+  },
+  "server/emt-proxy/src/main/kotlin/com/vxmad/transport/server/emtproxy/Limits.kt": {
+    "mtime": 1798245672.127,
+    "seen": 1798334226.1853333,
+    "ast_hash": "a05433e89989aa8804c93c55f0a48b16",
+    "semantic_hash": "a05433e89989aa8804c93c55f0a48b16"
+  },
+  "server/emt-proxy/src/main/kotlin/com/vxmad/transport/server/emtproxy/Main.kt": {
+    "mtime": 1798245672.91,
+    "seen": 1798334226.185334,
+    "ast_hash": "3dea1d4d7cd9e0b46eb8165f832a7b0a",
+    "semantic_hash": "3dea1d4d7cd9e0b46eb8165f832a7b0a"
+  },
+  "server/emt-proxy/src/test/kotlin/com/vxmad/transport/server/emtproxy/EmtProxyTest.kt": {
+    "mtime": 1798245673.027,
+    "seen": 1798334226.1853347,
+    "ast_hash": "c56685a4d2245a781e3e015c40691a2c",
+    "semantic_hash": "c56685a4d2245a781e3e015c40691a2c"
+  },
+  "settings.gradle.kts": {
+    "mtime": 1798287401.739,
+    "seen": 1798334226.1853356,
+    "ast_hash": "000d597719554f1c11dc5bf21596c287",
+    "semantic_hash": "000d597719554f1c11dc5bf21596c287"
+  },
+  "tools/feeds/build.gradle.kts": {
+    "mtime": 1798237143.782,
+    "seen": 1798334226.1853364,
+    "ast_hash": "82586f356c4ad4e00e49d872b468deb8",
+    "semantic_hash": "82586f356c4ad4e00e49d872b468deb8"
+  },
+  "tools/feeds/src/main/kotlin/com/vxmad/transport/tools/feeds/FeedClient.kt": {
+    "mtime": 1798237144.416,
+    "seen": 1798334226.185337,
+    "ast_hash": "b00f7995be7e3a2eb876924aa9a2ff32",
+    "semantic_hash": "b00f7995be7e3a2eb876924aa9a2ff32"
+  },
+  "tools/feeds/src/main/kotlin/com/vxmad/transport/tools/feeds/Feeds.kt": {
+    "mtime": 1798245823.317,
+    "seen": 1798334226.1853375,
+    "ast_hash": "f728ccd17eb549d4e1689719db794026",
+    "semantic_hash": "f728ccd17eb549d4e1689719db794026"
+  },
+  "tools/feeds/src/main/kotlin/com/vxmad/transport/tools/feeds/GtfsSummary.kt": {
+    "mtime": 1798237604.771,
+    "seen": 1798334226.1853383,
+    "ast_hash": "0831255230a32bc4b7036a65b71b1275",
+    "semantic_hash": "0831255230a32bc4b7036a65b71b1275"
+  },
+  "tools/feeds/src/main/kotlin/com/vxmad/transport/tools/feeds/Licences.kt": {
+    "mtime": 1798237604.804,
+    "seen": 1798334226.1853392,
+    "ast_hash": "55662ab1eaa6b7046689f5df705f9efd",
+    "semantic_hash": "55662ab1eaa6b7046689f5df705f9efd"
+  },
+  "tools/feeds/src/main/kotlin/com/vxmad/transport/tools/feeds/Main.kt": {
+    "mtime": 1798237604.839,
+    "seen": 1798334226.18534,
+    "ast_hash": "24896c3315e637f9a314eba714e8747e",
+    "semantic_hash": "24896c3315e637f9a314eba714e8747e"
+  },
+  "tools/feeds/src/main/kotlin/com/vxmad/transport/tools/feeds/Probes.kt": {
+    "mtime": 1798237672.921,
+    "seen": 1798334226.1853406,
+    "ast_hash": "af8ac9b7eb905bfc03ad061e8e79c384",
+    "semantic_hash": "af8ac9b7eb905bfc03ad061e8e79c384"
+  },
+  "tools/feeds/src/main/kotlin/com/vxmad/transport/tools/feeds/Report.kt": {
+    "mtime": 1798237413.814,
+    "seen": 1798334226.1853411,
+    "ast_hash": "f8a80df79d42f8efd6d9b30071591889",
+    "semantic_hash": "f8a80df79d42f8efd6d9b30071591889"
+  },
+  "tools/feeds/src/test/kotlin/com/vxmad/transport/tools/feeds/GtfsSummaryTest.kt": {
+    "mtime": 1798237622.832,
+    "seen": 1798334226.1853418,
+    "ast_hash": "c931ed37b305ddb8911a1419b8894c08",
+    "semantic_hash": "c931ed37b305ddb8911a1419b8894c08"
+  },
+  "tools/feeds/src/test/kotlin/com/vxmad/transport/tools/feeds/LicencesTest.kt": {
+    "mtime": 1798237604.952,
+    "seen": 1798334226.1853428,
+    "ast_hash": "8b286a33d645ec1d535c3c22ab6c5112",
+    "semantic_hash": "8b286a33d645ec1d535c3c22ab6c5112"
+  },
+  "tools/feeds/src/test/kotlin/com/vxmad/transport/tools/feeds/ReportTest.kt": {
+    "mtime": 1798237604.988,
+    "seen": 1798334226.1853435,
+    "ast_hash": "b7d7505ee1e5aa583ab844ef74a1bf92",
+    "semantic_hash": "b7d7505ee1e5aa583ab844ef74a1bf92"
+  },
+  "tools/snapshots/build.gradle.kts": {
+    "mtime": 1798242546.506,
+    "seen": 1798334226.1853442,
+    "ast_hash": "3c938ceaa9ad7b11f3798d7de5db05ed",
+    "semantic_hash": "3c938ceaa9ad7b11f3798d7de5db05ed"
+  },
+  "tools/snapshots/publish.sh": {
+    "mtime": 1798242663.255,
+    "seen": 1798334226.185345,
+    "ast_hash": "180ed704d341b17914c663639a721b3f",
+    "semantic_hash": "180ed704d341b17914c663639a721b3f"
+  },
+  "tools/snapshots/src/main/kotlin/com/vxmad/transport/tools/snapshots/Main.kt": {
+    "mtime": 1798308388.855,
+    "seen": 1798334226.185346,
+    "ast_hash": "9c1f0dbe924a02c7fde6c1b81acbd8b6",
+    "semantic_hash": "9c1f0dbe924a02c7fde6c1b81acbd8b6"
+  },
+  "tools/snapshots/src/main/kotlin/com/vxmad/transport/tools/snapshots/SnapshotBuilder.kt": {
+    "mtime": 1798308387.87,
+    "seen": 1798334226.1853464,
+    "ast_hash": "cd12358aa0b1801f7faa40b54d080770",
+    "semantic_hash": "cd12358aa0b1801f7faa40b54d080770"
+  },
+  "tools/snapshots/src/main/kotlin/com/vxmad/transport/tools/snapshots/SqliteSnapshot.kt": {
+    "mtime": 1798242546.614,
+    "seen": 1798334226.185347,
+    "ast_hash": "17e6cce883d4f3766a19474749ee80b2",
+    "semantic_hash": "17e6cce883d4f3766a19474749ee80b2"
+  },
+  "tools/snapshots/src/test/kotlin/com/vxmad/transport/tools/snapshots/SnapshotBuilderTest.kt": {
+    "mtime": 1798242659.466,
+    "seen": 1798334226.1853478,
+    "ast_hash": "5d247a0d729f9073e59ae1613779024c",
+    "semantic_hash": "5d247a0d729f9073e59ae1613779024c"
+  },
+  "transit/kit/build.gradle.kts": {
+    "mtime": 1798300658.777,
+    "seen": 1798334226.1853495,
+    "ast_hash": "418d09ef0a7ec755e76bebcf2f5aa0de",
+    "semantic_hash": "418d09ef0a7ec755e76bebcf2f5aa0de"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/DataAttribution.kt": {
+    "mtime": 1798329957.652,
+    "seen": 1798334226.1853502,
+    "ast_hash": "3d4a7fa720e1e28fd1bf273d7e6a72a0",
+    "semantic_hash": "3d4a7fa720e1e28fd1bf273d7e6a72a0"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/DateUi.kt": {
+    "mtime": 1798329958.752,
+    "seen": 1798334226.185351,
+    "ast_hash": "22fda6eacf13b53e7d11af289e9886b0",
+    "semantic_hash": "22fda6eacf13b53e7d11af289e9886b0"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/Downloads.kt": {
+    "mtime": 1798329967.444,
+    "seen": 1798334226.1853516,
+    "ast_hash": "f063f02520537540d569a0d299e90c5f",
+    "semantic_hash": "f063f02520537540d569a0d299e90c5f"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/FavouriteButton.kt": {
+    "mtime": 1798247287.834,
+    "seen": 1798334226.1853526,
+    "ast_hash": "645a673a3672c9d7c1ca271c99b82732",
+    "semantic_hash": "645a673a3672c9d7c1ca271c99b82732"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/ModeUi.kt": {
+    "mtime": 1798329960.793,
+    "seen": 1798334226.1853533,
+    "ast_hash": "b6baaa04c5d8d15bb3563464f898eda7",
+    "semantic_hash": "b6baaa04c5d8d15bb3563464f898eda7"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/NoStops.kt": {
+    "mtime": 1798329962.452,
+    "seen": 1798334226.1853538,
+    "ast_hash": "6b798a5851ab85be346e06e7512efdf9",
+    "semantic_hash": "6b798a5851ab85be346e06e7512efdf9"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/RouteBadge.kt": {
+    "mtime": 1798329959.742,
+    "seen": 1798334226.1853545,
+    "ast_hash": "797f17e0fa7ee923091f23f99377dd37",
+    "semantic_hash": "797f17e0fa7ee923091f23f99377dd37"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/ScreenHeader.kt": {
+    "mtime": 1798329956.737,
+    "seen": 1798334226.1853552,
+    "ast_hash": "42e56187fafc0c5a30f2fcbfebf9f6d8",
+    "semantic_hash": "42e56187fafc0c5a30f2fcbfebf9f6d8"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/StopUi.kt": {
+    "mtime": 1798329961.73,
+    "seen": 1798334226.1853561,
+    "ast_hash": "12b67971af09d3c2b723dbe59b6049e0",
+    "semantic_hash": "12b67971af09d3c2b723dbe59b6049e0"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/departures/DepartureRow.kt": {
+    "mtime": 1798331765.053,
+    "seen": 1798334226.1853569,
+    "ast_hash": "1cbbead39a9faf63d30242309755ab72",
+    "semantic_hash": "1cbbead39a9faf63d30242309755ab72"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/departures/DepartureTimes.kt": {
+    "mtime": 1798247984.022,
+    "seen": 1798334226.1853576,
+    "ast_hash": "c814a7eb9f4fdc38b9aa42409fb312b1",
+    "semantic_hash": "c814a7eb9f4fdc38b9aa42409fb312b1"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/departures/DeparturesStatus.kt": {
+    "mtime": 1798331763.947,
+    "seen": 1798334226.1853583,
+    "ast_hash": "a48f78c2ec847c6fca930013a84eed4f",
+    "semantic_hash": "a48f78c2ec847c6fca930013a84eed4f"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/departures/DeparturesUiState.kt": {
+    "mtime": 1798248070.157,
+    "seen": 1798334226.185359,
+    "ast_hash": "0f60bd7cbf6199d2061eb64ee1c7dd66",
+    "semantic_hash": "0f60bd7cbf6199d2061eb64ee1c7dd66"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/departures/DirectionChips.kt": {
+    "mtime": 1798284658.948,
+    "seen": 1798334226.1853597,
+    "ast_hash": "09bca503733ad89b00da8df04b367b8e",
+    "semantic_hash": "09bca503733ad89b00da8df04b367b8e"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/departures/PreviewDepartures.kt": {
+    "mtime": 1798308703.152,
+    "seen": 1798334226.1853604,
+    "ast_hash": "b83c591f7fb97e6eeff99c0384eb7677",
+    "semantic_hash": "b83c591f7fb97e6eeff99c0384eb7677"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/di/TransitKitModule.kt": {
+    "mtime": 1798309161.976,
+    "seen": 1798334226.1853611,
+    "ast_hash": "db8840467b23ac1bc0e3fe2c0304a64b",
+    "semantic_hash": "db8840467b23ac1bc0e3fe2c0304a64b"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/favourites/FavouriteStopCard.kt": {
+    "mtime": 1798308643.768,
+    "seen": 1798334226.1853619,
+    "ast_hash": "6a0adbb6cf35c819b6fb91bc423d4a47",
+    "semantic_hash": "6a0adbb6cf35c819b6fb91bc423d4a47"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/favourites/FavouriteStops.kt": {
+    "mtime": 1798282872.714,
+    "seen": 1798334226.1853626,
+    "ast_hash": "40a99d8e101a120a9521611073e46330",
+    "semantic_hash": "40a99d8e101a120a9521611073e46330"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/favourites/FavouriteStopsViewModel.kt": {
+    "mtime": 1798282869.757,
+    "seen": 1798334226.1853635,
+    "ast_hash": "d8dd065bc2addae1fef8d5e900bb6778",
+    "semantic_hash": "d8dd065bc2addae1fef8d5e900bb6778"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/favourites/ReorderState.kt": {
+    "mtime": 1798282962.085,
+    "seen": 1798334226.1853642,
+    "ast_hash": "f71c6ed08ce1abec47b9856f774a2f2a",
+    "semantic_hash": "f71c6ed08ce1abec47b9856f774a2f2a"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/lines/LinesScreen.kt": {
+    "mtime": 1798310829.953,
+    "seen": 1798334226.1853647,
+    "ast_hash": "078e0d6d1b4a592b0e868970cdbec565",
+    "semantic_hash": "078e0d6d1b4a592b0e868970cdbec565"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/lines/LinesViewModel.kt": {
+    "mtime": 1798324978.207,
+    "seen": 1798334226.1853654,
+    "ast_hash": "ed792aef3d2f2f9e4059fe8ca42ed406",
+    "semantic_hash": "ed792aef3d2f2f9e4059fe8ca42ed406"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/lines/StationGroups.kt": {
+    "mtime": 1798310871.775,
+    "seen": 1798334226.1853662,
+    "ast_hash": "0f5812b49ad15d7d757070e61866df7d",
+    "semantic_hash": "0f5812b49ad15d7d757070e61866df7d"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/location/LocationAccess.kt": {
+    "mtime": 1798329968.566,
+    "seen": 1798334226.1853714,
+    "ast_hash": "0b1bd34a2518a16b37388a7369573d44",
+    "semantic_hash": "0b1bd34a2518a16b37388a7369573d44"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/location/LocationProblem.kt": {
+    "mtime": 1798329970.132,
+    "seen": 1798334226.185372,
+    "ast_hash": "a9f30e02ae80892e17fa55914d88a70c",
+    "semantic_hash": "a9f30e02ae80892e17fa55914d88a70c"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/location/Moves.kt": {
+    "mtime": 1798311280.943,
+    "seen": 1798334226.1853728,
+    "ast_hash": "75c49a8b5a861ab20d737c046ad10319",
+    "semantic_hash": "75c49a8b5a861ab20d737c046ad10319"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/map/FollowButton.kt": {
+    "mtime": 1798301232.53,
+    "seen": 1798334226.1853738,
+    "ast_hash": "a39f876122fd141b0e8882f420e8b165",
+    "semantic_hash": "a39f876122fd141b0e8882f420e8b165"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/map/LineMapScreen.kt": {
+    "mtime": 1798293061.039,
+    "seen": 1798334226.1853745,
+    "ast_hash": "febc0557aa54f05a2eac626a18581518",
+    "semantic_hash": "febc0557aa54f05a2eac626a18581518"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/map/LineMapViewModel.kt": {
+    "mtime": 1798308696.856,
+    "seen": 1798334226.185375,
+    "ast_hash": "e049ebb6c35c6970ee8d8268073c5fad",
+    "semantic_hash": "e049ebb6c35c6970ee8d8268073c5fad"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/map/MapScreen.kt": {
+    "mtime": 1798331766.35,
+    "seen": 1798334226.1853757,
+    "ast_hash": "3d4a9de4478fdcebd4308231ec815206",
+    "semantic_hash": "3d4a9de4478fdcebd4308231ec815206"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/map/MapViewModel.kt": {
+    "mtime": 1798308635.744,
+    "seen": 1798334226.1853764,
+    "ast_hash": "2762bc17dbc4cc64ea8baa3a4515ac5e",
+    "semantic_hash": "2762bc17dbc4cc64ea8baa3a4515ac5e"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/map/StopSheet.kt": {
+    "mtime": 1798287978.635,
+    "seen": 1798334226.1853774,
+    "ast_hash": "766aa1c70bc318536a5f1fab60a90168",
+    "semantic_hash": "766aa1c70bc318536a5f1fab60a90168"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/nearby/DistanceUi.kt": {
+    "mtime": 1798330952.729,
+    "seen": 1798334226.185378,
+    "ast_hash": "f789c830c6a7f687e60c50d37308dbfe",
+    "semantic_hash": "f789c830c6a7f687e60c50d37308dbfe"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/nearby/NearbyOrigin.kt": {
+    "mtime": 1798301725.95,
+    "seen": 1798334226.1853788,
+    "ast_hash": "1ab0df297d44a388666e58220388c4d4",
+    "semantic_hash": "1ab0df297d44a388666e58220388c4d4"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/nearby/NearbyScreen.kt": {
+    "mtime": 1798301724.557,
+    "seen": 1798334226.1853795,
+    "ast_hash": "f737bac9969b8330f8f8dcd4b3a2c6f4",
+    "semantic_hash": "f737bac9969b8330f8f8dcd4b3a2c6f4"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/nearby/NearbyViewModel.kt": {
+    "mtime": 1798311282.048,
+    "seen": 1798334226.1853805,
+    "ast_hash": "5a86e1fc48e22a994793ad3e95ced90f",
+    "semantic_hash": "5a86e1fc48e22a994793ad3e95ced90f"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/route/LineParts.kt": {
+    "mtime": 1798284918.406,
+    "seen": 1798334226.1853812,
+    "ast_hash": "e9f304ac8fd7543787a64a7da1c3c0ef",
+    "semantic_hash": "e9f304ac8fd7543787a64a7da1c3c0ef"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/route/PreviewLines.kt": {
+    "mtime": 1798308704.137,
+    "seen": 1798334226.185382,
+    "ast_hash": "9b27791812c8bb8a884cc8368fb458cf",
+    "semantic_hash": "9b27791812c8bb8a884cc8368fb458cf"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/route/RouteScreen.kt": {
+    "mtime": 1798325026.518,
+    "seen": 1798334226.1853826,
+    "ast_hash": "96dcb6ecdaef0c31487cbedb7a7fd65d",
+    "semantic_hash": "96dcb6ecdaef0c31487cbedb7a7fd65d"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/route/RouteUiState.kt": {
+    "mtime": 1798324980.369,
+    "seen": 1798334226.1853833,
+    "ast_hash": "0c9950d8d63cd703072f9ece7bb2ff57",
+    "semantic_hash": "0c9950d8d63cd703072f9ece7bb2ff57"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/route/RouteViewModel.kt": {
+    "mtime": 1798284273.314,
+    "seen": 1798334226.185384,
+    "ast_hash": "de22edcaee04322f18df16905e7c3488",
+    "semantic_hash": "de22edcaee04322f18df16905e7c3488"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/search/DistanceOrder.kt": {
+    "mtime": 1798311287.708,
+    "seen": 1798334226.1853848,
+    "ast_hash": "c093afa424b5f0d193aefa3b0ce86db3",
+    "semantic_hash": "c093afa424b5f0d193aefa3b0ce86db3"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/search/SearchActions.kt": {
+    "mtime": 1798247397.642,
+    "seen": 1798334226.1853855,
+    "ast_hash": "0de5063de46275f55df653e02ef4a516",
+    "semantic_hash": "0de5063de46275f55df653e02ef4a516"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/search/SearchField.kt": {
+    "mtime": 1798309164.444,
+    "seen": 1798334226.1853862,
+    "ast_hash": "08b25175b4f214d52e7bf201343ab42b",
+    "semantic_hash": "08b25175b4f214d52e7bf201343ab42b"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/search/SearchScreen.kt": {
+    "mtime": 1798311366.486,
+    "seen": 1798334226.185387,
+    "ast_hash": "71ccdc488ee44ba25a5d6e44d1ed40b4",
+    "semantic_hash": "71ccdc488ee44ba25a5d6e44d1ed40b4"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/search/SearchViewModel.kt": {
+    "mtime": 1798311325.927,
+    "seen": 1798334226.1853876,
+    "ast_hash": "02b33f3fdbfcf05e9a8ae7dc58706ed8",
+    "semantic_hash": "02b33f3fdbfcf05e9a8ae7dc58706ed8"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/search/StopRow.kt": {
+    "mtime": 1798311283.966,
+    "seen": 1798334226.1853883,
+    "ast_hash": "ce0da980cab58a39cb964fed9bbca2c6",
+    "semantic_hash": "ce0da980cab58a39cb964fed9bbca2c6"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/stop/StopActions.kt": {
+    "mtime": 1798248949.607,
+    "seen": 1798334226.185389,
+    "ast_hash": "341658808499cb6cb6cba923f81b5d95",
+    "semantic_hash": "341658808499cb6cb6cba923f81b5d95"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/stop/StopInfo.kt": {
+    "mtime": 1798249085.103,
+    "seen": 1798334226.1853898,
+    "ast_hash": "e6a27db0fc26d9a3d1f0f0a4c8c1ebae",
+    "semantic_hash": "e6a27db0fc26d9a3d1f0f0a4c8c1ebae"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/stop/StopScreen.kt": {
+    "mtime": 1798308640.681,
+    "seen": 1798334226.1853902,
+    "ast_hash": "0532aab0ea329cfbc6c81b36f1d31d90",
+    "semantic_hash": "0532aab0ea329cfbc6c81b36f1d31d90"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/stop/StopViewModel.kt": {
+    "mtime": 1798309160.93,
+    "seen": 1798334226.1853912,
+    "ast_hash": "809d47e4b6670618c90a50e50b1a974a",
+    "semantic_hash": "809d47e4b6670618c90a50e50b1a974a"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/timetable/TimetableScreen.kt": {
+    "mtime": 1798311968.625,
+    "seen": 1798334226.185392,
+    "ast_hash": "b279f16610c3b15b463f4473a7ee6a28",
+    "semantic_hash": "b279f16610c3b15b463f4473a7ee6a28"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/timetable/TimetableTable.kt": {
+    "mtime": 1798311967.44,
+    "seen": 1798334226.1853924,
+    "ast_hash": "c5f7c6fb8ccf4166388a01534d512d70",
+    "semantic_hash": "c5f7c6fb8ccf4166388a01534d512d70"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/timetable/TimetableUiState.kt": {
+    "mtime": 1798308698.028,
+    "seen": 1798334226.185393,
+    "ast_hash": "3baa8a8f187d74a572f7ba7d3bb82794",
+    "semantic_hash": "3baa8a8f187d74a572f7ba7d3bb82794"
+  },
+  "transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/timetable/TimetableViewModel.kt": {
+    "mtime": 1798284907.854,
+    "seen": 1798334226.1853938,
+    "ast_hash": "9366562fcc18902d851311bcfcd376b9",
+    "semantic_hash": "9366562fcc18902d851311bcfcd376b9"
+  },
+  "transit/kit/src/test/kotlin/com/vxmad/transport/transit/kit/departures/DeparturesStatesTest.kt": {
+    "mtime": 1798248071.095,
+    "seen": 1798334226.1853945,
+    "ast_hash": "1773939fd9256912481aba5239875bf0",
+    "semantic_hash": "1773939fd9256912481aba5239875bf0"
+  },
+  "transit/kit/src/test/kotlin/com/vxmad/transport/transit/kit/favourites/FavouriteStopsTest.kt": {
+    "mtime": 1798308707.738,
+    "seen": 1798334226.1853952,
+    "ast_hash": "c6a70d716c7157ae33845a5d5ce22eb8",
+    "semantic_hash": "c6a70d716c7157ae33845a5d5ce22eb8"
+  },
+  "transit/kit/src/test/kotlin/com/vxmad/transport/transit/kit/lines/LinesContentTest.kt": {
+    "mtime": 1798324979.343,
+    "seen": 1798334226.185396,
+    "ast_hash": "cf1e7090143049a1524c9037b345a8b3",
+    "semantic_hash": "cf1e7090143049a1524c9037b345a8b3"
+  },
+  "transit/kit/src/test/kotlin/com/vxmad/transport/transit/kit/lines/StationGroupsTest.kt": {
+    "mtime": 1798310833.288,
+    "seen": 1798334226.1853967,
+    "ast_hash": "e84f3f5d2382b547a3a2f60384b63331",
+    "semantic_hash": "e84f3f5d2382b547a3a2f60384b63331"
+  },
+  "transit/kit/src/test/kotlin/com/vxmad/transport/transit/kit/location/LocationAccessTest.kt": {
+    "mtime": 1798300661.862,
+    "seen": 1798334226.1853974,
+    "ast_hash": "4b80fc2f08ac71aed5fd9b60952e1c1f",
+    "semantic_hash": "4b80fc2f08ac71aed5fd9b60952e1c1f"
+  },
+  "transit/kit/src/test/kotlin/com/vxmad/transport/transit/kit/map/LineMapContentTest.kt": {
+    "mtime": 1798293070.974,
+    "seen": 1798334226.185398,
+    "ast_hash": "53a456b67795a18132dd3314b133a6e9",
+    "semantic_hash": "53a456b67795a18132dd3314b133a6e9"
+  },
+  "transit/kit/src/test/kotlin/com/vxmad/transport/transit/kit/map/MapContentTest.kt": {
+    "mtime": 1798308638.32,
+    "seen": 1798334226.1853988,
+    "ast_hash": "a8044d6a714bc8d0b478a2f87413fcd4",
+    "semantic_hash": "a8044d6a714bc8d0b478a2f87413fcd4"
+  },
+  "transit/kit/src/test/kotlin/com/vxmad/transport/transit/kit/nearby/NearbyContentTest.kt": {
+    "mtime": 1798301683.688,
+    "seen": 1798334226.1853995,
+    "ast_hash": "9e5f15da1c460be3dadb634ec395ba60",
+    "semantic_hash": "9e5f15da1c460be3dadb634ec395ba60"
+  },
+  "transit/kit/src/test/kotlin/com/vxmad/transport/transit/kit/nearby/NearbyStatesTest.kt": {
+    "mtime": 1798301682.886,
+    "seen": 1798334226.1854002,
+    "ast_hash": "ee299dd2b652e37271faaf9dade93d18",
+    "semantic_hash": "ee299dd2b652e37271faaf9dade93d18"
+  },
+  "transit/kit/src/test/kotlin/com/vxmad/transport/transit/kit/route/RouteContentTest.kt": {
+    "mtime": 1798324985.909,
+    "seen": 1798334226.1854012,
+    "ast_hash": "3debffcddfe804f106e404da5d311b8f",
+    "semantic_hash": "3debffcddfe804f106e404da5d311b8f"
+  },
+  "transit/kit/src/test/kotlin/com/vxmad/transport/transit/kit/search/SearchContentTest.kt": {
+    "mtime": 1798311291.19,
+    "seen": 1798334226.1854017,
+    "ast_hash": "d09c5037496a6352ea2007587c9db8e3",
+    "semantic_hash": "d09c5037496a6352ea2007587c9db8e3"
+  },
+  "transit/kit/src/test/kotlin/com/vxmad/transport/transit/kit/search/SearchStatesTest.kt": {
+    "mtime": 1798311290.188,
+    "seen": 1798334226.1854024,
+    "ast_hash": "ea9512be8f98910b508251ed18ddc1a1",
+    "semantic_hash": "ea9512be8f98910b508251ed18ddc1a1"
+  },
+  "transit/kit/src/test/kotlin/com/vxmad/transport/transit/kit/stop/StopContentTest.kt": {
+    "mtime": 1798308706.409,
+    "seen": 1798334226.185403,
+    "ast_hash": "17a0b194d2a79cf003414a6a8ef1ba7a",
+    "semantic_hash": "17a0b194d2a79cf003414a6a8ef1ba7a"
+  },
+  "transit/kit/src/test/kotlin/com/vxmad/transport/transit/kit/timetable/TimetableContentTest.kt": {
+    "mtime": 1798285557.458,
+    "seen": 1798334226.1854038,
+    "ast_hash": "855f7a1526be09b963ea23a85f29a503",
+    "semantic_hash": "855f7a1526be09b963ea23a85f29a503"
+  },
+  ".agents/skills/clean-code/SKILL.md": {
+    "mtime": 1794781144.7812629,
+    "seen": 1798334226.1854048,
+    "ast_hash": "06786a8205be5c94bfda71e51f991968",
+    "semantic_hash": "06786a8205be5c94bfda71e51f991968"
+  },
+  ".agents/skills/kotlin-backend-jpa-entity-mapping/SKILL.md": {
+    "mtime": 1796280518.8479156,
+    "seen": 1798334226.1854053,
+    "ast_hash": "06e338958a7a7f14a9d954e60768480e",
+    "semantic_hash": "06e338958a7a7f14a9d954e60768480e"
+  },
+  ".agents/skills/kotlin-tooling-agp9-migration/SKILL.md": {
+    "mtime": 1796280518.8495493,
+    "seen": 1798334226.185406,
+    "ast_hash": "b1bde84c97fd72bb0f6244ffc2f0d323",
+    "semantic_hash": "b1bde84c97fd72bb0f6244ffc2f0d323"
+  },
+  ".agents/skills/kotlin-tooling-agp9-migration/assets/checklist.md": {
+    "mtime": 1796280518.8495493,
+    "seen": 1798334226.1854067,
+    "ast_hash": "b362484a613b244a5056f03623b0d97d",
+    "semantic_hash": "b362484a613b244a5056f03623b0d97d"
+  },
+  ".agents/skills/kotlin-tooling-agp9-migration/references/DSL-REFERENCE.md": {
+    "mtime": 1796280518.8495493,
+    "seen": 1798334226.1854074,
+    "ast_hash": "a1cd16e3a7ce1908a9cf251adcf6c18e",
+    "semantic_hash": "a1cd16e3a7ce1908a9cf251adcf6c18e"
+  },
+  ".agents/skills/kotlin-tooling-agp9-migration/references/KNOWN-ISSUES.md": {
+    "mtime": 1796280518.850554,
+    "seen": 1798334226.1854084,
+    "ast_hash": "cd27d606ae71646b75500b95640c1597",
+    "semantic_hash": "cd27d606ae71646b75500b95640c1597"
+  },
+  ".agents/skills/kotlin-tooling-agp9-migration/references/MIGRATION-APP-SPLIT.md": {
+    "mtime": 1796280518.850554,
+    "seen": 1798334226.185409,
+    "ast_hash": "0bdbb167c85b4d4473edfef9f6543ac7",
+    "semantic_hash": "0bdbb167c85b4d4473edfef9f6543ac7"
+  },
+  ".agents/skills/kotlin-tooling-agp9-migration/references/MIGRATION-FULL-RESTRUCTURE.md": {
+    "mtime": 1796280518.850554,
+    "seen": 1798334226.1854098,
+    "ast_hash": "ccbd44c56dce66f9cddcdbab92b9a013",
+    "semantic_hash": "ccbd44c56dce66f9cddcdbab92b9a013"
+  },
+  ".agents/skills/kotlin-tooling-agp9-migration/references/MIGRATION-LIBRARY.md": {
+    "mtime": 1796280518.8515556,
+    "seen": 1798334226.1854103,
+    "ast_hash": "fbe613812410762dffc1ce26126c5c6a",
+    "semantic_hash": "fbe613812410762dffc1ce26126c5c6a"
+  },
+  ".agents/skills/kotlin-tooling-agp9-migration/references/PLUGIN-COMPATIBILITY.md": {
+    "mtime": 1796280518.8515556,
+    "seen": 1798334226.185411,
+    "ast_hash": "af0ea74831462a9a06e05e421361f097",
+    "semantic_hash": "af0ea74831462a9a06e05e421361f097"
+  },
+  ".agents/skills/kotlin-tooling-agp9-migration/references/VERSION-MATRIX.md": {
+    "mtime": 1796280518.8515556,
+    "seen": 1798334226.185412,
+    "ast_hash": "4978e78541eea694f2cd8f755d1570ba",
+    "semantic_hash": "4978e78541eea694f2cd8f755d1570ba"
+  },
+  ".agents/skills/kotlin-tooling-cocoapods-spm-migration/SKILL.md": {
+    "mtime": 1796280518.8525527,
+    "seen": 1798334226.1854126,
+    "ast_hash": "6de8868b4a55c84841fd5d4a045a6159",
+    "semantic_hash": "6de8868b4a55c84841fd5d4a045a6159"
+  },
+  ".agents/skills/kotlin-tooling-cocoapods-spm-migration/references/cocoapods-extras-patterns.md": {
+    "mtime": 1796280518.853791,
+    "seen": 1798334226.1854134,
+    "ast_hash": "2e4ec55ada5bf27e0aa329561896dfe0",
+    "semantic_hash": "2e4ec55ada5bf27e0aa329561896dfe0"
+  },
+  ".agents/skills/kotlin-tooling-cocoapods-spm-migration/references/common-pods-mapping.md": {
+    "mtime": 1796280518.853791,
+    "seen": 1798334226.1854138,
+    "ast_hash": "23bc7a24aa5acbb6e696a47712f186d6",
+    "semantic_hash": "23bc7a24aa5acbb6e696a47712f186d6"
+  },
+  ".agents/skills/kotlin-tooling-cocoapods-spm-migration/references/dsl-reference.md": {
+    "mtime": 1796280518.8547943,
+    "seen": 1798334226.1854146,
+    "ast_hash": "e32a10f7c29d4922a490776b86cbf7cb",
+    "semantic_hash": "e32a10f7c29d4922a490776b86cbf7cb"
+  },
+  ".agents/skills/kotlin-tooling-cocoapods-spm-migration/references/migration-report-template.md": {
+    "mtime": 1796280518.8547943,
+    "seen": 1798334226.1854157,
+    "ast_hash": "7312e0a36dd87ee9cc5ef59e3801aa44",
+    "semantic_hash": "7312e0a36dd87ee9cc5ef59e3801aa44"
+  },
+  ".agents/skills/kotlin-tooling-cocoapods-spm-migration/references/troubleshooting.md": {
+    "mtime": 1796280518.8547943,
+    "seen": 1798334226.1854162,
+    "ast_hash": "64b86e173727415f91d00711bd239d90",
+    "semantic_hash": "64b86e173727415f91d00711bd239d90"
+  },
+  ".agents/skills/kotlin-tooling-gradle-to-kotlin-toolchain-plugin/SKILL.md": {
+    "mtime": 1796280518.8557954,
+    "seen": 1798334226.1854172,
+    "ast_hash": "0d18736df1a4a61c061007036373ee36",
+    "semantic_hash": "0d18736df1a4a61c061007036373ee36"
+  },
+  ".agents/skills/kotlin-tooling-gradle-to-kotlin-toolchain-plugin/references/examples.md": {
+    "mtime": 1796280518.8557954,
+    "seen": 1798334226.1854177,
+    "ast_hash": "0e95935158fcf3def3f9804e30a781c5",
+    "semantic_hash": "0e95935158fcf3def3f9804e30a781c5"
+  },
+  ".agents/skills/kotlin-tooling-gradle-to-kotlin-toolchain-project/SKILL.md": {
+    "mtime": 1796280518.8557954,
+    "seen": 1798334226.1854186,
+    "ast_hash": "ade57581484025edafbcb283d5d994fd",
+    "semantic_hash": "ade57581484025edafbcb283d5d994fd"
+  },
+  ".agents/skills/kotlin-tooling-gradle-to-kotlin-toolchain-project/references/examples.md": {
+    "mtime": 1796280518.8567953,
+    "seen": 1798334226.1854193,
+    "ast_hash": "ddc6c5c52b5632d029b6d2bca07089e6",
+    "semantic_hash": "ddc6c5c52b5632d029b6d2bca07089e6"
+  },
+  ".agents/skills/kotlin-tooling-immutable-collections-0-5-x-migration/SKILL.md": {
+    "mtime": 1796280518.8567953,
+    "seen": 1798334226.1854198,
+    "ast_hash": "316cc402a4092c8da05f412184013862",
+    "semantic_hash": "316cc402a4092c8da05f412184013862"
+  },
+  ".agents/skills/kotlin-tooling-java-to-kotlin/SKILL.md": {
+    "mtime": 1796280518.8577952,
+    "seen": 1798334226.1854208,
+    "ast_hash": "4c5cf01ccc9f36d555fb7335d0b35303",
+    "semantic_hash": "4c5cf01ccc9f36d555fb7335d0b35303"
+  },
+  ".agents/skills/kotlin-tooling-java-to-kotlin/assets/checklist.md": {
+    "mtime": 1796280518.8577952,
+    "seen": 1798334226.1854212,
+    "ast_hash": "a4f3b2ec7bc5c1230e3cb99f65913c44",
+    "semantic_hash": "a4f3b2ec7bc5c1230e3cb99f65913c44"
+  },
+  ".agents/skills/kotlin-tooling-java-to-kotlin/references/CONVERSION-METHODOLOGY.md": {
+    "mtime": 1796280518.8577952,
+    "seen": 1798334226.1854222,
+    "ast_hash": "47aa144777469f58b509bca5ecb0bad1",
+    "semantic_hash": "47aa144777469f58b509bca5ecb0bad1"
+  },
+  ".agents/skills/kotlin-tooling-java-to-kotlin/references/KNOWN-ISSUES.md": {
+    "mtime": 1796280518.8587952,
+    "seen": 1798334226.1854239,
+    "ast_hash": "c97574135bac82af88058b5458e8145f",
+    "semantic_hash": "c97574135bac82af88058b5458e8145f"
+  },
+  ".agents/skills/kotlin-tooling-java-to-kotlin/references/frameworks/DAGGER-HILT.md": {
+    "mtime": 1796280518.8587952,
+    "seen": 1798334226.1854243,
+    "ast_hash": "d83d6a85355e2553d91fbcb6c97f8897",
+    "semantic_hash": "d83d6a85355e2553d91fbcb6c97f8897"
+  },
+  ".agents/skills/kotlin-tooling-java-to-kotlin/references/frameworks/GUICE.md": {
+    "mtime": 1796280518.8587952,
+    "seen": 1798334226.185425,
+    "ast_hash": "f603e9acd3eff73a33d31cbbb9dbad65",
+    "semantic_hash": "f603e9acd3eff73a33d31cbbb9dbad65"
+  },
+  ".agents/skills/kotlin-tooling-java-to-kotlin/references/frameworks/HIBERNATE.md": {
+    "mtime": 1796280518.8597953,
+    "seen": 1798334226.185426,
+    "ast_hash": "30b502cc156d0c1aba87399e26f4e8e0",
+    "semantic_hash": "30b502cc156d0c1aba87399e26f4e8e0"
+  },
+  ".agents/skills/kotlin-tooling-java-to-kotlin/references/frameworks/JACKSON.md": {
+    "mtime": 1796280518.8597953,
+    "seen": 1798334226.1854267,
+    "ast_hash": "507a01b1ca92690c9293a956edb36fd7",
+    "semantic_hash": "507a01b1ca92690c9293a956edb36fd7"
+  },
+  ".agents/skills/kotlin-tooling-java-to-kotlin/references/frameworks/JUNIT.md": {
+    "mtime": 1796280518.8597953,
+    "seen": 1798334226.1854274,
+    "ast_hash": "d8960dc8462f6fe86bdb7dcea2b7c24f",
+    "semantic_hash": "d8960dc8462f6fe86bdb7dcea2b7c24f"
+  },
+  ".agents/skills/kotlin-tooling-java-to-kotlin/references/frameworks/LOMBOK.md": {
+    "mtime": 1796280518.8607948,
+    "seen": 1798334226.1854281,
+    "ast_hash": "fbd041d53a15f5eee24c7e87cfacab65",
+    "semantic_hash": "fbd041d53a15f5eee24c7e87cfacab65"
+  },
+  ".agents/skills/kotlin-tooling-java-to-kotlin/references/frameworks/MICRONAUT.md": {
+    "mtime": 1796280518.8607948,
+    "seen": 1798334226.1854286,
+    "ast_hash": "ddf739dd6065176f6c258a36934dd3ee",
+    "semantic_hash": "ddf739dd6065176f6c258a36934dd3ee"
+  },
+  ".agents/skills/kotlin-tooling-java-to-kotlin/references/frameworks/MOCKITO.md": {
+    "mtime": 1796280518.8607948,
+    "seen": 1798334226.1854296,
+    "ast_hash": "5c16d3c0ae8a011075bf3c0fc397f5de",
+    "semantic_hash": "5c16d3c0ae8a011075bf3c0fc397f5de"
+  },
+  ".agents/skills/kotlin-tooling-java-to-kotlin/references/frameworks/QUARKUS.md": {
+    "mtime": 1796280518.861795,
+    "seen": 1798334226.1854303,
+    "ast_hash": "bfe9f2891def2143fc32f5bc2d096058",
+    "semantic_hash": "bfe9f2891def2143fc32f5bc2d096058"
+  },
+  ".agents/skills/kotlin-tooling-java-to-kotlin/references/frameworks/RETROFIT.md": {
+    "mtime": 1796280518.861795,
+    "seen": 1798334226.1854308,
+    "ast_hash": "87223555d1de9e806cdbf5d452d18fc5",
+    "semantic_hash": "87223555d1de9e806cdbf5d452d18fc5"
+  },
+  ".agents/skills/kotlin-tooling-java-to-kotlin/references/frameworks/RXJAVA.md": {
+    "mtime": 1796280518.861795,
+    "seen": 1798334226.1854315,
+    "ast_hash": "68c0e1bfca782c849ef47fb2d4b7e706",
+    "semantic_hash": "68c0e1bfca782c849ef47fb2d4b7e706"
+  },
+  ".agents/skills/kotlin-tooling-java-to-kotlin/references/frameworks/SPRING.md": {
+    "mtime": 1796280518.861795,
+    "seen": 1798334226.1854324,
+    "ast_hash": "8b685776894c57f0017f882e393550d2",
+    "semantic_hash": "8b685776894c57f0017f882e393550d2"
+  },
+  ".agents/skills/kotlin-tooling-kotlin-toolchain-plugin-authoring/SKILL.md": {
+    "mtime": 1796280518.862795,
+    "seen": 1798334226.1854331,
+    "ast_hash": "5f683655050953bcbdab4cd9355fcacd",
+    "semantic_hash": "5f683655050953bcbdab4cd9355fcacd"
+  },
+  ".agents/skills/kotlin-tooling-kotlin-toolchain-plugin-authoring/references/examples.md": {
+    "mtime": 1796280518.862795,
+    "seen": 1798334226.1854339,
+    "ast_hash": "fed406be6cae219716da5a8ddf292b86",
+    "semantic_hash": "fed406be6cae219716da5a8ddf292b86"
+  },
+  ".agents/skills/kotlin-tooling-kotlin-toolchain/SKILL.md": {
+    "mtime": 1796280518.862795,
+    "seen": 1798334226.1854346,
+    "ast_hash": "739502c605eb024507f2690cac8be8fe",
+    "semantic_hash": "739502c605eb024507f2690cac8be8fe"
+  },
+  ".agents/skills/kotlin-tooling-kotlin-toolchain/evals/EVALUATION.md": {
+    "mtime": 1796280518.863799,
+    "seen": 1798334226.1854353,
+    "ast_hash": "292f5e774343be582bd574c3dc2bba4d",
+    "semantic_hash": "292f5e774343be582bd574c3dc2bba4d"
+  },
+  ".agents/skills/kotlin-tooling-kotlin-toolchain/references/examples.md": {
+    "mtime": 1796280518.863799,
+    "seen": 1798334226.185436,
+    "ast_hash": "fa5f3a72de288bdb0ca7064dcf66848e",
+    "semantic_hash": "fa5f3a72de288bdb0ca7064dcf66848e"
+  },
+  ".agents/skills/kotlin-tooling-native-build-performance/SKILL.md": {
+    "mtime": 1796280518.8647988,
+    "seen": 1798334226.1854367,
+    "ast_hash": "e18e67b6de840c76228515661399c35f",
+    "semantic_hash": "e18e67b6de840c76228515661399c35f"
+  },
+  ".agents/skills/kotlin-tooling-native-build-performance/evals/EVALUATION.md": {
+    "mtime": 1796280518.8647988,
+    "seen": 1798334226.1854372,
+    "ast_hash": "03bdc7780384ff82b4cac9ea039df920",
+    "semantic_hash": "03bdc7780384ff82b4cac9ea039df920"
+  },
+  ".agents/skills/kotlin-tooling-native-build-performance/references/artifacts-and-targets.md": {
+    "mtime": 1796280518.8647988,
+    "seen": 1798334226.185438,
+    "ast_hash": "17bfe8fffeb2781e6f7dde7ba914c0c8",
+    "semantic_hash": "17bfe8fffeb2781e6f7dde7ba914c0c8"
+  },
+  ".agents/skills/kotlin-tooling-native-build-performance/references/caching-and-gradle.md": {
+    "mtime": 1796280518.8657992,
+    "seen": 1798334226.1854386,
+    "ast_hash": "9aed07963a78ad19fab4616a527c94c8",
+    "semantic_hash": "9aed07963a78ad19fab4616a527c94c8"
+  },
+  ".agents/skills/kotlin-tooling-native-build-performance/references/experimental.md": {
+    "mtime": 1796280518.8657992,
+    "seen": 1798334226.1854396,
+    "ast_hash": "9c7159c28be880e05a4fe41c3b22e38e",
+    "semantic_hash": "9c7159c28be880e05a4fe41c3b22e38e"
+  },
+  ".agents/skills/kotlin-tooling-native-build-performance/references/exports-and-generated-code.md": {
+    "mtime": 1796280518.8657992,
+    "seen": 1798334226.18544,
+    "ast_hash": "8d5f5b6fd2ac64f1727ce13a5c80a130",
+    "semantic_hash": "8d5f5b6fd2ac64f1727ce13a5c80a130"
+  },
+  ".claude/skills/clean-code/SKILL.md": {
+    "mtime": 1794781144.7812629,
+    "seen": 1798334226.1854408,
+    "ast_hash": "06786a8205be5c94bfda71e51f991968",
+    "semantic_hash": "06786a8205be5c94bfda71e51f991968"
+  },
+  ".claude/skills/kotlin-backend-jpa-entity-mapping/SKILL.md": {
+    "mtime": 1796280518.8479156,
+    "seen": 1798334226.1854415,
+    "ast_hash": "06e338958a7a7f14a9d954e60768480e",
+    "semantic_hash": "06e338958a7a7f14a9d954e60768480e"
+  },
+  ".claude/skills/kotlin-tooling-agp9-migration/SKILL.md": {
+    "mtime": 1796280518.8495493,
+    "seen": 1798334226.1854422,
+    "ast_hash": "b1bde84c97fd72bb0f6244ffc2f0d323",
+    "semantic_hash": "b1bde84c97fd72bb0f6244ffc2f0d323"
+  },
+  ".claude/skills/kotlin-tooling-agp9-migration/assets/checklist.md": {
+    "mtime": 1796280518.8495493,
+    "seen": 1798334226.1854432,
+    "ast_hash": "b362484a613b244a5056f03623b0d97d",
+    "semantic_hash": "b362484a613b244a5056f03623b0d97d"
+  },
+  ".claude/skills/kotlin-tooling-agp9-migration/references/DSL-REFERENCE.md": {
+    "mtime": 1796280518.8495493,
+    "seen": 1798334226.1854436,
+    "ast_hash": "a1cd16e3a7ce1908a9cf251adcf6c18e",
+    "semantic_hash": "a1cd16e3a7ce1908a9cf251adcf6c18e"
+  },
+  ".claude/skills/kotlin-tooling-agp9-migration/references/KNOWN-ISSUES.md": {
+    "mtime": 1796280518.850554,
+    "seen": 1798334226.1854444,
+    "ast_hash": "cd27d606ae71646b75500b95640c1597",
+    "semantic_hash": "cd27d606ae71646b75500b95640c1597"
+  },
+  ".claude/skills/kotlin-tooling-agp9-migration/references/MIGRATION-APP-SPLIT.md": {
+    "mtime": 1796280518.850554,
+    "seen": 1798334226.185445,
+    "ast_hash": "0bdbb167c85b4d4473edfef9f6543ac7",
+    "semantic_hash": "0bdbb167c85b4d4473edfef9f6543ac7"
+  },
+  ".claude/skills/kotlin-tooling-agp9-migration/references/MIGRATION-FULL-RESTRUCTURE.md": {
+    "mtime": 1796280518.850554,
+    "seen": 1798334226.1854455,
+    "ast_hash": "ccbd44c56dce66f9cddcdbab92b9a013",
+    "semantic_hash": "ccbd44c56dce66f9cddcdbab92b9a013"
+  },
+  ".claude/skills/kotlin-tooling-agp9-migration/references/MIGRATION-LIBRARY.md": {
+    "mtime": 1796280518.8515556,
+    "seen": 1798334226.1854472,
+    "ast_hash": "fbe613812410762dffc1ce26126c5c6a",
+    "semantic_hash": "fbe613812410762dffc1ce26126c5c6a"
+  },
+  ".claude/skills/kotlin-tooling-agp9-migration/references/PLUGIN-COMPATIBILITY.md": {
+    "mtime": 1796280518.8515556,
+    "seen": 1798334226.185448,
+    "ast_hash": "af0ea74831462a9a06e05e421361f097",
+    "semantic_hash": "af0ea74831462a9a06e05e421361f097"
+  },
+  ".claude/skills/kotlin-tooling-agp9-migration/references/VERSION-MATRIX.md": {
+    "mtime": 1796280518.8515556,
+    "seen": 1798334226.1854486,
+    "ast_hash": "4978e78541eea694f2cd8f755d1570ba",
+    "semantic_hash": "4978e78541eea694f2cd8f755d1570ba"
+  },
+  ".claude/skills/kotlin-tooling-cocoapods-spm-migration/SKILL.md": {
+    "mtime": 1796280518.8525527,
+    "seen": 1798334226.1854494,
+    "ast_hash": "6de8868b4a55c84841fd5d4a045a6159",
+    "semantic_hash": "6de8868b4a55c84841fd5d4a045a6159"
+  },
+  ".claude/skills/kotlin-tooling-cocoapods-spm-migration/references/cocoapods-extras-patterns.md": {
+    "mtime": 1796280518.853791,
+    "seen": 1798334226.1854503,
+    "ast_hash": "2e4ec55ada5bf27e0aa329561896dfe0",
+    "semantic_hash": "2e4ec55ada5bf27e0aa329561896dfe0"
+  },
+  ".claude/skills/kotlin-tooling-cocoapods-spm-migration/references/common-pods-mapping.md": {
+    "mtime": 1796280518.853791,
+    "seen": 1798334226.1854508,
+    "ast_hash": "23bc7a24aa5acbb6e696a47712f186d6",
+    "semantic_hash": "23bc7a24aa5acbb6e696a47712f186d6"
+  },
+  ".claude/skills/kotlin-tooling-cocoapods-spm-migration/references/dsl-reference.md": {
+    "mtime": 1796280518.8547943,
+    "seen": 1798334226.1854515,
+    "ast_hash": "e32a10f7c29d4922a490776b86cbf7cb",
+    "semantic_hash": "e32a10f7c29d4922a490776b86cbf7cb"
+  },
+  ".claude/skills/kotlin-tooling-cocoapods-spm-migration/references/migration-report-template.md": {
+    "mtime": 1796280518.8547943,
+    "seen": 1798334226.1854522,
+    "ast_hash": "7312e0a36dd87ee9cc5ef59e3801aa44",
+    "semantic_hash": "7312e0a36dd87ee9cc5ef59e3801aa44"
+  },
+  ".claude/skills/kotlin-tooling-cocoapods-spm-migration/references/troubleshooting.md": {
+    "mtime": 1796280518.8547943,
+    "seen": 1798334226.185453,
+    "ast_hash": "64b86e173727415f91d00711bd239d90",
+    "semantic_hash": "64b86e173727415f91d00711bd239d90"
+  },
+  ".claude/skills/kotlin-tooling-gradle-to-kotlin-toolchain-plugin/SKILL.md": {
+    "mtime": 1796280518.8557954,
+    "seen": 1798334226.185454,
+    "ast_hash": "0d18736df1a4a61c061007036373ee36",
+    "semantic_hash": "0d18736df1a4a61c061007036373ee36"
+  },
+  ".claude/skills/kotlin-tooling-gradle-to-kotlin-toolchain-plugin/references/examples.md": {
+    "mtime": 1796280518.8557954,
+    "seen": 1798334226.1854544,
+    "ast_hash": "0e95935158fcf3def3f9804e30a781c5",
+    "semantic_hash": "0e95935158fcf3def3f9804e30a781c5"
+  },
+  ".claude/skills/kotlin-tooling-gradle-to-kotlin-toolchain-project/SKILL.md": {
+    "mtime": 1796280518.8557954,
+    "seen": 1798334226.185455,
+    "ast_hash": "ade57581484025edafbcb283d5d994fd",
+    "semantic_hash": "ade57581484025edafbcb283d5d994fd"
+  },
+  ".claude/skills/kotlin-tooling-gradle-to-kotlin-toolchain-project/references/examples.md": {
+    "mtime": 1796280518.8567953,
+    "seen": 1798334226.1854558,
+    "ast_hash": "ddc6c5c52b5632d029b6d2bca07089e6",
+    "semantic_hash": "ddc6c5c52b5632d029b6d2bca07089e6"
+  },
+  ".claude/skills/kotlin-tooling-immutable-collections-0-5-x-migration/SKILL.md": {
+    "mtime": 1796280518.8567953,
+    "seen": 1798334226.1854568,
+    "ast_hash": "316cc402a4092c8da05f412184013862",
+    "semantic_hash": "316cc402a4092c8da05f412184013862"
+  },
+  ".claude/skills/kotlin-tooling-java-to-kotlin/SKILL.md": {
+    "mtime": 1796280518.8577952,
+    "seen": 1798334226.1854575,
+    "ast_hash": "4c5cf01ccc9f36d555fb7335d0b35303",
+    "semantic_hash": "4c5cf01ccc9f36d555fb7335d0b35303"
+  },
+  ".claude/skills/kotlin-tooling-java-to-kotlin/assets/checklist.md": {
+    "mtime": 1796280518.8577952,
+    "seen": 1798334226.1854582,
+    "ast_hash": "a4f3b2ec7bc5c1230e3cb99f65913c44",
+    "semantic_hash": "a4f3b2ec7bc5c1230e3cb99f65913c44"
+  },
+  ".claude/skills/kotlin-tooling-java-to-kotlin/references/CONVERSION-METHODOLOGY.md": {
+    "mtime": 1796280518.8577952,
+    "seen": 1798334226.1854587,
+    "ast_hash": "47aa144777469f58b509bca5ecb0bad1",
+    "semantic_hash": "47aa144777469f58b509bca5ecb0bad1"
+  },
+  ".claude/skills/kotlin-tooling-java-to-kotlin/references/KNOWN-ISSUES.md": {
+    "mtime": 1796280518.8587952,
+    "seen": 1798334226.1854594,
+    "ast_hash": "c97574135bac82af88058b5458e8145f",
+    "semantic_hash": "c97574135bac82af88058b5458e8145f"
+  },
+  ".claude/skills/kotlin-tooling-java-to-kotlin/references/frameworks/DAGGER-HILT.md": {
+    "mtime": 1796280518.8587952,
+    "seen": 1798334226.1854603,
+    "ast_hash": "d83d6a85355e2553d91fbcb6c97f8897",
+    "semantic_hash": "d83d6a85355e2553d91fbcb6c97f8897"
+  },
+  ".claude/skills/kotlin-tooling-java-to-kotlin/references/frameworks/GUICE.md": {
+    "mtime": 1796280518.8587952,
+    "seen": 1798334226.185461,
+    "ast_hash": "f603e9acd3eff73a33d31cbbb9dbad65",
+    "semantic_hash": "f603e9acd3eff73a33d31cbbb9dbad65"
+  },
+  ".claude/skills/kotlin-tooling-java-to-kotlin/references/frameworks/HIBERNATE.md": {
+    "mtime": 1796280518.8597953,
+    "seen": 1798334226.1854618,
+    "ast_hash": "30b502cc156d0c1aba87399e26f4e8e0",
+    "semantic_hash": "30b502cc156d0c1aba87399e26f4e8e0"
+  },
+  ".claude/skills/kotlin-tooling-java-to-kotlin/references/frameworks/JACKSON.md": {
+    "mtime": 1796280518.8597953,
+    "seen": 1798334226.1854622,
+    "ast_hash": "507a01b1ca92690c9293a956edb36fd7",
+    "semantic_hash": "507a01b1ca92690c9293a956edb36fd7"
+  },
+  ".claude/skills/kotlin-tooling-java-to-kotlin/references/frameworks/JUNIT.md": {
+    "mtime": 1796280518.8597953,
+    "seen": 1798334226.185463,
+    "ast_hash": "d8960dc8462f6fe86bdb7dcea2b7c24f",
+    "semantic_hash": "d8960dc8462f6fe86bdb7dcea2b7c24f"
+  },
+  ".claude/skills/kotlin-tooling-java-to-kotlin/references/frameworks/LOMBOK.md": {
+    "mtime": 1796280518.8607948,
+    "seen": 1798334226.185464,
+    "ast_hash": "fbd041d53a15f5eee24c7e87cfacab65",
+    "semantic_hash": "fbd041d53a15f5eee24c7e87cfacab65"
+  },
+  ".claude/skills/kotlin-tooling-java-to-kotlin/references/frameworks/MICRONAUT.md": {
+    "mtime": 1796280518.8607948,
+    "seen": 1798334226.1854646,
+    "ast_hash": "ddf739dd6065176f6c258a36934dd3ee",
+    "semantic_hash": "ddf739dd6065176f6c258a36934dd3ee"
+  },
+  ".claude/skills/kotlin-tooling-java-to-kotlin/references/frameworks/MOCKITO.md": {
+    "mtime": 1796280518.8607948,
+    "seen": 1798334226.185465,
+    "ast_hash": "5c16d3c0ae8a011075bf3c0fc397f5de",
+    "semantic_hash": "5c16d3c0ae8a011075bf3c0fc397f5de"
+  },
+  ".claude/skills/kotlin-tooling-java-to-kotlin/references/frameworks/QUARKUS.md": {
+    "mtime": 1796280518.861795,
+    "seen": 1798334226.1854658,
+    "ast_hash": "bfe9f2891def2143fc32f5bc2d096058",
+    "semantic_hash": "bfe9f2891def2143fc32f5bc2d096058"
+  },
+  ".claude/skills/kotlin-tooling-java-to-kotlin/references/frameworks/RETROFIT.md": {
+    "mtime": 1796280518.861795,
+    "seen": 1798334226.1854665,
+    "ast_hash": "87223555d1de9e806cdbf5d452d18fc5",
+    "semantic_hash": "87223555d1de9e806cdbf5d452d18fc5"
+  },
+  ".claude/skills/kotlin-tooling-java-to-kotlin/references/frameworks/RXJAVA.md": {
+    "mtime": 1796280518.861795,
+    "seen": 1798334226.1854675,
+    "ast_hash": "68c0e1bfca782c849ef47fb2d4b7e706",
+    "semantic_hash": "68c0e1bfca782c849ef47fb2d4b7e706"
+  },
+  ".claude/skills/kotlin-tooling-java-to-kotlin/references/frameworks/SPRING.md": {
+    "mtime": 1796280518.861795,
+    "seen": 1798334226.185468,
+    "ast_hash": "8b685776894c57f0017f882e393550d2",
+    "semantic_hash": "8b685776894c57f0017f882e393550d2"
+  },
+  ".claude/skills/kotlin-tooling-kotlin-toolchain-plugin-authoring/SKILL.md": {
+    "mtime": 1796280518.862795,
+    "seen": 1798334226.1854687,
+    "ast_hash": "5f683655050953bcbdab4cd9355fcacd",
+    "semantic_hash": "5f683655050953bcbdab4cd9355fcacd"
+  },
+  ".claude/skills/kotlin-tooling-kotlin-toolchain-plugin-authoring/references/examples.md": {
+    "mtime": 1796280518.862795,
+    "seen": 1798334226.1854694,
+    "ast_hash": "fed406be6cae219716da5a8ddf292b86",
+    "semantic_hash": "fed406be6cae219716da5a8ddf292b86"
+  },
+  ".claude/skills/kotlin-tooling-kotlin-toolchain/SKILL.md": {
+    "mtime": 1796280518.862795,
+    "seen": 1798334226.18547,
+    "ast_hash": "739502c605eb024507f2690cac8be8fe",
+    "semantic_hash": "739502c605eb024507f2690cac8be8fe"
+  },
+  ".claude/skills/kotlin-tooling-kotlin-toolchain/evals/EVALUATION.md": {
+    "mtime": 1796280518.863799,
+    "seen": 1798334226.1854708,
+    "ast_hash": "292f5e774343be582bd574c3dc2bba4d",
+    "semantic_hash": "292f5e774343be582bd574c3dc2bba4d"
+  },
+  ".claude/skills/kotlin-tooling-kotlin-toolchain/references/examples.md": {
+    "mtime": 1796280518.863799,
+    "seen": 1798334226.1854715,
+    "ast_hash": "fa5f3a72de288bdb0ca7064dcf66848e",
+    "semantic_hash": "fa5f3a72de288bdb0ca7064dcf66848e"
+  },
+  ".claude/skills/kotlin-tooling-native-build-performance/SKILL.md": {
+    "mtime": 1796280518.8647988,
+    "seen": 1798334226.1854722,
+    "ast_hash": "e18e67b6de840c76228515661399c35f",
+    "semantic_hash": "e18e67b6de840c76228515661399c35f"
+  },
+  ".claude/skills/kotlin-tooling-native-build-performance/evals/EVALUATION.md": {
+    "mtime": 1796280518.8647988,
+    "seen": 1798334226.185473,
+    "ast_hash": "03bdc7780384ff82b4cac9ea039df920",
+    "semantic_hash": "03bdc7780384ff82b4cac9ea039df920"
+  },
+  ".claude/skills/kotlin-tooling-native-build-performance/references/artifacts-and-targets.md": {
+    "mtime": 1796280518.8647988,
+    "seen": 1798334226.1854734,
+    "ast_hash": "17bfe8fffeb2781e6f7dde7ba914c0c8",
+    "semantic_hash": "17bfe8fffeb2781e6f7dde7ba914c0c8"
+  },
+  ".claude/skills/kotlin-tooling-native-build-performance/references/caching-and-gradle.md": {
+    "mtime": 1796280518.8657992,
+    "seen": 1798334226.1854744,
+    "ast_hash": "9aed07963a78ad19fab4616a527c94c8",
+    "semantic_hash": "9aed07963a78ad19fab4616a527c94c8"
+  },
+  ".claude/skills/kotlin-tooling-native-build-performance/references/experimental.md": {
+    "mtime": 1796280518.8657992,
+    "seen": 1798334226.1854749,
+    "ast_hash": "9c7159c28be880e05a4fe41c3b22e38e",
+    "semantic_hash": "9c7159c28be880e05a4fe41c3b22e38e"
+  },
+  ".claude/skills/kotlin-tooling-native-build-performance/references/exports-and-generated-code.md": {
+    "mtime": 1796280518.8657992,
+    "seen": 1798334226.1854756,
+    "ast_hash": "8d5f5b6fd2ac64f1727ce13a5c80a130",
+    "semantic_hash": "8d5f5b6fd2ac64f1727ce13a5c80a130"
+  },
+  ".codestudio/skills/clean-code/SKILL.md": {
+    "mtime": 1794781144.7812629,
+    "seen": 1798334226.1854763,
+    "ast_hash": "06786a8205be5c94bfda71e51f991968",
+    "semantic_hash": "06786a8205be5c94bfda71e51f991968"
+  },
+  ".codestudio/skills/kotlin-backend-jpa-entity-mapping/SKILL.md": {
+    "mtime": 1796280518.8479156,
+    "seen": 1798334226.185477,
+    "ast_hash": "06e338958a7a7f14a9d954e60768480e",
+    "semantic_hash": "06e338958a7a7f14a9d954e60768480e"
+  },
+  ".codestudio/skills/kotlin-tooling-agp9-migration/SKILL.md": {
+    "mtime": 1796280518.8495493,
+    "seen": 1798334226.185478,
+    "ast_hash": "b1bde84c97fd72bb0f6244ffc2f0d323",
+    "semantic_hash": "b1bde84c97fd72bb0f6244ffc2f0d323"
+  },
+  ".codestudio/skills/kotlin-tooling-agp9-migration/assets/checklist.md": {
+    "mtime": 1796280518.8495493,
+    "seen": 1798334226.1854784,
+    "ast_hash": "b362484a613b244a5056f03623b0d97d",
+    "semantic_hash": "b362484a613b244a5056f03623b0d97d"
+  },
+  ".codestudio/skills/kotlin-tooling-agp9-migration/references/DSL-REFERENCE.md": {
+    "mtime": 1796280518.8495493,
+    "seen": 1798334226.1854794,
+    "ast_hash": "a1cd16e3a7ce1908a9cf251adcf6c18e",
+    "semantic_hash": "a1cd16e3a7ce1908a9cf251adcf6c18e"
+  },
+  ".codestudio/skills/kotlin-tooling-agp9-migration/references/KNOWN-ISSUES.md": {
+    "mtime": 1796280518.850554,
+    "seen": 1798334226.1854799,
+    "ast_hash": "cd27d606ae71646b75500b95640c1597",
+    "semantic_hash": "cd27d606ae71646b75500b95640c1597"
+  },
+  ".codestudio/skills/kotlin-tooling-agp9-migration/references/MIGRATION-APP-SPLIT.md": {
+    "mtime": 1796280518.850554,
+    "seen": 1798334226.1854806,
+    "ast_hash": "0bdbb167c85b4d4473edfef9f6543ac7",
+    "semantic_hash": "0bdbb167c85b4d4473edfef9f6543ac7"
+  },
+  ".codestudio/skills/kotlin-tooling-agp9-migration/references/MIGRATION-FULL-RESTRUCTURE.md": {
+    "mtime": 1796280518.850554,
+    "seen": 1798334226.1854815,
+    "ast_hash": "ccbd44c56dce66f9cddcdbab92b9a013",
+    "semantic_hash": "ccbd44c56dce66f9cddcdbab92b9a013"
+  },
+  ".codestudio/skills/kotlin-tooling-agp9-migration/references/MIGRATION-LIBRARY.md": {
+    "mtime": 1796280518.8515556,
+    "seen": 1798334226.1854823,
+    "ast_hash": "fbe613812410762dffc1ce26126c5c6a",
+    "semantic_hash": "fbe613812410762dffc1ce26126c5c6a"
+  },
+  ".codestudio/skills/kotlin-tooling-agp9-migration/references/PLUGIN-COMPATIBILITY.md": {
+    "mtime": 1796280518.8515556,
+    "seen": 1798334226.185483,
+    "ast_hash": "af0ea74831462a9a06e05e421361f097",
+    "semantic_hash": "af0ea74831462a9a06e05e421361f097"
+  },
+  ".codestudio/skills/kotlin-tooling-agp9-migration/references/VERSION-MATRIX.md": {
+    "mtime": 1796280518.8515556,
+    "seen": 1798334226.1854837,
+    "ast_hash": "4978e78541eea694f2cd8f755d1570ba",
+    "semantic_hash": "4978e78541eea694f2cd8f755d1570ba"
+  },
+  ".codestudio/skills/kotlin-tooling-cocoapods-spm-migration/SKILL.md": {
+    "mtime": 1796280518.8525527,
+    "seen": 1798334226.185485,
+    "ast_hash": "6de8868b4a55c84841fd5d4a045a6159",
+    "semantic_hash": "6de8868b4a55c84841fd5d4a045a6159"
+  },
+  ".codestudio/skills/kotlin-tooling-cocoapods-spm-migration/references/cocoapods-extras-patterns.md": {
+    "mtime": 1796280518.853791,
+    "seen": 1798334226.1854856,
+    "ast_hash": "2e4ec55ada5bf27e0aa329561896dfe0",
+    "semantic_hash": "2e4ec55ada5bf27e0aa329561896dfe0"
+  },
+  ".codestudio/skills/kotlin-tooling-cocoapods-spm-migration/references/common-pods-mapping.md": {
+    "mtime": 1796280518.853791,
+    "seen": 1798334226.185486,
+    "ast_hash": "23bc7a24aa5acbb6e696a47712f186d6",
+    "semantic_hash": "23bc7a24aa5acbb6e696a47712f186d6"
+  },
+  ".codestudio/skills/kotlin-tooling-cocoapods-spm-migration/references/dsl-reference.md": {
+    "mtime": 1796280518.8547943,
+    "seen": 1798334226.1854868,
+    "ast_hash": "e32a10f7c29d4922a490776b86cbf7cb",
+    "semantic_hash": "e32a10f7c29d4922a490776b86cbf7cb"
+  },
+  ".codestudio/skills/kotlin-tooling-cocoapods-spm-migration/references/migration-report-template.md": {
+    "mtime": 1796280518.8547943,
+    "seen": 1798334226.1854875,
+    "ast_hash": "7312e0a36dd87ee9cc5ef59e3801aa44",
+    "semantic_hash": "7312e0a36dd87ee9cc5ef59e3801aa44"
+  },
+  ".codestudio/skills/kotlin-tooling-cocoapods-spm-migration/references/troubleshooting.md": {
+    "mtime": 1796280518.8547943,
+    "seen": 1798334226.1854885,
+    "ast_hash": "64b86e173727415f91d00711bd239d90",
+    "semantic_hash": "64b86e173727415f91d00711bd239d90"
+  },
+  ".codestudio/skills/kotlin-tooling-gradle-to-kotlin-toolchain-plugin/SKILL.md": {
+    "mtime": 1796280518.8557954,
+    "seen": 1798334226.1854892,
+    "ast_hash": "0d18736df1a4a61c061007036373ee36",
+    "semantic_hash": "0d18736df1a4a61c061007036373ee36"
+  },
+  ".codestudio/skills/kotlin-tooling-gradle-to-kotlin-toolchain-plugin/references/examples.md": {
+    "mtime": 1796280518.8557954,
+    "seen": 1798334226.18549,
+    "ast_hash": "0e95935158fcf3def3f9804e30a781c5",
+    "semantic_hash": "0e95935158fcf3def3f9804e30a781c5"
+  },
+  ".codestudio/skills/kotlin-tooling-gradle-to-kotlin-toolchain-project/SKILL.md": {
+    "mtime": 1796280518.8557954,
+    "seen": 1798334226.1854906,
+    "ast_hash": "ade57581484025edafbcb283d5d994fd",
+    "semantic_hash": "ade57581484025edafbcb283d5d994fd"
+  },
+  ".codestudio/skills/kotlin-tooling-gradle-to-kotlin-toolchain-project/references/examples.md": {
+    "mtime": 1796280518.8567953,
+    "seen": 1798334226.1854916,
+    "ast_hash": "ddc6c5c52b5632d029b6d2bca07089e6",
+    "semantic_hash": "ddc6c5c52b5632d029b6d2bca07089e6"
+  },
+  ".codestudio/skills/kotlin-tooling-immutable-collections-0-5-x-migration/SKILL.md": {
+    "mtime": 1796280518.8567953,
+    "seen": 1798334226.1854923,
+    "ast_hash": "316cc402a4092c8da05f412184013862",
+    "semantic_hash": "316cc402a4092c8da05f412184013862"
+  },
+  ".codestudio/skills/kotlin-tooling-java-to-kotlin/SKILL.md": {
+    "mtime": 1796280518.8577952,
+    "seen": 1798334226.185493,
+    "ast_hash": "4c5cf01ccc9f36d555fb7335d0b35303",
+    "semantic_hash": "4c5cf01ccc9f36d555fb7335d0b35303"
+  },
+  ".codestudio/skills/kotlin-tooling-java-to-kotlin/assets/checklist.md": {
+    "mtime": 1796280518.8577952,
+    "seen": 1798334226.1854937,
+    "ast_hash": "a4f3b2ec7bc5c1230e3cb99f65913c44",
+    "semantic_hash": "a4f3b2ec7bc5c1230e3cb99f65913c44"
+  },
+  ".codestudio/skills/kotlin-tooling-java-to-kotlin/references/CONVERSION-METHODOLOGY.md": {
+    "mtime": 1796280518.8577952,
+    "seen": 1798334226.1854944,
+    "ast_hash": "47aa144777469f58b509bca5ecb0bad1",
+    "semantic_hash": "47aa144777469f58b509bca5ecb0bad1"
+  },
+  ".codestudio/skills/kotlin-tooling-java-to-kotlin/references/KNOWN-ISSUES.md": {
+    "mtime": 1796280518.8587952,
+    "seen": 1798334226.1854951,
+    "ast_hash": "c97574135bac82af88058b5458e8145f",
+    "semantic_hash": "c97574135bac82af88058b5458e8145f"
+  },
+  ".codestudio/skills/kotlin-tooling-java-to-kotlin/references/frameworks/DAGGER-HILT.md": {
+    "mtime": 1796280518.8587952,
+    "seen": 1798334226.1854959,
+    "ast_hash": "d83d6a85355e2553d91fbcb6c97f8897",
+    "semantic_hash": "d83d6a85355e2553d91fbcb6c97f8897"
+  },
+  ".codestudio/skills/kotlin-tooling-java-to-kotlin/references/frameworks/GUICE.md": {
+    "mtime": 1796280518.8587952,
+    "seen": 1798334226.1854966,
+    "ast_hash": "f603e9acd3eff73a33d31cbbb9dbad65",
+    "semantic_hash": "f603e9acd3eff73a33d31cbbb9dbad65"
+  },
+  ".codestudio/skills/kotlin-tooling-java-to-kotlin/references/frameworks/HIBERNATE.md": {
+    "mtime": 1796280518.8597953,
+    "seen": 1798334226.1854973,
+    "ast_hash": "30b502cc156d0c1aba87399e26f4e8e0",
+    "semantic_hash": "30b502cc156d0c1aba87399e26f4e8e0"
+  },
+  ".codestudio/skills/kotlin-tooling-java-to-kotlin/references/frameworks/JACKSON.md": {
+    "mtime": 1796280518.8597953,
+    "seen": 1798334226.185498,
+    "ast_hash": "507a01b1ca92690c9293a956edb36fd7",
+    "semantic_hash": "507a01b1ca92690c9293a956edb36fd7"
+  },
+  ".codestudio/skills/kotlin-tooling-java-to-kotlin/references/frameworks/JUNIT.md": {
+    "mtime": 1796280518.8597953,
+    "seen": 1798334226.185499,
+    "ast_hash": "d8960dc8462f6fe86bdb7dcea2b7c24f",
+    "semantic_hash": "d8960dc8462f6fe86bdb7dcea2b7c24f"
+  },
+  ".codestudio/skills/kotlin-tooling-java-to-kotlin/references/frameworks/LOMBOK.md": {
+    "mtime": 1796280518.8607948,
+    "seen": 1798334226.1854994,
+    "ast_hash": "fbd041d53a15f5eee24c7e87cfacab65",
+    "semantic_hash": "fbd041d53a15f5eee24c7e87cfacab65"
+  },
+  ".codestudio/skills/kotlin-tooling-java-to-kotlin/references/frameworks/MICRONAUT.md": {
+    "mtime": 1796280518.8607948,
+    "seen": 1798334226.1855004,
+    "ast_hash": "ddf739dd6065176f6c258a36934dd3ee",
+    "semantic_hash": "ddf739dd6065176f6c258a36934dd3ee"
+  },
+  ".codestudio/skills/kotlin-tooling-java-to-kotlin/references/frameworks/MOCKITO.md": {
+    "mtime": 1796280518.8607948,
+    "seen": 1798334226.1855009,
+    "ast_hash": "5c16d3c0ae8a011075bf3c0fc397f5de",
+    "semantic_hash": "5c16d3c0ae8a011075bf3c0fc397f5de"
+  },
+  ".codestudio/skills/kotlin-tooling-java-to-kotlin/references/frameworks/QUARKUS.md": {
+    "mtime": 1796280518.861795,
+    "seen": 1798334226.1855018,
+    "ast_hash": "bfe9f2891def2143fc32f5bc2d096058",
+    "semantic_hash": "bfe9f2891def2143fc32f5bc2d096058"
+  },
+  ".codestudio/skills/kotlin-tooling-java-to-kotlin/references/frameworks/RETROFIT.md": {
+    "mtime": 1796280518.861795,
+    "seen": 1798334226.1855025,
+    "ast_hash": "87223555d1de9e806cdbf5d452d18fc5",
+    "semantic_hash": "87223555d1de9e806cdbf5d452d18fc5"
+  },
+  ".codestudio/skills/kotlin-tooling-java-to-kotlin/references/frameworks/RXJAVA.md": {
+    "mtime": 1796280518.861795,
+    "seen": 1798334226.1855032,
+    "ast_hash": "68c0e1bfca782c849ef47fb2d4b7e706",
+    "semantic_hash": "68c0e1bfca782c849ef47fb2d4b7e706"
+  },
+  ".codestudio/skills/kotlin-tooling-java-to-kotlin/references/frameworks/SPRING.md": {
+    "mtime": 1796280518.861795,
+    "seen": 1798334226.185504,
+    "ast_hash": "8b685776894c57f0017f882e393550d2",
+    "semantic_hash": "8b685776894c57f0017f882e393550d2"
+  },
+  ".codestudio/skills/kotlin-tooling-kotlin-toolchain-plugin-authoring/SKILL.md": {
+    "mtime": 1796280518.862795,
+    "seen": 1798334226.1855047,
+    "ast_hash": "5f683655050953bcbdab4cd9355fcacd",
+    "semantic_hash": "5f683655050953bcbdab4cd9355fcacd"
+  },
+  ".codestudio/skills/kotlin-tooling-kotlin-toolchain-plugin-authoring/references/examples.md": {
+    "mtime": 1796280518.862795,
+    "seen": 1798334226.1855056,
+    "ast_hash": "fed406be6cae219716da5a8ddf292b86",
+    "semantic_hash": "fed406be6cae219716da5a8ddf292b86"
+  },
+  ".codestudio/skills/kotlin-tooling-kotlin-toolchain/SKILL.md": {
+    "mtime": 1796280518.862795,
+    "seen": 1798334226.1855063,
+    "ast_hash": "739502c605eb024507f2690cac8be8fe",
+    "semantic_hash": "739502c605eb024507f2690cac8be8fe"
+  },
+  ".codestudio/skills/kotlin-tooling-kotlin-toolchain/evals/EVALUATION.md": {
+    "mtime": 1796280518.863799,
+    "seen": 1798334226.1855068,
+    "ast_hash": "292f5e774343be582bd574c3dc2bba4d",
+    "semantic_hash": "292f5e774343be582bd574c3dc2bba4d"
+  },
+  ".codestudio/skills/kotlin-tooling-kotlin-toolchain/references/examples.md": {
+    "mtime": 1796280518.863799,
+    "seen": 1798334226.1855075,
+    "ast_hash": "fa5f3a72de288bdb0ca7064dcf66848e",
+    "semantic_hash": "fa5f3a72de288bdb0ca7064dcf66848e"
+  },
+  ".codestudio/skills/kotlin-tooling-native-build-performance/SKILL.md": {
+    "mtime": 1796280518.8647988,
+    "seen": 1798334226.1855083,
+    "ast_hash": "e18e67b6de840c76228515661399c35f",
+    "semantic_hash": "e18e67b6de840c76228515661399c35f"
+  },
+  ".codestudio/skills/kotlin-tooling-native-build-performance/evals/EVALUATION.md": {
+    "mtime": 1796280518.8647988,
+    "seen": 1798334226.1855092,
+    "ast_hash": "03bdc7780384ff82b4cac9ea039df920",
+    "semantic_hash": "03bdc7780384ff82b4cac9ea039df920"
+  },
+  ".codestudio/skills/kotlin-tooling-native-build-performance/references/artifacts-and-targets.md": {
+    "mtime": 1796280518.8647988,
+    "seen": 1798334226.18551,
+    "ast_hash": "17bfe8fffeb2781e6f7dde7ba914c0c8",
+    "semantic_hash": "17bfe8fffeb2781e6f7dde7ba914c0c8"
+  },
+  ".codestudio/skills/kotlin-tooling-native-build-performance/references/caching-and-gradle.md": {
+    "mtime": 1796280518.8657992,
+    "seen": 1798334226.1855106,
+    "ast_hash": "9aed07963a78ad19fab4616a527c94c8",
+    "semantic_hash": "9aed07963a78ad19fab4616a527c94c8"
+  },
+  ".codestudio/skills/kotlin-tooling-native-build-performance/references/experimental.md": {
+    "mtime": 1796280518.8657992,
+    "seen": 1798334226.1855114,
+    "ast_hash": "9c7159c28be880e05a4fe41c3b22e38e",
+    "semantic_hash": "9c7159c28be880e05a4fe41c3b22e38e"
+  },
+  ".codestudio/skills/kotlin-tooling-native-build-performance/references/exports-and-generated-code.md": {
+    "mtime": 1796280518.8657992,
+    "seen": 1798334226.1855123,
+    "ast_hash": "8d5f5b6fd2ac64f1727ce13a5c80a130",
+    "semantic_hash": "8d5f5b6fd2ac64f1727ce13a5c80a130"
+  },
+  "core/common/src/test/resources/shapes/emt27.txt": {
+    "mtime": 1798292649.083,
+    "seen": 1798334226.185513,
+    "ast_hash": "7f31af3c76e9ea36288f405184d9ded8",
+    "semantic_hash": "7f31af3c76e9ea36288f405184d9ded8"
+  },
+  "core/designsystem/src/main/assets/licenses/jost-OFL.txt": {
+    "mtime": 1798224464.2666435,
+    "seen": 1798334226.1855135,
+    "ast_hash": "f35c7b79fb15a049b5e024ec8dd02c14",
+    "semantic_hash": "f35c7b79fb15a049b5e024ec8dd02c14"
+  },
+  "core/network/src/test/resources/gtfs/calendar.txt": {
+    "mtime": 1798238211.208,
+    "seen": 1798334226.1855142,
+    "ast_hash": "74160425587e5008f17ab9721fd96d99",
+    "semantic_hash": "74160425587e5008f17ab9721fd96d99"
+  },
+  "core/network/src/test/resources/gtfs/calendar_dates.txt": {
+    "mtime": 1798238211.949,
+    "seen": 1798334226.185515,
+    "ast_hash": "b61590086a1bdb95ad2fb0e075c63e81",
+    "semantic_hash": "b61590086a1bdb95ad2fb0e075c63e81"
+  },
+  "core/network/src/test/resources/gtfs/frequencies.txt": {
+    "mtime": 1798238212.608,
+    "seen": 1798334226.1855159,
+    "ast_hash": "b41d4d40c776dad5578502bf9ea34819",
+    "semantic_hash": "b41d4d40c776dad5578502bf9ea34819"
+  },
+  "core/network/src/test/resources/gtfs/routes.txt": {
+    "mtime": 1798238208.035,
+    "seen": 1798334226.1855173,
+    "ast_hash": "a38bf16e3c4757489f603f29d601dac2",
+    "semantic_hash": "a38bf16e3c4757489f603f29d601dac2"
+  },
+  "core/network/src/test/resources/gtfs/shapes.txt": {
+    "mtime": 1798238210.561,
+    "seen": 1798334226.185518,
+    "ast_hash": "0e2f6ee76affe864b02e0059de0df4a0",
+    "semantic_hash": "0e2f6ee76affe864b02e0059de0df4a0"
+  },
+  "core/network/src/test/resources/gtfs/stop_times.txt": {
+    "mtime": 1798238209.04,
+    "seen": 1798334226.1855187,
+    "ast_hash": "e505e8cd30187d374665c4d49c528175",
+    "semantic_hash": "e505e8cd30187d374665c4d49c528175"
+  },
+  "core/network/src/test/resources/gtfs/stops.txt": {
+    "mtime": 1798238209.758,
+    "seen": 1798334226.1855197,
+    "ast_hash": "83a7a70f0a3497456fab20a4d3e28ddc",
+    "semantic_hash": "83a7a70f0a3497456fab20a4d3e28ddc"
+  },
+  "core/network/src/test/resources/gtfs/trips.txt": {
+    "mtime": 1798238208.287,
+    "seen": 1798334226.1855204,
+    "ast_hash": "35f4cc829d28ed15b9882675ea38a75b",
+    "semantic_hash": "35f4cc829d28ed15b9882675ea38a75b"
+  },
+  "docs/DATA_SOURCES.md": {
+    "mtime": 1798324966.802,
+    "seen": 1798334226.1855211,
+    "ast_hash": "6d81332cd6100f2da09fdd66661422d8",
+    "semantic_hash": "6d81332cd6100f2da09fdd66661422d8"
+  },
+  "docs/DECISIONS.md": {
+    "mtime": 1798329634.322,
+    "seen": 1798334226.1855218,
+    "ast_hash": "cd63d21dd30acfad28d0d50cf94570c7",
+    "semantic_hash": "cd63d21dd30acfad28d0d50cf94570c7"
+  },
+  "docs/FEATURES_DONE.md": {
+    "mtime": 1798333156.637,
+    "seen": 1798334226.1855228,
+    "ast_hash": "407e92d59eb0fe96d6155972baaa178d",
+    "semantic_hash": "407e92d59eb0fe96d6155972baaa178d"
+  },
+  "docs/REFERENCE_FINDINGS.md": {
+    "mtime": 1798106415.671,
+    "seen": 1798334226.1855233,
+    "ast_hash": "3ef3710692f95c976b7cf3606b8b4034",
+    "semantic_hash": "3ef3710692f95c976b7cf3606b8b4034"
+  },
+  "docs/ROADMAP.md": {
+    "mtime": 1798333104.854,
+    "seen": 1798334226.185524,
+    "ast_hash": "e2da6b2bdfa773ccd8b6203d3e61bc17",
+    "semantic_hash": "e2da6b2bdfa773ccd8b6203d3e61bc17"
+  },
+  "docs/licenses/cc-by-4.0.txt": {
+    "mtime": 1798237693.0720613,
+    "seen": 1798334226.1855247,
+    "ast_hash": "095bdd24ee1748b65702b07a3e6b1992",
+    "semantic_hash": "095bdd24ee1748b65702b07a3e6b1992"
+  },
+  "docs/licenses/cc-by-nc-2.0.txt": {
+    "mtime": 1798237693.124856,
+    "seen": 1798334226.1855254,
+    "ast_hash": "892f79af9bc43db2dfec544340a90935",
+    "semantic_hash": "892f79af9bc43db2dfec544340a90935"
+  },
+  "docs/licenses/cc0-1.0.txt": {
+    "mtime": 1798237693.0912564,
+    "seen": 1798334226.1855261,
+    "ast_hash": "5167031004e48a440696e0770ca5b9cb",
+    "semantic_hash": "5167031004e48a440696e0770ca5b9cb"
+  },
+  "docs/licenses/crtm.txt": {
+    "mtime": 1798237685.3621943,
+    "seen": 1798334226.1855268,
+    "ast_hash": "027cac70b5799bd2e2697ab9a022c1d8",
+    "semantic_hash": "027cac70b5799bd2e2697ab9a022c1d8"
+  },
+  "docs/licenses/emt.txt": {
+    "mtime": 1798237688.5360267,
+    "seen": 1798334226.1855276,
+    "ast_hash": "3300436376f7f677cba19b509df6793c",
+    "semantic_hash": "3300436376f7f677cba19b509df6793c"
+  },
+  "docs/licenses/odc-by-1.0.txt": {
+    "mtime": 1798237693.3184679,
+    "seen": 1798334226.1855283,
+    "ast_hash": "525e528be922a1897d20ddb05f8eee6d",
+    "semantic_hash": "525e528be922a1897d20ddb05f8eee6d"
+  },
+  "docs/licenses/open-meteo.txt": {
+    "mtime": 1798237693.0313437,
+    "seen": 1798334226.185529,
+    "ast_hash": "8eff90c64b9e13bcdabb8f0ed38cab09",
+    "semantic_hash": "8eff90c64b9e13bcdabb8f0ed38cab09"
+  },
+  "docs/licenses/renfe.txt": {
+    "mtime": 1798237688.7599914,
+    "seen": 1798334226.1855297,
+    "ast_hash": "b47d0d4c70315dcd1cdb7eb5257af827",
+    "semantic_hash": "b47d0d4c70315dcd1cdb7eb5257af827"
+  },
+  "docs/review/CODE_REVIEW.md": {
+    "mtime": 1798309361.992,
+    "seen": 1798334226.1855307,
+    "ast_hash": "a85b8a4429d38535cf4768fea3c16ab1",
+    "semantic_hash": "a85b8a4429d38535cf4768fea3c16ab1"
+  },
+  "server/emt-proxy/README.md": {
+    "mtime": 1798245673.759,
+    "seen": 1798334226.1855311,
+    "ast_hash": "68205e98d75b771552cf57b11e92109a",
+    "semantic_hash": "68205e98d75b771552cf57b11e92109a"
+  },
+  "app/src/main/res/mipmap-hdpi/ic_launcher.webp": {
+    "mtime": 1798075573.92,
+    "seen": 1798334226.1855319,
+    "ast_hash": "39d9bb21eb48f128a71c3f01ad3cd427",
+    "semantic_hash": "39d9bb21eb48f128a71c3f01ad3cd427"
+  },
+  "app/src/main/res/mipmap-hdpi/ic_launcher_round.webp": {
+    "mtime": 1798075573.924,
+    "seen": 1798334226.1855326,
+    "ast_hash": "70d6f58af3c76ee221c829b1ce9daa04",
+    "semantic_hash": "70d6f58af3c76ee221c829b1ce9daa04"
+  },
+  "app/src/main/res/mipmap-mdpi/ic_launcher.webp": {
+    "mtime": 1798075573.93,
+    "seen": 1798334226.1855333,
+    "ast_hash": "d2acce71c7b46e5e9540d23a9f7b2166",
+    "semantic_hash": "d2acce71c7b46e5e9540d23a9f7b2166"
+  },
+  "app/src/main/res/mipmap-mdpi/ic_launcher_round.webp": {
+    "mtime": 1798075573.934,
+    "seen": 1798334226.185534,
+    "ast_hash": "6376acb48f96a855ee95c113cd7fd616",
+    "semantic_hash": "6376acb48f96a855ee95c113cd7fd616"
+  },
+  "app/src/main/res/mipmap-xhdpi/ic_launcher.webp": {
+    "mtime": 1798075573.941,
+    "seen": 1798334226.1855347,
+    "ast_hash": "bd087d80b70bec05a43c745f29dc3ffc",
+    "semantic_hash": "bd087d80b70bec05a43c745f29dc3ffc"
+  },
+  "app/src/main/res/mipmap-xhdpi/ic_launcher_round.webp": {
+    "mtime": 1798075573.944,
+    "seen": 1798334226.1855354,
+    "ast_hash": "7479edd56ab712609f030054bffd7263",
+    "semantic_hash": "7479edd56ab712609f030054bffd7263"
+  },
+  "app/src/main/res/mipmap-xxhdpi/ic_launcher.webp": {
+    "mtime": 1798075573.951,
+    "seen": 1798334226.1855361,
+    "ast_hash": "ea180e8d1a2e8300cc998b987266b736",
+    "semantic_hash": "ea180e8d1a2e8300cc998b987266b736"
+  },
+  "app/src/main/res/mipmap-xxhdpi/ic_launcher_round.webp": {
+    "mtime": 1798075573.955,
+    "seen": 1798334226.185537,
+    "ast_hash": "947842742b29eeda80ee0805e1600366",
+    "semantic_hash": "947842742b29eeda80ee0805e1600366"
+  },
+  "app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp": {
+    "mtime": 1798075573.961,
+    "seen": 1798334226.1855378,
+    "ast_hash": "54ab624970c86c2146e76b93f27586f7",
+    "semantic_hash": "54ab624970c86c2146e76b93f27586f7"
+  },
+  "app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp": {
+    "mtime": 1798075573.964,
+    "seen": 1798334226.1855383,
+    "ast_hash": "9ee591be72fb336861a8044086054daa",
+    "semantic_hash": "9ee591be72fb336861a8044086054daa"
+  },
+  "docs/images/F07-T0-maplibre-1000-markers.png": {
+    "mtime": 1798291102.57347,
+    "seen": 1798334226.185539,
+    "ast_hash": "79de631d597df945287f58a6d04001a4",
+    "semantic_hash": "79de631d597df945287f58a6d04001a4"
+  }
+}
