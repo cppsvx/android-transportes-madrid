@@ -10,8 +10,11 @@ internal const val CHANGE_SECONDS = 120
 /** From the door of a station to the train, in a line without a timetable. */
 internal const val UNTIMED_WAIT_SECONDS = 240
 
-/** Where a search starts and ends: the stops that are near both places, and how far they are. */
-internal class SearchEnds(val access: List<StopWalk>, val egress: List<StopWalk>)
+/**
+ * Where a search starts and ends: the stops that are near both places, and how far they are. Between
+ * two rides, nobody walks more than [maxChangeMetres].
+ */
+internal class SearchEnds(val access: List<StopWalk>, val egress: List<StopWalk>, val maxChangeMetres: Int)
 
 /**
  * Finds the ways to arrive first with one ride, with two, with three… (the RAPTOR algorithm, by
@@ -172,7 +175,9 @@ internal class Raptor(
                 val time = round.alighted[stop] + CHANGE_SECONDS
                 round.setReady(stop, time, stop, metres = 0)
                 walks.forEachFrom(stop) { other, metres ->
-                    round.setReady(other, time + walkingSeconds(metres), stop, metres)
+                    if (metres <= ends.maxChangeMetres) {
+                        round.setReady(other, time + walkingSeconds(metres), stop, metres)
+                    }
                 }
             }
         }

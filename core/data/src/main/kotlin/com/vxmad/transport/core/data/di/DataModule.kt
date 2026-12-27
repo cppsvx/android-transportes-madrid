@@ -1,6 +1,7 @@
 package com.vxmad.transport.core.data.di
 
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.common.planner.JourneyPlanner
 import com.vxmad.transport.core.data.DepartureRepository
 import com.vxmad.transport.core.data.FavouriteRepository
 import com.vxmad.transport.core.data.FeedStatusRepository
@@ -19,6 +20,7 @@ import com.vxmad.transport.core.data.feed.FeedUpdater
 import com.vxmad.transport.core.data.feed.PublishedSnapshots
 import com.vxmad.transport.core.data.feed.SNAPSHOTS_URL
 import com.vxmad.transport.core.data.location.LocationRepository
+import com.vxmad.transport.core.data.planner.TimetableJourneyPlanner
 import com.vxmad.transport.core.data.realtime.EmtRealTimeSource
 import com.vxmad.transport.core.data.realtime.GtfsRealTimeSource
 import com.vxmad.transport.core.data.realtime.RealTimeSource
@@ -67,6 +69,10 @@ val dataModule = module {
             dispatcher = Dispatchers.Default,
             nightLines = get(),
         )
+    }
+
+    single<JourneyPlanner> {
+        TimetableJourneyPlanner(database = get(), nightLines = get(), dispatcher = Dispatchers.Default)
     }
 
     single { StopSearchRepository(modes = get(), stops = get(), dispatcher = Dispatchers.Default) }

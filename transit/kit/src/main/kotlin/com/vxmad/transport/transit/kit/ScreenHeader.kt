@@ -18,7 +18,7 @@ import com.vxmad.transport.core.designsystem.theme.Spacing
 
 /** The top of a screen that opens from another one. It grows with the text, which the bar of Material does not. */
 @Composable
-internal fun ScreenHeader(
+fun ScreenHeader(
     title: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,

@@ -45,13 +45,19 @@ private fun DrawScope.drawCross(colour: Color, width: Dp) {
     ends.forEach { (start, end) -> drawLine(colour, start, end, width.toPx(), StrokeCap.Round) }
 }
 
+/** Without a [label], it offers the stops near the cross. */
 @Composable
-internal fun ChoosePlaceButton(map: MapLibreMap?, onChoose: (GeoPoint) -> Unit, modifier: Modifier = Modifier) {
+internal fun ChoosePlaceButton(
+    map: MapLibreMap?,
+    label: String?,
+    onChoose: (GeoPoint) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Button(
         onClick = { map?.cameraPosition?.target?.let { onChoose(GeoPoint(it.latitude, it.longitude)) } },
         modifier = modifier.padding(top = Spacing.small),
         enabled = map != null,
     ) {
-        Text(stringResource(R.string.map_choose_place))
+        Text(label ?: stringResource(R.string.map_choose_place))
     }
 }

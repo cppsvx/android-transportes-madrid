@@ -6,6 +6,7 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -22,6 +23,7 @@ import org.junit.Assert.assertSame
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.vxmad.transport.feature.planner.R as PlannerR
 import com.vxmad.transport.transit.kit.R as KitR
 
 @RunWith(AndroidJUnit4::class)
@@ -44,7 +46,7 @@ class NavigationShellTest {
         assertScreen(R.string.tab_map, KitR.string.kit_map_all)
 
         tab(R.string.tab_planner).performClick()
-        assertScreen(R.string.tab_planner, R.string.placeholder_planner)
+        assertScreen(R.string.tab_planner, PlannerR.string.planner_title)
 
         tab(R.string.tab_favourites).performClick()
         assertScreen(R.string.tab_favourites, R.string.placeholder_favourites)
@@ -60,7 +62,7 @@ class NavigationShellTest {
 
         scenario.recreate()
 
-        assertScreen(R.string.tab_planner, R.string.placeholder_planner)
+        assertScreen(R.string.tab_planner, PlannerR.string.planner_title)
     }
 
     @Test
@@ -133,11 +135,25 @@ class NavigationShellTest {
     }
 
     @Test
+    fun theScreensOfThePlannerShareWhatTheUserChose() {
+        launch()
+        tab(R.string.tab_planner).performClick()
+        compose.onNodeWithText(context.getString(PlannerR.string.planner_choose_origin)).performClick()
+        compose.onNodeWithText(context.getString(KitR.string.kit_nearby_choose)).performClick()
+        val usePlace = hasText(context.getString(PlannerR.string.planner_use_place)) and isEnabled()
+        // The map takes a moment to be ready.
+        compose.waitUntil(timeoutMillis = 10_000) { compose.onAllNodes(usePlace).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(usePlace).performClick()
+
+        assertScreen(R.string.tab_planner, PlannerR.string.planner_map_place)
+    }
+
+    @Test
     fun deepLinksOpenTheirTab() {
         val screens = mapOf(
             "home" to (R.string.tab_home to KitR.string.kit_mode_metro),
             "map" to (R.string.tab_map to KitR.string.kit_map_all),
-            "planner" to (R.string.tab_planner to R.string.placeholder_planner),
+            "planner" to (R.string.tab_planner to PlannerR.string.planner_title),
             "favourites" to (R.string.tab_favourites to R.string.placeholder_favourites),
         )
         screens.entries.forEachIndexed { index, (path, screen) ->
@@ -150,7 +166,7 @@ class NavigationShellTest {
     @Test
     fun launcherIconReturnsToTheScreenOpenedByADeepLink() {
         launch(Uri.parse("transportemadrid://app/planner"))
-        assertScreen(R.string.tab_planner, R.string.placeholder_planner)
+        assertScreen(R.string.tab_planner, PlannerR.string.planner_title)
 
         sendToOpenApp(
             Intent(Intent.ACTION_MAIN)
@@ -158,7 +174,7 @@ class NavigationShellTest {
                 .addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED),
         )
 
-        assertScreen(R.string.tab_planner, R.string.placeholder_planner)
+        assertScreen(R.string.tab_planner, PlannerR.string.planner_title)
     }
 
     @Test

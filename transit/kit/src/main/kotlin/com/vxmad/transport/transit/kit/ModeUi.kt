@@ -63,7 +63,7 @@ internal val TransportMode.accent: ModeAccent
 
 /** A short sign of a mode. TalkBack reads its whole name. */
 @Composable
-internal fun ModeBadge(mode: TransportMode, modifier: Modifier = Modifier) {
+fun ModeBadge(mode: TransportMode, modifier: Modifier = Modifier) {
     val name = stringResource(mode.nameRes)
     ModeSurface(mode.accent, modifier = modifier.clearAndSetSemantics { contentDescription = name }) {
         Text(

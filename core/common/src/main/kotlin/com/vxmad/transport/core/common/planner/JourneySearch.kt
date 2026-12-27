@@ -35,69 +35,88 @@ class SearchRequest(
     /** When to leave or, with [isArrival], when to be there. */
     val time: Int,
     val isArrival: Boolean = false,
+    val limits: SearchLimits = SearchLimits(),
+)
+
+/** What makes a journey better than another one. */
+class SearchLimits(
+    /** How far the first and the last stop can be, in a straight line. If there is none, it looks further. */
+    val accessMetres: Int = MAX_ACCESS_METRES,
+    /** The longest walk between two rides, along the streets. */
+    val changeMetres: Int = Int.MAX_VALUE,
+    /** Up to here, in a straight line, going all the way on foot is an option. */
+    val directMetres: Int = MAX_DIRECT_METRES,
+    /** How much time a change has to save to be worth it. */
+    val secondsPerChange: Int = SECONDS_WORTH_A_CHANGE,
 )
 
 /** Looks for journeys among some trips. Creating it takes longer than a search. */
 class JourneySearch(private val network: TransitNetwork, private val runs: TripRuns, private val hours: OpeningHours) {
-    private val forwards by lazy { raptor(isReversed = false) }
-    private val backwards by lazy { raptor(isReversed = true) }
+    private val forwards by lazy { Direction(isReversed = false) }
+    private val backwards by lazy { Direction(isReversed = true) }
 
     /**
      * The best journeys: first the one that arrives before or, for an arrival, the one that leaves
      * later. Empty if there is no way.
+     *
+     * It takes a while, so it calls [onStep] several times. It can throw to stop the search.
      */
-    fun find(request: SearchRequest): List<FoundJourney> {
+    fun find(request: SearchRequest, onStep: () -> Unit = {}): List<FoundJourney> {
         val journeys = if (request.isArrival) {
             // In the world where time goes backwards, the journey starts at the destination.
-            val journeys = journeys(backwards, hours.reversed, request.destination, request.origin, -request.time)
-            journeys.map { it.reversed() }
+            val ends = ends(from = request.destination, to = request.origin, request.limits)
+            backwards.journeys(ends, -request.time, request.limits, onStep).map { it.reversed() }
         } else {
-            journeys(forwards, hours, request.origin, request.destination, request.time)
+            val ends = ends(from = request.origin, to = request.destination, request.limits)
+            forwards.journeys(ends, request.time, request.limits, onStep)
         }
         return journeys.withDirectWalk(request)
     }
 
-    private fun raptor(isReversed: Boolean): Raptor {
-        val untimed = network.untimedPatterns.mapIndexed { index, pattern ->
-            UntimedLine(index, if (isReversed) pattern.reversed else pattern)
-        }
-        return Raptor(
-            lines = network.timedLines(runs, isReversed) + untimed,
+    /** The real world, or the one where time goes backwards. */
+    private inner class Direction(isReversed: Boolean) {
+        private val hours = if (isReversed) this@JourneySearch.hours.reversed else this@JourneySearch.hours
+        private val raptor = Raptor(
+            lines = network.timedLines(runs, isReversed) + network.untimedPatterns.mapIndexed { index, pattern ->
+                UntimedLine(index, if (isReversed) pattern.reversed else pattern)
+            },
             walks = network.walks,
             stopCount = network.stops.size,
-            hours = if (isReversed) hours.reversed else hours,
+            hours = hours,
         )
+
+        fun journeys(ends: SearchEnds, time: Int, limits: SearchLimits, onStep: () -> Unit): List<FoundJourney> {
+            val found = mutableListOf<FoundJourney>()
+            var start = time
+            var searches = 0
+            do {
+                onStep()
+                val journeys = raptor.search(ends, start, MAX_RIDES).map { it.withoutEarlyStart(hours) }
+                found += journeys
+                start = journeys.minOfOrNull { it.nextStart() } ?: start
+                searches++
+            } while (journeys.isNotEmpty() && searches < MAX_SEARCHES)
+            return found.best(limits.secondsPerChange)
+        }
     }
 
-    private fun journeys(
-        raptor: Raptor,
-        hours: OpeningHours,
-        from: GeoPoint,
-        to: GeoPoint,
-        time: Int,
-    ): List<FoundJourney> {
-        val ends = SearchEnds(access = stopsNear(from), egress = stopsNear(to))
-        val found = mutableListOf<FoundJourney>()
-        var start = time
-        var searches = 0
-        do {
-            val journeys = raptor.search(ends, start, MAX_RIDES).map { it.withoutEarlyStart(hours) }
-            found += journeys
-            start = journeys.minOfOrNull { it.nextStart() } ?: start
-            searches++
-        } while (journeys.isNotEmpty() && searches < MAX_SEARCHES)
-        return found.best()
-    }
+    private fun ends(from: GeoPoint, to: GeoPoint, limits: SearchLimits) = SearchEnds(
+        access = stopsNear(from, limits.accessMetres),
+        egress = stopsNear(to, limits.accessMetres),
+        maxChangeMetres = limits.changeMetres,
+    )
 
-    private fun stopsNear(place: GeoPoint): List<StopWalk> =
-        network.walks.near(place, MAX_ACCESS_METRES).ifEmpty { network.walks.near(place, MAX_FAR_ACCESS_METRES) }
+    private fun stopsNear(place: GeoPoint, metres: Int): List<StopWalk> =
+        listOf(metres, MAX_ACCESS_METRES, MAX_FAR_ACCESS_METRES)
+            .firstNotNullOfOrNull { network.walks.near(place, it).ifEmpty { null } }
+            .orEmpty()
 
     private fun FoundJourney.nextStart() =
         start + if (legs.any { it is FoundLeg.Ride && it.isTimed }) ONE_MINUTE else UNTIMED_STEP_SECONDS
 
     /** Adds the way on foot if it is short, and leaves out what takes longer than it. */
     private fun List<FoundJourney>.withDirectWalk(request: SearchRequest): List<FoundJourney> {
-        if (request.origin.metresTo(request.destination) > MAX_DIRECT_METRES) return this
+        if (request.origin.metresTo(request.destination) > request.limits.directMetres) return this
         val metres = walkingMetres(request.origin, request.destination)
         val start = if (request.isArrival) request.time - walkingSeconds(metres) else request.time
         val walk = FoundJourney(listOf(FoundLeg.Walk(from = null, to = null, metres, start)))
@@ -129,12 +148,12 @@ private fun bufferBefore(leg: FoundLeg, hasRideBefore: Boolean): Int {
 }
 
 /** Without those that another one beats, the best first. */
-private fun List<FoundJourney>.best(): List<FoundJourney> {
+private fun List<FoundJourney>.best(secondsPerChange: Int): List<FoundJourney> {
     val different = distinctBy { it.identity() }
     val sorted = different
         .filterIndexed { index, journey ->
             different.withIndex().none { (other, it) ->
-                it.beats(journey) && (other < index || !journey.beats(it))
+                it.beats(journey, secondsPerChange) && (other < index || !journey.beats(it, secondsPerChange))
             }
         }
         .sortedWith(compareBy({ it.end }, { -it.start }))
@@ -150,10 +169,10 @@ private fun FoundJourney.identity(): List<Any> {
 }
 
 /** It has the same rides or fewer, and the time that it loses is less than what the changes are worth. */
-private fun FoundJourney.beats(other: FoundJourney): Boolean {
+private fun FoundJourney.beats(other: FoundJourney, secondsPerChange: Int): Boolean {
     val fewerRides = other.rideCount - rideCount
     val lost = (other.start - start).coerceAtLeast(0) + (end - other.end).coerceAtLeast(0)
-    return fewerRides >= 0 && lost <= fewerRides * SECONDS_WORTH_A_CHANGE
+    return fewerRides >= 0 && lost <= fewerRides * secondsPerChange
 }
 
 /** From the world where time goes backwards to the real one. */

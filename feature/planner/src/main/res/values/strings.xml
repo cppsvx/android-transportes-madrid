@@ -1,0 +1,58 @@
+<resources>
+    <string name="planner_title">Planifica tu viaje</string>
+    <string name="planner_from">Desde</string>
+    <string name="planner_to">Hasta</string>
+    <string name="planner_choose_origin">Elige de dónde sales</string>
+    <string name="planner_choose_destination">Elige a dónde vas</string>
+    <string name="planner_my_location">Mi ubicación</string>
+    <string name="planner_map_place">Un sitio del mapa</string>
+    <string name="planner_swap">Intercambiar el origen y el destino</string>
+    <string name="planner_same_place">El origen y el destino son el mismo sitio.</string>
+    <string name="planner_when">Cuándo</string>
+    <string name="planner_leave_now">Salir ahora</string>
+    <string name="planner_leave_at">Salir a una hora</string>
+    <string name="planner_arrive_by">Llegar a una hora</string>
+    <!-- What TalkBack reads for the buttons that change the day and the time. %s is the current one. -->
+    <string name="planner_change_day">Día: %s</string>
+    <string name="planner_change_time">Hora: %s</string>
+    <!-- They are a day and a time, such as "lunes, 28 de diciembre" and "10:00". -->
+    <string name="planner_leave_at_time">Salida: %1$s, %2$s</string>
+    <string name="planner_arrive_by_time">Llegada: %1$s, %2$s</string>
+    <string name="planner_accept">Aceptar</string>
+    <string name="planner_cancel">Cancelar</string>
+    <string name="planner_preference">Qué prefieres</string>
+    <string name="planner_fastest">Llegar antes</string>
+    <string name="planner_fewer_changes">Menos transbordos</string>
+    <string name="planner_less_walking">Andar menos</string>
+    <string name="planner_search">Buscar rutas</string>
+    <string name="planner_search_stop">Buscar una parada o estación</string>
+    <!-- The button of the map where the user chooses a place. -->
+    <string name="planner_use_place">Elegir este sitio</string>
+    <string name="planner_journeys">Rutas</string>
+    <!-- The two ends of the journey. -->
+    <string name="planner_ends" translatable="false">%1$s → %2$s</string>
+    <string name="planner_ends_spoken">De %1$s a %2$s</string>
+    <string name="planner_searching">Buscando rutas…</string>
+    <string name="planner_none">No hay ninguna ruta a esa hora. Prueba con otra hora o con otro sitio.</string>
+    <string name="planner_again">Volver a buscar</string>
+    <!-- When a journey starts and ends. -->
+    <string name="planner_times" translatable="false">%1$s – %2$s</string>
+    <string name="planner_times_spoken">De %1$s a %2$s</string>
+    <string name="planner_minutes">%d min</string>
+    <string name="planner_hours_minutes">%1$d h %2$d min</string>
+    <string name="planner_direct">Sin transbordos</string>
+    <plurals name="planner_changes">
+        <item quantity="one">%d transbordo</item>
+        <item quantity="many">%d transbordos</item>
+        <item quantity="other">%d transbordos</item>
+    </plurals>
+    <!-- %s is a distance, such as "350 m". -->
+    <string name="planner_walk">%s a pie</string>
+    <string name="planner_metro_note">Nadie publica los horarios de Metro. Sus tiempos en estas rutas son aproximados.</string>
+    <string name="planner_walk_note">Las distancias a pie son aproximadas, porque la app no conoce las calles.</string>
+    <!-- %s is one or more transport modes. -->
+    <string name="planner_missing">Estas rutas no usan %s, porque sus datos no se han descargado.</string>
+    <string name="planner_stale">Los horarios pueden estar desactualizados.</string>
+    <string name="planner_download">Descargar los datos</string>
+    <string name="planner_downloading">Descargando los datos…</string>
+</resources>

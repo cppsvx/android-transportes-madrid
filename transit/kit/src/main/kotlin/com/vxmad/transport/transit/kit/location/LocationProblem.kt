@@ -22,20 +22,20 @@ import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.transit.kit.R
 
 /** Why the app cannot know where the user is, and the button to solve it in the settings of the phone. */
-internal enum class LocationProblem(@param:StringRes val messageRes: Int, @param:StringRes val solutionRes: Int) {
+enum class LocationProblem(@param:StringRes val messageRes: Int, @param:StringRes val solutionRes: Int) {
     DENIED(R.string.kit_location_denied, R.string.kit_location_open_settings),
     DISABLED(R.string.kit_location_disabled, R.string.kit_location_turn_on),
 }
 
 /** Null if there is none, or it is not known yet. */
-internal fun locationProblem(access: LocationAccess, location: LocationState?): LocationProblem? = when {
+fun locationProblem(access: LocationAccess, location: LocationState?): LocationProblem? = when {
     access.permission.isGranted -> LocationProblem.DISABLED.takeIf { location == LocationState.Disabled }
     access.wasDenied -> LocationProblem.DENIED
     else -> null
 }
 
 /** Opens the settings where the user can solve it. Android does not let ask again after two refusals. */
-internal fun Context.solve(problem: LocationProblem) {
+fun Context.solve(problem: LocationProblem) {
     val settings = when (problem) {
         LocationProblem.DENIED ->
             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))

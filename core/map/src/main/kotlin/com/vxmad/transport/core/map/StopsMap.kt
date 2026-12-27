@@ -62,7 +62,7 @@ private val touchReach = 24.dp
  * and the first time the map shows the whole line. A button does it again.
  *
  * With [me], it shows where the user is. [buttons] are in a corner, over the map.
- * With [onChoosePlace], the user can choose the centre of the map.
+ * With [onChoosePlace], the user can choose the centre of the map with a button, whose text is [chooseLabel].
  *
  * The stops are visible also without a connection, over a plain background. The background is light or
  * dark, like the theme.
@@ -77,6 +77,7 @@ fun StopsMap(
     line: LinePaths? = null,
     me: MyLocation? = null,
     onChoosePlace: ((GeoPoint) -> Unit)? = null,
+    chooseLabel: String? = null,
     buttons: @Composable () -> Unit = {},
 ) {
     // From the theme, and not from the phone, in case the app lets choose it one day.
@@ -124,7 +125,7 @@ fun StopsMap(
             Column(Modifier.padding(horizontal = Spacing.small), horizontalAlignment = Alignment.End) {
                 buttons()
                 if (bounds != null) FitLineButton(map, bounds)
-                if (onChoosePlace != null) ChoosePlaceButton(map, onChoosePlace)
+                if (onChoosePlace != null) ChoosePlaceButton(map, chooseLabel, onChoosePlace)
             }
             MapCredits(Modifier.padding(Spacing.extraSmall))
         }

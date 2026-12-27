@@ -3,9 +3,11 @@ package com.vxmad.transport.core.data.cache
 import androidx.room.Dao
 import androidx.room.Query
 import com.vxmad.transport.core.feeds.PatternStopEntity
+import com.vxmad.transport.core.feeds.RouteEntity
 import com.vxmad.transport.core.feeds.ServiceEntity
 import com.vxmad.transport.core.feeds.ServiceExceptionEntity
 import com.vxmad.transport.core.feeds.StopEntity
+import com.vxmad.transport.core.feeds.TripEntity
 
 /**
  * Reads whole timetables for the journey planner.
@@ -39,6 +41,17 @@ interface PlannerDao {
         """,
     )
     suspend fun findTrips(firstKey: Long, lastKey: Long, limit: Int): List<PlannerTripRow>
+
+    // For the few rows of some journeys. SQLite accepts at most 999 keys.
+
+    @Query("SELECT * FROM trips WHERE `key` IN (:keys)")
+    suspend fun findTripsWith(keys: Collection<Long>): List<TripEntity>
+
+    @Query("SELECT * FROM routes WHERE `key` IN (:keys)")
+    suspend fun findRoutesWith(keys: Collection<Long>): List<RouteEntity>
+
+    @Query("SELECT * FROM stops WHERE `key` IN (:keys)")
+    suspend fun findStopsWith(keys: Collection<Long>): List<StopEntity>
 }
 
 data class PlannerTripRow(val key: Long, val patternKey: Long, val serviceKey: Long, val startTime: Int)

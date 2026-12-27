@@ -9,7 +9,7 @@ import com.vxmad.transport.core.designsystem.component.LoadingState
 
 /** Shown while no timetable has been downloaded. */
 @Composable
-internal fun NoStops(isDownloading: Boolean, onDownload: () -> Unit) {
+fun NoStops(isDownloading: Boolean, onDownload: () -> Unit) {
     if (isDownloading) {
         Column {
             LoadingState()

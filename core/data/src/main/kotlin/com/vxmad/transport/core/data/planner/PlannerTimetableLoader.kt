@@ -48,13 +48,14 @@ internal class PlannerTimetableLoader(private val database: TransitDatabase) {
     }
 }
 
-private fun List<FeedEntity>.snapshots() = associate { it.mode to it.snapshotId }
+internal fun List<FeedEntity>.snapshots() = associate { it.mode to it.snapshotId }
 
 private class TimetableReader(private val dao: PlannerDao) {
     private val stopNumbers = HashMap<Long, Int>()
     private val places = mutableListOf<GeoPoint>()
     private val stopKeys = mutableListOf<Long>()
     private val patterns = mutableListOf<StopPattern>()
+    private val firstCallKeys = mutableListOf<Long>()
     private val untimedPatterns = mutableListOf<StopPattern>()
     private val untimedTripKeys = mutableListOf<Long>()
     private val services = mutableListOf<ServiceCalendar>()
@@ -72,6 +73,7 @@ private class TimetableReader(private val dao: PlannerDao) {
         snapshots = feeds.snapshots(),
         network = TransitNetwork(places, patterns, untimedPatterns),
         stopKeys = stopKeys.toLongArray(),
+        firstCallKeys = firstCallKeys.toLongArray(),
         untimedTripKeys = untimedTripKeys.toLongArray(),
         trips = TripTable(
             keys = tripKeys.flatMapTo(ArrayList(tripKeys.sumOf { it.size })) { it.asIterable() }.toLongArray(),
@@ -87,16 +89,19 @@ private class TimetableReader(private val dao: PlannerDao) {
         val numbers = HashMap<Long, Int>()
         val builder = StopPatternBuilder()
         var current = 0L
+        var firstKey = 0L
         fun finish() {
             if (builder.isEmpty) return
             val pattern = builder.build()
             if (!pattern.isPossible(places)) return
             numbers[current] = patterns.size
             patterns += pattern
+            firstCallKeys += firstKey
         }
         forEachPage(keys, { it.key }, { first -> dao.findCalls(first, keys.last, PAGE_SIZE) }) { calls ->
             calls.forEach {
                 if (it.patternKey != current) finish()
+                if (builder.isEmpty) firstKey = it.key
                 current = it.patternKey
                 builder.add(numberOf(it.stopKey, stops), it.arrivalOffset, it.departureOffset, it.isBoardable)
             }

@@ -16,7 +16,7 @@ internal fun stopDetails(stop: Stop): String? = listOfNotNull(
 ).joinToString(" · ").ifEmpty { null }
 
 /** For previews and tests. */
-internal fun previewStop(mode: TransportMode, name: String, code: String? = null, description: String? = null) = Stop(
+fun previewStop(mode: TransportMode, name: String, code: String? = null, description: String? = null) = Stop(
     mode = mode,
     id = code ?: name,
     code = code,

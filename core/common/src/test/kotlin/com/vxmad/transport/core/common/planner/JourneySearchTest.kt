@@ -192,6 +192,42 @@ class JourneySearchTest {
     }
 
     @Test
+    fun `who does not want to change waits longer for a direct trip`() {
+        val patterns = listOf(pattern(0 to 0, 2 to 30), pattern(0 to 0, 1 to 10), pattern(1 to 0, 2 to 10))
+        val search = search(patterns, 0 to 0, 1 to 0, 2 to 12)
+        fun rides(limits: SearchLimits) =
+            search.find(SearchRequest(places[0], places[2], time = 0, limits = limits)).map { it.rideCount }
+
+        assertEquals(listOf(2, 1), rides(SearchLimits()))
+        assertEquals(listOf(1), rides(SearchLimits(secondsPerChange = 15 * MINUTE)))
+    }
+
+    @Test
+    fun `who does not want to walk changes without leaving the stop`() {
+        val withNeighbour = places + GeoPoint(40.002, -3.7 + 0.0587)
+        val patterns = listOf(pattern(0 to 0, 1 to 10), pattern(6 to 0, 2 to 10), pattern(1 to 0, 2 to 10))
+        val search = search(patterns, 0 to 0, 1 to 30, 2 to 40, places = withNeighbour)
+        fun walked(limits: SearchLimits) =
+            search.find(SearchRequest(places[0], places[2], time = 0, limits = limits)).first()
+                .legs.any { it is FoundLeg.Walk }
+
+        assertTrue(walked(SearchLimits()))
+        assertFalse(walked(SearchLimits(changeMetres = 200)))
+    }
+
+    @Test
+    fun `a search can be stopped`() {
+        val search = search(listOf(pattern(0 to 0, 2 to 20)), 0 to 30, 0 to 60)
+        var steps = 0
+
+        val stopped = runCatching {
+            search.find(request(0, 2, time = 0)) { if (++steps == 2) error("Stop") }
+        }
+
+        assertEquals("Stop", stopped.exceptionOrNull()?.message)
+    }
+
+    @Test
     fun `there is no journey without trips`() {
         assertTrue(search(emptyList()).find(request(0, 5, time = 0)).isEmpty())
     }

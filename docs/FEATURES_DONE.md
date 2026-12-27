@@ -377,11 +377,15 @@ Card format:
 
 ## F14 · Multi-modal journey planner
 - **Level:** 4
-- **In progress:** F14-T1 done on 2026-12-27
-- **What it does:** the app can find journeys across Metro, Cercanías, EMT and the interurban buses, with walks, without a server. No screen uses it yet.
-- **How to verify:** run `./gradlew :core:common:test :core:data:testDebugUnitTest`; the tests are in `JourneySearchTest`, which also compares 300 random networks with a slow and simple search, and in `PlannerTimetableTest`. With a phone connected, `RealJourneysTest` (`:core:data`) downloads the real timetables, looks for five trips across Madrid, and writes each leg and the times in the log, with the tag `RealJourneys`.
+- **In progress:** F14-T1 and F14-T2 done on 2026-12-27
+- **What it does:** the app can find journeys across Metro, Cercanías, EMT and the interurban buses, with walks, without a server. In the Planner tab the user chooses the two ends (a stop from the search or from their favourites, a place on the map, or where they are), when they want to leave or arrive, and if they prefer to arrive soon, to change less or to walk less. The next screen has the journeys.
+- **How to verify:** run `./gradlew :core:common:test :core:data:testDebugUnitTest`; the tests are in `JourneySearchTest`, which also compares 300 random networks with a slow and simple search, and in `PlannerTimetableTest`. With a phone connected, `RealJourneysTest` (`:core:data`) downloads the real timetables, looks for five trips across Madrid, and writes each leg and the times in the log, with the tag `RealJourneys`. The screens have `PlannerFormTest`, `PlannerViewModelTest`, `PlannerContentTest` and `JourneysContentTest` (`:feature:planner`). By hand: tap Planner, choose Sol and Aeropuerto T4, and tap "Buscar rutas".
 - **Notes:**
   - The engine, its measurements and its limits are in [D17](DECISIONS.md).
   - **Where it is:** the search is in `:core:common`, package `planner`, and knows nothing of Android or of the database. `PlannerTimetable` (`:core:data`, package `planner`) gives it the trips.
   - A change needs 2 minutes. One more change has to save 3 minutes to be worth it.
   - Trips with impossible times are left out (`StopPattern.isPossible`). They were found by looking at the legs of Atocha – El Escorial.
+  - **Contract:** `JourneyPlanner` (`:core:common`) receives a `JourneyQuery` and gives a list of `Itinerary`. `TimetableJourneyPlanner` (`:core:data`) is the one of the app; another engine only has to replace it in `DataModule`.
+  - **Location:** the form says only "my location". The coordinates are read when the journeys are looked for, and they are never in the saved state or in a route.
+  - The screens of the tab share one `PlannerViewModel`, which belongs to `PlannerGraph`. The form survives the death of the process; the journeys are looked for again.
+  - The screens say that the times of Metro and the walks are approximate.

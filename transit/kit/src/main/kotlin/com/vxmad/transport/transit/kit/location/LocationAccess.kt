@@ -31,7 +31,7 @@ import kotlinx.coroutines.flow.flowOf
 import org.koin.compose.koinInject
 
 /** What the user lets the app know. From Android 12 on, they can give only the area. */
-internal enum class LocationPermission {
+enum class LocationPermission {
     NONE,
     APPROXIMATE,
     PRECISE,
@@ -41,11 +41,11 @@ internal enum class LocationPermission {
 }
 
 /** [wasDenied] is whether the user has just said no. [request] asks for the permission, and explains why if needed. */
-internal class LocationAccess(val permission: LocationPermission, val wasDenied: Boolean, val request: () -> Unit)
+class LocationAccess(val permission: LocationPermission, val wasDenied: Boolean, val request: () -> Unit)
 
 /** Nothing is asked for until [LocationAccess.request]. */
 @Composable
-internal fun rememberLocationAccess(): LocationAccess {
+fun rememberLocationAccess(): LocationAccess {
     val context = LocalContext.current
     val activity = LocalActivity.current
     var permission by remember { mutableStateOf(context.locationPermission()) }
@@ -90,7 +90,7 @@ internal fun rememberLocationAccess(): LocationAccess {
 
 /** Null if it is not [isNeeded] or there is no permission. The phone looks for it only while the screen is visible. */
 @Composable
-internal fun rememberLocation(
+fun rememberLocation(
     permission: LocationPermission,
     isNeeded: Boolean,
     repository: LocationRepository = koinInject(),

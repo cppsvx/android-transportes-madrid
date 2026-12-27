@@ -1,6 +1,7 @@
 package com.vxmad.transport.di
 
 import android.util.Log
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
@@ -20,13 +21,13 @@ import kotlin.reflect.cast
 private const val TAG = "DiHealth"
 
 /**
- * An example of each parameter that a screen gives to its ViewModel. Koin finds them by type, so a
+ * An example of each parameter that a screen or Android gives to a ViewModel. Koin finds them by type, so a
  * binding whose parameters are not here is reported as broken.
  */
 private val sampleParameters: ParametersDefinition = {
     val stop = StopRef(TransportMode.CERCANIAS, "18000")
     val route = RouteRef(TransportMode.CERCANIAS, "10T0001C1")
-    parametersOf(stop.mode, stop, route, TimetableRef(route, directionId = 0, stop.id))
+    parametersOf(stop.mode, stop, route, TimetableRef(route, directionId = 0, stop.id), SavedStateHandle())
 }
 
 /** Outcome of [resolveAllBindings]: how many bindings were tried, and why the broken ones failed. */

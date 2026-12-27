@@ -36,7 +36,7 @@ private const val OPAQUE = 0xFF000000
 private const val LIGHT_LUMINANCE = 0.179f
 
 /** What people call the line. */
-internal val Route.displayName: String get() = shortName ?: longName ?: id
+val Route.displayName: String get() = shortName ?: longName ?: id
 
 /**
  * Renfe publishes some lines as several routes with the same short name. The long name of each one is
@@ -57,7 +57,7 @@ private val modesWithoutOrder = setOf(TransportMode.CERCANIAS, TransportMode.INT
 
 /** The sign of a line, in its colour, with a moon if it runs only at night. TalkBack reads "Line C1". */
 @Composable
-internal fun RouteBadge(route: Route, modifier: Modifier = Modifier) {
+fun RouteBadge(route: Route, modifier: Modifier = Modifier) {
     val lineRes = if (route.isNight) R.string.kit_line_night else R.string.kit_line
     val description = stringResource(lineRes, route.displayName)
     ModeSurface(route.accent, modifier = modifier.clearAndSetSemantics { contentDescription = description }) {
@@ -109,5 +109,5 @@ private fun RouteBadgePreview() {
 }
 
 /** For previews and tests. */
-internal fun previewRoute(name: String, colour: Int?, mode: TransportMode = TransportMode.CERCANIAS) =
+fun previewRoute(name: String, colour: Int?, mode: TransportMode = TransportMode.CERCANIAS) =
     Route(mode, id = name, shortName = name, longName = null, colour = colour, textColour = null)

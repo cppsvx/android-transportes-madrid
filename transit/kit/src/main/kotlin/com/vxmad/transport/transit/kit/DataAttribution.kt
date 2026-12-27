@@ -38,7 +38,7 @@ private val TransportMode.source: Source
 
 /** Credits the operators of [modes]. Every screen with their data must have it. */
 @Composable
-internal fun DataAttribution(modes: Collection<TransportMode>, modifier: Modifier = Modifier) {
+fun DataAttribution(modes: Collection<TransportMode>, modifier: Modifier = Modifier) {
     val linkStyles = TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline))
     // On a wide screen they share a line, to leave more room for the rest.
     FlowRow(

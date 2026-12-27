@@ -56,7 +56,8 @@ internal val stopRefSaver: Saver<StopRef?, Any> = listSaver(
  * next departures. If the user allows it, they are on the map too, and a button makes the map follow them.
  *
  * With [focus], the map opens over that stop, only with its mode, and [onBack] returns to the screen that asked for it.
- * With [onChoosePlace], the map is to choose a place, which is its centre.
+ * With [onChoosePlace], the map is to choose a place, which is its centre. [chooseLabel] is the text of the
+ * button; without it, the button offers the stops of that place.
  */
 @Composable
 fun MapScreen(
@@ -65,6 +66,7 @@ fun MapScreen(
     focus: StopRef? = null,
     onBack: (() -> Unit)? = null,
     onChoosePlace: ((GeoPoint) -> Unit)? = null,
+    chooseLabel: String? = null,
     viewModel: MapViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -100,6 +102,7 @@ fun MapScreen(
                 onLeave = { isFollowing = false },
             ),
             onChoosePlace = onChoosePlace,
+            chooseLabel = chooseLabel,
         ) {
             FollowButton(
                 isFollowing = isFollowing && location is LocationState.Found,

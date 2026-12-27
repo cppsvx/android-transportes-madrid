@@ -7,6 +7,7 @@ import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.feature.planner.JourneyEnd
 import com.vxmad.transport.transit.kit.timetable.TimetableRef
 import kotlinx.serialization.Serializable
 
@@ -105,8 +106,40 @@ data object MapGraph
 @Serializable
 data object MapRoute
 
+/** The Planner tab: [PlannerRoute], where it starts, and the screens that open from it. */
+@Serializable
+data object PlannerGraph
+
 @Serializable
 data object PlannerRoute
+
+/** The ways to choose where a journey starts or ends. [end] is the name of a [JourneyEnd]. */
+@Serializable
+data class ChoosePlaceRoute(val end: String) {
+    constructor(end: JourneyEnd) : this(end.name)
+
+    fun toEnd() = JourneyEnd.valueOf(end)
+}
+
+/** The search of a stop for a journey. [end] is as in [ChoosePlaceRoute]. */
+@Serializable
+data class ChooseStopRoute(val end: String) {
+    constructor(end: JourneyEnd) : this(end.name)
+
+    fun toEnd() = JourneyEnd.valueOf(end)
+}
+
+/** The map to choose a place for a journey. [end] is as in [ChoosePlaceRoute]. */
+@Serializable
+data class ChooseOnMapRoute(val end: String) {
+    constructor(end: JourneyEnd) : this(end.name)
+
+    fun toEnd() = JourneyEnd.valueOf(end)
+}
+
+/** The journeys. What the user asked for is not here, because it can have their location. */
+@Serializable
+data object JourneysRoute
 
 @Serializable
 data object FavouritesRoute
@@ -120,6 +153,6 @@ enum class TopLevelDestination(
 ) {
     HOME(HomeGraph, R.string.tab_home, R.drawable.ic_home),
     MAP(MapGraph, R.string.tab_map, R.drawable.ic_map),
-    PLANNER(PlannerRoute, R.string.tab_planner, R.drawable.ic_planner),
+    PLANNER(PlannerGraph, R.string.tab_planner, R.drawable.ic_planner),
     FAVOURITES(FavouritesRoute, R.string.tab_favourites, R.drawable.ic_favourites),
 }

@@ -28,6 +28,8 @@ internal class PlannerTimetable(
     val network: TransitNetwork,
     /** The keys of the stops of [network]. */
     val stopKeys: LongArray,
+    /** The key of the first stop of each pattern of [network]. Those of the others go after it, in order. */
+    val firstCallKeys: LongArray,
     /** The keys of the trips that stand for the lines of [TransitNetwork.untimedPatterns]. */
     val untimedTripKeys: LongArray,
     val trips: TripTable,
@@ -104,6 +106,9 @@ internal class RunsInPeriod(
     private val table: TripTable,
 ) {
     fun tripKey(run: Int): Long = table.keys[trips[run]]
+
+    /** A position in [TransitNetwork.patterns]. */
+    fun pattern(run: Int): Int = table.patterns[trips[run]]
 
     fun serviceDay(run: Int): LocalDate = days[dayOfRun[run]]
 }
