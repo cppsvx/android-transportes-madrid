@@ -87,7 +87,7 @@ Checked by hand on 2026-12-25, unless another date is given.
   - **To review them** (each January, and when the app says that they can be old): open the pages, correct the prices and the texts in both languages, change the two dates, and type the new prices again in `FareFileTest`. A price that changes on a known day has two entries, with `ends` and `starts`.
   - Read on 2026-12-27. The pages of Metro and CRTM say the prices of 2026. The regional government [says](https://www.comunidad.madrid/noticias/2026/12/09/comunidad-madrid-fija-150-euros-billete-sencillo-metro-zona-mantiene-descuentos-transporte-publico-2027) that in 2027 only the single ticket of Metro in zone A changes. The page of the tickets of Renfe has no date.
   - The page of EMT with its fares answers 404, so its prices are from CRTM.
-- **F20 Weather.** AEMET OpenData is out because it needs a key ([D11](DECISIONS.md)).
+- **F20 Weather.** AEMET OpenData is out because it needs a key ([D11](DECISIONS.md)). The app always asks Open-Meteo for the centre of Madrid, never for the place of the user. It asks for the times in Unix format, so they do not depend on a time zone, and for the days of Madrid.
 - **Real time.** Only Cercanías has it without a key, and EMT with one. None was found for Metro or interurban buses in CRTM's catalogue.
 - **Incidents of Metro.** No open source was found on 2026-12-26: only the web and the app of Metro show them. CRTM's catalogue has a layer of closed entrances ("Accesos y Vestíbulos cerrados"), but it was last edited on 2020-04-06, so it must not be used.
 

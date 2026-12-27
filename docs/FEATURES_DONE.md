@@ -519,3 +519,15 @@ Card format:
   - After the last day of the prices of a page, the app says that they can be old.
   - **Links:** all were opened on 2026-12-27. Metro blocks the automatic readers, so check its page with a browser. In English, the pages of CRTM and the ones of the passes of Renfe open in Spanish, and the text of the link says it: CRTM has no page in English, and the English page of Bonotren still talked about 2026.
   - Left out: the bus trips to Castilla-La Mancha and Castilla y León, the light rail ML2, ML3 and ML4 alone, and the discounts for large families and for people with disabilities.
+
+---
+
+## F20 · Weather
+- **Level:** 6
+- **Done:** in progress; F20-T1 on 2026-12-27
+- **What it does:** nothing yet for the user. The app can read the weather of Madrid: now, each hour, and a summary of each day.
+- **How to verify:** run `./gradlew :core:network:test`. `OpenMeteoClientTest` reads an answer that was recorded on 2026-12-27.
+- **Notes:**
+  - **Source:** Open-Meteo, without a key. Its free service is only for non-commercial use, with fewer than 10,000 requests a day: see [DATA_SOURCES.md](DATA_SOURCES.md) (F20). The app has no advertising and no subscriptions.
+  - **Privacy:** `OpenMeteoClient` always asks for the centre of Madrid, so the service never knows where the user is.
+  - The temperatures are in degrees Celsius. The times are instants, and the days are those of Madrid.
