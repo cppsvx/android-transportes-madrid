@@ -14,6 +14,7 @@ import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.common.planner.Itinerary
 import com.vxmad.transport.core.common.planner.ItineraryLeg
 import com.vxmad.transport.core.common.planner.StopCall
+import com.vxmad.transport.feature.city.fares.FaresStart
 import com.vxmad.transport.transit.kit.timetable.TimetableRef
 import org.koin.core.Koin
 import org.koin.core.annotation.KoinInternalApi
@@ -35,7 +36,8 @@ private val sampleParameters: ParametersDefinition = {
     val route = RouteRef(TransportMode.CERCANIAS, "10T0001C1")
     val timetable = TimetableRef(route, directionId = 0, stop.id)
     val ride = sampleRide(stop, route)
-    parametersOf(stop.mode, stop, route, timetable, ride, Itinerary(listOf(ride)), SavedStateHandle())
+    val fares = FaresStart(TransportMode.METRO)
+    parametersOf(stop.mode, stop, route, timetable, ride, Itinerary(listOf(ride)), fares, SavedStateHandle())
 }
 
 private fun sampleRide(stop: StopRef, route: RouteRef): ItineraryLeg.Ride {

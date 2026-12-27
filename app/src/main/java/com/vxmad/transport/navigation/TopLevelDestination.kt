@@ -9,6 +9,8 @@ import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.common.bikes.BikeStationRef
 import com.vxmad.transport.core.common.bikes.BikeSystem
+import com.vxmad.transport.feature.city.fares.FareTripEnd
+import com.vxmad.transport.feature.city.fares.FaresStart
 import com.vxmad.transport.feature.planner.JourneyEnd
 import com.vxmad.transport.transit.kit.timetable.TimetableRef
 import kotlinx.serialization.Serializable
@@ -83,6 +85,24 @@ data class StopRoute(val mode: String, val stopId: String) {
 
     /** Null if the mode does not exist, because a deep link can come from another app. */
     fun toRefOrNull() = TransportMode.entries.find { it.name == mode }?.let { StopRef(it, stopId) }
+}
+
+/** The fares of a mode. [originId] is a station of Metro where a trip starts, or null. [mode] is as in [StopRoute]. */
+@Serializable
+data class FaresRoute(val mode: String, val originId: String? = null) {
+    constructor(mode: TransportMode) : this(mode.name)
+
+    constructor(stop: StopRef) : this(stop.mode.name, stop.id.takeIf { stop.mode == TransportMode.METRO })
+
+    fun toStart() = FaresStart(TransportMode.valueOf(mode), originId)
+}
+
+/** The search of a station for a trip of [FaresRoute]. [end] is the name of a [FareTripEnd]. */
+@Serializable
+data class ChooseFareStationRoute(val end: String) {
+    constructor(end: FareTripEnd) : this(end.name)
+
+    fun toEnd() = FareTripEnd.valueOf(end)
 }
 
 /** The map over a stop. [mode] is as in [StopRoute]. */

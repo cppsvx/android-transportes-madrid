@@ -26,6 +26,8 @@ dependencies {
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.androidx.compose)
 
+    // The fares of the app.
+    testImplementation(project(":core:network"))
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

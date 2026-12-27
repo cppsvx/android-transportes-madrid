@@ -6,6 +6,7 @@ import com.vxmad.transport.core.common.planner.JourneyPlanner
 import com.vxmad.transport.core.data.AlertRepository
 import com.vxmad.transport.core.data.BikeRepository
 import com.vxmad.transport.core.data.DepartureRepository
+import com.vxmad.transport.core.data.FareRepository
 import com.vxmad.transport.core.data.FavouriteRepository
 import com.vxmad.transport.core.data.FeedStatusRepository
 import com.vxmad.transport.core.data.LineRepository
@@ -40,6 +41,7 @@ import com.vxmad.transport.core.network.HttpTextFetcher
 import com.vxmad.transport.core.network.TextFetcher
 import com.vxmad.transport.core.network.crtm.CrtmMetroClient
 import com.vxmad.transport.core.network.emt.EmtProxyClient
+import com.vxmad.transport.core.network.fares.faresOfTheApp
 import com.vxmad.transport.core.network.gbfs.BikeSource
 import com.vxmad.transport.core.network.gbfs.GbfsBikeSource
 import com.vxmad.transport.core.network.gbfs.GbfsClient
@@ -174,6 +176,8 @@ val dataModule = module {
             dispatcher = Dispatchers.IO,
         )
     }
+
+    single { FareRepository(read = ::faresOfTheApp, clock = get(), dispatcher = Dispatchers.IO) }
 }
 
 private fun Scope.bikeSource(system: BikeSystem): BikeSource {

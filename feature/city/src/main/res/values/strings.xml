@@ -51,4 +51,31 @@
     <string name="parking_level_few">De 1 a %d</string>
     <string name="parking_level_unknown">Sin datos</string>
     <string name="parking_attribution">Origen de los datos: Ayuntamiento de Madrid (CC BY 4.0). Datos procesados</string>
+
+    <string name="fares_title">Tarifas</string>
+    <!-- The language of the texts of the fares, which are not here: "es" or "en". -->
+    <string name="fares_language">es</string>
+    <string name="fares_kind_single">Billetes sencillos</string>
+    <string name="fares_kind_trips">Billetes de varios viajes</string>
+    <string name="fares_kind_pass">Abonos</string>
+    <string name="fares_kind_tourist">Billetes turísticos</string>
+    <string name="fares_kind_supplement">Suplementos</string>
+    <!-- They are prices: the cheapest and the dearest trip. -->
+    <string name="fares_range">De %1$s a %2$s</string>
+    <string name="fares_free">Gratis</string>
+    <!-- %s is a date: the first day of a price. -->
+    <string name="fares_from">Desde el %s</string>
+    <!-- What has a price, such as "Joven", and the first day of that price. -->
+    <string name="fares_label_from">%1$s · desde el %2$s</string>
+    <string name="fares_out_of_date">Estas tarifas pueden ser antiguas. Compruébalas en la página del operador.</string>
+    <!-- Over the two stations of a trip and the tickets for it. -->
+    <string name="fares_trip">¿Cuánto cuesta un viaje en Metro?</string>
+    <string name="fares_origin">Desde</string>
+    <string name="fares_destination">Hasta</string>
+    <string name="fares_choose_station">Elige la estación</string>
+    <string name="fares_same_station">Elige dos estaciones distintas</string>
+    <!-- Over the tickets. Any of them is enough. -->
+    <string name="fares_suggestion">Para este viaje, uno de estos billetes:</string>
+    <!-- Over the supplement, which is paid with one of the tickets. -->
+    <string name="fares_airport">Además, por las estaciones del aeropuerto:</string>
 </resources>

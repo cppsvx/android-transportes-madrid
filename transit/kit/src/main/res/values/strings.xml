@@ -43,6 +43,8 @@
     <string name="kit_timetable_night">Las horas después de medianoche son ya del día siguiente</string>
     <!-- What TalkBack says that a tap does: "double tap to…". -->
     <string name="kit_line_open">ver la línea</string>
+    <!-- A button that opens the fares, in the screens of a stop and of a line. -->
+    <string name="kit_fares">¿Cuánto cuesta el viaje?</string>
     <string name="kit_line_not_found">Esta línea ya no está en los horarios del operador</string>
     <string name="kit_line_without_trips">El operador no publica las paradas ni los horarios de esta línea</string>
     <!-- The mode of transport, or "Night line", and the operator, such as "Cercanías · Renfe". -->

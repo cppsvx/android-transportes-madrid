@@ -37,4 +37,24 @@
     <string name="parking_level_few">1 to %d</string>
     <string name="parking_level_unknown">Not known</string>
     <string name="parking_attribution">Data source: Madrid City Council (CC BY 4.0). Processed data</string>
+
+    <string name="fares_title">Fares</string>
+    <string name="fares_language">en</string>
+    <string name="fares_kind_single">Single tickets</string>
+    <string name="fares_kind_trips">Tickets of several trips</string>
+    <string name="fares_kind_pass">Passes</string>
+    <string name="fares_kind_tourist">Tourist tickets</string>
+    <string name="fares_kind_supplement">Supplements</string>
+    <string name="fares_range">%1$s to %2$s</string>
+    <string name="fares_free">Free</string>
+    <string name="fares_from">From %s</string>
+    <string name="fares_label_from">%1$s · from %2$s</string>
+    <string name="fares_out_of_date">These fares may be out of date. Check them on the page of the operator.</string>
+    <string name="fares_trip">How much is a trip on Metro?</string>
+    <string name="fares_origin">From</string>
+    <string name="fares_destination">To</string>
+    <string name="fares_choose_station">Choose the station</string>
+    <string name="fares_same_station">Choose two different stations</string>
+    <string name="fares_suggestion">For this trip, one of these tickets:</string>
+    <string name="fares_airport">Also, for the stations of the airport:</string>
 </resources>

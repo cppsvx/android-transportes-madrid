@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isSelectable
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.pressBack
@@ -117,6 +119,8 @@ class NavigationShellTest {
         launch()
         val mode = context.getString(modeRes)
         val searchInMode = context.getString(KitR.string.kit_search_in, mode)
+        // The modes are below the buttons, and a small screen does not have room for all.
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(mode))
         compose.onNodeWithText(mode).performClick()
         tab(R.string.tab_home).assertIsSelected()
 
@@ -146,6 +150,24 @@ class NavigationShellTest {
         tab(R.string.tab_home).assertIsSelected()
 
         pressBack()
+        assertScreen(R.string.tab_home, KitR.string.kit_nearby)
+    }
+
+    @Test
+    fun theFaresAndTheirSearchOfStationsOpenInsideHome() {
+        launch()
+        compose.onNodeWithText(context.getString(CityR.string.fares_title)).performClick()
+        val origin = context.getString(CityR.string.fares_origin)
+        // The fares are read from the app first.
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose.onAllNodes(hasText(origin)).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText(origin).performClick()
+        val searchInMetro = context.getString(KitR.string.kit_search_in, context.getString(KitR.string.kit_mode_metro))
+        compose.onNodeWithText(searchInMetro).assertIsDisplayed()
+        tab(R.string.tab_home).assertIsSelected()
+
+        tab(R.string.tab_home).performClick()
         assertScreen(R.string.tab_home, KitR.string.kit_nearby)
     }
 

@@ -55,9 +55,9 @@ import com.vxmad.transport.feature.city.R as CityR
 import com.vxmad.transport.transit.kit.R as KitR
 
 /**
- * Leads to the search, the nearby stops, the service alerts, the bikes and the car parks, and has the favourite
- * stops and bike stations, the transport modes and the state of their timetables. The modes in [modeScreens] open
- * their own screen.
+ * Leads to the search, the nearby stops, the service alerts, the bikes, the car parks and the fares, and has the
+ * favourite stops and bike stations, the transport modes and the state of their timetables. The modes in
+ * [modeScreens] open their own screen.
  */
 @Composable
 fun HomeScreen(
@@ -66,6 +66,7 @@ fun HomeScreen(
     onAlertsClick: () -> Unit,
     onBikesClick: () -> Unit,
     onParkingClick: () -> Unit,
+    onFaresClick: () -> Unit,
     onOpenBikeStation: (BikeStationRef) -> Unit,
     onOpenStop: (StopRef) -> Unit,
     modeScreens: Map<TransportMode, () -> Unit>,
@@ -88,6 +89,7 @@ fun HomeScreen(
         onAlertsClick = onAlertsClick,
         onBikesClick = onBikesClick,
         onParkingClick = onParkingClick,
+        onFaresClick = onFaresClick,
         onRefresh = viewModel::refresh,
         modifier = modifier,
         listState = listState,
@@ -104,6 +106,7 @@ private fun HomeContent(
     onAlertsClick: () -> Unit,
     onBikesClick: () -> Unit,
     onParkingClick: () -> Unit,
+    onFaresClick: () -> Unit,
     onRefresh: (TransportMode) -> Unit,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
@@ -129,6 +132,7 @@ private fun HomeContent(
                 HomeButton(KitR.string.kit_alerts, KitR.drawable.kit_ic_alert, onAlertsClick)
                 HomeButton(BikesR.string.bikes_title, BikesR.drawable.bikes_ic_bike, onBikesClick)
                 HomeButton(CityR.string.parking_title, CityR.drawable.city_ic_parking, onParkingClick)
+                HomeButton(CityR.string.fares_title, CityR.drawable.city_ic_fares, onFaresClick)
             }
         }
         favourites()
@@ -223,6 +227,7 @@ private fun HomeContentPreview() {
                 onAlertsClick = {},
                 onBikesClick = {},
                 onParkingClick = {},
+                onFaresClick = {},
                 onRefresh = {},
             )
         }

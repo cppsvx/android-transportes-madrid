@@ -60,6 +60,44 @@
             "validUntil": "2027-12-31"
         }
     ],
+    "metro": {
+        "networks": [
+            {
+                "name": "MetroNorte",
+                "stations": ["4_278", "4_279", "4_280", "4_281", "4_282", "4_283", "4_284"],
+                "tickets": ["metro_sector", "metro_sector_ten"]
+            },
+            {
+                "name": "MetroEste",
+                "stations": ["4_287", "4_288", "4_289", "4_290", "4_291", "4_292", "4_296"],
+                "tickets": ["metro_sector", "metro_sector_ten"]
+            },
+            {
+                "name": "MetroSur, without La Fortuna",
+                "stations": [
+                    "4_204", "4_205", "4_210", "4_211", "4_212", "4_213", "4_214", "4_215", "4_216", "4_217",
+                    "4_218", "4_219", "4_220", "4_221", "4_222", "4_223", "4_224", "4_225", "4_226", "4_227",
+                    "4_228", "4_229", "4_230", "4_231", "4_232", "4_233", "4_234", "4_235", "4_236"
+                ],
+                "tickets": ["metro_sector", "metro_sector_ten"]
+            },
+            {
+                "name": "La Fortuna: it is of MetroSur, but the trains to the rest of it go through the zone A",
+                "stations": ["4_305"],
+                "tickets": ["metro_sector", "metro_sector_ten"]
+            },
+            {
+                "name": "TFM",
+                "stations": ["4_182", "4_183", "4_184", "4_185", "4_186", "4_300"],
+                "tickets": ["metro_tfm", "metro_tfm_ten"]
+            }
+        ],
+        "alsoInZoneA": ["4_182"],
+        "zoneATickets": ["metro_a", "metrobus"],
+        "combinedTickets": ["metro_combined", "metro_combined_ten"],
+        "airportStations": ["4_159", "4_285"],
+        "airportSupplement": "airport"
+    },
     "products": [
         {
             "id": "metro_a",

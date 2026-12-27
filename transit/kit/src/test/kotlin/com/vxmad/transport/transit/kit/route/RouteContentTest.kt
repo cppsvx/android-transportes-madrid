@@ -115,6 +115,15 @@ class RouteContentTest {
     }
 
     @Test
+    fun `the fares open from a line`() {
+        show(previewFound(previewLine()))
+
+        compose.onNodeWithText("¿Cuánto cuesta el viaje?").performClick()
+
+        assertEquals(listOf("fares"), clicks)
+    }
+
+    @Test
     fun `changing the direction turns the line round`() {
         show(previewFound(previewLine()))
         compose.onNodeWithText("Hacia Los Cotos").assertIsSelected()
@@ -190,6 +199,7 @@ class RouteContentTest {
                     onOpenTimetable = { clicks += "timetable ${it.directionId} ${it.stopId}" },
                     onUpdateTimetable = { clicks += "timetable" },
                     onShowOnMap = { clicks += "map $it" },
+                    onOpenFares = { clicks += "fares" },
                 ),
             )
         }

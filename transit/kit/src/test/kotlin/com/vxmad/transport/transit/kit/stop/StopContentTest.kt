@@ -84,6 +84,15 @@ class StopContentTest {
     }
 
     @Test
+    fun `the fares open from a stop`() {
+        show(previewDepartures())
+
+        compose.onNodeWithText("¿Cuánto cuesta el viaje?").performClick()
+
+        assertEquals(listOf("fares"), clicks)
+    }
+
+    @Test
     fun `it says that there are no departures`() {
         show(previewDepartures(departures = emptyList()))
 
@@ -232,6 +241,7 @@ class StopContentTest {
                 onRefresh = { clicks += "refresh" },
                 onUpdateTimetable = { clicks += "timetable" },
                 onSelectDirection = { directionId = it },
+                onOpenFares = { clicks += "fares" },
             ),
         )
     }

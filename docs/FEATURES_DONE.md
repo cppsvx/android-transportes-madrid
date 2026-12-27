@@ -504,11 +504,16 @@ Card format:
 
 ## F19 · Fares and tariffs
 - **Level:** 6
-- **Done:** in progress; F19-T1 on 2026-12-27
-- **What it does:** nothing yet for the user. The app has inside the fares of the four transport modes, in Spanish and in English: single tickets, tickets of ten trips, passes, tourist tickets and the airport supplement.
-- **How to verify:** run `./gradlew :core:network:test`. `FareFileTest` has the prices typed a second time from the official pages.
+- **Done:** in progress; F19-T1 and F19-T2 on 2026-12-27
+- **What it does:** "Tarifas" in Home has the fares of the four transport modes, also without a connection: single tickets, tickets of ten trips, passes, tourist tickets and the airport supplement. In Metro the user can choose two stations, and the app says which tickets are for that trip. The screens of a stop and of a line have a button, "¿Cuánto cuesta el viaje?", that opens the fares of their mode. From a station of Metro, the trip already starts there.
+- **How to verify:**
+  - Open "Tarifas" and choose Sol and La Granja: the app suggests the "Sencillo Combinado" and its ten trips. With Sol and Cuatro Vientos it suggests the ones of zone A, and with the airport it adds the supplement.
+  - Run `./gradlew :core:network:test`. `FareFileTest` has the prices typed a second time from the official pages, and `MetroTripFaresTest` has the trips.
 - **Notes:**
   - **Model:** `FareBook` (`:core:common`, package `fares`) has the tickets, and each one has its kind, its modes, its prices and the page that it comes from. The data is `fares.json`, in `:core:network`, and [DATA_SOURCES.md](DATA_SOURCES.md) (F19) says how to review it.
   - A price can start or end on a day. So the app has the single ticket of Metro in zone A of 2026 and of 2027, and changes by itself on January 1.
   - The prices are `Money`, not floating point.
+  - **Trips of Metro:** `MetroFares` knows the networks out of zone A (MetroNorte, MetroEste, MetroSur and TFM) by the stations in `fares.json`; every other station is in zone A. A new station out of zone A has to be added there. Puerta de Arganda is in zone A and in TFM. La Fortuna is of MetroSur, but the trains from there to the rest of MetroSur go through zone A, so the app suggests the combined ticket. The pages do not explain that case.
+  - In 2026 the single ticket of zone A depends on the number of stations. The app says the lowest and the highest price, not the exact one. From 2027 there is only one price.
+  - The other modes have no suggestion: no feed gives the fare zone of each station of Cercanías, and the zones of a bus trip depend on where it goes.
   - Left out: the bus trips to Castilla-La Mancha and Castilla y León, the light rail ML2, ML3 and ML4 alone, and the discounts for large families and for people with disabilities.

@@ -66,7 +66,7 @@ data class FarePrice(
 }
 
 /** All the fares of the app. */
-data class FareBook(val products: List<FareProduct>) {
+data class FareBook(val products: List<FareProduct>, val metro: MetroFares) {
     /** The tickets of a [mode] that have some price on the [day] or after it, by their kind. */
     fun of(mode: TransportMode, day: LocalDate): List<FareProduct> =
         products.filter { mode in it.modes && it.pricesFrom(day).isNotEmpty() }.sortedBy { it.kind }

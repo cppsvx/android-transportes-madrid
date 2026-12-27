@@ -24,6 +24,7 @@ import com.vxmad.transport.core.designsystem.component.RefreshableContent
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.transit.kit.DataAttribution
+import com.vxmad.transport.transit.kit.FaresButton
 import com.vxmad.transport.transit.kit.FavouriteButton
 import com.vxmad.transport.transit.kit.NoStops
 import com.vxmad.transport.transit.kit.R
@@ -43,13 +44,14 @@ import com.vxmad.transport.transit.kit.timetable.MixedDaysNote
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-/** A stop or station of any mode, and what leaves from it. */
+/** A stop or station of any mode, and what leaves from it. Without [onOpenFares] there is no button for the fares. */
 @Composable
 fun StopScreen(
     stop: StopRef,
     onBack: () -> Unit,
     onOpenRoute: (RouteRef) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenFares: (() -> Unit)? = null,
     viewModel: StopViewModel = koinViewModel { parametersOf(stop) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -65,6 +67,7 @@ fun StopScreen(
             onRefresh = viewModel::refreshDepartures,
             onUpdateTimetable = viewModel::updateTimetable,
             onSelectDirection = viewModel::selectDirection,
+            onOpenFares = onOpenFares,
         ),
         modifier = modifier,
     )
@@ -126,6 +129,7 @@ private fun LazyListScope.departures(
 ) {
     val mode = found.stop.mode
     item { StopInfo(found.stop, found.lines, actions.onOpenRoute) }
+    actions.onOpenFares?.let { item { FaresButton(it) } }
     item { AlertNotices(LocalActiveAlerts.current.about(found.stop.ref)) }
     if (departures == null) {
         item { LoadingState() }

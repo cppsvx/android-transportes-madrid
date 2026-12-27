@@ -11,4 +11,6 @@ internal class StopActions(
     val onUpdateTimetable: () -> Unit,
     /** Null for all the directions. */
     val onSelectDirection: (Int?) -> Unit,
+    /** Null hides the button. */
+    val onOpenFares: (() -> Unit)? = null,
 )

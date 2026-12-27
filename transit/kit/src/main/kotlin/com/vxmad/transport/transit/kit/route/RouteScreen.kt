@@ -1,5 +1,6 @@
 package com.vxmad.transport.transit.kit.route
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -29,6 +30,7 @@ import com.vxmad.transport.core.designsystem.component.SectionHeader
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.transit.kit.DataAttribution
+import com.vxmad.transport.transit.kit.FaresButton
 import com.vxmad.transport.transit.kit.NoStops
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.RouteBadge
@@ -48,7 +50,8 @@ import org.koin.core.parameter.parametersOf
 /**
  * A line of any mode: its directions, its hours and its stops.
  *
- * [onShowOnMap] receives the direction that is chosen. Without it there is no button for the map.
+ * [onShowOnMap] receives the direction that is chosen. Without it there is no button for the map, and
+ * without [onOpenFares] there is none for the fares.
  */
 @Composable
 fun RouteScreen(
@@ -58,6 +61,7 @@ fun RouteScreen(
     onOpenTimetable: (TimetableRef) -> Unit,
     modifier: Modifier = Modifier,
     onShowOnMap: ((directionId: Int) -> Unit)? = null,
+    onOpenFares: (() -> Unit)? = null,
     viewModel: RouteViewModel = koinViewModel { parametersOf(route) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -70,6 +74,7 @@ fun RouteScreen(
             onOpenTimetable = onOpenTimetable,
             onUpdateTimetable = viewModel::updateTimetable,
             onShowOnMap = onShowOnMap,
+            onOpenFares = onOpenFares,
         ),
         modifier = modifier,
     )
@@ -82,6 +87,7 @@ internal class RouteActions(
     val onOpenTimetable: (TimetableRef) -> Unit,
     val onUpdateTimetable: () -> Unit,
     val onShowOnMap: ((directionId: Int) -> Unit)?,
+    val onOpenFares: (() -> Unit)? = null,
 )
 
 @Composable
@@ -108,14 +114,14 @@ internal fun RouteContent(
             is RouteUiState.Found -> if (direction == null) {
                 item { TimetableStatus(state.timetable, state.timetableRefresh, actions.onUpdateTimetable) }
                 item { LineName(state.line.route, mainBranch = null) }
-                item { LineAlerts(state.line.route) }
+                item { AlertsAndFares(state.line.route, actions.onOpenFares) }
                 item { EmptyState(message = stringResource(R.string.kit_line_without_trips)) }
             } else {
                 val directions = state.line.directions
                 val branch = direction.branches.getOrNull(chosenBranch) ?: direction.branches.first()
                 item { TimetableStatus(state.timetable, state.timetableRefresh, actions.onUpdateTimetable) }
                 item { LineName(state.line.route, direction.branches.first()) }
-                item { LineAlerts(state.line.route) }
+                item { AlertsAndFares(state.line.route, actions.onOpenFares) }
                 if (directions.size > 1) {
                     item {
                         DirectionChoice(directions, direction) {
@@ -168,7 +174,12 @@ private fun LineName(route: Route, mainBranch: BranchUi?) {
 }
 
 @Composable
-private fun LineAlerts(route: Route) = AlertNotices(LocalActiveAlerts.current.about(route.ref))
+private fun AlertsAndFares(route: Route, onOpenFares: (() -> Unit)?) {
+    Column {
+        AlertNotices(LocalActiveAlerts.current.about(route.ref))
+        if (onOpenFares != null) FaresButton(onOpenFares)
+    }
+}
 
 @Composable
 private fun DirectionChoice(directions: List<DirectionUi>, selected: DirectionUi, onChoose: (index: Int) -> Unit) {

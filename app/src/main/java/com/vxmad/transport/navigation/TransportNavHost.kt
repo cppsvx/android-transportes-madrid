@@ -88,6 +88,7 @@ private fun NavGraphBuilder.homeGraph(navController: NavHostController) {
                 onAlertsClick = { navController.navigate(AlertsRoute) { launchSingleTop = true } },
                 onBikesClick = { navController.navigate(BikesRoute()) { launchSingleTop = true } },
                 onParkingClick = { navController.navigate(ParkingRoute) { launchSingleTop = true } },
+                onFaresClick = { navController.openFares(FaresRoute(TransportMode.METRO)) },
                 onOpenBikeStation = { navController.navigate(BikesRoute(it)) { launchSingleTop = true } },
                 onOpenStop = navController::openStop,
                 modeScreens = mapOf(
@@ -213,6 +214,7 @@ internal fun NavGraphBuilder.stopsAndLines(
                 stop = stop,
                 onBack = navController::navigateUp,
                 onOpenRoute = navController::openLine,
+                onOpenFares = { navController.openFares(FaresRoute(stop)) },
             )
         }
     }
@@ -228,6 +230,7 @@ internal fun NavGraphBuilder.stopsAndLines(
             onShowOnMap = { directionId ->
                 navController.navigate(LineOnMapRoute(line, directionId)) { launchSingleTop = true }
             },
+            onOpenFares = { navController.openFares(FaresRoute(line.mode)) },
         )
     }
     composable<LineOnMapRoute> { entry ->
@@ -242,6 +245,7 @@ internal fun NavGraphBuilder.stopsAndLines(
     composable<TimetableRoute> { entry ->
         TimetableScreen(timetable = entry.toRoute<TimetableRoute>().toRef(), onBack = navController::navigateUp)
     }
+    fares(navController)
 }
 
 internal fun NavHostController.openStop(stop: StopRef) = navigate(StopRoute(stop)) { launchSingleTop = true }

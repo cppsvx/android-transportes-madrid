@@ -8,6 +8,8 @@ import com.vxmad.transport.core.common.fares.FarePrice
 import com.vxmad.transport.core.common.fares.FareProduct
 import com.vxmad.transport.core.common.fares.FareSource
 import com.vxmad.transport.core.common.fares.FareText
+import com.vxmad.transport.core.common.fares.MetroFares
+import com.vxmad.transport.core.common.fares.MetroNetworkFares
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -22,12 +24,37 @@ fun faresOfTheApp(): FareBook {
 }
 
 @Serializable
-private class FareFile(val sources: List<SavedSource>, val products: List<SavedProduct>) {
+private class FareFile(val sources: List<SavedSource>, val products: List<SavedProduct>, val metro: SavedMetro) {
     fun toFareBook(): FareBook {
         val sourceOf = sources.associate { it.id to it.toSource() }
-        return FareBook(products.map { it.toProduct(sourceOf.getValue(it.source)) })
+        val fares = products.map { it.toProduct(sourceOf.getValue(it.source)) }
+        return FareBook(fares, metro.toMetroFares(fares.associateBy { it.id }))
     }
 }
+
+/** The stations have the identifiers of CRTM, and the tickets those of the products. */
+@Serializable
+private class SavedMetro(
+    val networks: List<SavedNetwork>,
+    val alsoInZoneA: Set<String>,
+    val zoneATickets: List<String>,
+    val combinedTickets: List<String>,
+    val airportStations: Set<String>,
+    val airportSupplement: String,
+) {
+    fun toMetroFares(products: Map<String, FareProduct>) = MetroFares(
+        networks = networks.map { MetroNetworkFares(it.stations, it.tickets.map(products::getValue)) },
+        alsoInZoneA = alsoInZoneA,
+        zoneA = zoneATickets.map(products::getValue),
+        combined = combinedTickets.map(products::getValue),
+        airportStations = airportStations,
+        airportSupplement = products.getValue(airportSupplement),
+    )
+}
+
+/** The [name] is only for the people who read the file. */
+@Serializable
+private class SavedNetwork(val name: String, val stations: Set<String>, val tickets: List<String>)
 
 @Serializable
 private class SavedText(val es: String, val en: String) {
