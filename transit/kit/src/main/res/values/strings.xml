@@ -167,6 +167,19 @@
     <string name="kit_nearby_straight_line">Las distancias son en línea recta</string>
     <string name="kit_nearby_approximate">La app solo conoce tu ubicación aproximada, que puede fallar en más de un kilómetro.</string>
     <string name="kit_nearby_precise">Dar la ubicación precisa en los ajustes</string>
+    <string name="kit_alerts">Avisos del servicio</string>
+    <string name="kit_alerts_refresh">Actualizar los avisos</string>
+    <!-- %s is a date and a time. -->
+    <string name="kit_alerts_updated">Avisos de las líneas y estaciones de Madrid. Actualizados: %s</string>
+    <string name="kit_alerts_none">No hay avisos ahora</string>
+    <string name="kit_alerts_unavailable">Ahora no se pueden consultar los avisos</string>
+    <!-- %s is a list of transport modes, such as "Metro, Autobús EMT". -->
+    <string name="kit_alerts_unpublished">La app no tiene avisos de: %s. Sus operadores no publican unos que pueda usar.</string>
+    <string name="kit_alerts_texts">Los textos son del operador.</string>
+    <string name="kit_alert_whole_network">Toda la red</string>
+    <!-- %s is a date and a time. -->
+    <string name="kit_alert_since">Desde: %s</string>
+    <string name="kit_alert_details">Más información</string>
     <string name="kit_distance_metres">%d m</string>
     <string name="kit_distance_kilometres">%.1f km</string>
 </resources>

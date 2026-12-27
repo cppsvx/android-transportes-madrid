@@ -2,10 +2,12 @@ package com.vxmad.transport.core.data.di
 
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.common.planner.JourneyPlanner
+import com.vxmad.transport.core.data.AlertRepository
 import com.vxmad.transport.core.data.DepartureRepository
 import com.vxmad.transport.core.data.FavouriteRepository
 import com.vxmad.transport.core.data.FeedStatusRepository
 import com.vxmad.transport.core.data.LineRepository
+import com.vxmad.transport.core.data.LinesAndStops
 import com.vxmad.transport.core.data.LiveDepartureRepository
 import com.vxmad.transport.core.data.NightLines
 import com.vxmad.transport.core.data.RecentSearches
@@ -35,9 +37,11 @@ import com.vxmad.transport.core.network.TextFetcher
 import com.vxmad.transport.core.network.crtm.CrtmMetroClient
 import com.vxmad.transport.core.network.emt.EmtProxyClient
 import com.vxmad.transport.core.network.gtfsrt.GtfsRtClient
+import com.vxmad.transport.core.network.gtfsrt.RenfeAlerts
 import com.vxmad.transport.core.network.gtfsrt.RenfeTripUpdates
 import com.vxmad.transport.core.network.snapshot.SnapshotClient
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.combine
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.scope.Scope
@@ -113,10 +117,11 @@ val dataModule = module {
     singleOf(::FeedWorkerFactory)
 
     single<TextFetcher> { HttpTextFetcher() }
+    single { GtfsRtClient(fetcher = get()) }
     single<RealTimeSource> {
         GtfsRealTimeSource(
             mode = TransportMode.CERCANIAS,
-            updates = RenfeTripUpdates(GtfsRtClient(fetcher = get())),
+            updates = RenfeTripUpdates(client = get()),
             dao = get(),
             clock = get(),
             dispatcher = Dispatchers.IO,
@@ -126,6 +131,18 @@ val dataModule = module {
         LiveDepartureRepository(timetable = get(), sources = listOfNotNull(get(), emtSource()), clock = get())
     }
     single { LiveJourneys(departures = get(), clock = get()) }
+    single {
+        val routes: RouteRepository = get()
+        val stops: StopRepository = get()
+        AlertRepository(
+            sources = mapOf(TransportMode.CERCANIAS to RenfeAlerts(client = get())),
+            timetable = { mode ->
+                combine(routes.routes(mode), stops.stops(mode)) { lines, all -> LinesAndStops(lines.value, all.value) }
+            },
+            clock = get(),
+            dispatcher = Dispatchers.IO,
+        )
+    }
 }
 
 private fun Scope.emtSource(): RealTimeSource? {

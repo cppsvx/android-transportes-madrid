@@ -21,6 +21,7 @@ import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.feature.bus.InterurbanScreen
 import com.vxmad.transport.feature.cercanias.CercaniasScreen
 import com.vxmad.transport.feature.metro.MetroScreen
+import com.vxmad.transport.transit.kit.alerts.AlertsScreen
 import com.vxmad.transport.transit.kit.map.LineMapScreen
 import com.vxmad.transport.transit.kit.map.MapScreen
 import com.vxmad.transport.transit.kit.nearby.NearbyScreen
@@ -82,6 +83,7 @@ private fun NavGraphBuilder.homeGraph(navController: NavHostController) {
             HomeScreen(
                 onSearchClick = { navController.navigate(SearchRoute()) { launchSingleTop = true } },
                 onNearbyClick = { navController.navigate(NearbyRoute) { launchSingleTop = true } },
+                onAlertsClick = { navController.navigate(AlertsRoute) { launchSingleTop = true } },
                 onOpenStop = navController::openStop,
                 modeScreens = mapOf(
                     TransportMode.METRO to { navController.navigate(MetroRoute) { launchSingleTop = true } },
@@ -106,6 +108,13 @@ private fun NavGraphBuilder.homeGraph(navController: NavHostController) {
                 onOpenRoute = navController::openLine,
                 focus = entry.toRoute<StopOnMapRoute>().toRef(),
                 onBack = navController::navigateUp,
+            )
+        }
+        composable<AlertsRoute> {
+            AlertsScreen(
+                onBack = navController::navigateUp,
+                onOpenLine = navController::openLine,
+                onOpenStop = navController::openStop,
             )
         }
         nearbyStops(navController)

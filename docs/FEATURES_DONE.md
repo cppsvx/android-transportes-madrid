@@ -434,12 +434,16 @@ Card format:
 
 ## F16 · Service alerts
 - **Level:** 5
-- **In progress:** F16-T1 done on 2026-12-27
-- **What it does:** the app can read the alerts of Cercanías and knows which lines and stations of the timetable each one is about. No screen shows them yet.
-- **How to verify:** run `./gradlew :core:common:test :core:network:test`. The tests are `MatchedAlertTest` and `AlertsTest`; the fixture is `src/test/resources/gtfsrt/alerts.json`, with alerts of Renfe and others that Renfe does not make, such as a strike.
+- **In progress:** F16-T1 and F16-T2 done on 2026-12-27
+- **What it does:** "Service alerts" in Home opens the alerts of Cercanías that are active now, only those of Madrid. Each one has the text of Renfe, when it started, and its lines and stations, which open their screens. First those of the lines, and then those of the stations, which are mostly lifts.
+- **How to verify:** run `./gradlew :core:common:test :core:network:test testDebugUnitTest`. The tests are `MatchedAlertTest`, `AlertsTest`, `AlertRepositoryTest` and `AlertsContentTest`; the fixture is `src/test/resources/gtfsrt/alerts.json` of `:core:network`, with alerts of Renfe and others that Renfe does not make, such as a strike. By hand: tap "Service alerts" in Home, and then the sign of a line, or a station.
 - **Notes:**
   - **Only Cercanías has alerts.** EMT gives them only with a key, and nobody publishes those of Metro or the interurban buses. `AlertSource` (`:core:network`) is where another operator goes.
   - **Model:** `ServiceAlert` (`:core:common`, package `alerts`), with the causes and the effects of GTFS-RT. A code that the app does not know is "unknown". Renfe gives neither.
   - **Matcher:** `matchedWith` leaves out what is not active, and what is not in the timetable of the app, because the feed is for the whole country. An alert of a route is about its whole line, since Renfe has several routes for each one.
   - An alert about only one trip is left out: it would look like a problem of the whole line.
   - The lift of a station matters to the station, and to who gets on or off there, but not to its lines.
+  - **Refresh:** `AlertRepository` (`:core:data`) asks each minute while a screen shows the alerts, and all the screens share the same request. Without a connection, the last alerts stay for 30 minutes; then the screen says that they are not available, and not that there are none.
+  - The alerts need the timetable, to know which ones are of Madrid. Without it, the screen offers to download it.
+  - The texts are only in Spanish, and the app does not change them. The screen says so in English. Some are not clear: "ASC 3 con acceso a vestíbulo" is a lift that does not work.
+  - Checked on an Android 16 emulator with the real alerts, in the light theme and in English.

@@ -119,6 +119,16 @@
     <string name="kit_nearby_straight_line">The distances are in a straight line</string>
     <string name="kit_nearby_approximate">The app only knows your approximate location, which can be wrong by more than a kilometre.</string>
     <string name="kit_nearby_precise">Give the precise location in the settings</string>
+    <string name="kit_alerts">Service alerts</string>
+    <string name="kit_alerts_refresh">Refresh the alerts</string>
+    <string name="kit_alerts_updated">Alerts of the lines and stations of Madrid. Updated: %s</string>
+    <string name="kit_alerts_none">There are no alerts now</string>
+    <string name="kit_alerts_unavailable">The alerts are not available now</string>
+    <string name="kit_alerts_unpublished">The app has no alerts of: %s. Their operators do not publish any that it can use.</string>
+    <string name="kit_alerts_texts">The texts are those of the operator, in Spanish.</string>
+    <string name="kit_alert_whole_network">The whole network</string>
+    <string name="kit_alert_since">Since: %s</string>
+    <string name="kit_alert_details">More information</string>
     <string name="kit_distance_metres">%d m</string>
     <string name="kit_distance_kilometres">%.1f km</string>
 </resources>

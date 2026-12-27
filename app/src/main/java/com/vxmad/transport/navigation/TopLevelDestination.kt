@@ -38,6 +38,10 @@ data object CercaniasRoute
 @Serializable
 data object InterurbanRoute
 
+/** The service alerts of every mode. */
+@Serializable
+data object AlertsRoute
+
 /** The stops near the user. */
 @Serializable
 data object NearbyRoute

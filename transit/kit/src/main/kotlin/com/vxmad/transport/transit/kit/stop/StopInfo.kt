@@ -95,8 +95,9 @@ private fun Accessibility(isAccessible: Boolean) {
     }
 }
 
+/** The sign of a line, which opens its screen. */
 @Composable
-private fun LineLink(line: Route, onClick: () -> Unit) {
+internal fun LineLink(line: Route, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .clickable(

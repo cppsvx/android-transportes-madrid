@@ -126,6 +126,17 @@ class NavigationShellTest {
     }
 
     @Test
+    fun theAlertsOpenInsideHome() {
+        launch()
+        compose.onNodeWithText(context.getString(KitR.string.kit_alerts)).performClick()
+        compose.onNodeWithContentDescription(context.getString(KitR.string.kit_alerts_refresh)).assertIsDisplayed()
+        tab(R.string.tab_home).assertIsSelected()
+
+        pressBack()
+        assertScreen(R.string.tab_home, KitR.string.kit_nearby)
+    }
+
+    @Test
     fun theNearbyStopsOfAPlaceStayInsideHome() {
         launch()
         compose.onNodeWithText(context.getString(KitR.string.kit_nearby)).performClick()

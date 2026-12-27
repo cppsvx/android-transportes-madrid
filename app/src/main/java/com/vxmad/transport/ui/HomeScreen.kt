@@ -51,13 +51,14 @@ import kotlin.time.Instant
 import com.vxmad.transport.transit.kit.R as KitR
 
 /**
- * Leads to the search and the nearby stops, and has the favourite stops, the transport modes and the state
- * of their timetables. The modes in [modeScreens] open their own screen.
+ * Leads to the search, the nearby stops and the service alerts, and has the favourite stops, the transport
+ * modes and the state of their timetables. The modes in [modeScreens] open their own screen.
  */
 @Composable
 fun HomeScreen(
     onSearchClick: () -> Unit,
     onNearbyClick: () -> Unit,
+    onAlertsClick: () -> Unit,
     onOpenStop: (StopRef) -> Unit,
     modeScreens: Map<TransportMode, () -> Unit>,
     modifier: Modifier = Modifier,
@@ -71,6 +72,7 @@ fun HomeScreen(
         favourites = rememberFavouriteStops(listState, onOpenStop),
         onSearchClick = onSearchClick,
         onNearbyClick = onNearbyClick,
+        onAlertsClick = onAlertsClick,
         onRefresh = viewModel::refresh,
         modifier = modifier,
         listState = listState,
@@ -84,6 +86,7 @@ private fun HomeContent(
     favourites: LazyListScope.() -> Unit,
     onSearchClick: () -> Unit,
     onNearbyClick: () -> Unit,
+    onAlertsClick: () -> Unit,
     onRefresh: (TransportMode) -> Unit,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
@@ -106,6 +109,7 @@ private fun HomeContent(
             Column(Modifier.padding(Spacing.medium), verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
                 HomeButton(R.string.home_search, KitR.drawable.kit_ic_search, onSearchClick)
                 HomeButton(KitR.string.kit_nearby, KitR.drawable.kit_ic_my_location, onNearbyClick)
+                HomeButton(KitR.string.kit_alerts, KitR.drawable.kit_ic_alert, onAlertsClick)
             }
         }
         favourites()
@@ -146,7 +150,7 @@ private fun TransportModeRow(state: ModeUiState, onOpen: (() -> Unit)?, onRefres
         trailing = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (state.status?.isStale == true) StaleBadge()
-                if (onOpen != null) Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null)
+                if (onOpen != null) Icon(painterResource(KitR.drawable.kit_ic_chevron_right), contentDescription = null)
             }
         },
         onClick = onOpen,
@@ -197,6 +201,7 @@ private fun HomeContentPreview() {
                 favourites = {},
                 onSearchClick = {},
                 onNearbyClick = {},
+                onAlertsClick = {},
                 onRefresh = {},
             )
         }
