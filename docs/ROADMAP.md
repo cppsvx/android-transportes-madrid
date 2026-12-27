@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is not needed ([D17](DECISIONS.md)). It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 68 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is not needed ([D17](DECISIONS.md)). It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 69 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 /gThe feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -135,7 +135,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 |---|---|:-:|:-:|:-:|
 | F17 | Bike sharing: BiciMAD, Bibo, BiciBinRivas | L | 4 | ✓ |
 | F18 | Parking | M | 3 | ✓ |
-| F19 | Fares and tariffs | M | 3 | 2 |
+| F19 | Fares and tariffs | M | 3 | ✓ |
 | F20 | Weather | S | 2 | |
 
 **Level 7 — Experience**
@@ -583,9 +583,10 @@ Goal: static, curated fare info per mode — the reference app's most text-heavy
   - Do: one screen per mode over the model; entry points from stop/route detail ("how much is this trip?").
   - Done when: a Trip between two metro zones suggests the right ticket.
   - Done: 2026-12-27. One screen, with a chip for each mode. Only Metro asks for the two stations of a trip. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
-- [ ] **F19-T3 · Official-source links** — `Phone` · deps: F19-T2
+- [x] **F19-T3 · Official-source links** — `Phone` · deps: F19-T2
   - Do: every fare screen links to the operator's official tariff page with a "checked on <date>" stamp.
   - Done when: links resolve and the stamp renders.
+  - Done: 2026-12-27. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 
 #### F20 — Weather
 **Level 6** · **Size S**

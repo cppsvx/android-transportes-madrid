@@ -78,4 +78,9 @@
     <string name="fares_suggestion">Para este viaje, uno de estos billetes:</string>
     <!-- Over the supplement, which is paid with one of the tickets. -->
     <string name="fares_airport">Además, por las estaciones del aeropuerto:</string>
+    <!-- Over the links to the pages of the operators. -->
+    <string name="fares_official">Tarifas oficiales</string>
+    <!-- %s is a date: when somebody compared the fares of the app with that page. -->
+    <string name="fares_checked">Comprobado el %s</string>
+    <string name="fares_page_failed">No hay ninguna aplicación que abra la página</string>
 </resources>

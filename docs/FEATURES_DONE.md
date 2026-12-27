@@ -504,8 +504,8 @@ Card format:
 
 ## F19 · Fares and tariffs
 - **Level:** 6
-- **Done:** in progress; F19-T1 and F19-T2 on 2026-12-27
-- **What it does:** "Tarifas" in Home has the fares of the four transport modes, also without a connection: single tickets, tickets of ten trips, passes, tourist tickets and the airport supplement. In Metro the user can choose two stations, and the app says which tickets are for that trip. The screens of a stop and of a line have a button, "¿Cuánto cuesta el viaje?", that opens the fares of their mode. From a station of Metro, the trip already starts there.
+- **Done:** 2026-12-27 (tasks: F19-T1 to F19-T3)
+- **What it does:** "Tarifas" in Home has the fares of the four transport modes, also without a connection: single tickets, tickets of ten trips, passes, tourist tickets and the airport supplement. In Metro the user can choose two stations, and the app says which tickets are for that trip. The screens of a stop and of a line have a button, "¿Cuánto cuesta el viaje?", that opens the fares of their mode. From a station of Metro, the trip already starts there. At the end there are links to the official pages, with the day when somebody compared them with the app.
 - **How to verify:**
   - Open "Tarifas" and choose Sol and La Granja: the app suggests the "Sencillo Combinado" and its ten trips. With Sol and Cuatro Vientos it suggests the ones of zone A, and with the airport it adds the supplement.
   - Run `./gradlew :core:network:test`. `FareFileTest` has the prices typed a second time from the official pages, and `MetroTripFaresTest` has the trips.
@@ -516,4 +516,6 @@ Card format:
   - **Trips of Metro:** `MetroFares` knows the networks out of zone A (MetroNorte, MetroEste, MetroSur and TFM) by the stations in `fares.json`; every other station is in zone A. A new station out of zone A has to be added there. Puerta de Arganda is in zone A and in TFM. La Fortuna is of MetroSur, but the trains from there to the rest of MetroSur go through zone A, so the app suggests the combined ticket. The pages do not explain that case.
   - In 2026 the single ticket of zone A depends on the number of stations. The app says the lowest and the highest price, not the exact one. From 2027 there is only one price.
   - The other modes have no suggestion: no feed gives the fare zone of each station of Cercanías, and the zones of a bus trip depend on where it goes.
+  - After the last day of the prices of a page, the app says that they can be old.
+  - **Links:** all were opened on 2026-12-27. Metro blocks the automatic readers, so check its page with a browser. In English, the pages of CRTM and the ones of the passes of Renfe open in Spanish, and the text of the link says it: CRTM has no page in English, and the English page of Bonotren still talked about 2026.
   - Left out: the bus trips to Castilla-La Mancha and Castilla y León, the light rail ML2, ML3 and ML4 alone, and the discounts for large families and for people with disabilities.

@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vxmad.transport.core.common.TransportMode
@@ -38,7 +39,16 @@ fun FaresScreen(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    FaresContent(state, FaresActions(onBack, viewModel::select, onChooseStation), modifier)
+    FaresContent(
+        state = state,
+        actions = FaresActions(
+            onBack = onBack,
+            onSelectMode = viewModel::select,
+            onChooseStation = onChooseStation,
+            onOpenPage = LocalContext.current::openPage,
+        ),
+        modifier = modifier,
+    )
 }
 
 /** What the user can do with the fares. */
@@ -46,6 +56,7 @@ internal class FaresActions(
     val onBack: () -> Unit = {},
     val onSelectMode: (TransportMode) -> Unit = {},
     val onChooseStation: (FareTripEnd) -> Unit = {},
+    val onOpenPage: (url: String) -> Unit = {},
 )
 
 @Composable
@@ -83,6 +94,8 @@ private fun FaresList(state: FaresUiState, actions: FaresActions) {
             item { SectionHeader(stringResource(kind.nameRes)) }
             items(products) { FareTicket(it, state.day) }
         }
+        item { SectionHeader(stringResource(R.string.fares_official)) }
+        items(state.products.map { it.source }.distinct()) { OfficialPage(it, actions.onOpenPage) }
         item { DataAttribution(listOf(state.mode)) }
     }
 }

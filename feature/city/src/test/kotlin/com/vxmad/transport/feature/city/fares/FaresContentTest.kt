@@ -139,6 +139,43 @@ class FaresContentTest {
         compose.onAllNodes(hasText("Combined single") and hasText("€3.00")).onFirst().assertIsDisplayed()
     }
 
+    @Test
+    fun `every mode links to its official pages, and says when somebody read them`() {
+        val pages = mapOf(
+            TransportMode.METRO to "Metro de Madrid",
+            TransportMode.CERCANIAS to "Renfe: billetes de Cercanías",
+            TransportMode.EMT_BUS to "Consorcio de Transportes (CRTM): sencillos y 10 viajes",
+            TransportMode.INTERURBAN_BUS to "Consorcio de Transportes (CRTM): sencillos y 10 viajes",
+        )
+        show()
+        pages.forEach { (shown, name) ->
+            mode = shown
+            scrollTo(name)
+            compose.onNode(hasText(name) and hasText("Comprobado el 27 de diciembre de 2026")).performClick()
+        }
+
+        assertEquals(
+            listOf(
+                "https://www.metromadrid.es/es/viaja-en-metro/titulos-y-tarifas/tarifas",
+                "https://www.renfe.com/es/es/cercanias/cercanias-madrid/tarifas/billetes",
+                "https://www.crtm.es/billetes-y-tarifas/buscador/sencillos-y-10-viajes/",
+                "https://www.crtm.es/billetes-y-tarifas/buscador/sencillos-y-10-viajes/",
+            ),
+            clicks,
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "en-w400dp-h1700dp")
+    fun `in English the link opens the page in English`() {
+        show()
+
+        scrollTo("Checked on December 27, 2026")
+        compose.onNode(hasText("Metro de Madrid") and hasText("Checked on December 27, 2026")).performClick()
+
+        assertEquals(listOf("https://www.metromadrid.es/en/viaja-en-metro/titulos-y-tarifas/tarifas"), clicks)
+    }
+
     private fun assertFirstRow(name: String, price: String) {
         compose.onAllNodes(hasText(name) and hasText(price.replace(" €", "\u00A0€"))).onFirst().assertIsDisplayed()
     }
@@ -158,6 +195,7 @@ class FaresContentTest {
                     actions = FaresActions(
                         onSelectMode = { mode = it },
                         onChooseStation = { clicks += it.name },
+                        onOpenPage = { clicks += it },
                     ),
                 )
             }

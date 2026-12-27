@@ -57,4 +57,7 @@
     <string name="fares_same_station">Choose two different stations</string>
     <string name="fares_suggestion">For this trip, one of these tickets:</string>
     <string name="fares_airport">Also, for the stations of the airport:</string>
+    <string name="fares_official">Official fares</string>
+    <string name="fares_checked">Checked on %s</string>
+    <string name="fares_page_failed">There is no app that opens the page</string>
 </resources>
