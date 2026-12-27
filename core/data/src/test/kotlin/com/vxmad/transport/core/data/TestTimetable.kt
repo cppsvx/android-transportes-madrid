@@ -82,6 +82,13 @@ val testTables = mapOf(
     """,
 ).mapValues { (_, text) -> text.trimIndent() }
 
+/** The table of the stops, if the operator says that only those with these [ids] are accessible in a wheelchair. */
+fun accessibleStops(vararg ids: String): Pair<String, String> {
+    val (header, stops) = testTables.getValue("stops.txt").lines().let { it.first() to it.drop(1) }
+    val rows = stops.map { "$it,${if (it.substringBefore(',') in ids) 1 else 2}" }
+    return "stops.txt" to (listOf("$header,wheelchair_boarding") + rows).joinToString("\n")
+}
+
 fun gtfsFiles(tables: Map<String, String>) = GtfsFiles { tables[it]?.byteInputStream() }
 
 fun gtfsZip(tables: Map<String, String>): ByteArray {

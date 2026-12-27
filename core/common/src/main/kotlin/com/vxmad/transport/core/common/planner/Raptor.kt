@@ -14,7 +14,15 @@ internal const val UNTIMED_WAIT_SECONDS = 240
  * Where a search starts and ends: the stops that are near both places, and how far they are. Between
  * two rides, nobody walks more than [maxChangeMetres].
  */
-internal class SearchEnds(val access: List<StopWalk>, val egress: List<StopWalk>, val maxChangeMetres: Int)
+internal class SearchEnds(
+    val access: List<StopWalk>,
+    val egress: List<StopWalk>,
+    val maxChangeMetres: Int,
+    /** Where people can get on and off, by stop. Null if it is anywhere. */
+    private val allowedStops: BooleanArray? = null,
+) {
+    fun allows(stop: Int): Boolean = allowedStops == null || allowedStops[stop]
+}
 
 /**
  * Finds the ways to arrive first with one ride, with two, with three… (the RAPTOR algorithm, by
@@ -138,7 +146,7 @@ internal class Raptor(
 
         /** Returns whether it is worth it: before any other way, and before the best end. */
         private fun Round.alightAt(stop: Int, time: Int): Boolean {
-            if (time >= bestAlighted[stop] || time >= bestEnd) return false
+            if (time >= bestAlighted[stop] || time >= bestEnd || !ends.allows(stop)) return false
             if (alighted[stop] == NEVER) changed += stop
             alighted[stop] = time
             bestAlighted[stop] = time
@@ -183,7 +191,7 @@ internal class Raptor(
         }
 
         private fun Round.setReady(stop: Int, time: Int, from: Int, metres: Int) {
-            if (time >= bestReady[stop] || time >= bestEnd) return
+            if (time >= bestReady[stop] || time >= bestEnd || !ends.allows(stop)) return
             if (ready[stop] == NEVER) changed += stop
             ready[stop] = time
             bestReady[stop] = time

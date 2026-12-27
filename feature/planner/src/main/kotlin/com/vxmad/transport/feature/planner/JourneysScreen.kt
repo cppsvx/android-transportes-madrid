@@ -112,7 +112,7 @@ internal fun JourneysContent(
 
                 is JourneysUiState.Found -> {
                     item { DataWarnings(data, actions.onDownload) }
-                    journeys(state.itineraries, actions.onOpen)
+                    journeys(state.itineraries, form.isStepFree, actions.onOpen)
                 }
             }
         }
@@ -125,6 +125,11 @@ private fun FormSummary(form: PlannerForm) {
     val origin = form.origin?.let { placeName(it) }.orEmpty()
     val destination = form.destination?.let { placeName(it) }.orEmpty()
     val spokenEnds = stringResource(R.string.planner_ends_spoken, origin, destination)
+    val choices = listOfNotNull(
+        timeText(form),
+        stringResource(form.preference.labelRes),
+        if (form.isStepFree) stringResource(R.string.planner_step_free) else null,
+    )
     Column(modifier = Modifier.padding(horizontal = Spacing.medium, vertical = Spacing.small)) {
         Text(
             text = stringResource(R.string.planner_ends, origin, destination),
@@ -132,7 +137,7 @@ private fun FormSummary(form: PlannerForm) {
             style = MaterialTheme.typography.titleMedium,
         )
         Text(
-            text = "${timeText(form)} · ${stringResource(form.preference.labelRes)}",
+            text = choices.joinToString(" · "),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,
         )

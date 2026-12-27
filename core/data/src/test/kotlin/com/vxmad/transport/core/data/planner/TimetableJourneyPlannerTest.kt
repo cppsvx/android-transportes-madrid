@@ -10,9 +10,11 @@ import com.vxmad.transport.core.common.planner.JourneyQuery
 import com.vxmad.transport.core.common.planner.TripRef
 import com.vxmad.transport.core.data.NightLines
 import com.vxmad.transport.core.data.TestClock
+import com.vxmad.transport.core.data.accessibleStops
 import com.vxmad.transport.core.data.feed.FeedImporter
 import com.vxmad.transport.core.data.import
 import com.vxmad.transport.core.data.inMemoryDatabase
+import com.vxmad.transport.core.data.testTables
 import com.vxmad.transport.core.feeds.TransitFeed
 import com.vxmad.transport.core.network.crtm.MetroItinerary
 import com.vxmad.transport.core.network.crtm.MetroNetwork
@@ -114,6 +116,23 @@ class TimetableJourneyPlannerTest {
         }
 
         assertEquals(listOf("DAY1", "DAY1", "DAY1"), journeys)
+    }
+
+    @Test
+    fun `without steps, it uses only the stops that the operator says`() = runBlocking {
+        val query = query(atocha, chamartin, "2026-12-24T10:00:00Z").copy(isStepFree = true)
+
+        // It says nothing of any stop.
+        database.import()
+        assertTrue(plan(query).isEmpty())
+
+        database.import(testTables + accessibleStops("18000", "17000"))
+        assertEquals("DAY1", plan(query).first().trip())
+
+        // There is no other journey, whatever they prefer.
+        database.import(testTables + accessibleStops("18000", "18001"))
+        JourneyPreference.entries.forEach { assertTrue("$it", plan(query.copy(preference = it)).isEmpty()) }
+        assertEquals("DAY1", plan(query.copy(isStepFree = false)).first().trip())
     }
 
     @Test

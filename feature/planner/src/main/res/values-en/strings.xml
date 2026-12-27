@@ -22,6 +22,10 @@
     <string name="planner_fastest">Arrive sooner</string>
     <string name="planner_fewer_changes">Fewer changes</string>
     <string name="planner_less_walking">Less walking</string>
+    <string name="planner_step_free">Only accessible stops</string>
+    <string name="planner_step_free_modes">By wheelchair, according to the operator. Only these say it: %s.</string>
+    <string name="planner_step_free_note">The app does not know if there are stairs on the walks, or if a lift is broken.</string>
+    <string name="planner_none_step_free">There are no journeys with only accessible stops at that time. Try another time or another place.</string>
     <string name="planner_search">Find journeys</string>
     <string name="planner_search_stop">Search for a stop or station</string>
     <string name="planner_use_place">Choose this place</string>

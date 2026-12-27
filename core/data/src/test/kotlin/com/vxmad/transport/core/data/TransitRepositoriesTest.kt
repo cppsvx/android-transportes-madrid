@@ -4,6 +4,7 @@ import com.vxmad.transport.core.common.Route
 import com.vxmad.transport.core.common.ScheduledDeparture
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.feeds.TransitFeed
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
@@ -52,6 +53,20 @@ class TransitRepositoriesTest {
         assertEquals("Atocha", stops.stop(TransportMode.CERCANIAS, "18000").first().value?.name)
         assertNull(stops.stop(TransportMode.EMT_BUS, "18000").first().value)
         assertEquals(listOf(route), routes.routes(TransportMode.CERCANIAS).first().value)
+    }
+
+    @Test
+    fun `gives the modes that say which stops are accessible`() = runBlocking {
+        // This one says nothing.
+        database.import()
+        assertEquals(emptyList<TransportMode>(), stops.accessibleModes().first())
+
+        database.import(testTables + accessibleStops("18000"), TransitFeed.EMT_BUS)
+        assertEquals(listOf(TransportMode.EMT_BUS), stops.accessibleModes().first())
+
+        // Now it says that none of them is.
+        database.import(testTables + accessibleStops(), TransitFeed.EMT_BUS)
+        assertEquals(emptyList<TransportMode>(), stops.accessibleModes().first())
     }
 
     @Test

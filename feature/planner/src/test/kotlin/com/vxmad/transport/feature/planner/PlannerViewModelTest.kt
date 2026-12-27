@@ -126,7 +126,11 @@ class PlannerViewModelTest {
             queries += query
             answer.await()
         },
-        stops = PlannerStops(flowOf(listOf(sol))) { ref -> sol.takeIf { it.id == ref.id } },
+        stops = PlannerStops(
+            favourites = flowOf(listOf(sol)),
+            accessibleModes = flowOf(emptyList()),
+            find = { ref -> sol.takeIf { it.id == ref.id } },
+        ),
         timetables = PlannerTimetables(statuses, flowOf(false), download = {}),
         clock = object : Clock {
             override fun now() = previewTime

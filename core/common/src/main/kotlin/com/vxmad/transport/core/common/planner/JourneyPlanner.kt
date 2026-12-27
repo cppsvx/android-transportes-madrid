@@ -16,6 +16,11 @@ data class JourneyQuery(
     val time: Instant,
     val isArrival: Boolean = false,
     val preference: JourneyPreference = JourneyPreference.FASTEST,
+    /**
+     * Only with stops that their operator says that are accessible in a wheelchair. Unlike [preference], the
+     * answer always respects it, even if then there is no journey.
+     */
+    val isStepFree: Boolean = false,
 )
 
 /** What matters most to the user. If nothing fits it, the answer has the other journeys. */

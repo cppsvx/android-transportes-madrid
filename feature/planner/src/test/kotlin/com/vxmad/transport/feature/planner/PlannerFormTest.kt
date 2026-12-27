@@ -37,6 +37,12 @@ class PlannerFormTest {
     }
 
     @Test
+    fun `the query has the option of accessible stops`() {
+        assertEquals(false, form.toQuery(myPlace = null, now)?.isStepFree)
+        assertEquals(true, form.copy(isStepFree = true).toQuery(myPlace = null, now)?.isStepFree)
+    }
+
+    @Test
     fun `the time is in Madrid`() {
         val query = form.with(TimeChoice.ARRIVE_BY, now)
             .with(LocalDate(2027, 7, 1))

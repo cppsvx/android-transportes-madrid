@@ -54,6 +54,7 @@ private class TimetableReader(private val dao: PlannerDao) {
     private val stopNumbers = HashMap<Long, Int>()
     private val places = mutableListOf<GeoPoint>()
     private val stopKeys = mutableListOf<Long>()
+    private val accessibleStops = HashSet<Int>()
     private val patterns = mutableListOf<StopPattern>()
     private val firstCallKeys = mutableListOf<Long>()
     private val untimedPatterns = mutableListOf<StopPattern>()
@@ -71,7 +72,7 @@ private class TimetableReader(private val dao: PlannerDao) {
 
     fun toTimetable(feeds: List<FeedEntity>) = PlannerTimetable(
         snapshots = feeds.snapshots(),
-        network = TransitNetwork(places, patterns, untimedPatterns),
+        network = TransitNetwork(places, patterns, untimedPatterns, accessibleStops),
         stopKeys = stopKeys.toLongArray(),
         firstCallKeys = firstCallKeys.toLongArray(),
         untimedTripKeys = untimedTripKeys.toLongArray(),
@@ -151,6 +152,8 @@ private class TimetableReader(private val dao: PlannerDao) {
         val stop = stops.getValue(stopKey)
         places += GeoPoint(stop.latitude, stop.longitude)
         stopKeys += stopKey
+        // Null is that the operator does not say it, so it is not a yes.
+        if (stop.isWheelchairAccessible == true) accessibleStops += places.lastIndex
         places.lastIndex
     }
 }

@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.common.planner.JourneyPreference
 import com.vxmad.transport.core.designsystem.component.ChipFlow
 import com.vxmad.transport.core.designsystem.component.ListCell
@@ -40,8 +41,10 @@ fun PlannerScreen(
     modifier: Modifier = Modifier,
 ) {
     val form by viewModel.form.collectAsStateWithLifecycle()
+    val accessibleModes by viewModel.accessibleModes.collectAsStateWithLifecycle()
     PlannerContent(
         form = form,
+        accessibleModes = accessibleModes,
         actions = PlannerActions(
             onChoosePlace = onChoosePlace,
             onChooseTime = viewModel::choose,
@@ -63,8 +66,14 @@ internal class PlannerActions(
     val onSearch: () -> Unit,
 )
 
+/** Without [accessibleModes], there is no option to avoid the steps. */
 @Composable
-internal fun PlannerContent(form: PlannerForm, actions: PlannerActions, modifier: Modifier = Modifier) {
+internal fun PlannerContent(
+    form: PlannerForm,
+    accessibleModes: List<TransportMode>,
+    actions: PlannerActions,
+    modifier: Modifier = Modifier,
+) {
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Text(
             text = stringResource(R.string.planner_title),
@@ -94,6 +103,14 @@ internal fun PlannerContent(form: PlannerForm, actions: PlannerActions, modifier
             selectedIndex = form.preference.ordinal,
             onChipClick = { actions.onChange { copy(preference = JourneyPreference.entries[it]) } },
         )
+        // If the data that it needs is gone, whoever chose it can still take it off.
+        if (accessibleModes.isNotEmpty() || form.isStepFree) {
+            StepFreeOption(
+                isChecked = form.isStepFree,
+                modes = accessibleModes,
+                onChange = { actions.onChange { copy(isStepFree = it) } },
+            )
+        }
         Button(
             onClick = actions.onSearch,
             modifier = Modifier
@@ -154,6 +171,6 @@ private fun EmptyPlannerPreview() = PlannerPreview(PlannerForm())
 @Composable
 private fun PlannerPreview(form: PlannerForm) {
     TransporteMadridTheme {
-        Surface { PlannerContent(form, PlannerActions({}, {}, {}, {})) }
+        Surface { PlannerContent(form, listOf(TransportMode.METRO), PlannerActions({}, {}, {}, {})) }
     }
 }

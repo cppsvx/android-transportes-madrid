@@ -36,6 +36,9 @@ class StopRepository(private val dao: TimetableDao, private val feeds: FeedStatu
     /** The value is null if the stop is not in the timetable. */
     fun stop(mode: TransportMode, id: String): Flow<Cached<Stop?>> =
         feeds.withStatus(mode, dao.observeStop(mode, id).map { it?.toStop(mode) })
+
+    /** The modes whose operator says which stops are accessible in a wheelchair, if any of them is. In order. */
+    fun accessibleModes(): Flow<List<TransportMode>> = dao.observeAccessibleModes().map { it.sorted() }
 }
 
 class RouteRepository(

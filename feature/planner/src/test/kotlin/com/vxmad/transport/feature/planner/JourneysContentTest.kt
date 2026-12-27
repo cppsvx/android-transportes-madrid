@@ -111,6 +111,21 @@ class JourneysContentTest {
     }
 
     @Test
+    fun `with accessible stops it says so, and what the app does not know`() {
+        show(JourneysUiState.Found(previewItineraries()), form = previewForm().copy(isStepFree = true))
+
+        compose.onNodeWithText("Solo paradas accesibles", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("La app no sabe si hay escaleras", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `it says when there is no journey with accessible stops`() {
+        show(JourneysUiState.Found(emptyList()), form = previewForm().copy(isStepFree = true))
+
+        compose.onNodeWithText("No hay ninguna ruta solo con paradas accesibles", substring = true).assertIsDisplayed()
+    }
+
+    @Test
     fun `it says which modes are missing`() {
         val missing = FeedStatus(TransportMode.METRO, updatedAt = null, hasLastUpdateFailed = true, isStale = true)
         show(JourneysUiState.Found(previewItineraries()), data = DataUiState(listOf(missing), isDownloading = false))
@@ -145,10 +160,11 @@ class JourneysContentTest {
         state: JourneysUiState,
         myPlace: MyPlace = MyPlace.NotNeeded,
         data: DataUiState = DataUiState(emptyList(), isDownloading = false),
+        form: PlannerForm = previewForm(),
     ) = compose.setContent {
         TransporteMadridTheme {
             JourneysContent(
-                form = previewForm(),
+                form = form,
                 state = state,
                 myPlace = myPlace,
                 data = data,

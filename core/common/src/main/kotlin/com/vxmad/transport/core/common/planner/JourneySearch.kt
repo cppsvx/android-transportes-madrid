@@ -48,12 +48,15 @@ class SearchLimits(
     val directMetres: Int = MAX_DIRECT_METRES,
     /** How much time a change has to save to be worth it. */
     val secondsPerChange: Int = SECONDS_WORTH_A_CHANGE,
+    /** People get on and off only at the [TransitNetwork.accessibleStops]. */
+    val isStepFree: Boolean = false,
 )
 
 /** Looks for journeys among some trips. Creating it takes longer than a search. */
 class JourneySearch(private val network: TransitNetwork, private val runs: TripRuns, private val hours: OpeningHours) {
     private val forwards by lazy { Direction(isReversed = false) }
     private val backwards by lazy { Direction(isReversed = true) }
+    private val accessibleStops by lazy { BooleanArray(network.stops.size) { it in network.accessibleStops } }
 
     /**
      * The best journeys: first the one that arrives before or, for an arrival, the one that leaves
@@ -101,14 +104,19 @@ class JourneySearch(private val network: TransitNetwork, private val runs: TripR
     }
 
     private fun ends(from: GeoPoint, to: GeoPoint, limits: SearchLimits) = SearchEnds(
-        access = stopsNear(from, limits.accessMetres),
-        egress = stopsNear(to, limits.accessMetres),
+        access = stopsNear(from, limits),
+        egress = stopsNear(to, limits),
         maxChangeMetres = limits.changeMetres,
+        allowedStops = if (limits.isStepFree) accessibleStops else null,
     )
 
-    private fun stopsNear(place: GeoPoint, metres: Int): List<StopWalk> =
-        listOf(metres, MAX_ACCESS_METRES, MAX_FAR_ACCESS_METRES)
-            .firstNotNullOfOrNull { network.walks.near(place, it).ifEmpty { null } }
+    private fun stopsNear(place: GeoPoint, limits: SearchLimits): List<StopWalk> =
+        listOf(limits.accessMetres, MAX_ACCESS_METRES, MAX_FAR_ACCESS_METRES)
+            .firstNotNullOfOrNull { metres ->
+                network.walks.near(place, metres)
+                    .filter { !limits.isStepFree || accessibleStops[it.stop] }
+                    .ifEmpty { null }
+            }
             .orEmpty()
 
     private fun FoundJourney.nextStart() =

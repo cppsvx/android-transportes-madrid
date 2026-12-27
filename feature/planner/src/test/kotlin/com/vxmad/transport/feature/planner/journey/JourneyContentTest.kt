@@ -134,6 +134,7 @@ class JourneyContentTest {
         TransporteMadridTheme {
             JourneyContent(
                 state = state,
+                isStepFree = false,
                 navigation = JourneyNavigation({}, {}, { clicks += it.id }),
                 onShowOnMap = { clicks += "map $it" },
                 onSearchAgain = { clicks += "again" },

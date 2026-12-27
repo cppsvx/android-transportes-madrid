@@ -216,6 +216,44 @@ class JourneySearchTest {
     }
 
     @Test
+    fun `without steps, people get on, change and get off only at accessible stops`() {
+        // To the stop 3 there is a fast way that changes at 1, and a slow one that changes at 2.
+        val patterns = listOf(
+            pattern(0 to 0, 1 to 10, 2 to 20),
+            pattern(1 to 0, 3 to 10),
+            pattern(2 to 0, 3 to 10),
+        )
+        val runs = arrayOf(0 to 0, 1 to 15, 2 to 40)
+        fun changes(isArrival: Boolean, vararg accessible: Int): List<Int> {
+            val time = if (isArrival) 60 * MINUTE else 0
+            val request = SearchRequest(places[0], places[3], time, isArrival, SearchLimits(isStepFree = true))
+            return search(patterns, *runs, accessibleStops = accessible.toSet()).find(request).map { it.changeStop() }
+        }
+
+        assertEquals(1, search(patterns, *runs).find(request(0, 3, time = 0)).first().changeStop())
+        for (isArrival in listOf(false, true)) {
+            // The train still passes by the stop 1.
+            assertEquals(listOf(2), changes(isArrival, 0, 2, 3))
+            assertEquals(emptyList<Int>(), changes(isArrival, 0, 3))
+            assertEquals(emptyList<Int>(), changes(isArrival, 1, 2, 3))
+            assertEquals(emptyList<Int>(), changes(isArrival, 0, 1, 2))
+            assertEquals("The operator says nothing", emptyList<Int>(), changes(isArrival))
+        }
+    }
+
+    @Test
+    fun `without steps, it walks to a further stop if it is accessible`() {
+        val withNeighbour = places + GeoPoint(40.004, -3.7)
+        val patterns = listOf(pattern(0 to 0, 2 to 10), pattern(6 to 0, 2 to 30))
+        val search = search(patterns, 0 to 10, 1 to 10, places = withNeighbour, accessibleStops = setOf(2, 6))
+        val request = SearchRequest(places[0], places[2], time = 0, limits = SearchLimits(isStepFree = true))
+
+        val walk = search.find(request).single().legs.first() as FoundLeg.Walk
+
+        assertEquals(6, walk.to)
+    }
+
+    @Test
     fun `a search can be stopped`() {
         val search = search(listOf(pattern(0 to 0, 2 to 20)), 0 to 30, 0 to 60)
         var steps = 0
@@ -261,6 +299,8 @@ class JourneySearchTest {
         }
         assertTrue("Only $found networks had a journey", found > 100)
     }
+
+    private fun FoundJourney.changeStop() = (legs.first() as FoundLeg.Ride).let { it.pattern.stops[it.alight] }
 
     private fun assertIsPossible(journey: FoundJourney) {
         assertTrue(journey.legs.zipWithNext().all { (leg, next) -> next.start - leg.end >= CHANGE_SECONDS })
@@ -318,8 +358,9 @@ class JourneySearchTest {
         patterns: List<StopPattern>,
         vararg runs: Pair<Int, Int>,
         places: List<GeoPoint> = this.places,
+        accessibleStops: Set<Int> = emptySet(),
     ) = JourneySearch(
-        TransitNetwork(places, patterns, untimedPatterns = emptyList()),
+        TransitNetwork(places, patterns, untimedPatterns = emptyList(), accessibleStops),
         TripRuns(
             patterns = IntArray(runs.size) { runs[it].first },
             starts = IntArray(runs.size) { runs[it].second * MINUTE },

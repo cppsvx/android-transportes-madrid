@@ -7,6 +7,7 @@ import com.vxmad.transport.core.common.FeedStatus
 import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.StopRef
+import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.common.planner.Itinerary
 import com.vxmad.transport.core.common.planner.JourneyAnswer
 import com.vxmad.transport.core.common.planner.JourneyPlanner
@@ -43,6 +44,8 @@ sealed interface JourneysUiState {
 class PlannerStops(
     /** Those that they starred. */
     val favourites: Flow<List<Stop>>,
+    /** The modes that say which of their stops are accessible in a wheelchair. */
+    val accessibleModes: Flow<List<TransportMode>>,
     val find: suspend (StopRef) -> Stop?,
 )
 
@@ -71,6 +74,9 @@ class PlannerViewModel(
     private var search: Job? = null
 
     val favourites: StateFlow<List<Stop>> = stops.favourites.whileVisible(emptyList())
+
+    /** Empty if no mode can offer journeys without steps. */
+    val accessibleModes: StateFlow<List<TransportMode>> = stops.accessibleModes.whileVisible(emptyList())
 
     /** Empty while it is not known. */
     val statuses: StateFlow<List<FeedStatus>> = timetables.statuses.whileVisible(emptyList())

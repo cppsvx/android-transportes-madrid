@@ -45,6 +45,7 @@ private fun plannerStops(favourites: FavouriteRepository, stops: StopRepository)
             // Without flows, combine does not give anything.
             if (refs.isEmpty()) flowOf(emptyList<Stop>()) else combine(refs.map(::stop)) { it.filterNotNull() }
         },
+        accessibleModes = stops.accessibleModes(),
         find = { stop(it).first() },
     )
 }

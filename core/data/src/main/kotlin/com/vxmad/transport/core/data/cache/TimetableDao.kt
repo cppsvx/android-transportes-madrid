@@ -35,6 +35,18 @@ interface TimetableDao {
     )
     fun observeStop(mode: TransportMode, stopId: String): Flow<StopEntity?>
 
+    /** The modes with some stop that is accessible in a wheelchair. */
+    @Query(
+        """
+        SELECT feeds.mode FROM feeds WHERE EXISTS (
+            SELECT 1 FROM stops WHERE stops.isWheelchairAccessible
+                AND stops.key >= feeds.snapshotId * $KEYS_PER_SNAPSHOT
+                AND stops.key < (feeds.snapshotId + 1) * $KEYS_PER_SNAPSHOT
+        )
+        """,
+    )
+    fun observeAccessibleModes(): Flow<List<TransportMode>>
+
     @Query(
         """
         SELECT routes.* FROM feeds

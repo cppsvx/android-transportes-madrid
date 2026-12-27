@@ -58,8 +58,10 @@ fun JourneyScreen(
     val itinerary = rememberJourney(planner, index, navigation.onMissing) ?: return
     val viewModel = koinViewModel<JourneyViewModel> { parametersOf(itinerary) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val form by planner.form.collectAsStateWithLifecycle()
     JourneyContent(
         state = state,
+        isStepFree = form.isStepFree,
         navigation = navigation,
         onShowOnMap = onShowOnMap,
         // Then this journey is missing, which returns to the list.
@@ -80,6 +82,7 @@ internal fun rememberJourney(planner: PlannerViewModel, index: Int, onMissing: (
 @Composable
 internal fun JourneyContent(
     state: JourneyUiState,
+    isStepFree: Boolean,
     navigation: JourneyNavigation,
     onShowOnMap: (leg: Int) -> Unit,
     onSearchAgain: () -> Unit,
@@ -102,7 +105,7 @@ internal fun JourneyContent(
                     )
                 }
             }
-            item { Notes(listOf(journey.planned)) }
+            item { Notes(listOf(journey.planned), isStepFree) }
             if (journey.planned.modes.isNotEmpty()) item { DataAttribution(journey.planned.modes) }
         }
     }
@@ -172,6 +175,6 @@ private fun JourneyWithoutRealTimePreview() = JourneyPreview(previewJourney(real
 @Composable
 private fun JourneyPreview(state: JourneyUiState) {
     TransporteMadridTheme {
-        Surface { JourneyContent(state, JourneyNavigation({}, {}, {}), onShowOnMap = {}, onSearchAgain = {}) }
+        Surface { JourneyContent(state, isStepFree = false, JourneyNavigation({}, {}, {}), {}, onSearchAgain = {}) }
     }
 }

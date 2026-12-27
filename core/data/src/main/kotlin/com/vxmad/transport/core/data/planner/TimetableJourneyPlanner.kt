@@ -62,19 +62,22 @@ internal class TimetableJourneyPlanner(
             SearchRequest(query.origin, query.destination, time = 0, query.isArrival, limits),
             onStep = { context.ensureActive() },
         )
-        val preferred = find(query.preference.limits)
+        val preferred = find(query.limits)
         // A journey that is not as they like is better than none.
         return if (preferred.isEmpty() && query.preference != JourneyPreference.FASTEST) {
-            find(SearchLimits())
+            find(query.copy(preference = JourneyPreference.FASTEST).limits)
         } else {
             preferred
         }
     }
 }
 
-private val JourneyPreference.limits: SearchLimits
-    get() = when (this) {
-        JourneyPreference.FASTEST -> SearchLimits()
-        JourneyPreference.FEWER_CHANGES -> SearchLimits(secondsPerChange = 900)
-        JourneyPreference.LESS_WALKING -> SearchLimits(accessMetres = 400, changeMetres = 200, directMetres = 400)
+private val JourneyQuery.limits: SearchLimits
+    get() = when (preference) {
+        JourneyPreference.FASTEST -> SearchLimits(isStepFree = isStepFree)
+
+        JourneyPreference.FEWER_CHANGES -> SearchLimits(secondsPerChange = 900, isStepFree = isStepFree)
+
+        JourneyPreference.LESS_WALKING ->
+            SearchLimits(accessMetres = 400, changeMetres = 200, directMetres = 400, isStepFree = isStepFree)
     }

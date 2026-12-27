@@ -24,6 +24,11 @@
     <string name="planner_fastest">Llegar antes</string>
     <string name="planner_fewer_changes">Menos transbordos</string>
     <string name="planner_less_walking">Andar menos</string>
+    <string name="planner_step_free">Solo paradas accesibles</string>
+    <!-- %s is one or more transport modes. -->
+    <string name="planner_step_free_modes">En silla de ruedas, según el operador. Solo lo dicen: %s.</string>
+    <string name="planner_step_free_note">La app no sabe si hay escaleras en los tramos a pie, ni si un ascensor está averiado.</string>
+    <string name="planner_none_step_free">No hay ninguna ruta solo con paradas accesibles a esa hora. Prueba con otra hora o con otro sitio.</string>
     <string name="planner_search">Buscar rutas</string>
     <string name="planner_search_stop">Buscar una parada o estación</string>
     <!-- The button of the map where the user chooses a place. -->

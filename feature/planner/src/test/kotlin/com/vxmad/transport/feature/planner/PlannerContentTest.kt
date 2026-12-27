@@ -6,6 +6,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -15,6 +17,8 @@ import com.vxmad.transport.core.common.planner.JourneyPreference
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.transit.kit.previewStop
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -54,6 +58,26 @@ class PlannerContentTest {
         assertEquals(PlaceChoice.MyLocation, form.destination)
         assertEquals(JourneyPreference.FEWER_CHANGES, form.preference)
         assertEquals(listOf<Any>(TimeChoice.LEAVE_NOW, "search"), clicks)
+    }
+
+    @Test
+    fun `the option of accessible stops says which modes know them`() {
+        show(accessibleModes = listOf(TransportMode.METRO, TransportMode.CERCANIAS))
+
+        compose.onNodeWithText("Solo lo dicen: Metro, Cercanías.", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Solo paradas accesibles").assertIsOff().performClick().assertIsOn()
+        assertTrue(form.isStepFree)
+    }
+
+    @Test
+    fun `the option of accessible stops is hidden if no mode knows them`() {
+        show(accessibleModes = emptyList())
+        compose.onNodeWithText("Solo paradas accesibles").assertDoesNotExist()
+
+        // Otherwise, nobody could take it off.
+        form = form.copy(isStepFree = true)
+        compose.onNodeWithText("Solo paradas accesibles").performClick()
+        assertFalse(form.isStepFree)
     }
 
     @Test
@@ -105,10 +129,11 @@ class PlannerContentTest {
         assertEquals(listOf<Any>("search", "location", "settings", "Sol"), clicks)
     }
 
-    private fun show() = compose.setContent {
+    private fun show(accessibleModes: List<TransportMode> = emptyList()) = compose.setContent {
         TransporteMadridTheme {
             PlannerContent(
                 form,
+                accessibleModes,
                 PlannerActions(
                     onChoosePlace = clicks::add,
                     onChooseTime = clicks::add,

@@ -12,6 +12,8 @@ class TransitNetwork(
     val patterns: List<StopPattern>,
     /** Those of the lines without one, with times that are only an estimate. See [estimatedPattern]. */
     val untimedPatterns: List<StopPattern>,
+    /** The [stops] that their operator says that are accessible in a wheelchair. */
+    val accessibleStops: Set<Int> = emptySet(),
 ) {
     internal val walks = WalkGraph(stops)
 

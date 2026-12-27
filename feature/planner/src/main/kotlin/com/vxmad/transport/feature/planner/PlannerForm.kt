@@ -53,6 +53,8 @@ data class PlannerForm(
     /** In Madrid. Null until the user chooses a time. */
     val dateTime: LocalDateTime? = null,
     val preference: JourneyPreference = JourneyPreference.FASTEST,
+    /** Only with stops that are accessible in a wheelchair. */
+    val isStepFree: Boolean = false,
 ) {
     val usesMyLocation: Boolean
         get() = origin == PlaceChoice.MyLocation || destination == PlaceChoice.MyLocation
@@ -90,6 +92,7 @@ data class PlannerForm(
             time = chosenTime?.toInstant(madridTimeZone) ?: now,
             isArrival = timeChoice == TimeChoice.ARRIVE_BY,
             preference = preference,
+            isStepFree = isStepFree,
         )
     }
 }
