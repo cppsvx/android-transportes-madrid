@@ -33,5 +33,8 @@
     <string name="bikes_cannot_leave">no se pueden dejar bicis</string>
     <string name="bikes_no_docks">zona sin anclajes</string>
     <string name="bikes_out_of_service">Fuera de servicio</string>
+    <string name="bikes_favourites">Bicis favoritas</string>
+    <string name="bikes_searching">Buscando las estaciones…</string>
+    <string name="bikes_missing">Esta estación ya no existe</string>
     <string name="bikes_unknown">Sin datos de esta estación</string>
 </resources>

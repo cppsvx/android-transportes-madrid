@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -124,11 +125,16 @@ class BikesContentTest {
     }
 
     @Test
-    fun `a station opens with its operator, its address and what it has`() {
+    fun `a station opens with its operator, its address, what it has and its star`() {
         val station = previewStations().first().copy(address = "Calle Miguel Moya, 1")
         compose.setContent {
             TransporteMadridTheme {
-                BikeStationSheetContent(NearbyBikes(station, distanceMetres = 164.0), previewBikes().updatedAt)
+                BikeStationSheetContent(
+                    nearby = NearbyBikes(station, distanceMetres = 164.0),
+                    updatedAt = previewBikes().updatedAt,
+                    isFavourite = false,
+                    onToggleFavourite = { clicks += "star" },
+                )
             }
         }
 
@@ -136,6 +142,8 @@ class BikesContentTest {
         compose.onNodeWithText("BiciMAD · Calle Miguel Moya, 1 · 160 m").assertIsDisplayed()
         compose.onNodeWithText("5 bicis · 21 anclajes libres").assertIsDisplayed()
         compose.onNodeWithText("Actualizado", substring = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription("2 - Metro Callao, favorita").assertIsOff().performClick()
+        assertEquals(listOf("star"), clicks)
     }
 
     @Test

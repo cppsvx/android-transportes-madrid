@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
+import com.vxmad.transport.transit.kit.FavouriteButton
 import com.vxmad.transport.transit.kit.formatDateAndTime
 import com.vxmad.transport.transit.kit.nearby.distanceText
 import kotlin.time.Instant
@@ -28,14 +29,26 @@ import kotlin.time.Instant
 /** What there is in a station, over the map or the list. It changes when the data does. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun BikeStationSheet(nearby: NearbyBikes, updatedAt: Instant?, onDismiss: () -> Unit) {
+internal fun BikeStationSheet(
+    nearby: NearbyBikes,
+    updatedAt: Instant?,
+    isFavourite: Boolean,
+    onToggleFavourite: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surface) {
-        BikeStationSheetContent(nearby, updatedAt)
+        BikeStationSheetContent(nearby, updatedAt, isFavourite, onToggleFavourite)
     }
 }
 
 @Composable
-internal fun BikeStationSheetContent(nearby: NearbyBikes, updatedAt: Instant?, modifier: Modifier = Modifier) {
+internal fun BikeStationSheetContent(
+    nearby: NearbyBikes,
+    updatedAt: Instant?,
+    isFavourite: Boolean,
+    onToggleFavourite: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val station = nearby.station
     Column(
         modifier = modifier
@@ -44,11 +57,16 @@ internal fun BikeStationSheetContent(nearby: NearbyBikes, updatedAt: Instant?, m
             .padding(start = Spacing.medium, end = Spacing.medium, bottom = Spacing.large),
         verticalArrangement = Arrangement.spacedBy(Spacing.small),
     ) {
-        Text(
-            text = station.name,
-            modifier = Modifier.semantics { heading() },
-            style = MaterialTheme.typography.titleLarge,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = station.name,
+                modifier = Modifier
+                    .weight(1f)
+                    .semantics { heading() },
+                style = MaterialTheme.typography.titleLarge,
+            )
+            FavouriteButton(station.name, isFavourite, onToggleFavourite)
+        }
         val details = listOfNotNull(
             stringResource(station.ref.system.nameRes),
             station.address,
@@ -77,6 +95,13 @@ internal fun BikeStationSheetContent(nearby: NearbyBikes, updatedAt: Instant?, m
 private fun BikeStationSheetPreview() {
     val station = previewStations().first().copy(address = "Calle Miguel Moya, 1")
     TransporteMadridTheme {
-        Surface { BikeStationSheetContent(NearbyBikes(station, distanceMetres = 164.0), previewBikes().updatedAt) }
+        Surface {
+            BikeStationSheetContent(
+                nearby = NearbyBikes(station, distanceMetres = 164.0),
+                updatedAt = previewBikes().updatedAt,
+                isFavourite = true,
+                onToggleFavourite = {},
+            )
+        }
     }
 }

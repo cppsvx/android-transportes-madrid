@@ -85,7 +85,8 @@ private fun NavGraphBuilder.homeGraph(navController: NavHostController) {
                 onSearchClick = { navController.navigate(SearchRoute()) { launchSingleTop = true } },
                 onNearbyClick = { navController.navigate(NearbyRoute) { launchSingleTop = true } },
                 onAlertsClick = { navController.navigate(AlertsRoute) { launchSingleTop = true } },
-                onBikesClick = { navController.navigate(BikesRoute) { launchSingleTop = true } },
+                onBikesClick = { navController.navigate(BikesRoute()) { launchSingleTop = true } },
+                onOpenBikeStation = { navController.navigate(BikesRoute(it)) { launchSingleTop = true } },
                 onOpenStop = navController::openStop,
                 modeScreens = mapOf(
                     TransportMode.METRO to { navController.navigate(MetroRoute) { launchSingleTop = true } },
@@ -119,7 +120,9 @@ private fun NavGraphBuilder.homeGraph(navController: NavHostController) {
                 onOpenStop = navController::openStop,
             )
         }
-        composable<BikesRoute> { BikesScreen(onBack = navController::navigateUp) }
+        composable<BikesRoute> { entry ->
+            BikesScreen(onBack = navController::navigateUp, station = entry.toRoute<BikesRoute>().toStation())
+        }
         nearbyStops(navController)
         stopsAndLines(navController, stopLinks = listOf(navDeepLink<StopRoute>(basePath = STOP_LINK_BASE)))
     }

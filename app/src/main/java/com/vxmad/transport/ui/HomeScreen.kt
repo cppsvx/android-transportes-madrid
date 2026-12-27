@@ -36,6 +36,7 @@ import com.vxmad.transport.TransportModesViewModel
 import com.vxmad.transport.core.common.FeedStatus
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.common.bikes.BikeStationRef
 import com.vxmad.transport.core.data.refresh.RefreshState
 import com.vxmad.transport.core.designsystem.component.ListCell
 import com.vxmad.transport.core.designsystem.component.SectionHeader
@@ -43,6 +44,7 @@ import com.vxmad.transport.core.designsystem.component.StaleBadge
 import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
+import com.vxmad.transport.feature.bikes.rememberFavouriteBikes
 import com.vxmad.transport.transit.kit.favourites.rememberFavouriteStops
 import com.vxmad.transport.transit.kit.formatDateAndTime
 import com.vxmad.transport.transit.kit.nameRes
@@ -52,8 +54,8 @@ import com.vxmad.transport.feature.bikes.R as BikesR
 import com.vxmad.transport.transit.kit.R as KitR
 
 /**
- * Leads to the search, the nearby stops, the service alerts and the bikes, and has the favourite stops, the transport
- * modes and the state of their timetables. The modes in [modeScreens] open their own screen.
+ * Leads to the search, the nearby stops, the service alerts and the bikes, and has the favourite stops and bike
+ * stations, the transport modes and the state of their timetables. The modes in [modeScreens] open their own screen.
  */
 @Composable
 fun HomeScreen(
@@ -61,6 +63,7 @@ fun HomeScreen(
     onNearbyClick: () -> Unit,
     onAlertsClick: () -> Unit,
     onBikesClick: () -> Unit,
+    onOpenBikeStation: (BikeStationRef) -> Unit,
     onOpenStop: (StopRef) -> Unit,
     modeScreens: Map<TransportMode, () -> Unit>,
     modifier: Modifier = Modifier,
@@ -68,10 +71,15 @@ fun HomeScreen(
 ) {
     val modes by viewModel.modes.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
+    val favouriteStops = rememberFavouriteStops(listState, onOpenStop)
+    val favouriteBikes = rememberFavouriteBikes(onOpenBikeStation)
     HomeContent(
         modes = modes,
         modeScreens = modeScreens,
-        favourites = rememberFavouriteStops(listState, onOpenStop),
+        favourites = {
+            favouriteStops()
+            favouriteBikes()
+        },
         onSearchClick = onSearchClick,
         onNearbyClick = onNearbyClick,
         onAlertsClick = onAlertsClick,

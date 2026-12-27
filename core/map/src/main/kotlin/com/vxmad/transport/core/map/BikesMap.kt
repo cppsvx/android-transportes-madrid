@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.bikes.BikeLevel
 import com.vxmad.transport.core.common.bikes.BikeStationRef
 import com.vxmad.transport.core.common.bikes.BikeSystem
@@ -20,7 +21,7 @@ import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 
 /**
- * A map with bike [stations], over the city the first time. Each one has the colour of its level, and
+ * A map with bike [stations], over [start] the first time, or over the city. Each one has the colour of its level, and
  * from near also its number of bikes. Those of the operators in [rings] have a ring of that colour.
  *
  * If the user chooses an operator, [focus], the map moves to its stations. The rest is as in [StopsMap].
@@ -32,11 +33,12 @@ fun BikesMap(
     rings: Map<BikeSystem, Color>,
     onStationClick: (BikeStationRef) -> Unit,
     modifier: Modifier = Modifier,
+    start: GeoPoint? = null,
     focus: BikeSystem? = null,
     me: MyLocation? = null,
     buttons: @Composable () -> Unit = {},
 ) {
-    val state = rememberMapState(start = null, colours, rings) { hasBackground ->
+    val state = rememberMapState(start, colours, rings) { hasBackground ->
         withBikes(colours, rings, hasFonts = hasBackground)
     }
     LaunchedEffect(state.loaded, stations) {

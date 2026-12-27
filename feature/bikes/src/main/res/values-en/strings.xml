@@ -25,5 +25,8 @@
     <string name="bikes_cannot_leave">bikes cannot be left</string>
     <string name="bikes_no_docks">area without docks</string>
     <string name="bikes_out_of_service">Out of service</string>
+    <string name="bikes_favourites">Favourite bikes</string>
+    <string name="bikes_searching">Searching for the stations…</string>
+    <string name="bikes_missing">This station no longer exists</string>
     <string name="bikes_unknown">No data for this station</string>
 </resources>

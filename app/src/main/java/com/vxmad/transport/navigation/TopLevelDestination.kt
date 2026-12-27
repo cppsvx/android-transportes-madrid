@@ -7,6 +7,8 @@ import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.common.bikes.BikeStationRef
+import com.vxmad.transport.core.common.bikes.BikeSystem
 import com.vxmad.transport.feature.planner.JourneyEnd
 import com.vxmad.transport.transit.kit.timetable.TimetableRef
 import kotlinx.serialization.Serializable
@@ -42,9 +44,17 @@ data object InterurbanRoute
 @Serializable
 data object AlertsRoute
 
-/** The stations of the shared bikes. */
+/** The stations of the shared bikes, with one of them open if there is a [stationId]. [system] is its [BikeSystem]. */
 @Serializable
-data object BikesRoute
+data class BikesRoute(val system: String? = null, val stationId: String? = null) {
+    constructor(station: BikeStationRef) : this(station.system.name, station.id)
+
+    fun toStation() = if (system != null && stationId != null) {
+        BikeStationRef(BikeSystem.valueOf(system), stationId)
+    } else {
+        null
+    }
+}
 
 /** The stops near the user. */
 @Serializable

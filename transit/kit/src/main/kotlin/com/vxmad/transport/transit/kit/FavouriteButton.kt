@@ -13,7 +13,7 @@ import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 
 /** The star of [name]. TalkBack also says if it is on. */
 @Composable
-internal fun FavouriteButton(
+fun FavouriteButton(
     name: String,
     isFavourite: Boolean,
     onToggle: () -> Unit,

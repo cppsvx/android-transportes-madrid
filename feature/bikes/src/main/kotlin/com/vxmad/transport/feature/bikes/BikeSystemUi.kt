@@ -1,12 +1,16 @@
 package com.vxmad.transport.feature.bikes
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.vxmad.transport.core.common.bikes.BikeSystem
 import com.vxmad.transport.core.designsystem.component.ChipRow
+import com.vxmad.transport.core.designsystem.component.WarningBanner
+import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.transit.kit.AttributionLinks
 import com.vxmad.transport.transit.kit.R as KitR
 
@@ -36,6 +40,17 @@ internal fun SystemChips(selected: BikeSystem?, onSelect: (BikeSystem?) -> Unit)
         labels = options.map { stringResource(it?.nameRes ?: R.string.bikes_all) },
         selectedIndex = options.indexOf(selected),
         onChipClick = { onSelect(options[it]) },
+    )
+}
+
+/** Says that nobody knows how many bikes [systems] have. Nothing if there are none. */
+@Composable
+internal fun UnavailableSystems(systems: List<BikeSystem>) {
+    if (systems.isEmpty()) return
+    val names = systems.map { stringResource(it.nameRes) }
+    WarningBanner(
+        message = stringResource(R.string.bikes_system_unavailable, names.joinToString()),
+        modifier = Modifier.padding(horizontal = Spacing.medium, vertical = Spacing.small),
     )
 }
 

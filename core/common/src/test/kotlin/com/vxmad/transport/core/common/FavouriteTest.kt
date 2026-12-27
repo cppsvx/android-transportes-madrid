@@ -1,5 +1,7 @@
 package com.vxmad.transport.core.common
 
+import com.vxmad.transport.core.common.bikes.BikeStationRef
+import com.vxmad.transport.core.common.bikes.BikeSystem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -10,6 +12,16 @@ class FavouriteTest {
         val stop = StopRef(TransportMode.EMT_BUS, "72")
 
         assertEquals(stop, Favourite.of(stop).toStopRef())
+    }
+
+    @Test
+    fun `a favourite bike station gives its station back, and it is not a stop`() {
+        val station = BikeStationRef(BikeSystem.BIBO, "522105720")
+
+        assertEquals(station, Favourite.of(station).toBikeStationRef())
+        assertNull(Favourite.of(station).toStopRef())
+        assertNull(Favourite.of(StopRef(TransportMode.EMT_BUS, "72")).toBikeStationRef())
+        assertNull(Favourite(FavouriteType.BIKE_STATION, "UNKNOWN", "1").toBikeStationRef())
     }
 
     @Test

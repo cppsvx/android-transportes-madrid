@@ -177,7 +177,7 @@ Card format:
   - `FavouriteRepository` (`:core:data`) gives the favourites as a `Flow`, so a star changes in every screen at once. `toggle` adds or removes one.
   - They are in `UserDatabase` (package `user`, file `user.db`), not with the timetables, which can be deleted and downloaded again ([D12](DECISIONS.md)). A change of its tables always needs a migration.
   - A favourite is only a type, a source (the mode) and an id. The stop can disappear from a new timetable: who shows the favourites has to cope with it.
-  - A new favourite goes last. Routes and bike stations can be saved, but nothing stars them yet: bike stations are F17-T4.
+  - A new favourite goes last. Bike stations are also saved here (F17-T4). Routes can be saved, but nothing stars them yet.
   - **Home:** `rememberFavouriteStops` (`:transit:kit`, package `favourites`) gives the section, and `HomeScreen` puts it in its list. Home is a lazy list since then.
   - Each stop shows only the direction chosen in its own screen, if there is one.
   - The network is used only while Home is visible. All the stops of Cercanías share one download; with the proxy (F02-T8), each EMT stop would be a request.
@@ -456,20 +456,24 @@ Card format:
 
 ## F17 · Bike sharing: BiciMAD, Bibo, BiciBinRivas
 - **Level:** 6
-- **In progress:** F17-T1, T2 and T3 done on 2026-12-27
-- **What it does:** "Bikes" in Home opens the stations of BiciMAD and Bibo, with the bikes and the free docks that each one has now. They are on a map, with a colour for many, few or no bikes, or in a list, with the nearest ones first if the user gives their location. The user can see only one operator, and then the map moves to its stations. A tap on a station opens its details. If a station is out of service, or does not take bikes back, it says so. The data is refreshed every two minutes while the screen is open, and with a button.
-- **How to verify:** run `./gradlew :core:common:test :core:network:test testDebugUnitTest`. The tests are `BikeLevelTest`, `GbfsBikeSourceTest`, `BikeRepositoryTest`, `BikeFeaturesTest` and `BikesContentTest`. By hand: tap "Bikes" in Home, tap the location button and a station near you, and compare some stations with the app of BiciMAD.
+- **Done:** 2026-12-27 (tasks: F17-T1..T4)
+- **What it does:** "Bikes" in Home opens the stations of BiciMAD and Bibo, with the bikes and the free docks that each one has now. They are on a map, with a colour for many, few or no bikes, or in a list, with the nearest ones first if the user gives their location. The user can see only one operator, and then the map moves to its stations. A tap on a station opens its details, with a star. The starred ones are in Home, with what they have now. If a station is out of service, or does not take bikes back, it says so. The data is refreshed every two minutes while the screen is open, and with a button.
+- **How to verify:** run `./gradlew :core:common:test :core:network:test testDebugUnitTest`. The tests are `BikeLevelTest`, `GbfsBikeSourceTest`, `BikeRepositoryTest`, `BikeFeaturesTest`, `BikesContentTest`, `FavouriteBikesTest` and `FavouriteTest`. By hand: tap "Bikes" in Home, tap the location button and a station near you, and compare some stations with the app of BiciMAD. Star one, and go back to Home.
 - **Notes:**
   - **Model:** `GenericBikeStation` (`:core:common`, package `bikes`) is a station of any operator, and `BikeSystem` lists the operators. `BikeSource` (`:core:network`, package `gbfs`) reads each one.
   - **Refresh:** `BikeRepository` (`:core:data`) asks for the bikes while a screen shows them, and all the screens share the same request. The list of stations is read only once a day, or when the app starts again.
   - Without a connection, the last data stays for 10 minutes; then the app says that it does not know. Nothing is saved on the phone, because old numbers of bikes are no use.
   - The bikes are those that can be taken: the broken ones do not count, nor those left next to a full station.
   - **BiciBinRivas is not in the app.** It publishes no licence, so its data needs a permission that nobody has asked for yet. With it, the operator needs an entry in `BikeSystem`, its URL in `DataModule`, and its name, its ring and its credit in `BikeSystemUi.kt`.
-  - **Operators:** the stations of Bibo have a dark ring, on the map and in the list, because the colour already says how many bikes there are. The ring is in the legend. With all the operators, the list also has the name of each one.
+  - **Operators:** the stations of Bibo have a ring, dark or light like the text, on the map and in the list, because the colour already says how many bikes there are. The ring is in the legend. With all the operators, the list also has the name of each one.
   - If only one operator does not answer, the app shows the others and says which one is missing.
   - Many stations of Bibo are areas without docks, and the app says so instead of "0 free docks".
   - **Map:** `BikesMap` (`:core:map`) and `StopsMap` share `MapFrame`, which has the background, the credits and the taps. From zoom 14 on, each circle also has its number of bikes, so the colour is not the only sign. `rememberFollowing` (`:transit:kit`) is the location button of both maps.
   - "Few" is from one to three bikes: `MAX_FEW_BIKES`.
   - The location stays on the phone: the app downloads all the stations and sorts them itself.
-  - The map and the list were checked on an Android 16 emulator, in the light theme and in English.
+  - **Favourites:** `rememberFavouriteBikes` (`:feature:bikes`) is a section of the list of Home, like that of the stops. Without favourite stations it is not there, and Home does not ask the operators for anything. A tap opens the map over that station.
+  - The favourite bikes are in the order in which the user starred them, and they cannot be dragged like the stops.
+  - The names of the stations are not saved on the phone. So, without a connection, Home only says which operator does not answer.
+  - If an operator takes a station away, Home says that it no longer exists, and the user can remove its star.
+  - The map, the list, the filter and the favourites were checked on an Android 16 emulator, in English and in the light theme, and the map of Bibo also in the dark one.
   - Checked on an Android 16 emulator against the feed, at the same minute: the first ten stations had the same numbers, except one that had just lent a bike. They were not compared with the official app.

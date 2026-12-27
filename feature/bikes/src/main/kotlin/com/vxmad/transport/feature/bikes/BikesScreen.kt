@@ -4,7 +4,6 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -33,8 +32,6 @@ import com.vxmad.transport.core.designsystem.component.ChipRow
 import com.vxmad.transport.core.designsystem.component.ErrorState
 import com.vxmad.transport.core.designsystem.component.LoadingState
 import com.vxmad.transport.core.designsystem.component.RefreshableContent
-import com.vxmad.transport.core.designsystem.component.WarningBanner
-import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.core.map.BikesMap
@@ -63,14 +60,21 @@ private val stationRefSaver: Saver<BikeStationRef?, Any> = listSaver(
 /**
  * The stations of the bike sharing systems, with the bikes and the docks that they have now, on a map or
  * in a list. With the location of the user, the nearest ones go first in the list.
+ *
+ * With [station], it starts with that one open, and the map over it.
  */
 @Composable
-fun BikesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: BikesViewModel = koinViewModel()) {
+fun BikesScreen(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    station: BikeStationRef? = null,
+    viewModel: BikesViewModel = koinViewModel(),
+) {
     val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     var view by rememberSaveable { mutableStateOf(BikesView.MAP) }
     var system by rememberSaveable { mutableStateOf<BikeSystem?>(null) }
-    var openStation by rememberSaveable(stateSaver = stationRefSaver) { mutableStateOf(null) }
+    var openStation by rememberSaveable(stateSaver = stationRefSaver) { mutableStateOf(station) }
     val following = rememberFollowing()
     val place = following.location?.place
 
@@ -99,15 +103,18 @@ fun BikesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: Bi
             rings = systemRings(),
             onStationClick = { openStation = it },
             modifier = Modifier.fillMaxSize(),
+            start = station?.let { ref -> stations.find { it.ref == ref }?.place },
             focus = system,
             me = following.me,
             buttons = { following.Button() },
         )
     }
-    state?.stations?.find { it.ref == openStation }?.let { station ->
+    state?.stations?.find { it.ref == openStation }?.let { found ->
         BikeStationSheet(
-            nearby = station.from(place),
-            updatedAt = state?.systems?.find { it.system == station.ref.system }?.updatedAt,
+            nearby = found.from(place),
+            updatedAt = state?.systems?.find { it.system == found.ref.system }?.updatedAt,
+            isFavourite = found.ref in state?.favourites.orEmpty(),
+            onToggleFavourite = { viewModel.toggleFavourite(found.ref) },
             onDismiss = { openStation = null },
         )
     }
@@ -147,6 +154,7 @@ internal fun BikesContent(
     map: @Composable (List<GenericBikeStation>) -> Unit,
 ) {
     val shown = remember(state, choice.system) { state?.only(choice.system) }
+    val unavailable = shown?.systems.orEmpty().filter { it.state == BikesState.UNAVAILABLE }.map { it.system }
     Column(modifier = modifier.fillMaxSize()) {
         ScreenHeader(title = stringResource(R.string.bikes_title), onBack = actions.onBack) {
             IconButton(onClick = actions.onRefresh) {
@@ -165,31 +173,19 @@ internal fun BikesContent(
 
             choice.view == BikesView.MAP -> {
                 notice()
-                UnavailableSystems(shown)
+                UnavailableSystems(unavailable)
                 Box(Modifier.weight(1f)) { map(shown.stations) }
                 BikesLegend(shown.systems.map { it.system })
                 BikesAttribution(shown.systems.map { it.system })
             }
 
             else -> {
-                UnavailableSystems(shown)
+                UnavailableSystems(unavailable)
                 RefreshableContent(shown.isRefreshing, actions.onRefresh, Modifier.weight(1f)) {
                     BikesList(shown, user, actions)
                 }
             }
         }
-    }
-}
-
-/** Says which operators are missing, when there are others. */
-@Composable
-private fun UnavailableSystems(state: BikesUiState) {
-    val names = state.systems.filter { it.state == BikesState.UNAVAILABLE }.map { stringResource(it.system.nameRes) }
-    if (names.isNotEmpty()) {
-        WarningBanner(
-            message = stringResource(R.string.bikes_system_unavailable, names.joinToString()),
-            modifier = Modifier.padding(horizontal = Spacing.medium, vertical = Spacing.small),
-        )
     }
 }
 

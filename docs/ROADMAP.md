@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is not needed ([D17](DECISIONS.md)). It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 62 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is not needed ([D17](DECISIONS.md)). It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 63 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -133,7 +133,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 
 | ID | Feature | Size | Tasks | Done |
 |---|---|:-:|:-:|:-:|
-| F17 | Bike sharing: BiciMAD, Bibo, BiciBinRivas | L | 4 | 3 |
+| F17 | Bike sharing: BiciMAD, Bibo, BiciBinRivas | L | 4 | ✓ |
 | F18 | Parking | M | 3 | |
 | F19 | Fares and tariffs | M | 3 | |
 | F20 | Weather | S | 2 | |
@@ -547,9 +547,10 @@ Goal: stations with free bikes/docks, favourites, map. Evidence: the reference a
   - Do: add Bibo and BiciBinRivas via their verified feeds/APIs behind the same `GenericBikeStation` model. BiciBinRivas publishes no licence: get permission first, or leave it out.
   - Done when: all three operators render in one map with per-operator styling.
   - Done: 2026-12-27, with two operators. BiciBinRivas is left out, because it still publishes no licence and nobody has asked for permission. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
-- [ ] **F17-T4 · Favourite stations** — `Phone` · deps: F17-T2, F05-T1
+- [x] **F17-T4 · Favourite stations** — `Phone` · deps: F17-T2, F05-T1
   - Do: star stations; show them on Home with availability.
   - Done when: a favourited BiciMAD station appears on Home.
+  - Done: 2026-12-27. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 
 #### F18 — Parking
 **Level 6** · **Size M**
