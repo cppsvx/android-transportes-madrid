@@ -377,8 +377,8 @@ Card format:
 
 ## F14 · Multi-modal journey planner
 - **Level:** 4
-- **In progress:** F14-T1 and F14-T2 done on 2026-12-27
-- **What it does:** the app can find journeys across Metro, Cercanías, EMT and the interurban buses, with walks, without a server. In the Planner tab the user chooses the two ends (a stop from the search or from their favourites, a place on the map, or where they are), when they want to leave or arrive, and if they prefer to arrive soon, to change less or to walk less. The next screen has the journeys.
+- **In progress:** F14-T1, F14-T2 and F14-T3 done on 2026-12-27
+- **What it does:** the app can find journeys across Metro, Cercanías, EMT and the interurban buses, with walks, without a server. In the Planner tab the user chooses the two ends (a stop from the search or from their favourites, a place on the map, or where they are), when they want to leave or arrive, and if they prefer to arrive soon, to change less or to walk less. The next screen has the journeys, each one in a card: when it starts and ends, how long it takes, its lines and its walks in order, where and when the first vehicle leaves, and the changes.
 - **How to verify:** run `./gradlew :core:common:test :core:data:testDebugUnitTest`; the tests are in `JourneySearchTest`, which also compares 300 random networks with a slow and simple search, and in `PlannerTimetableTest`. With a phone connected, `RealJourneysTest` (`:core:data`) downloads the real timetables, looks for five trips across Madrid, and writes each leg and the times in the log, with the tag `RealJourneys`. The screens have `PlannerFormTest`, `PlannerViewModelTest`, `PlannerContentTest` and `JourneysContentTest` (`:feature:planner`). By hand: tap Planner, choose Sol and Aeropuerto T4, and tap "Buscar rutas".
 - **Notes:**
   - The engine, its measurements and its limits are in [D17](DECISIONS.md).
@@ -388,4 +388,6 @@ Card format:
   - **Contract:** `JourneyPlanner` (`:core:common`) receives a `JourneyQuery` and gives a list of `Itinerary`. `TimetableJourneyPlanner` (`:core:data`) is the one of the app; another engine only has to replace it in `DataModule`.
   - **Location:** the form says only "my location". The coordinates are read when the journeys are looked for, and they are never in the saved state or in a route.
   - The screens of the tab share one `PlannerViewModel`, which belongs to `PlannerGraph`. The form survives the death of the process; the journeys are looked for again.
-  - The screens say that the times of Metro and the walks are approximate.
+  - The screens say that the times of Metro and the walks are approximate, and so does each card with Metro.
+  - **Cards:** the duration is the one between the two clocks, without the seconds. A walk of less than 5 m, between two platforms, is not shown. TalkBack reads a card at once.
+  - Checked on an Android 16 emulator with the real timetables, on a Sunday at 10:10: Plaza de Chamberí – Alcalá takes 1 h 2 min with the bus 37 and the C7, and Atocha – El Escorial 1 h 16 min with two trains. The last one also in the dark theme and with the text at 200 %.

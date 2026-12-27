@@ -12,7 +12,7 @@ private const val STEP_METRES = 10
 
 /** Such as "120 m" or "1.2 km". */
 @Composable
-internal fun distanceText(metres: Double): String {
+fun distanceText(metres: Double): String {
     val rounded = (metres / STEP_METRES).roundToInt() * STEP_METRES
     return if (rounded < METRES_IN_KILOMETRE) {
         stringResource(R.string.kit_distance_metres, rounded)

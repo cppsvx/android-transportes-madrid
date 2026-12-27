@@ -39,6 +39,9 @@
         <item quantity="other">%d changes</item>
     </plurals>
     <string name="planner_walk">%s on foot</string>
+    <string name="planner_only_walk">All on foot</string>
+    <string name="planner_first_ride">%1$s at %2$s</string>
+    <string name="planner_approximate">Approximate times</string>
     <string name="planner_metro_note">Nobody publishes the timetables of Metro. Its times in these journeys are approximate.</string>
     <string name="planner_walk_note">The walking distances are approximate, because the app does not know the streets.</string>
     <string name="planner_missing">These journeys do not use %s, because their data has not been downloaded.</string>

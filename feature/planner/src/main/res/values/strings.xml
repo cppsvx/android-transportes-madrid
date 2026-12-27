@@ -48,6 +48,11 @@
     </plurals>
     <!-- %s is a distance, such as "350 m". -->
     <string name="planner_walk">%s a pie</string>
+    <string name="planner_only_walk">Todo a pie</string>
+    <!-- When and where the first vehicle leaves, such as "10:08 en Sol". -->
+    <string name="planner_first_ride">%1$s en %2$s</string>
+    <!-- Of the times of a journey with Metro. -->
+    <string name="planner_approximate">Tiempos aproximados</string>
     <string name="planner_metro_note">Nadie publica los horarios de Metro. Sus tiempos en estas rutas son aproximados.</string>
     <string name="planner_walk_note">Las distancias a pie son aproximadas, porque la app no conoce las calles.</string>
     <!-- %s is one or more transport modes. -->

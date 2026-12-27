@@ -38,11 +38,11 @@ internal fun previewItineraries(): List<Itinerary> {
     return listOf(
         Itinerary(
             listOf(
-                walk(null, sol, metres = 102, start = 6, end = 8),
+                previewWalk(null, sol, metres = 102, start = 6, end = 8),
                 previewRide("C3", listOf(sol to 8, ministerios to 13)),
-                walk(ministerios, metroMinisterios, metres = 40, start = 13, end = 14),
+                previewWalk(ministerios, metroMinisterios, metres = 40, start = 13, end = 14),
                 previewRide("8", listOf(metroMinisterios to 19, metroAirport to 44)),
-                walk(metroAirport, null, metres = 26, start = 44, end = 45),
+                previewWalk(metroAirport, null, metres = 26, start = 44, end = 45),
             ),
         ),
         Itinerary(listOf(previewRide("C1", listOf(sol to 60, chamartin to 72, airport to 125)))),
@@ -65,5 +65,6 @@ internal fun previewRide(line: String, calls: List<Pair<Stop, Int>>): ItineraryL
     )
 }
 
-private fun walk(from: Stop?, to: Stop?, metres: Int, start: Int, end: Int) =
+/** [start] and [end] are minutes. */
+internal fun previewWalk(from: Stop?, to: Stop?, metres: Int, start: Int, end: Int) =
     ItineraryLeg.Walk(from, to, metres, previewTime + start.minutes, previewTime + end.minutes)

@@ -12,7 +12,6 @@ import androidx.compose.ui.res.stringResource
 import com.vxmad.transport.core.common.planner.Itinerary
 import com.vxmad.transport.core.common.planner.ItineraryLeg
 import com.vxmad.transport.core.designsystem.component.EmptyState
-import com.vxmad.transport.core.designsystem.component.ListCell
 import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.transit.kit.DataAttribution
 
@@ -21,19 +20,10 @@ internal fun LazyListScope.journeys(itineraries: List<Itinerary>) {
         item { EmptyState(message = stringResource(R.string.planner_none)) }
         return
     }
-    items(itineraries) { JourneyRow(it) }
+    items(itineraries) { JourneyCard(it) }
     item { Notes(itineraries) }
     val modes = itineraries.flatMapTo(LinkedHashSet()) { it.modes }
     if (modes.isNotEmpty()) item { DataAttribution(modes) }
-}
-
-@Composable
-private fun JourneyRow(itinerary: Itinerary) {
-    ListCell(
-        title = stringResource(R.string.planner_times, itinerary.start.toClock(), itinerary.end.toClock()),
-        subtitle = listOfNotNull(durationText(itinerary.start, itinerary.end), changesText(itinerary))
-            .joinToString(" · "),
-    )
 }
 
 /** What is only an estimate. */

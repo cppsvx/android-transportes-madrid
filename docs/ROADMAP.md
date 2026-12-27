@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 48 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 49 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -120,7 +120,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 
 | ID | Feature | Size | Tasks | Done |
 |---|---|:-:|:-:|:-:|
-| F14 | Multi-modal journey planner | XL | 6 | 2 |
+| F14 | Multi-modal journey planner | XL | 6 | 3 |
 
 **Level 5 — Widgets and alerts**
 
@@ -465,9 +465,10 @@ Goal: A→B across metro, bus, Cercanías and (stretch) bike, with transfers and
   - Do: origin/destination pickers (search, favourites, map pick), depart-at/arrive-by, mode preferences (walk, avoid transfers).
   - Done when: the flow produces a query against a fake engine and renders results.
   - Done: 2026-12-27. The tests use a fake engine, and the app the real one of F14-T1. A place can also be where the user is; the app never saves it. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
-- [ ] **F14-T3 · Results list** — `Phone` · deps: F14-T2
+- [x] **F14-T3 · Results list** — `Phone` · deps: F14-T2
   - Do: itinerary cards: depart/arrive times, duration, transfers, mode icons per leg; walking segments in metres.
   - Done when: three known Madrid trips (Sol→Barajas, Chamberí→Alcalá, Atocha→El Escorial stub) render plausibly.
+  - Done: 2026-12-27. The three trips are in the tests with example data, and the last two were also checked on an emulator with the real timetables. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [ ] **F14-T4 · Leg detail** — `Phone` · deps: F14-T3, F08-T2
   - Do: per-leg detail: stop sequence, shape on map, live updates applied to the itinerary, "leave now" vs planned.
   - Done when: a delayed leg shows its updated arrival with the delay badge.
