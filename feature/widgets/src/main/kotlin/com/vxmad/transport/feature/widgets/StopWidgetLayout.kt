@@ -87,7 +87,7 @@ internal fun StopWidgetLayout(mode: TransportMode, content: WidgetContent?, now:
     ) {
         Column(modifier = GlanceModifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
             Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                if (isTall) ModeSign(mode)
+                if (isWide) ModeSign(mode)
                 Text(
                     text = content?.stopName ?: context.getString(mode.nameRes),
                     modifier = GlanceModifier.defaultWeight(),
@@ -112,15 +112,18 @@ internal fun StopWidgetLayout(mode: TransportMode, content: WidgetContent?, now:
 private fun WidgetBody(mode: TransportMode, content: WidgetContent?, now: Instant, isWide: Boolean, maxLines: Int) {
     val context = LocalContext.current
     val lines = content?.linesFrom(now).orEmpty()
+    val messageLines = if (LocalSize.current.height >= creditHeight) 2 else 1
     when {
         content?.source == WidgetSource.UNPUBLISHED -> LinesWithoutTimes(mode, content.lines, isWide)
-        lines.isEmpty() -> Message(emptyMessage(context, content), maxLines = if (isWide) 2 else 1)
+        lines.isEmpty() -> Message(emptyMessage(context, content), messageLines)
         else -> lines.take(maxLines).forEach { DepartureLine(mode, it, isWide) }
     }
 }
 
 private fun emptyMessage(context: Context, content: WidgetContent?): String = when {
     content == null -> context.getString(R.string.widgets_loading)
+
+    content.source == WidgetSource.NO_STOP -> context.getString(R.string.widgets_no_stop)
 
     content.source == WidgetSource.NOT_DOWNLOADED -> context.getString(KitR.string.kit_favourite_no_timetable)
 
@@ -163,7 +166,8 @@ private fun statusOf(context: Context, mode: TransportMode, content: WidgetConte
             context.getString(R.string.widgets_timetable, time)
         }
 
-        WidgetSource.NOT_DOWNLOADED, WidgetSource.STOP_NOT_FOUND, WidgetSource.UNPUBLISHED -> null
+        WidgetSource.NO_STOP, WidgetSource.NOT_DOWNLOADED, WidgetSource.STOP_NOT_FOUND, WidgetSource.UNPUBLISHED ->
+            null
     }
 }
 

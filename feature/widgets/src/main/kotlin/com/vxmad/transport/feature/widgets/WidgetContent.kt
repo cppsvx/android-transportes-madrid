@@ -15,6 +15,9 @@ private const val SAVED_TIMES_PER_LINE = 12
 
 /** Where the departures of a widget come from, or why there are none. */
 internal enum class WidgetSource {
+    /** There is no stop to show yet. */
+    NO_STOP,
+
     /** The timetables have not been downloaded yet. */
     NOT_DOWNLOADED,
 
@@ -33,7 +36,8 @@ internal enum class WidgetSource {
 /** What a widget shows. It is saved on the phone, so drawing the widget needs neither the network nor the database. */
 @Serializable
 internal data class WidgetContent(
-    val stopId: String,
+    /** Null with [WidgetSource.NO_STOP]. */
+    val stopId: String?,
     /** Null if it is not known. */
     val stopName: String?,
     val source: WidgetSource,

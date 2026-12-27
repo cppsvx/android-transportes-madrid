@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- The system can call the receivers without exporting them, and nobody else has to. -->
+        <receiver
+            android:name=".MetroWidgetReceiver"
+            android:exported="false"
+            android:label="@string/kit_mode_metro">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widgets_metro_info" />
+        </receiver>
+    </application>
+
+</manifest>

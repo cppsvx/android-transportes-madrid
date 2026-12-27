@@ -9,4 +9,4 @@ private val debugWidget =
 /** The trains of Madrid-Atocha, to try the foundation of the widgets. */
 internal class DebugWidgetReceiver : StopWidgetReceiver(debugWidget)
 
-internal val widgetTypes = listOf(WidgetType(DebugWidgetReceiver::class.java, debugWidget))
+internal val debugWidgetTypes = listOf(WidgetType(DebugWidgetReceiver::class.java, debugWidget))

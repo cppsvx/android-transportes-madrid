@@ -27,7 +27,7 @@ fun interface StopIntents {
 /** The next departures from a stop of [mode]. It only draws what [refresh.WidgetUpdater] saved. */
 internal class StopWidget(
     val mode: TransportMode,
-    /** For a widget where the stop cannot be chosen. */
+    /** Without it, the widget shows the first stop of the mode that the user starred. */
     val fixedStop: StopRef? = null,
 ) : GlanceAppWidget(),
     KoinComponent {
@@ -43,7 +43,7 @@ internal class StopWidget(
                     mode = mode,
                     content = content,
                     now = clock.now(),
-                    onClick = content?.let { actionStartActivity(intents.open(StopRef(mode, it.stopId))) },
+                    onClick = content?.stopId?.let { actionStartActivity(intents.open(StopRef(mode, it))) },
                 )
             }
         }

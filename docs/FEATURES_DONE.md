@@ -408,9 +408,9 @@ Card format:
 
 ## F15 · Home-screen widgets (Glance)
 - **Level:** 5
-- **In progress:** F15-T1 done on 2026-12-27
-- **What it does:** a widget on the home screen shows the next departures from a stop: each line with its sign, where it goes and its next times, and the cancelled ones struck through. It says from when the times are, and if they are real or only those of the timetable. A tap opens the stop in the app, and a button refreshes the widget. For now there is only a test widget, in the debug builds, with the trains of Atocha.
-- **How to verify:** run `./gradlew :feature:widgets:testDebugUnitTest`; the tests are `WidgetContentTest`, `StopWidgetLayoutTest` and `WidgetRefresherTest`. By hand: install the debug app, open it once so that it downloads the timetables, and add the widget "Atocha (debug)" to the home screen.
+- **In progress:** F15-T1 and F15-T2 done on 2026-12-27
+- **What it does:** a widget on the home screen shows the next departures from a stop: each line with its sign, where it goes and its next times, and the cancelled ones struck through. It says from when the times are, and if they are real or only those of the timetable. A tap opens the stop in the app, and a button refreshes the widget. The widget of Metro shows a station and its lines, and says that no times are published. The debug builds also have a test widget with the trains of Atocha.
+- **How to verify:** run `./gradlew :feature:widgets:testDebugUnitTest`; the tests are `WidgetContentTest`, `StopWidgetLayoutTest` and `WidgetRefresherTest`. By hand: install the debug app, open it once so that it downloads the timetables, and add the widget "Atocha (debug)" to the home screen. Add also "Metro": it asks for a starred station. Star Sol in the app and tap the refresh button of the widget: it has the lines 1, 2 and 3. Hold it and make it smaller and bigger.
 - **Notes:**
   - **Where it is:** `:feature:widgets`. `WidgetContentLoader` reads the departures, `WidgetUpdater` saves them in the state that Glance keeps for each widget, and `StopWidget` only draws them, without the network or the database.
   - **When it is refreshed:** every 15 minutes, which is the shortest that WorkManager allows, if the battery is not low; also when a widget is added, after the phone starts, after an update of the app, and with the button. Android can delay it while the phone sleeps. One worker refreshes all the widgets, and without widgets it does not run.
@@ -420,3 +420,7 @@ Card format:
   - The number of lines depends on the height and on the size of the text of the phone.
   - **The tap:** `StopIntents` is what the app gives to the module, because the features do not know its screens. It is a deep link to the stop, `transportemadrid://app/stop/…`, with an explicit intent. Other apps still cannot open it by link.
   - Glance cannot use the font of the app, so the widgets have the one of the phone.
+  - **Metro has no departures:** the plan asked for them, but nobody publishes its times ([D16](DECISIONS.md)), and the widget does not invent them. The interval between trains of D17 is an estimate for the planner, so it is not shown either.
+  - **Which stop:** until F15-T5, a widget shows the first stop of its mode that the user starred.
+  - **Sizes:** 2×1, 4×1 and 4×2, and it can be resized. The narrow one has no destinations, no refresh button and no hour of the data. If the cells of the launcher are lower than 64 dp, there is no room for the source of the data either; it is on the screen that the tap opens.
+  - The launcher uses the same views again after a refresh, and Glance does not clear their descriptions. So each time always has one: without it, TalkBack said "cancelled" for trains that were not.

@@ -20,7 +20,9 @@ internal class WidgetContentLoader(
     private val directions: StopDirections,
     private val clock: Clock,
 ) {
-    suspend fun load(ref: StopRef): WidgetContent {
+    /** [ref] is null if the widget has no stop yet. */
+    suspend fun load(ref: StopRef?): WidgetContent {
+        if (ref == null) return WidgetContent(stopId = null, stopName = null, WidgetSource.NO_STOP, clock.now())
         val stop = stops.stop(ref.mode, ref.id).first()
         val name = stop.value?.name
         return when {

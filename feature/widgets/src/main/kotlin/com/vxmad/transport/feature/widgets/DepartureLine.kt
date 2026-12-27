@@ -62,19 +62,24 @@ internal fun DepartureLine(mode: TransportMode, line: WidgetLine, isWide: Boolea
 @Composable
 private fun Time(time: WidgetTime) {
     val text = clockTime(time.time, madridTimeZone).toString()
-    val style = WidgetText.time
-    val modifier = GlanceModifier.padding(start = 6.dp)
-    if (time.isCancelled) {
-        val spoken = LocalContext.current.getString(KitR.string.kit_departure_time_cancelled_spoken, text)
-        Text(
-            text = text,
-            modifier = modifier.semantics { contentDescription = spoken },
-            style = style.copy(color = GlanceTheme.colors.error, textDecoration = TextDecoration.LineThrough),
-            maxLines = 1,
-        )
+    val spoken = if (time.isCancelled) {
+        LocalContext.current.getString(KitR.string.kit_departure_time_cancelled_spoken, text)
     } else {
-        Text(text = text, modifier = modifier, style = style, maxLines = 1)
+        // The launcher uses the same views again after a refresh. Without this, one that is not cancelled
+        // could keep the description of one that was.
+        text
     }
+    val style = WidgetText.time
+    Text(
+        text = text,
+        modifier = GlanceModifier.padding(start = 6.dp).semantics { contentDescription = spoken },
+        style = if (time.isCancelled) {
+            style.copy(color = GlanceTheme.colors.error, textDecoration = TextDecoration.LineThrough)
+        } else {
+            style
+        },
+        maxLines = 1,
+    )
 }
 
 /** As the sign of a line in the app: in the colour of the line or, without it, of the mode. */

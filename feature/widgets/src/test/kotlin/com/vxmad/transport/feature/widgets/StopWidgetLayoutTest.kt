@@ -73,6 +73,7 @@ class StopWidgetLayoutTest {
     fun `it says why there are no departures`() {
         val messages = mapOf(
             null to "Buscando las salidas",
+            WidgetSource.NO_STOP to "Marca una parada con la estrella",
             WidgetSource.NOT_DOWNLOADED to "Todavía no se han descargado los horarios",
             WidgetSource.STOP_NOT_FOUND to "Esta parada ya no está",
             WidgetSource.TIMETABLE to "No hay salidas en las próximas 6 horas",
@@ -100,10 +101,28 @@ class StopWidgetLayoutTest {
     }
 
     @Test
+    fun `Metro has the signs of its lines, and says that it has no times`() {
+        val signs = listOf("1", "2", "3").map { WidgetLine(it) }
+        listOf(wide, tall).forEach { size ->
+            widget(size, testContent(WidgetSource.UNPUBLISHED, signs), TransportMode.METRO) {
+                listOf("Línea 1", "Línea 2", "Línea 3").forEach {
+                    onNode(hasContentDescription(it)).assertExists()
+                }
+                assertText("Sin horarios publicados")
+                assertNoText("Tiempo real")
+                assertNoText("Horario, consultado")
+            }
+        }
+    }
+
+    @Test
     fun `TalkBack says that a departure is cancelled`() {
-        val line = WidgetLine("C1", times = listOf(WidgetTime(testNow, isCancelled = true)))
-        widget(tall, testContent(lines = listOf(line))) {
+        val line = testLine("C1", "Aeropuerto T4", 3)
+        val withCancelled = line.copy(times = listOf(WidgetTime(testNow, isCancelled = true)) + line.times)
+        widget(tall, testContent(lines = listOf(withCancelled))) {
             onNode(hasContentDescription("12:37 cancelado")).assertExists()
+            // Every time has its description, because the launcher keeps the old one if there is no new one.
+            onNode(hasContentDescription("12:40")).assertExists()
         }
     }
 
