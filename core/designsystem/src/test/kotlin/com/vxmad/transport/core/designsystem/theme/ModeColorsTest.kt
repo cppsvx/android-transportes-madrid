@@ -27,7 +27,8 @@ class ModeColorsTest {
 
     private fun forEachAccent(check: (ColorScheme, ModeAccent) -> Unit) {
         themes.forEach { (scheme, colors) ->
-            with(colors) { listOf(metro, cercanias, emtBus, interurbanBus, bikes) }.forEach { check(scheme, it) }
+            with(colors) { listOf(metro, cercanias, emtBus, interurbanBus, bikes, fewBikes) }
+                .forEach { check(scheme, it) }
         }
     }
 

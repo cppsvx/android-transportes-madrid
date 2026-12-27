@@ -19,10 +19,7 @@ internal sealed interface Tapped {
 
 /** The stop or cluster that is nearest to [place], and not further than [reach] pixels. */
 internal fun MapLibreMap.tappedAt(place: LatLng, reach: Float): Tapped? {
-    val touch = projection.toScreenLocation(place)
-    val area = RectF(touch.x - reach, touch.y - reach, touch.x + reach, touch.y + reach)
-    val nearest = queryRenderedFeatures(area, STOPS, STOP_ICONS, CLUSTERS)
-        .minByOrNull { distance(it, touch) } ?: return null
+    val nearest = nearestFeature(place, reach, STOPS, STOP_ICONS, CLUSTERS) ?: return null
     val stop = nearest.toStopRef()
     val point = nearest.geometry() as? Point
     return when {
@@ -30,6 +27,13 @@ internal fun MapLibreMap.tappedAt(place: LatLng, reach: Float): Tapped? {
         point != null -> Tapped.Cluster(nearest, LatLng(point.latitude(), point.longitude()))
         else -> null
     }
+}
+
+/** The feature of [layers] that is nearest to [place], and not further than [reach] pixels. */
+internal fun MapLibreMap.nearestFeature(place: LatLng, reach: Float, vararg layers: String): Feature? {
+    val touch = projection.toScreenLocation(place)
+    val area = RectF(touch.x - reach, touch.y - reach, touch.x + reach, touch.y + reach)
+    return queryRenderedFeatures(area, *layers).minByOrNull { distance(it, touch) }
 }
 
 /** Moves the camera to where the cluster breaks into smaller ones, or into its stops. */

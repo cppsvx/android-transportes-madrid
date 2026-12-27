@@ -62,7 +62,7 @@ private const val MEDIUM_CLUSTER = 18f
 private const val LARGE_CLUSTER = 23f
 
 /** The font of the background map, which is the only one that its server has for sure. */
-private const val COUNT_FONT = "Noto Sans Regular"
+internal const val COUNT_FONT = "Noto Sans Regular"
 private const val COUNT_SIZE = 13f
 
 /** The circles grow between these two: from the whole city to a few streets. */

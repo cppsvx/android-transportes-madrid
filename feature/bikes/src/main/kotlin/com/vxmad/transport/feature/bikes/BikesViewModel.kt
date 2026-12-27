@@ -11,21 +11,22 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 private const val STOP_TIMEOUT_MILLIS = 5_000L
 
-/** The stations of each operator are in the order of their names. */
-internal data class BikesUiState(val systems: List<SystemBikes>, val isRefreshing: Boolean = false)
+internal data class BikesUiState(val systems: List<SystemBikes>, val isRefreshing: Boolean = false) {
+    /** Those of all the operators. The names of BiciMAD start with a number: 2 goes before 10. */
+    val stations = systems.flatMap { it.stations }.sortedWith(compareBy(lineNameOrder) { it.name })
+}
 
 class BikesViewModel(private val bikes: BikeRepository) : ViewModel() {
     private val isRefreshing = MutableStateFlow(false)
 
     /** Null while they are read. */
     internal val state: StateFlow<BikesUiState?> =
-        combine(bikes.bikes.map { systems -> systems.map { it.inOrder() } }, isRefreshing, ::BikesUiState)
+        combine(bikes.bikes, isRefreshing, ::BikesUiState)
             .flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
 
@@ -41,6 +42,3 @@ class BikesViewModel(private val bikes: BikeRepository) : ViewModel() {
         }
     }
 }
-
-/** The names of BiciMAD start with a number: 2 goes before 10. */
-internal fun SystemBikes.inOrder() = copy(stations = stations.sortedWith(compareBy(lineNameOrder) { it.name }))

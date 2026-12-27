@@ -456,12 +456,16 @@ Card format:
 
 ## F17 · Bike sharing: BiciMAD, Bibo, BiciBinRivas
 - **Level:** 6
-- **In progress:** F17-T1 done on 2026-12-27
-- **What it does:** "Bikes" in Home opens the stations of BiciMAD, with the bikes and the free docks that each one has now. If a station is out of service, or does not take bikes back, it says so. The data is refreshed every two minutes while the screen is open, and with a button.
-- **How to verify:** run `./gradlew :core:network:test testDebugUnitTest`. The tests are `GbfsBikeSourceTest`, `BikeRepositoryTest` and `BikesContentTest`. By hand: tap "Bikes" in Home, and compare some stations with the app of BiciMAD.
+- **In progress:** F17-T1 and T2 done on 2026-12-27
+- **What it does:** "Bikes" in Home opens the stations of BiciMAD, with the bikes and the free docks that each one has now. They are on a map, with a colour for many, few or no bikes, or in a list, with the nearest ones first if the user gives their location. A tap on a station opens its details. If a station is out of service, or does not take bikes back, it says so. The data is refreshed every two minutes while the screen is open, and with a button.
+- **How to verify:** run `./gradlew :core:common:test :core:network:test testDebugUnitTest`. The tests are `BikeLevelTest`, `GbfsBikeSourceTest`, `BikeRepositoryTest`, `BikeFeaturesTest` and `BikesContentTest`. By hand: tap "Bikes" in Home, tap the location button and a station near you, and compare some stations with the app of BiciMAD.
 - **Notes:**
   - **Model:** `GenericBikeStation` (`:core:common`, package `bikes`) is a station of any operator, and `BikeSystem` lists the operators. `BikeSource` (`:core:network`, package `gbfs`) reads each one.
   - **Refresh:** `BikeRepository` (`:core:data`) asks for the bikes while a screen shows them, and all the screens share the same request. The list of stations is read only once a day, or when the app starts again.
   - Without a connection, the last data stays for 10 minutes; then the app says that it does not know. Nothing is saved on the phone, because old numbers of bikes are no use.
   - The bikes are those that can be taken: the broken ones do not count, nor those left next to a full station.
+  - **Map:** `BikesMap` (`:core:map`) and `StopsMap` share `MapFrame`, which has the background, the credits and the taps. From zoom 14 on, each circle also has its number of bikes, so the colour is not the only sign. `rememberFollowing` (`:transit:kit`) is the location button of both maps.
+  - "Few" is from one to three bikes: `MAX_FEW_BIKES`.
+  - The location stays on the phone: the app downloads all the stations and sorts them itself.
+  - The map and the list were checked on an Android 16 emulator, in the light theme and in English.
   - Checked on an Android 16 emulator against the feed, at the same minute: the first ten stations had the same numbers, except one that had just lent a bike. They were not compared with the official app.

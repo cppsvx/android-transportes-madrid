@@ -21,6 +21,8 @@ data class ModeColors(
     val emtBus: ModeAccent,
     val interurbanBus: ModeAccent,
     val bikes: ModeAccent,
+    /** For a station that has only some bikes left. */
+    val fewBikes: ModeAccent,
 )
 
 /** For what Android draws outside of the theme, as [LightColorScheme]. */
@@ -30,6 +32,7 @@ val LightModeColors = ModeColors(
     emtBus = ModeAccent(container = Color(0xFF0B5AA8), content = Color.White),
     interurbanBus = ModeAccent(container = Color(0xFF2E6B1F), content = Color.White),
     bikes = ModeAccent(container = Color(0xFF00696B), content = Color.White),
+    fewBikes = ModeAccent(container = Color(0xFF8F4E00), content = Color.White),
 )
 
 /** As [LightModeColors]. */
@@ -39,6 +42,7 @@ val DarkModeColors = ModeColors(
     emtBus = ModeAccent(container = Color(0xFF7FB5F5), content = Color(0xFF00315C)),
     interurbanBus = ModeAccent(container = Color(0xFF94D77E), content = Color(0xFF0C3900)),
     bikes = ModeAccent(container = Color(0xFF4FD8DA), content = Color(0xFF003738)),
+    fewBikes = ModeAccent(container = Color(0xFFFFB870), content = Color(0xFF4A2800)),
 )
 
 internal val LocalModeColors = staticCompositionLocalOf<ModeColors> {

@@ -3,6 +3,14 @@
     <string name="bikes_bicimad" translatable="false">BiciMAD</string>
     <string name="bikes_refresh">Actualizar las estaciones</string>
     <string name="bikes_updated">Actualizado: %s</string>
+    <string name="bikes_view_map">Mapa</string>
+    <string name="bikes_view_list">Lista</string>
+    <string name="bikes_nearest_first">Ver primero las más cercanas</string>
+    <!-- What the colours of the map mean. %d is 3, and it is always the same number. -->
+    <string name="bikes_level_many">Más de %d bicis</string>
+    <string name="bikes_level_few">De 1 a %d</string>
+    <string name="bikes_level_none">Ninguna</string>
+    <string name="bikes_level_unknown">Sin servicio o sin datos</string>
     <string name="bikes_unavailable">Ahora no se puede saber cuántas bicis hay</string>
     <plurals name="bikes_available">
         <item quantity="one">%d bici</item>

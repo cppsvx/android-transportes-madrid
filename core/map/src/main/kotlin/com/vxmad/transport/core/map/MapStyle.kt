@@ -53,10 +53,10 @@ internal suspend fun MapLibreMap.loadStyle(
     }
 }
 
-/** Changes the colour of the names of the background, but not that of the numbers of the clusters. */
+/** Changes the colour of the names of the background, but not that of the numbers of the stops and the bikes. */
 private fun Style.paintNames(colour: String) = layers
     .filterIsInstance<SymbolLayer>()
-    .filter { it.sourceId != STOPS }
+    .filter { it.sourceId != STOPS && it.sourceId != BIKES }
     .forEach { it.setProperties(textColor(colour)) }
 
 /** Null if it fails. */

@@ -25,24 +25,18 @@ import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
-import com.vxmad.transport.core.data.location.LocationState
 import com.vxmad.transport.core.designsystem.component.ChipRow
 import com.vxmad.transport.core.designsystem.component.LoadingState
 import com.vxmad.transport.core.designsystem.theme.ModeAccent
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.core.map.MapColours
-import com.vxmad.transport.core.map.MyLocation
 import com.vxmad.transport.core.map.StopsMap
 import com.vxmad.transport.transit.kit.DataAttribution
 import com.vxmad.transport.transit.kit.NoStops
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.ScreenHeader
 import com.vxmad.transport.transit.kit.accent
-import com.vxmad.transport.transit.kit.location.LocationProblemBanner
-import com.vxmad.transport.transit.kit.location.locationProblem
-import com.vxmad.transport.transit.kit.location.rememberLocation
-import com.vxmad.transport.transit.kit.location.rememberLocationAccess
 import com.vxmad.transport.transit.kit.nameRes
 import org.koin.androidx.compose.koinViewModel
 
@@ -73,12 +67,7 @@ fun MapScreen(
     var mode by rememberSaveable { mutableStateOf(focus?.mode) }
     var openStop by rememberSaveable(stateSaver = stopRefSaver) { mutableStateOf(null) }
     LaunchedEffect(mode) { viewModel.show(mode?.let(::listOf) ?: TransportMode.entries) }
-
-    val access = rememberLocationAccess()
-    var isFollowing by rememberSaveable { mutableStateOf(false) }
-    val location = rememberLocation(access.permission, isNeeded = true)
-    // Only if the user wants to use the location.
-    val problem = if (isFollowing) locationProblem(access, location) else null
+    val following = rememberFollowing()
 
     MapContent(
         state = state,
@@ -88,7 +77,7 @@ fun MapScreen(
         modifier = modifier,
         titleRes = if (onChoosePlace != null) R.string.kit_nearby_choose_title else R.string.kit_map,
         onBack = onBack,
-        notice = { if (problem != null) LocationProblemBanner(problem, onDismiss = { isFollowing = false }) },
+        notice = { following.Notice() },
     ) { stops ->
         StopsMap(
             stops = stops,
@@ -96,23 +85,11 @@ fun MapScreen(
             onStopClick = { openStop = it },
             modifier = Modifier.fillMaxSize(),
             focus = remember(stops, focus) { focus?.let { stops.find { stop -> stop.ref == it } } },
-            me = MyLocation(
-                location = (location as? LocationState.Found)?.location,
-                isFollowed = isFollowing,
-                onLeave = { isFollowing = false },
-            ),
+            me = following.me,
             onChoosePlace = onChoosePlace,
             chooseLabel = chooseLabel,
-        ) {
-            FollowButton(
-                isFollowing = isFollowing && location is LocationState.Found,
-                isSearching = isFollowing && location == LocationState.Searching,
-                onClick = {
-                    isFollowing = true
-                    if (!access.permission.isGranted) access.request()
-                },
-            )
-        }
+            buttons = { following.Button() },
+        )
     }
     openStop?.let { stop -> StopSheet(stop, onDismiss = { openStop = null }, onOpenRoute = onOpenRoute) }
 }

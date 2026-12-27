@@ -2,6 +2,13 @@
     <string name="bikes_title">Bikes</string>
     <string name="bikes_refresh">Refresh the stations</string>
     <string name="bikes_updated">Updated: %s</string>
+    <string name="bikes_view_map">Map</string>
+    <string name="bikes_view_list">List</string>
+    <string name="bikes_nearest_first">Show the nearest ones first</string>
+    <string name="bikes_level_many">More than %d bikes</string>
+    <string name="bikes_level_few">1 to %d</string>
+    <string name="bikes_level_none">None</string>
+    <string name="bikes_level_unknown">No service or no data</string>
     <string name="bikes_unavailable">It is not possible to know how many bikes there are now</string>
     <plurals name="bikes_available">
         <item quantity="one">%d bike</item>

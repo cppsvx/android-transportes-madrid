@@ -34,6 +34,28 @@ data class BikeAvailability(
     val isInService get() = canTake || canLeave
 }
 
+/** How easy it is to take a bike from a station. */
+enum class BikeLevel {
+    MANY,
+
+    /** They can be gone before the user arrives. */
+    FEW,
+    NONE,
+
+    /** The station is out of service, or its operator says nothing about it. */
+    UNKNOWN,
+}
+
+const val MAX_FEW_BIKES = 3
+
+val GenericBikeStation.level: BikeLevel
+    get() = when {
+        availability?.isInService != true -> BikeLevel.UNKNOWN
+        !availability.canTake || availability.bikes == 0 -> BikeLevel.NONE
+        availability.bikes <= MAX_FEW_BIKES -> BikeLevel.FEW
+        else -> BikeLevel.MANY
+    }
+
 enum class BikesState {
     LOADING,
     LOADED,

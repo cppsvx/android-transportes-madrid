@@ -1,6 +1,8 @@
 <resources>
     <string name="map_description">Map of stops. You can also search for them by name from Home.</string>
     <string name="map_background_failed">The background of the map could not be loaded. The stops are in their places.</string>
+    <string name="map_bikes_description">Map of bike stations. You can also see them in the list.</string>
+    <string name="map_bikes_background_failed">The background of the map could not be loaded. The stations are in their places.</string>
     <string name="map_fit_line">See the whole line</string>
     <string name="map_choose_place">See the stops near the cross</string>
     <string name="map_credit_openstreetmap">Data from OpenStreetMap</string>

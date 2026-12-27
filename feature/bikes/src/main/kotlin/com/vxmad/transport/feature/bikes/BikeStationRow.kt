@@ -19,30 +19,36 @@ import com.vxmad.transport.core.common.bikes.BikeAvailability
 import com.vxmad.transport.core.common.bikes.BikeStationRef
 import com.vxmad.transport.core.common.bikes.BikeSystem
 import com.vxmad.transport.core.common.bikes.GenericBikeStation
+import com.vxmad.transport.core.common.bikes.level
 import com.vxmad.transport.core.designsystem.component.ListCell
 import com.vxmad.transport.core.designsystem.theme.ModeSurface
 import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
-import com.vxmad.transport.core.designsystem.theme.modeColors
+import com.vxmad.transport.transit.kit.nearby.distanceText
 
 /** Wide enough for two digits, so that the names start at the same place. */
 private val badgeWidth = 32.dp
 
-/** A station, with how many bikes and docks it has. */
+/** A station, with how many bikes and docks it has, and how far it is if that is known. */
 @Composable
-internal fun BikeStationRow(station: GenericBikeStation) {
+internal fun BikeStationRow(nearby: NearbyBikes, onClick: () -> Unit) {
     ListCell(
-        title = station.name,
-        subtitle = availabilityText(station.availability),
-        leading = { BikeCountBadge(station.availability) },
+        title = nearby.station.name,
+        subtitle = availabilityText(nearby.station.availability),
+        leading = { BikeCountBadge(nearby.station) },
+        trailing = nearby.distanceMetres?.let {
+            { Text(text = distanceText(it), style = MaterialTheme.typography.bodyMedium) }
+        },
+        onClick = onClick,
     )
 }
 
 /** The number of bikes that can be taken, for the eyes only: the text next to it says the same. */
 @Composable
-private fun BikeCountBadge(availability: BikeAvailability?) {
-    ModeSurface(MaterialTheme.modeColors.bikes, Modifier.clearAndSetSemantics {}) {
+internal fun BikeCountBadge(station: GenericBikeStation) {
+    val availability = station.availability
+    ModeSurface(station.level.accent, Modifier.clearAndSetSemantics {}) {
         Text(
             text = if (availability?.canTake == true) availability.bikes.toString() else "–",
             modifier = Modifier
@@ -103,7 +109,9 @@ internal fun previewStations() = listOf(
 private fun BikeStationRowPreview() {
     TransporteMadridTheme {
         Surface {
-            Column { previewStations().forEach { BikeStationRow(it) } }
+            Column {
+                previewStations().forEach { BikeStationRow(NearbyBikes(it, distanceMetres = 164.0), onClick = {}) }
+            }
         }
     }
 }
