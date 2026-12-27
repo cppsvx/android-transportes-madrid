@@ -382,6 +382,7 @@ Card format:
 - **How to verify:** run `./gradlew :core:common:test :core:data:testDebugUnitTest`; the tests are in `JourneySearchTest`, which also compares 300 random networks with a slow and simple search, and in `PlannerTimetableTest`. With a phone connected, `RealJourneysTest` (`:core:data`) downloads the real timetables, looks for five trips across Madrid, and writes each leg and the times in the log, with the tag `RealJourneys`. The screens have `PlannerFormTest`, `PlannerViewModelTest`, `PlannerContentTest` and `JourneysContentTest` (`:feature:planner`). For the journey there are `LiveItineraryTest` and `PathSectionTest` (`:core:common`), `LiveJourneysTest` (`:core:data`), and `JourneyContentTest`, `JourneyViewModelTest` and `LeaveHintTest` (`:feature:planner`). By hand: tap Planner, choose Sol and Aeropuerto T4, tap "Buscar rutas", tap a journey, and tap "Ver en el mapa".
 - **Notes:**
   - The engine, its measurements and its limits are in [D17](DECISIONS.md).
+  - **Not needed:** a planner on a server (F14-T5). It was only for the case that the phone was not enough.
   - **Where it is:** the search is in `:core:common`, package `planner`, and knows nothing of Android or of the database. `PlannerTimetable` (`:core:data`, package `planner`) gives it the trips.
   - A change needs 2 minutes. One more change has to save 3 minutes to be worth it.
   - Trips with impossible times are left out (`StopPattern.isPossible`). They were found by looking at the legs of Atocha – El Escorial.

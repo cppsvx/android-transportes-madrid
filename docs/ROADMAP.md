@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is deferred. It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 50 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is not needed ([D17](DECISIONS.md)). It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 50 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 The feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -473,9 +473,10 @@ Goal: A→B across metro, bus, Cercanías and (stretch) bike, with transfers and
   - Do: per-leg detail: stop sequence, shape on map, live updates applied to the itinerary, "leave now" vs planned.
   - Done when: a delayed leg shows its updated arrival with the delay badge.
   - Done: 2026-12-27. A tap on a journey opens it. The delay, the cancelled train and the missed connection are checked only with tests: on the emulator it was after midnight, without trains. The rest was checked there with the C2 to Guadalajara. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
-- [ ] **F14-T5 · Backend planner (DEFERRED)** — `Phone+Backend` · deps: F14-T3
+- [ ] **F14-T5 · Backend planner (NOT NEEDED)** — `Phone+Backend` · deps: F14-T3
   - Do: only if F14-T1 says on-device is not viable: a server planner (e.g. self-hosted OTP or a connections service over GTFS) with the same client contract.
   - Done when: the app switches engines by config and results match within tolerance.
+  - **Not needed** on 2026-12-27: F14-T1 showed that the phone is enough ([D17](DECISIONS.md)), so its condition is not met and there is no code. `JourneyPlanner` is still the place for another engine.
 - [ ] **F14-T6 · Accessibility-aware routing** — `Phone` · deps: F14-T3
   - Do: step-free option where feeds flag it; minimal-walking preference.
   - Done when: the option is respected in tests and hidden when no feed supports it.
