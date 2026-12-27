@@ -145,6 +145,21 @@ class FeedUpdaterTest {
         assertTrue(statuses.status(TransportMode.METRO).first().hasLastUpdateFailed)
     }
 
+    @Test
+    fun `after clearing there is no data, and the next update downloads it with a new number`() = runBlocking {
+        updater.update(TransitFeed.CERCANIAS)
+        val before = checkNotNull(database.feedDao().find(TransportMode.CERCANIAS)).snapshotId
+
+        updater.clear()
+        assertEquals(0, stopCount())
+        assertNull(status().updatedAt)
+        assertFalse(status().hasLastUpdateFailed)
+
+        updater.update(TransitFeed.CERCANIAS)
+        assertEquals(3, stopCount())
+        assertTrue(checkNotNull(database.feedDao().find(TransportMode.CERCANIAS)).snapshotId > before)
+    }
+
     private suspend fun updateFails() =
         runCatching { updater.update(TransitFeed.CERCANIAS) }.exceptionOrNull() is IOException
 

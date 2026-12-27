@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -56,9 +57,9 @@ import com.vxmad.transport.feature.city.R as CityR
 import com.vxmad.transport.transit.kit.R as KitR
 
 /**
- * Leads to the search, the nearby stops, the service alerts, the bikes, the car parks and the fares, and has the
- * favourite stops and bike stations, the weather, the transport modes and the state of their timetables. The modes
- * in [modeScreens] open their own screen.
+ * Leads to the search, the nearby stops, the service alerts, the bikes, the car parks, the fares and the settings,
+ * and has the favourite stops and bike stations, the weather, the transport modes and the state of their timetables.
+ * The modes in [modeScreens] open their own screen.
  */
 @Composable
 fun HomeScreen(
@@ -68,6 +69,7 @@ fun HomeScreen(
     onBikesClick: () -> Unit,
     onParkingClick: () -> Unit,
     onFaresClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     onOpenBikeStation: (BikeStationRef) -> Unit,
     onOpenStop: (StopRef) -> Unit,
     modeScreens: Map<TransportMode, () -> Unit>,
@@ -92,6 +94,7 @@ fun HomeScreen(
         onBikesClick = onBikesClick,
         onParkingClick = onParkingClick,
         onFaresClick = onFaresClick,
+        onSettingsClick = onSettingsClick,
         onRefresh = viewModel::refresh,
         modifier = modifier,
         listState = listState,
@@ -110,6 +113,7 @@ private fun HomeContent(
     onBikesClick: () -> Unit,
     onParkingClick: () -> Unit,
     onFaresClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     onRefresh: (TransportMode) -> Unit,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
@@ -119,15 +123,7 @@ private fun HomeContent(
         state = listState,
         contentPadding = PaddingValues(vertical = Spacing.medium),
     ) {
-        item {
-            Text(
-                text = stringResource(R.string.tab_home),
-                modifier = Modifier
-                    .padding(horizontal = Spacing.medium)
-                    .semantics { heading() },
-                style = MaterialTheme.typography.headlineMedium,
-            )
-        }
+        item { HomeTitle(onSettingsClick) }
         item {
             Column(Modifier.padding(Spacing.medium), verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
                 HomeButton(R.string.home_search, KitR.drawable.kit_ic_search, onSearchClick)
@@ -143,6 +139,25 @@ private fun HomeContent(
         item { SectionHeader(stringResource(R.string.home_timetables)) }
         items(modes, key = { it.mode.name }) { state ->
             Column { TransportModeRow(state, modeScreens[state.mode], onRefresh = { onRefresh(state.mode) }) }
+        }
+    }
+}
+
+@Composable
+private fun HomeTitle(onSettingsClick: () -> Unit) {
+    Row(
+        modifier = Modifier.padding(start = Spacing.medium, end = Spacing.extraSmall),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.tab_home),
+            modifier = Modifier
+                .weight(1f)
+                .semantics { heading() },
+            style = MaterialTheme.typography.headlineMedium,
+        )
+        IconButton(onClick = onSettingsClick) {
+            Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.settings_title))
         }
     }
 }
@@ -195,15 +210,16 @@ private fun timetableText(state: ModeUiState): String? = when (state.refresh) {
     null -> null
     RefreshState.WAITING -> stringResource(R.string.timetable_waiting)
     RefreshState.RUNNING -> stringResource(R.string.timetable_updating)
-    RefreshState.IDLE -> state.status?.let { timetableText(it) }
+    RefreshState.IDLE -> state.status?.let { timetableText(it, state.usesMobileData) }
 }
 
 @Composable
-private fun timetableText(status: FeedStatus): String {
+private fun timetableText(status: FeedStatus, usesMobileData: Boolean): String {
     val date = status.updatedAt?.let { formatDateAndTime(it) }
     val hasFailed = status.hasLastUpdateFailed
     return when {
         date == null && hasFailed -> stringResource(R.string.timetable_missing_failed)
+        date == null && usesMobileData -> stringResource(R.string.timetable_missing_any_network)
         date == null -> stringResource(R.string.timetable_missing)
         hasFailed -> stringResource(R.string.timetable_updated_failed, date)
         !status.hasTimetable -> stringResource(R.string.timetable_unpublished, date)
@@ -233,6 +249,7 @@ private fun HomeContentPreview() {
                 onBikesClick = {},
                 onParkingClick = {},
                 onFaresClick = {},
+                onSettingsClick = {},
                 onRefresh = {},
             )
         }

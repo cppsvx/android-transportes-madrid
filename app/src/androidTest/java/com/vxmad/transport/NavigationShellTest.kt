@@ -22,6 +22,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.data.settings.Settings
 import com.vxmad.transport.core.data.settings.SettingsRepository
 import com.vxmad.transport.navigation.stopLink
 import kotlinx.coroutines.runBlocking
@@ -45,9 +46,11 @@ class NavigationShellTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private lateinit var scenario: ActivityScenario<MainActivity>
 
-    /** The introduction goes before the tabs the first time. OnboardingTest is for it. */
+    /** The default settings, but without the introduction, which goes before the tabs. OnboardingTest is for it. */
     @Before
-    fun finishOnboarding() = runBlocking { GlobalContext.get().get<SettingsRepository>().finishOnboarding() }
+    fun resetSettings() = runBlocking {
+        GlobalContext.get().get<SettingsRepository>().update { Settings(isOnboardingDone = true) }
+    }
 
     @After
     fun closeActivity() = scenario.close()

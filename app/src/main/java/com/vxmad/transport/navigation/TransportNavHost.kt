@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.core.net.toUri
 import androidx.navigation.NavDeepLink
@@ -47,15 +48,17 @@ private const val STOP_LINK_BASE = "$DEEP_LINK_BASE/stop"
 internal fun stopLink(stop: StopRef): Uri =
     STOP_LINK_BASE.toUri().buildUpon().appendPath(stop.mode.name).appendPath(stop.id).build()
 
+/** [defaultMode] is a function so that a change of it does not build the graph again. */
 @Composable
 fun TransportNavHost(
     navController: NavHostController,
     newIntents: Flow<Intent>,
+    defaultMode: () -> TransportMode?,
     modifier: Modifier = Modifier,
 ) {
     NavHost(navController = navController, startDestination = HomeGraph, modifier = modifier) {
-        homeGraph(navController)
-        mapGraph(navController)
+        homeGraph(navController, defaultMode)
+        mapGraph(navController, defaultMode)
         plannerGraph(navController)
         composable<FavouritesRoute>(
             deepLinks = listOf(navDeepLink<FavouritesRoute>(basePath = "$DEEP_LINK_BASE/favourites")),
@@ -77,7 +80,7 @@ fun TransportNavHost(
     }
 }
 
-private fun NavGraphBuilder.homeGraph(navController: NavHostController) {
+private fun NavGraphBuilder.homeGraph(navController: NavHostController, defaultMode: () -> TransportMode?) {
     navigation<HomeGraph>(startDestination = HomeRoute) {
         composable<HomeRoute>(
             deepLinks = listOf(navDeepLink<HomeRoute>(basePath = "$DEEP_LINK_BASE/home")),
@@ -88,7 +91,8 @@ private fun NavGraphBuilder.homeGraph(navController: NavHostController) {
                 onAlertsClick = { navController.navigate(AlertsRoute) { launchSingleTop = true } },
                 onBikesClick = { navController.navigate(BikesRoute()) { launchSingleTop = true } },
                 onParkingClick = { navController.navigate(ParkingRoute) { launchSingleTop = true } },
-                onFaresClick = { navController.openFares(FaresRoute(TransportMode.METRO)) },
+                onFaresClick = { navController.openFares(FaresRoute(defaultMode() ?: TransportMode.METRO)) },
+                onSettingsClick = { navController.navigate(SettingsRoute) { launchSingleTop = true } },
                 onOpenBikeStation = { navController.navigate(BikesRoute(it)) { launchSingleTop = true } },
                 onOpenStop = navController::openStop,
                 modeScreens = mapOf(
@@ -101,6 +105,7 @@ private fun NavGraphBuilder.homeGraph(navController: NavHostController) {
             )
         }
         modes(navController)
+        settings(navController)
         composable<SearchRoute> { entry ->
             SearchScreen(
                 onBack = navController::navigateUp,
@@ -186,12 +191,14 @@ private fun NavGraphBuilder.nearbyStops(navController: NavHostController) {
     }
 }
 
-private fun NavGraphBuilder.mapGraph(navController: NavHostController) {
+private fun NavGraphBuilder.mapGraph(navController: NavHostController, defaultMode: () -> TransportMode?) {
     navigation<MapGraph>(startDestination = MapRoute) {
         composable<MapRoute>(
             deepLinks = listOf(navDeepLink<MapRoute>(basePath = "$DEEP_LINK_BASE/map")),
         ) {
-            MapScreen(onOpenRoute = navController::openLine)
+            val startMode = defaultMode()
+            // A new default mode replaces the one that the user had chosen on the map.
+            key(startMode) { MapScreen(onOpenRoute = navController::openLine, startMode = startMode) }
         }
         stopsAndLines(navController)
     }

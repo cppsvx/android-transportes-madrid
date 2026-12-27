@@ -81,7 +81,7 @@ class FeedRefresherTest {
 
     @Test
     fun `each feed has its own interval, and waits for Wi-Fi`() {
-        refresher.schedule()
+        refresher.schedule(usesMobileData = false)
 
         TransitFeed.entries.forEach { feed ->
             val work = periodicWork(feed)
@@ -94,14 +94,41 @@ class FeedRefresherTest {
 
     @Test
     fun `starting the app again keeps the schedule`() {
-        refresher.schedule()
+        refresher.schedule(usesMobileData = false)
         val before = TransitFeed.entries.map { periodicWork(it) }
 
-        FeedRefresher(context).schedule()
+        FeedRefresher(context).schedule(usesMobileData = false)
 
         val after = TransitFeed.entries.map { periodicWork(it) }
         assertEquals(before.map { it.id }, after.map { it.id })
         assertEquals(before.map { it.nextScheduleTimeMillis }, after.map { it.nextScheduleTimeMillis })
+    }
+
+    @Test
+    fun `the choice of the network applies to the updates that are waiting`() {
+        refresher.schedule(usesMobileData = false)
+        val before = periodicWork(TransitFeed.EMT_BUS)
+
+        refresher.schedule(usesMobileData = true)
+
+        val after = periodicWork(TransitFeed.EMT_BUS)
+        assertEquals(NetworkType.CONNECTED, after.constraints.requiredNetworkType)
+        assertEquals(before.id, after.id)
+        assertEquals(before.nextScheduleTimeMillis, after.nextScheduleTimeMillis)
+    }
+
+    @Test
+    fun `restarting replaces the updates, so that they run as soon as possible`() {
+        refresher.schedule(usesMobileData = false)
+        val before = TransitFeed.entries.map { periodicWork(it).id }
+
+        refresher.restart(usesMobileData = true)
+
+        TransitFeed.entries.forEach { feed ->
+            val work = periodicWork(feed)
+            assertFalse(work.id in before)
+            assertEquals(NetworkType.CONNECTED, work.constraints.requiredNetworkType)
+        }
     }
 
     @Test
@@ -130,7 +157,7 @@ class FeedRefresherTest {
 
     @Test
     fun `an update of the user waits for a connection, and then runs`() = runBlocking {
-        refresher.schedule()
+        refresher.schedule(usesMobileData = false)
         assertEquals(RefreshState.IDLE, refresher.state(TransportMode.CERCANIAS).first())
 
         refresher.refreshNow(TransportMode.CERCANIAS)

@@ -41,11 +41,20 @@ class FeedRefresher(private val context: Context) {
 
     /**
      * Updates each feed periodically, from now on. The files are large, so it waits for a network
-     * without data limits. Calling it again changes nothing, unless the intervals have changed.
+     * without data limits, unless the user [usesMobileData]. Calling it again keeps the times of the updates.
      */
-    fun schedule() = TransitFeed.entries.forEach { feed ->
+    fun schedule(usesMobileData: Boolean) = schedule(usesMobileData, ExistingPeriodicWorkPolicy.UPDATE)
+
+    /** Updates each feed as soon as the network allows it, and then periodically, as [schedule]. */
+    fun restart(usesMobileData: Boolean) =
+        schedule(usesMobileData, ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE)
+
+    private fun schedule(usesMobileData: Boolean, policy: ExistingPeriodicWorkPolicy) =
+        TransitFeed.entries.forEach { schedule(it, usesMobileData, policy) }
+
+    private fun schedule(feed: TransitFeed, usesMobileData: Boolean, policy: ExistingPeriodicWorkPolicy) {
         val constraints = Constraints.Builder()
-            .setRequiredNetworkType(NetworkType.UNMETERED)
+            .setRequiredNetworkType(if (usesMobileData) NetworkType.CONNECTED else NetworkType.UNMETERED)
             .setRequiresBatteryNotLow(true)
             .setRequiresStorageNotLow(true)
             .build()
@@ -55,7 +64,7 @@ class FeedRefresher(private val context: Context) {
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, firstBackoff.toJavaDuration())
             .addTag(feed.name)
             .build()
-        workManager.enqueueUniquePeriodicWork(feed.periodicWork, ExistingPeriodicWorkPolicy.UPDATE, request)
+        workManager.enqueueUniquePeriodicWork(feed.periodicWork, policy, request)
     }
 
     /** Updates a mode because the user asks for it, so any network is good. It tries only once. */

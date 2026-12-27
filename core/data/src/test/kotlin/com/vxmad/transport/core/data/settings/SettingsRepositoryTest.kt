@@ -1,7 +1,9 @@
 package com.vxmad.transport.core.data.settings
 
 import android.content.Context
+import androidx.core.content.edit
 import androidx.test.core.app.ApplicationProvider
+import com.vxmad.transport.core.common.TransportMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -25,6 +27,26 @@ class SettingsRepositoryTest {
         repository.finishOnboarding()
 
         assertTrue(newRepository().settings.first().isOnboardingDone)
+    }
+
+    @Test
+    fun `the choices are saved, and each change keeps the others`() = runBlocking {
+        repository.update { it.copy(theme = ThemeChoice.DARK, usesMobileData = true) }
+        repository.update { it.copy(defaultMode = TransportMode.EMT_BUS) }
+        val expected = Settings(theme = ThemeChoice.DARK, defaultMode = TransportMode.EMT_BUS, usesMobileData = true)
+        assertEquals(expected, newRepository().settings.first())
+
+        repository.update { it.copy(defaultMode = null) }
+        assertEquals(expected.copy(defaultMode = null), newRepository().settings.first())
+    }
+
+    @Test
+    fun `a choice that no longer exists is the default one`() = runBlocking {
+        ApplicationProvider.getApplicationContext<Context>()
+            .getSharedPreferences("settings", Context.MODE_PRIVATE)
+            .edit(commit = true) { putString("theme", "SEPIA").putString("default_mode", "TRAM") }
+
+        assertEquals(Settings(), newRepository().settings.first())
     }
 
     private fun newRepository() =

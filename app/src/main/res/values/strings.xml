@@ -4,6 +4,7 @@
     <string name="home_timetables">Transportes</string>
     <!-- The texts for a mode without a timetable speak of the data, so those that it shares do it too. -->
     <string name="timetable_missing">Los datos se descargarán cuando haya wifi</string>
+    <string name="timetable_missing_any_network">Los datos se descargarán cuando haya conexión</string>
     <string name="timetable_missing_failed">No se han podido descargar los datos</string>
     <string name="timetable_unpublished">Líneas y estaciones, sin horarios. Datos actualizados: %s</string>
     <string name="timetable_updated">Horarios actualizados: %s</string>
@@ -29,4 +30,36 @@
     <string name="onboarding_skip">Saltar</string>
     <string name="onboarding_next">Siguiente</string>
     <string name="onboarding_start">Empezar</string>
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_system">El del teléfono</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_dark">Oscuro</string>
+    <string name="settings_default_mode">Transporte preferido</string>
+    <string name="settings_default_mode_explanation">Sale el primero en Inicio, y el mapa y las tarifas se abren con él.</string>
+    <string name="settings_default_mode_none">Ninguno</string>
+    <string name="settings_data">Datos guardados</string>
+    <string name="settings_mobile_data">Descargar horarios con datos móviles</string>
+    <string name="settings_mobile_data_explanation">Si no, se actualizan solo con wifi. Cada descarga puede ocupar decenas de megas.</string>
+    <string name="settings_clear">Borrar los datos descargados</string>
+    <string name="settings_clear_explanation">Horarios, líneas, paradas y mapa. Tus favoritos no se borran.</string>
+    <string name="settings_clear_running">Borrando…</string>
+    <string name="settings_clear_done">Datos borrados. Los horarios se descargarán de nuevo.</string>
+    <string name="settings_clear_failed">No se han podido borrar todos los datos</string>
+    <string name="settings_clear_question">¿Borrar los datos descargados?</string>
+    <string name="settings_clear_warning">No verás paradas ni horarios hasta que se descarguen de nuevo. Tus favoritos y ajustes no se borran.</string>
+    <string name="settings_clear_confirm">Borrar</string>
+    <string name="settings_clear_cancel">Cancelar</string>
+    <string name="settings_about">Sobre la app</string>
+    <string name="settings_licences_explanation">Quién publica los datos y qué software usa la app</string>
+    <string name="settings_version">Versión</string>
+    <string name="licences_title">Fuentes y licencias</string>
+    <string name="licences_software">Software de código abierto</string>
+    <!-- Names of products and licences. -->
+    <string name="licences_libraries" translatable="false">AndroidX, Jetpack Compose, Kotlin, Koin, OkHttp, Okio, Gson, Guava, Timber, JSpecify, Stately</string>
+    <string name="licences_maplibre" translatable="false">MapLibre Native</string>
+    <string name="licences_jost" translatable="false">Jost*</string>
+    <string name="licences_apache" translatable="false">Apache License 2.0</string>
+    <string name="licences_bsd" translatable="false">BSD 2-Clause License</string>
+    <string name="licences_ofl" translatable="false">SIL Open Font License 1.1</string>
 </resources>

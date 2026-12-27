@@ -60,6 +60,14 @@ class FeedUpdater internal constructor(
         }
     }
 
+    /** Deletes the data of every feed. It waits for the update that is running, if there is one. */
+    suspend fun clear() = mutex.withLock {
+        withContext(dispatcher) {
+            importer.deleteAll()
+            directory.deleteRecursively()
+        }
+    }
+
     private suspend fun updateNetwork(feed: TransitFeed) {
         val network = withContext(dispatcher) { metro.network(feed.url) }
         if (knownVersion(feed)?.etag == network.version) {

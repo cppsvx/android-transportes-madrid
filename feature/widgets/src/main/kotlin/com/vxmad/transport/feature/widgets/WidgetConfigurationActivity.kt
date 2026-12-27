@@ -11,12 +11,16 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
-import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
+import com.vxmad.transport.core.data.settings.Settings
+import com.vxmad.transport.core.data.settings.SettingsRepository
 import com.vxmad.transport.feature.widgets.refresh.WidgetRefresher
 import com.vxmad.transport.feature.widgets.refresh.WidgetUpdater
+import com.vxmad.transport.transit.kit.AppTheme
 import com.vxmad.transport.transit.kit.search.SearchScreen
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
@@ -28,6 +32,7 @@ import org.koin.android.ext.android.inject
 internal class WidgetConfigurationActivity : ComponentActivity() {
     private val updater: WidgetUpdater by inject()
     private val refresher: WidgetRefresher by inject()
+    private val settings: SettingsRepository by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,7 +49,8 @@ internal class WidgetConfigurationActivity : ComponentActivity() {
 
         enableEdgeToEdge()
         setContent {
-            TransporteMadridTheme {
+            val current by settings.settings.collectAsState(Settings())
+            AppTheme(current.theme) {
                 Scaffold { innerPadding ->
                     SearchScreen(
                         onBack = ::finish,

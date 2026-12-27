@@ -13,6 +13,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -25,6 +26,7 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.navigation.TopLevelDestination
@@ -32,12 +34,17 @@ import com.vxmad.transport.navigation.TransportNavHost
 import com.vxmad.transport.transit.kit.alerts.ProvideActiveAlerts
 import kotlinx.coroutines.flow.Flow
 
-/** The app shell: the bottom bar and the screen of the selected tab. Follows the deep links in [newIntents]. */
+/**
+ * The app shell: the bottom bar and the screen of the selected tab. Follows the deep links in [newIntents]. Some
+ * screens start with the [defaultMode] of the user.
+ */
 @Composable
 fun TransportApp(
     newIntents: Flow<Intent>,
+    defaultMode: TransportMode?,
     navController: NavHostController = rememberNavController(),
 ) {
+    val currentDefaultMode by rememberUpdatedState(defaultMode)
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentTab = TopLevelDestination.entries.find { tab ->
         backStackEntry?.destination?.hierarchy?.any { it.hasRoute(tab.route::class) } == true
@@ -58,6 +65,7 @@ fun TransportApp(
             TransportNavHost(
                 navController = navController,
                 newIntents = newIntents,
+                defaultMode = { currentDefaultMode },
                 modifier = Modifier
                     .padding(innerPadding)
                     .consumeWindowInsets(innerPadding),

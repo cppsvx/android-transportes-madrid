@@ -49,6 +49,7 @@ internal val stopRefSaver: Saver<StopRef?, Any> = listSaver(
  * The stops of every mode on a map, or those of the mode that the user chooses. A tap on one shows its
  * next departures. If the user allows it, they are on the map too, and a button makes the map follow them.
  *
+ * It opens with the stops of [startMode], if there is one.
  * With [focus], the map opens over that stop, only with its mode, and [onBack] returns to the screen that asked for it.
  * With [onChoosePlace], the map is to choose a place, which is its centre. [chooseLabel] is the text of the
  * button; without it, the button offers the stops of that place.
@@ -57,6 +58,7 @@ internal val stopRefSaver: Saver<StopRef?, Any> = listSaver(
 fun MapScreen(
     onOpenRoute: (RouteRef) -> Unit,
     modifier: Modifier = Modifier,
+    startMode: TransportMode? = null,
     focus: StopRef? = null,
     onBack: (() -> Unit)? = null,
     onChoosePlace: ((GeoPoint) -> Unit)? = null,
@@ -64,7 +66,7 @@ fun MapScreen(
     viewModel: MapViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var mode by rememberSaveable { mutableStateOf(focus?.mode) }
+    var mode by rememberSaveable { mutableStateOf(focus?.mode ?: startMode) }
     var openStop by rememberSaveable(stateSaver = stopRefSaver) { mutableStateOf(null) }
     LaunchedEffect(mode) { viewModel.show(mode?.let(::listOf) ?: TransportMode.entries) }
     val following = rememberFollowing()

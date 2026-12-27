@@ -208,7 +208,8 @@ An offline-first app for public transport in Madrid. Its timetables are on the p
 Known and documented. Do not report them, unless the app behaves worse than described.
 
 - The Favourites tab is a placeholder. EMT's row in Home does not open a screen.
-- The settings (F21), full offline mode (F23), the accessibility pass (F24) and the release tasks (F25) are not built.
+- The widgets follow the theme of the phone, not the one of the settings.
+- Full offline mode (F23), the accessibility pass (F24) and the release tasks (F25) are not built.
 - Metro has no departures, and its times in the planner are approximate. EMT has no real time.
 - Interurban timetables can show departures that do not exist, with a warning. 19 of its lines, such as 223, have no stops or times.
 - C2c can say "No service" for every type of day. There is no line C6.
@@ -698,6 +699,12 @@ After clearing the data, every case starts with the introduction. Tap "Skip" ("S
 | F21-04 | 2 | E | Rotate and press back in the third page | It stays in the page; back goes to the second one |
 | F21-05 | 2 | E | Clear data, open the link of a stop, "Skip" | The stop opens after the introduction |
 | F21-06 | 2 | E | Text at 200 % and landscape in the four pages | All the text can be reached, and the buttons can be seen |
+| F21-07 | 1 | A | Settings, each theme; force-stop; open | The colours and the icons of the system bars change at once, and stay. On Android 12 or later the start has no flash of the other theme |
+| F21-08 | 1 | A | Settings, preferred transport | It is the first one in Home, and the map and the fares open with it, without closing the app |
+| F21-09 | 1 | E | Mobile data on and off; `dumpsys jobscheduler com.vxmad.transport` | The downloads ask for any network, or for one without limits |
+| F21-10 | 1 | E | With favourites, delete the downloaded data; cancel; repeat and accept | Nothing the first time. The second, there are no stops until they are downloaded again; the favourites stay |
+| F21-11 | 2 | E | The same during a download, leaving the screen | It is deleted when the download ends |
+| F21-12 | 2 | A | Sources and licences: open each licence and each source | The text or the page opens |
 
 ### X — Cross-cutting
 

@@ -80,6 +80,9 @@ internal class FeedImporter(
             null
         }
 
+    /** The next snapshots get new numbers, so what the app keeps in memory by number is still right. */
+    fun deleteAll() = database.clearAllTables()
+
     /**
      * [write] saves the rows of the snapshot with the number it gets, and returns the last day of the
      * timetable, if there is one.

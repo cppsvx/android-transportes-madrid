@@ -2,6 +2,7 @@
     <string name="home_search">Search for a stop or station</string>
     <string name="home_timetables">Transport</string>
     <string name="timetable_missing">The data will be downloaded over Wi-Fi</string>
+    <string name="timetable_missing_any_network">The data will be downloaded when there is a connection</string>
     <string name="timetable_missing_failed">The data could not be downloaded</string>
     <string name="timetable_unpublished">Lines and stations, without a timetable. Data updated: %s</string>
     <string name="timetable_updated">Timetable updated: %s</string>
@@ -25,4 +26,29 @@
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_next">Next</string>
     <string name="onboarding_start">Start</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">Same as the phone</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_default_mode">Preferred transport</string>
+    <string name="settings_default_mode_explanation">It goes first in Home, and the map and the fares open with it.</string>
+    <string name="settings_default_mode_none">None</string>
+    <string name="settings_data">Saved data</string>
+    <string name="settings_mobile_data">Download timetables over mobile data</string>
+    <string name="settings_mobile_data_explanation">If not, they are updated only over Wi-Fi. Each download can be tens of megabytes.</string>
+    <string name="settings_clear">Delete the downloaded data</string>
+    <string name="settings_clear_explanation">Timetables, lines, stops and map. Your favourites are not deleted.</string>
+    <string name="settings_clear_running">Deleting…</string>
+    <string name="settings_clear_done">Data deleted. The timetables will be downloaded again.</string>
+    <string name="settings_clear_failed">Some of the data could not be deleted</string>
+    <string name="settings_clear_question">Delete the downloaded data?</string>
+    <string name="settings_clear_warning">You will not see stops or timetables until they are downloaded again. Your favourites and settings are not deleted.</string>
+    <string name="settings_clear_confirm">Delete</string>
+    <string name="settings_clear_cancel">Cancel</string>
+    <string name="settings_about">About the app</string>
+    <string name="settings_licences_explanation">Who publishes the data, and the software that the app uses</string>
+    <string name="settings_version">Version</string>
+    <string name="licences_title">Sources and licences</string>
+    <string name="licences_software">Open-source software</string>
 </resources>

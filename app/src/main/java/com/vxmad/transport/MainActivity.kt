@@ -7,7 +7,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
+import com.vxmad.transport.core.data.settings.ThemeChoice
+import com.vxmad.transport.transit.kit.AppTheme
 import com.vxmad.transport.ui.AppStart
 import com.vxmad.transport.ui.TransportApp
 import kotlinx.coroutines.channels.Channel
@@ -27,9 +28,9 @@ class MainActivity : ComponentActivity() {
         val intents = newIntents.receiveAsFlow()
         setContent {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
-            TransporteMadridTheme {
+            AppTheme(settings?.theme ?: ThemeChoice.SYSTEM) {
                 AppStart(settings, onFinishOnboarding = viewModel::finishOnboarding) {
-                    TransportApp(newIntents = intents)
+                    TransportApp(newIntents = intents, defaultMode = settings?.defaultMode)
                 }
             }
         }
