@@ -83,4 +83,27 @@
     <!-- %s is a date: when somebody compared the fares of the app with that page. -->
     <string name="fares_checked">Comprobado el %s</string>
     <string name="fares_page_failed">No hay ninguna aplicación que abra la página</string>
+
+    <string name="weather_title">El tiempo en Madrid</string>
+    <string name="weather_searching">Buscando el tiempo…</string>
+    <string name="weather_unavailable">Ahora no se puede saber el tiempo</string>
+    <!-- %s is a time, such as 17:30. -->
+    <string name="weather_updated">Actualizado: %s</string>
+    <!-- A temperature in degrees Celsius. -->
+    <string name="weather_degrees">%d°</string>
+    <!-- They are temperatures: the lowest and the highest one of the day. -->
+    <string name="weather_range">De %1$s a %2$s</string>
+    <string name="weather_tomorrow">Mañana</string>
+    <string name="weather_rain">Probabilidad de lluvia: %d %%</string>
+    <!-- How likely it is to rain in an hour, below its temperature. -->
+    <string name="weather_percentage">%d %%</string>
+    <string name="weather_clear">Despejado</string>
+    <string name="weather_partly_cloudy">Parcialmente nublado</string>
+    <string name="weather_overcast">Nublado</string>
+    <string name="weather_fog">Niebla</string>
+    <string name="weather_drizzle">Llovizna</string>
+    <string name="weather_rainy">Lluvia</string>
+    <string name="weather_snow">Nieve</string>
+    <string name="weather_storm">Tormenta</string>
+    <string name="weather_attribution">Datos del tiempo: Open-Meteo.com (CC BY 4.0)</string>
 </resources>

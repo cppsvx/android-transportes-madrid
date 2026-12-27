@@ -20,6 +20,7 @@ import com.vxmad.transport.core.data.StopDirections
 import com.vxmad.transport.core.data.StopRepository
 import com.vxmad.transport.core.data.StopSearchRepository
 import com.vxmad.transport.core.data.TransportModeRepository
+import com.vxmad.transport.core.data.WeatherRepository
 import com.vxmad.transport.core.data.cache.TransitDatabase
 import com.vxmad.transport.core.data.feed.FeedImporter
 import com.vxmad.transport.core.data.feed.FeedUpdater
@@ -51,6 +52,7 @@ import com.vxmad.transport.core.network.gtfsrt.RenfeTripUpdates
 import com.vxmad.transport.core.network.parking.CarParkCopy
 import com.vxmad.transport.core.network.parking.ParkingClient
 import com.vxmad.transport.core.network.snapshot.SnapshotClient
+import com.vxmad.transport.core.network.weather.OpenMeteoClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
 import org.koin.android.ext.koin.androidContext
@@ -178,6 +180,11 @@ val dataModule = module {
     }
 
     single { FareRepository(read = ::faresOfTheApp, clock = get(), dispatcher = Dispatchers.IO) }
+
+    single {
+        val client = OpenMeteoClient(fetcher = get())
+        WeatherRepository(fetch = client::forecast, clock = get(), dispatcher = Dispatchers.IO)
+    }
 }
 
 private fun Scope.bikeSource(system: BikeSystem): BikeSource {

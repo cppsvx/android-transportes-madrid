@@ -35,3 +35,13 @@ data class WeatherForecast(val now: HourWeather, val hours: List<HourWeather>, v
 
     fun day(day: LocalDate): DayWeather? = days.find { it.day == day }
 }
+
+sealed interface WeatherState {
+    data object Loading : WeatherState
+
+    /** There is no connection, and no recent forecast either. */
+    data object Unavailable : WeatherState
+
+    /** [at] is the moment to know which hours are the next ones, and which day is tomorrow. */
+    data class Loaded(val forecast: WeatherForecast, val at: Instant) : WeatherState
+}

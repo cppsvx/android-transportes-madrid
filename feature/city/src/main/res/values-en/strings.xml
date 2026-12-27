@@ -60,4 +60,23 @@
     <string name="fares_official">Official fares</string>
     <string name="fares_checked">Checked on %s</string>
     <string name="fares_page_failed">There is no app that opens the page</string>
+
+    <string name="weather_title">Weather in Madrid</string>
+    <string name="weather_searching">Looking for the weather…</string>
+    <string name="weather_unavailable">It is not possible to know the weather now</string>
+    <string name="weather_updated">Updated: %s</string>
+    <string name="weather_degrees">%d°</string>
+    <string name="weather_range">From %1$s to %2$s</string>
+    <string name="weather_tomorrow">Tomorrow</string>
+    <string name="weather_rain">Chance of rain: %d%%</string>
+    <string name="weather_percentage">%d%%</string>
+    <string name="weather_clear">Clear</string>
+    <string name="weather_partly_cloudy">Partly cloudy</string>
+    <string name="weather_overcast">Cloudy</string>
+    <string name="weather_fog">Fog</string>
+    <string name="weather_drizzle">Drizzle</string>
+    <string name="weather_rainy">Rain</string>
+    <string name="weather_snow">Snow</string>
+    <string name="weather_storm">Storm</string>
+    <string name="weather_attribution">Weather data by Open-Meteo.com (CC BY 4.0)</string>
 </resources>

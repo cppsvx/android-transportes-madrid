@@ -524,10 +524,13 @@ Card format:
 
 ## F20 · Weather
 - **Level:** 6
-- **Done:** in progress; F20-T1 on 2026-12-27
-- **What it does:** nothing yet for the user. The app can read the weather of Madrid: now, each hour, and a summary of each day.
-- **How to verify:** run `./gradlew :core:network:test`. `OpenMeteoClientTest` reads an answer that was recorded on 2026-12-27.
+- **Done:** 2026-12-27 (tasks: F20-T1 and F20-T2)
+- **What it does:** a card in Home has the weather of Madrid: now, the next twelve hours with their chance of rain, and tomorrow. It updates by itself while Home is open. Without a connection it says that the weather is not available, with a button to try again.
+- **How to verify:** run `./gradlew :core:network:test :core:data:testDebugUnitTest :feature:city:testDebugUnitTest`. The tests are `OpenMeteoClientTest`, which reads an answer that was recorded on 2026-12-27, `WeatherRepositoryTest` and `WeatherCardTest`. By hand: open Home and scroll below the favourites. Then stop the app, turn on the airplane mode and open it again.
 - **Notes:**
   - **Source:** Open-Meteo, without a key. Its free service is only for non-commercial use, with fewer than 10,000 requests a day: see [DATA_SOURCES.md](DATA_SOURCES.md) (F20). The app has no advertising and no subscriptions.
   - **Privacy:** `OpenMeteoClient` always asks for the centre of Madrid, so the service never knows where the user is.
   - The temperatures are in degrees Celsius. The times are instants, and the days are those of Madrid.
+  - **Requests:** at most one each 30 minutes, and only while Home is visible. A failed one is repeated after 5 minutes, or with the button. Without a connection, the last forecast stays for two hours, with its time. It is not saved on the phone, so the app starts without it.
+  - **Card:** `WeatherCard` (`:feature:city`, package `weather`) is below the favourites, because the stops of the user go first.
+  - The card was checked on an Android 17 phone, in Spanish and in the light theme, with a connection and without it.

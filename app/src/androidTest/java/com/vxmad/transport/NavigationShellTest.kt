@@ -47,7 +47,7 @@ class NavigationShellTest {
     @Test
     fun everyTabOpensItsScreen() {
         launch()
-        assertScreen(R.string.tab_home, KitR.string.kit_mode_metro)
+        assertScreen(R.string.tab_home, R.string.home_search)
 
         tab(R.string.tab_map).performClick()
         assertScreen(R.string.tab_map, KitR.string.kit_map_all)
@@ -59,7 +59,7 @@ class NavigationShellTest {
         assertScreen(R.string.tab_favourites, R.string.placeholder_favourites)
 
         tab(R.string.tab_home).performClick()
-        assertScreen(R.string.tab_home, KitR.string.kit_mode_metro)
+        assertScreen(R.string.tab_home, R.string.home_search)
     }
 
     @Test
@@ -80,7 +80,7 @@ class NavigationShellTest {
         assertScreen(R.string.tab_favourites, R.string.placeholder_favourites)
 
         pressBack()
-        assertScreen(R.string.tab_home, KitR.string.kit_mode_metro)
+        assertScreen(R.string.tab_home, R.string.home_search)
 
         pressBackUnconditionally()
         compose.waitUntil(timeoutMillis = 5_000) {
@@ -102,7 +102,7 @@ class NavigationShellTest {
 
         // Tapping the open tab goes back to its first screen.
         tab(R.string.tab_home).performClick()
-        assertScreen(R.string.tab_home, KitR.string.kit_mode_metro)
+        assertScreen(R.string.tab_home, R.string.home_search)
     }
 
     @Test
@@ -127,8 +127,9 @@ class NavigationShellTest {
         compose.onNodeWithContentDescription(searchInMode).performClick()
         compose.onNodeWithText(searchInMode).assertIsDisplayed()
 
+        // Home is still where the user left it.
         tab(R.string.tab_home).performClick()
-        assertScreen(R.string.tab_home, KitR.string.kit_mode_metro)
+        assertScreen(R.string.tab_home, modeRes)
     }
 
     @Test
@@ -171,6 +172,15 @@ class NavigationShellTest {
         assertScreen(R.string.tab_home, KitR.string.kit_nearby)
     }
 
+    /** With a connection and without it. */
+    @Test
+    fun homeHasTheWeather() {
+        launch()
+        val title = hasText(context.getString(CityR.string.weather_title))
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(title)
+        compose.onNode(title).assertIsDisplayed()
+    }
+
     @Test
     fun theBikesOpenInsideHome() {
         launch()
@@ -211,7 +221,7 @@ class NavigationShellTest {
     @Test
     fun deepLinksOpenTheirTab() {
         val screens = mapOf(
-            "home" to (R.string.tab_home to KitR.string.kit_mode_metro),
+            "home" to (R.string.tab_home to R.string.home_search),
             "map" to (R.string.tab_map to KitR.string.kit_map_all),
             "planner" to (R.string.tab_planner to PlannerR.string.planner_title),
             "favourites" to (R.string.tab_favourites to R.string.placeholder_favourites),
@@ -246,7 +256,7 @@ class NavigationShellTest {
         assertScreen(R.string.tab_map, KitR.string.kit_map_all)
 
         pressBack()
-        assertScreen(R.string.tab_home, KitR.string.kit_mode_metro)
+        assertScreen(R.string.tab_home, R.string.home_search)
     }
 
     /** It is what the widgets open. */
@@ -260,13 +270,13 @@ class NavigationShellTest {
         compose.onNodeWithContentDescription(context.getString(KitR.string.kit_back)).assertIsDisplayed()
 
         pressBack()
-        assertScreen(R.string.tab_home, KitR.string.kit_mode_metro)
+        assertScreen(R.string.tab_home, R.string.home_search)
     }
 
     @Test
     fun theLinkOfAStopOfAnUnknownModeStaysInHome() {
         launch(Uri.parse("transportemadrid://app/stop/TRAM/1"))
-        assertScreen(R.string.tab_home, KitR.string.kit_mode_metro)
+        assertScreen(R.string.tab_home, R.string.home_search)
     }
 
     /** Starts the app again from outside, and checks that the activity already open receives it. */

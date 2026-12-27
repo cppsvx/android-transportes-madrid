@@ -45,6 +45,7 @@ import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.feature.bikes.rememberFavouriteBikes
+import com.vxmad.transport.feature.city.weather.WeatherCard
 import com.vxmad.transport.transit.kit.favourites.rememberFavouriteStops
 import com.vxmad.transport.transit.kit.formatDateAndTime
 import com.vxmad.transport.transit.kit.nameRes
@@ -56,8 +57,8 @@ import com.vxmad.transport.transit.kit.R as KitR
 
 /**
  * Leads to the search, the nearby stops, the service alerts, the bikes, the car parks and the fares, and has the
- * favourite stops and bike stations, the transport modes and the state of their timetables. The modes in
- * [modeScreens] open their own screen.
+ * favourite stops and bike stations, the weather, the transport modes and the state of their timetables. The modes
+ * in [modeScreens] open their own screen.
  */
 @Composable
 fun HomeScreen(
@@ -84,6 +85,7 @@ fun HomeScreen(
             favouriteStops()
             favouriteBikes()
         },
+        weather = { WeatherCard() },
         onSearchClick = onSearchClick,
         onNearbyClick = onNearbyClick,
         onAlertsClick = onAlertsClick,
@@ -101,6 +103,7 @@ private fun HomeContent(
     modes: List<ModeUiState>,
     modeScreens: Map<TransportMode, () -> Unit>,
     favourites: LazyListScope.() -> Unit,
+    weather: @Composable () -> Unit,
     onSearchClick: () -> Unit,
     onNearbyClick: () -> Unit,
     onAlertsClick: () -> Unit,
@@ -136,6 +139,7 @@ private fun HomeContent(
             }
         }
         favourites()
+        item { weather() }
         item { SectionHeader(stringResource(R.string.home_timetables)) }
         items(modes, key = { it.mode.name }) { state ->
             Column { TransportModeRow(state, modeScreens[state.mode], onRefresh = { onRefresh(state.mode) }) }
@@ -222,6 +226,7 @@ private fun HomeContentPreview() {
                 ),
                 modeScreens = mapOf(TransportMode.METRO to {}),
                 favourites = {},
+                weather = {},
                 onSearchClick = {},
                 onNearbyClick = {},
                 onAlertsClick = {},
