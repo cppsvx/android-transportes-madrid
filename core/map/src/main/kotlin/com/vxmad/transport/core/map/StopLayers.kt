@@ -30,10 +30,10 @@ import org.maplibre.android.style.sources.GeoJsonOptions
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.FeatureCollection
 
-/** The layer of the stops that are on their own, and the source of all of them. */
+/** The source of all the stops, and the layer of their circles, which only a map without clusters has. */
 internal const val STOPS = "stops"
 
-/** The layer that takes the place of [STOPS] when the map is near. */
+/** The layer of the icons of the stops that are on their own. */
 internal const val STOP_ICONS = "stop-icons"
 internal const val CLUSTERS = "clusters"
 private const val CLUSTER_COUNTS = "cluster-counts"
@@ -69,9 +69,10 @@ private const val COUNT_SIZE = 13f
 private const val FAR_ZOOM = 10
 private const val NEAR_ZOOM = 16
 
-/** From this zoom on, the stops have an icon. Before, they are too small for it. */
+/** Without clusters, the stops have an icon from this zoom on. Before, they are too close together for it. */
 private const val ICON_ZOOM = 14
-private const val SMALL_ICON = 0.75f
+private const val FAR_ICON = 0.5f
+private const val MEDIUM_ICON = 0.75f
 
 private const val FOCUS_RING_WIDTH = 4f
 
@@ -85,7 +86,8 @@ data class MapColours(val modes: Map<TransportMode, ModeAccent>, val mixed: Mode
  * Without [hasFonts] the clusters have no number. If the style asked for a font that it cannot load, the
  * library would not draw the circles either.
  *
- * Without [areGrouped] there are no clusters, and every stop is visible from any zoom.
+ * With [areGrouped], the clusters leave room for the icon of a stop at any zoom. Without it there are no
+ * clusters, and every stop is visible from any zoom: as a circle, and as an icon when the map is near.
  */
 internal fun Style.Builder.withStops(
     colours: MapColours,
@@ -96,8 +98,8 @@ internal fun Style.Builder.withStops(
     icons.forEach { (name, icon) -> withImage(name, icon) }
     withSource(GeoJsonSource(STOPS, if (areGrouped) clusterOptions() else GeoJsonOptions()))
     withSource(GeoJsonSource(FOCUS))
-    withLayer(stopLayer(colours))
-    withLayer(stopIconLayer())
+    if (!areGrouped) withLayer(stopLayer(colours))
+    withLayer(stopIconLayer().apply { if (!areGrouped) minZoom = ICON_ZOOM.toFloat() })
     withLayer(clusterLayer(colours))
     if (hasFonts) withLayer(clusterCountLayer(colours))
     return withLayer(focusLayer(colours.mixed.container.toArgb()))
@@ -148,7 +150,8 @@ private fun stopIconLayer(): SymbolLayer {
                 Expression.interpolate(
                     Expression.linear(),
                     Expression.zoom(),
-                    Expression.stop(ICON_ZOOM, SMALL_ICON),
+                    Expression.stop(FAR_ZOOM, FAR_ICON),
+                    Expression.stop(ICON_ZOOM, MEDIUM_ICON),
                     Expression.stop(NEAR_ZOOM, 1f),
                 ),
             ),
@@ -158,7 +161,6 @@ private fun stopIconLayer(): SymbolLayer {
             // The same order as in the circles.
             symbolSortKey(Expression.product(Expression.literal(-1), mode)),
         )
-        .apply { minZoom = ICON_ZOOM.toFloat() }
 }
 
 private fun clusterLayer(colours: MapColours) = CircleLayer(CLUSTERS, STOPS)
