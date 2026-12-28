@@ -9,13 +9,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -63,7 +68,7 @@ internal fun FavouriteStopCard(
     modifier: Modifier = Modifier,
 ) {
     val isDragged = reorder.draggedKey == favourite.key
-    val moves = moveActions(favourite.key, reorder, onReorder)
+    val moves = possibleMoves(favourite.key, reorder, onReorder)
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = with(MaterialTheme.colorScheme) { if (isDragged) surfaceContainerHigh else surface },
@@ -72,11 +77,18 @@ internal fun FavouriteStopCard(
         Column(
             modifier = Modifier
                 .clickable(role = Role.Button) { actions.onOpenStop(favourite.ref) }
-                .semantics { customActions = moves }
+                .semantics {
+                    customActions = moves.map { move ->
+                        CustomAccessibilityAction(move.label) {
+                            move.perform()
+                            true
+                        }
+                    }
+                }
                 .padding(vertical = Spacing.small),
         ) {
-            CardHeader(favourite, onRemove = { actions.onToggleFavourite(favourite.ref) }) {
-                DragHandle(favourite.key, reorder, onReorder)
+            CardHeader(favourite, onRemove = { actions.onToggleFavourite(favourite.ref) }) { name ->
+                if (moves.isNotEmpty()) MoveHandle(favourite.key, name, moves, reorder, onReorder)
             }
             if (favourite.stop.value != null) favourite.departures?.let { NextDepartures(favourite, it) }
         }
@@ -84,7 +96,7 @@ internal fun FavouriteStopCard(
 }
 
 @Composable
-private fun CardHeader(favourite: FavouriteStop, onRemove: () -> Unit, handle: @Composable () -> Unit) {
+private fun CardHeader(favourite: FavouriteStop, onRemove: () -> Unit, handle: @Composable (name: String) -> Unit) {
     val stop = favourite.stop.value
     val isMissing = stop == null && favourite.stop.status.updatedAt != null
     val name = stop?.name ?: stringResource(favourite.ref.mode.nameRes)
@@ -112,7 +124,7 @@ private fun CardHeader(favourite: FavouriteStop, onRemove: () -> Unit, handle: @
         AlertCount(LocalActiveAlerts.current.about(favourite.ref))
         // The screen of a stop that disappeared has no star, so it is removed from here.
         if (isMissing) FavouriteButton(name, isFavourite = true, onToggle = onRemove)
-        handle()
+        handle(name)
     }
 }
 
@@ -145,14 +157,22 @@ private fun NextDepartures(favourite: FavouriteStop, departures: DeparturesUiSta
     }
 }
 
-/** TalkBack does not see it: the card has [moveActions] instead. */
+/** It can be dragged. A tap opens a menu with the [moves], for those who cannot drag. */
 @Composable
-private fun DragHandle(key: String, reorder: ReorderState, onReorder: (List<String>) -> Unit) {
+private fun MoveHandle(
+    key: String,
+    name: String,
+    moves: List<Move>,
+    reorder: ReorderState,
+    onReorder: (List<String>) -> Unit,
+) {
     val currentOnReorder by rememberUpdatedState(onReorder)
+    var isMenuOpen by remember { mutableStateOf(false) }
     Box(
         modifier = Modifier
             .size(48.dp)
             .testTag(dragHandleTag(key))
+            .clickable(role = Role.Button) { isMenuOpen = true }
             .pointerInput(key, reorder) {
                 val drop = {
                     reorder.endDrag()
@@ -171,26 +191,33 @@ private fun DragHandle(key: String, reorder: ReorderState, onReorder: (List<Stri
     ) {
         Icon(
             painter = painterResource(R.drawable.kit_ic_drag),
-            contentDescription = null,
+            contentDescription = stringResource(R.string.kit_favourite_move, name),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        DropdownMenu(expanded = isMenuOpen, onDismissRequest = { isMenuOpen = false }) {
+            moves.forEach { move ->
+                DropdownMenuItem(
+                    text = { Text(move.label) },
+                    onClick = {
+                        isMenuOpen = false
+                        move.perform()
+                    },
+                )
+            }
+        }
     }
 }
 
 internal fun dragHandleTag(key: String) = "drag $key"
 
-/** The same as dragging, for those who cannot do it. */
+/** A change of place without dragging. */
+private class Move(val label: String, val perform: () -> Unit)
+
+/** The first one cannot go up, and the last one cannot go down. */
 @Composable
-private fun moveActions(
-    key: String,
-    reorder: ReorderState,
-    onReorder: (List<String>) -> Unit,
-): List<CustomAccessibilityAction> =
+private fun possibleMoves(key: String, reorder: ReorderState, onReorder: (List<String>) -> Unit): List<Move> =
     listOf(R.string.kit_favourite_move_up to -1, R.string.kit_favourite_move_down to 1)
         .mapNotNull { (labelRes, places) ->
             val order = reorder.orderAfterMoving(key, places) ?: return@mapNotNull null
-            CustomAccessibilityAction(stringResource(labelRes)) {
-                onReorder(order)
-                true
-            }
+            Move(stringResource(labelRes)) { onReorder(order) }
         }

@@ -210,8 +210,9 @@ Known and documented. Do not report them, unless the app behaves worse than desc
 
 - The Favourites tab is a placeholder. EMT's row in Home does not open a screen.
 - The widgets follow the theme of the phone, not the one of the settings.
-- The accessibility pass (F24) is not finished, and the release tasks (F25) are not built.
-- After "Move up" or "Move down", TalkBack goes back to the top of Home.
+- The release tasks (F25) are not built.
+- After the actions "Move up" or "Move down" of TalkBack, it goes back to the top of Home. After the menu of the handle it does not.
+- The map has no zoom buttons.
 - With no free storage at all, the app closes when it starts, because it cannot create its database.
 - Metro has no departures, and its times in the planner are approximate. EMT has no real time.
 - Interurban timetables can show departures that do not exist, with a warning. 19 of its lines, such as 223, have no stops or times.
@@ -746,6 +747,8 @@ An emulator with Google's images has TalkBack too. Turn it on with `shell settin
 | F24-05 | 2 | A | With TalkBack, a journey that starts in more than 5 min, until its time | It says "Leave in 5 min" and that it is time to leave |
 | F24-06 | 1 | E | With the data of the four modes and a connection, `shell settings put system font_scale 2.0` (back with `1.0`); `AccessibilityTest`, in both languages | It passes |
 | F24-07 | 2 | A | Text at 200 %: look at Home, search, stop, planner and map | No word is broken and nothing is over something else |
+| F24-08 | 1 | A | With two or three favourites, tap the handle of each one and move it with the menu; force-stop; open | The first one cannot go up, nor the last one down. The new order is kept. Dragging still works, and does not open the menu |
+| F24-09 | 2 | A | Only with the keyboard (`shell input keyevent TAB` and `ENTER`): search, a stop, and the menu of a favourite | The focus reaches every button, in the order of the screen |
 
 `AccessibilityTest` goes through every screen in the two themes, with the checks of Google's Accessibility Scanner: contrast, size of the targets and names. It also looks for cut texts. It needs Android 14, it keeps the settings of the app, and it runs like `OfflineTest`:
 

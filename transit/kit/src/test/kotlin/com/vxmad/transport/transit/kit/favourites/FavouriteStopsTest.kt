@@ -8,7 +8,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -17,6 +20,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import com.vxmad.transport.core.common.RealTimeState
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
@@ -124,6 +128,36 @@ class FavouriteStopsTest {
     }
 
     @Test
+    fun `the handle opens a menu that moves a favourite without dragging`() {
+        show(listOf(atocha, sol, chamartin))
+
+        openMenu("Sol")
+        compose.onNodeWithText("Mover hacia abajo").assertIsDisplayed()
+        compose.onNodeWithText("Mover hacia arriba").performClick()
+
+        assertEquals(listOf("Sol, Atocha, Chamartín"), clicks)
+        assertOrder("Sol", "Atocha", "Chamartín")
+        compose.onNodeWithText("Mover hacia arriba").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the menu has only the moves that are possible`() {
+        show(listOf(atocha, sol))
+
+        openMenu("Atocha")
+
+        compose.onNodeWithText("Mover hacia abajo").assertIsDisplayed()
+        compose.onNodeWithText("Mover hacia arriba").assertDoesNotExist()
+    }
+
+    @Test
+    fun `with only one favourite there is nothing to move`() {
+        show(listOf(atocha))
+
+        compose.onNodeWithContentDescription("Mover Atocha").assertDoesNotExist()
+    }
+
+    @Test
     fun `TalkBack can move them without dragging`() {
         show(listOf(atocha, sol))
         assertEquals(listOf("Mover hacia abajo"), moves("Atocha").map { it.label })
@@ -215,6 +249,9 @@ class FavouriteStopsTest {
             }
         }
     }
+
+    private fun openMenu(name: String) = compose.onNodeWithContentDescription("Mover $name")
+        .assertHasClickAction().assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp).performClick()
 
     /** In several steps, as a finger does. */
     private fun drag(favourite: FavouriteStop, to: FavouriteStop) {

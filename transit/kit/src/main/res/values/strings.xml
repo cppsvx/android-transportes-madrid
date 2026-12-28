@@ -147,7 +147,9 @@
     <string name="kit_favourite_stops">Paradas favoritas</string>
     <string name="kit_favourite_stops_none">Busca una parada y márcala con la estrella para ver aquí sus próximas salidas.</string>
     <string name="kit_favourite_no_timetable">Todavía no se han descargado los horarios</string>
-    <!-- What TalkBack offers instead of dragging. -->
+    <!-- What TalkBack says for the handle of a favourite, which is dragged or opens a menu. %s is its stop. -->
+    <string name="kit_favourite_move">Mover %s</string>
+    <!-- The menu of the handle, instead of dragging. TalkBack offers them too. -->
     <string name="kit_favourite_move_up">Mover hacia arriba</string>
     <string name="kit_favourite_move_down">Mover hacia abajo</string>
     <!-- %s is the name of a stop, or a line, such as "Línea C1". -->

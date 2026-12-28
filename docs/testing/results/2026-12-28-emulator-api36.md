@@ -9,7 +9,7 @@ Feeds: those of 2026-12-28 for the four modes
 
 | Feature | Pass | Fail | Blocked | Not run |
 |---|---|---|---|---|
-| F24 | 5 | 0 | 0 | 2 |
+| F24 | 7 | 0 | 0 | 2 |
 
 They passed after fixing the failures of below.
 
@@ -30,6 +30,14 @@ TalkBack was on, and the app was used only with its keyboard shortcuts. What it 
 `AccessibilityTest` passes in the light and the dark theme, in English and in Spanish (F24-06). It goes through Home, search, stops of Metro and Cercanías, lines, map, planner, journeys, alerts, bikes, car parks, fares, nearby stops, favourites, settings and the introduction. No text is cut, and no contrast is below the minimum of the WCAG (AA).
 
 Home, a stop, the planner and the map were also looked at by eye, in Spanish and dark (F24-07): no word is broken, and nothing is over something else.
+
+## Without dragging
+
+| Case | Result |
+|---|---|
+| Tap the handle of a favourite (F24-08) | With two favourites, the menu of the first one has only "Move down". The order changes and is kept after a force-stop. Dragging works, and does not open the menu |
+| Only with the keyboard (F24-09) | The focus goes through Home, the search and its results, and the top of a stop, in the order of the screen. The menu opens and moves the favourite |
+| The menu with TalkBack | "Move Madrid-Recoletos", "Move down", and then it stays on the handle of the same stop |
 
 ## Failures (most serious first)
 
@@ -57,6 +65,7 @@ Home, a stop, the planner and the map were also looked at by eye, in Spanish and
 | TalkBack in the planner, the map and the widgets | Not tried |
 | The widgets at 200 % | `AccessibilityTest` does not open them |
 | Text of the map | It is drawn by the map, so the checks cannot see it |
+| Switch Access | Not tried. The keyboard moves the focus in a similar way |
 | A real phone | Only this emulator was used |
 
 ## Other observations

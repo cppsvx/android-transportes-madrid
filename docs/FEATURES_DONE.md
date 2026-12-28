@@ -172,7 +172,7 @@ Card format:
 ## F05 · Favourites
 - **Level:** 1
 - **Done:** 2026-12-26 (tasks: F05-T1..T2)
-- **What it does:** the app remembers the stops that the user stars. Home shows them with the next departures of the first three lines, which update by themselves, and a tap opens the stop. The user can drag them by their handle to change the order, which is saved.
+- **What it does:** the app remembers the stops that the user stars. Home shows them with the next departures of the first three lines, which update by themselves, and a tap opens the stop. The user can drag them by their handle to change the order, which is saved. A tap on the handle opens a menu to move the stop up or down.
 - **How to verify:** run `./gradlew :core:data:testDebugUnitTest :transit:kit:testDebugUnitTest`; the tests are in `FavouriteRepositoryTest` and `FavouriteStopsTest`. By hand: star three or four stops in the search and go back to Home. Drag the first one down, and hold it at the bottom edge: the list scrolls. Stop the app with `adb shell am force-stop com.vxmad.transport` and open it: the order is the same. In airplane mode, a banner says that there is no real time.
 - **Notes:**
   - `FavouriteRepository` (`:core:data`) gives the favourites as a `Flow`, so a star changes in every screen at once. `toggle` adds or removes one.
@@ -183,7 +183,7 @@ Card format:
   - Each stop shows only the direction chosen in its own screen, if there is one.
   - The network is used only while Home is visible. All the stops of Cercanías share one download; with the proxy (F02-T8), each EMT stop would be a request.
   - `ReorderState` has the logic of the drag. The order is saved when the finger is lifted. `FavouriteRepository.reorder` moves only the favourites that it receives, so those that are not stops keep their places.
-  - TalkBack users have the actions "Move up" and "Move down" on each stop instead of the handle. Tried with TalkBack on 2026-12-28: they work, and then TalkBack goes back to the top of Home.
+  - The menu of the handle has only the moves that are possible, and with one favourite there is no handle. TalkBack also offers the same moves as actions of each stop. Tried with TalkBack on 2026-12-28: both work. After the menu it stays on the stop; after an action it goes back to the top of Home.
   - A stop that is no longer in the timetable stays, says so, and has a star to remove it, because its screen has none.
   - The Favourites tab is still a placeholder: no task of the roadmap fills it.
 
@@ -596,11 +596,12 @@ Card format:
 
 ## F24 · Accessibility pass
 - **Level:** 7
-- **In progress:** F24-T1 and F24-T2 done on 2026-12-28
-- **What it does:** a TalkBack user can search for a stop, open it, star it and change the order of the favourites. While they type, TalkBack says how many stops there are. In a stop, it says by itself when the first line leaves in five minutes, and when it leaves now, and nothing else. The screen of a journey does the same with the time to leave. With the text at 200 %, every screen can be read, in the light and the dark theme.
+- **Done:** 2026-12-28 (tasks: F24-T1..T3)
+- **What it does:** a TalkBack user can search for a stop, open it, star it and change the order of the favourites. While they type, TalkBack says how many stops there are. In a stop, it says by itself when the first line leaves in five minutes, and when it leaves now, and nothing else. The screen of a journey does the same with the time to leave. With the text at 200 %, every screen can be read, in the light and the dark theme. The favourites can be put in order without dragging, and the search, a stop and the favourites can be used with only a keyboard, which moves like Switch Access.
 - **How to verify:**
   - Run `./gradlew :core:common:test :transit:kit:testDebugUnitTest :feature:planner:testDebugUnitTest`. The tests with "TalkBack" in their names are in `StopContentTest`, `SearchContentTest`, `FavouriteStopsTest` and `JourneyContentTest`.
   - On an emulator with Android 14 or later and the text at 200 %, run `AccessibilityTest` as the test plan says. It checks the contrast, the size of the targets, the names and the cut texts of every screen.
+  - Star two stops and tap the handle of one in Home: a menu moves it up or down.
   - With TalkBack, follow the cases of F24 in the [test plan](testing/TEST_PLAN.md). The last results are those of [2026-12-28](testing/results/2026-12-28-emulator-api36.md).
 - **Notes:**
   - **When it talks:** `Countdown.isMilestone` (`:core:common`) decides it, for a stop and for a journey. The favourites of Home never talk by themselves, because there are several stops.
@@ -608,3 +609,4 @@ Card format:
   - The buttons of a search result say the name and the number of the stop, because the two sides of a street have the same name.
   - **What `AccessibilityTest` leaves out:** the contrast of what is disabled, as the WCAG does, and what a list cuts at its edge.
   - Material's row makes the buttons inside it of 40 dp, so `ListCell` gives them the 48 dp back.
+  - **Dragging:** the favourites were the only thing that needed it. A sheet also closes with back. The map is moved and zoomed only with the fingers: the search, the nearby stops and the lists open the same stops without it, so it has no zoom buttons.
