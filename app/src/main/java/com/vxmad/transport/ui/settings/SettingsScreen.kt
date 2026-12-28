@@ -3,6 +3,7 @@ package com.vxmad.transport.ui.settings
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -10,6 +11,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -25,6 +27,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -36,9 +39,9 @@ import com.vxmad.transport.core.data.settings.Settings
 import com.vxmad.transport.core.data.settings.ThemeChoice
 import com.vxmad.transport.core.designsystem.component.ListCell
 import com.vxmad.transport.core.designsystem.component.SectionHeader
+import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
-import com.vxmad.transport.transit.kit.ScreenHeader
 import com.vxmad.transport.transit.kit.nameRes
 import org.koin.androidx.compose.koinViewModel
 import com.vxmad.transport.transit.kit.R as KitR
@@ -46,7 +49,6 @@ import com.vxmad.transport.transit.kit.R as KitR
 /** What the user can change of the whole app. Each change is applied at once. [debugRow] is empty in release. */
 @Composable
 fun SettingsScreen(
-    onBack: () -> Unit,
     onOpenLicences: () -> Unit,
     modifier: Modifier = Modifier,
     debugRow: @Composable () -> Unit = {},
@@ -60,7 +62,6 @@ fun SettingsScreen(
         onChange = viewModel::update,
         onClearCache = viewModel::clearCache,
         onOpenLicences = onOpenLicences,
-        onBack = onBack,
         modifier = modifier,
         debugRow = debugRow,
     )
@@ -73,12 +74,17 @@ internal fun SettingsContent(
     onChange: ((Settings) -> Settings) -> Unit,
     onClearCache: () -> Unit,
     onOpenLicences: () -> Unit,
-    onBack: () -> Unit,
     modifier: Modifier = Modifier,
     debugRow: @Composable () -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxSize()) {
-        ScreenHeader(title = stringResource(R.string.settings_title), onBack = onBack)
+        Text(
+            text = stringResource(R.string.settings_title),
+            modifier = Modifier
+                .padding(Spacing.medium)
+                .semantics { heading() },
+            style = MaterialTheme.typography.headlineMedium,
+        )
         // It takes a moment to read them, and the wrong ones must not flash.
         if (settings == null) return@Column
         Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
@@ -216,7 +222,6 @@ private fun SettingsContentPreview() {
                 onChange = {},
                 onClearCache = {},
                 onOpenLicences = {},
-                onBack = {},
             )
         }
     }

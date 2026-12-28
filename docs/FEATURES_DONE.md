@@ -462,7 +462,7 @@ Card format:
 ## F17 · Bike sharing: BiciMAD, Bibo, BiciBinRivas
 - **Level:** 6
 - **Done:** 2026-12-27 (tasks: F17-T1..T4)
-- **What it does:** "Bikes" in Home opens the stations of BiciMAD and Bibo, with the bikes and the free docks that each one has now. They are on a map, with a colour for many, few or no bikes, or in a list, with the nearest ones first if the user gives their location. The user can see only one operator, and then the map moves to its stations. A tap on a station opens its details, with a star. The starred ones are in Home, with what they have now. If a station is out of service, or does not take bikes back, it says so. The data is refreshed every two minutes while the screen is open, and with a button.
+- **What it does:** "Bikes" in Home opens the stations of BiciMAD and Bibo, with the bikes and the free docks that each one has now. They are on a map, with a colour for many, few or no bikes, or in a list, with the nearest ones first if the user gives their location. The stations of all the operators are always together. A tap on a station opens its details, with a star. The starred ones are in Home, with what they have now. If a station is out of service, or does not take bikes back, it says so. The data is refreshed every two minutes while the screen is open, and with a button.
 - **How to verify:** run `./gradlew :core:common:test :core:network:test testDebugUnitTest`. The tests are `BikeLevelTest`, `GbfsBikeSourceTest`, `BikeRepositoryTest`, `BikeFeaturesTest`, `BikesContentTest`, `FavouriteBikesTest` and `FavouriteTest`. By hand: tap "Bikes" in Home, tap the location button and a station near you, and compare some stations with the app of BiciMAD. Star one, and open the Favourites tab.
 - **Notes:**
   - **Model:** `GenericBikeStation` (`:core:common`, package `bikes`) is a station of any operator, and `BikeSystem` lists the operators. `BikeSource` (`:core:network`, package `gbfs`) reads each one.
@@ -470,7 +470,7 @@ Card format:
   - Without a connection, the last data stays for 10 minutes; then the app says that it does not know. Nothing is saved on the phone, because old numbers of bikes are no use.
   - The bikes are those that can be taken: the broken ones do not count, nor those left next to a full station.
   - **BiciBinRivas is not in the app.** It publishes no licence, so its data needs a permission that nobody has asked for yet. With it, the operator needs an entry in `BikeSystem`, its URL in `DataModule`, and its name, its ring and its credit in `BikeSystemUi.kt`.
-  - **Operators:** the stations of Bibo have a ring, dark or light like the text, on the map and in the list, because the colour already says how many bikes there are. The ring is in the legend. With all the operators, the list also has the name of each one.
+  - **Operators:** the stations of Bibo have a ring, dark or light like the text, on the map and in the list, because the colour already says how many bikes there are. The ring is in the legend. The list also has the name of each one. There is no filter by operator: it was removed on 2026-12-29.
   - If only one operator does not answer, the app shows the others and says which one is missing.
   - Many stations of Bibo are areas without docks, and the app says so instead of "0 free docks".
   - **Map:** `BikesMap` (`:core:map`) and `StopsMap` share `MapFrame`, which has the background, the credits and the taps. From zoom 14 on, each circle also has its number of bikes, so the colour is not the only sign. `rememberFollowing` (`:transit:kit`) is the location button of both maps.
@@ -480,7 +480,7 @@ Card format:
   - The favourite bikes are in the order in which the user starred them, and they cannot be dragged like the stops.
   - The names of the stations are not saved on the phone. So, without a connection, Home only says which operator does not answer.
   - If an operator takes a station away, Home says that it no longer exists, and the user can remove its star.
-  - The map, the list, the filter and the favourites were checked on an Android 16 emulator, in English and in the light theme, and the map of Bibo also in the dark one.
+  - The map, the list and the favourites were checked on an Android 16 emulator, in English and in the light theme, and the map of Bibo also in the dark one.
   - Checked on an Android 16 emulator against the feed, at the same minute: the first ten stations had the same numbers, except one that had just lent a bike. They were not compared with the official app.
 
 ---
@@ -547,7 +547,7 @@ Card format:
 ## F21 · Onboarding and settings
 - **Level:** 7
 - **Done:** 2026-12-27 (tasks: F21-T1, F21-T2 and F21-T3)
-- **What it does:** the first time, the app explains in four pages what it covers, where its data comes from, what the location is for, and that it sends no notifications. The user can skip it. The gear of Home opens the settings: the theme, the preferred transport, the downloads with mobile data, a button to delete the downloaded data, and the sources and licences. In a debug build they also open a screen that hides and shows parts of the app.
+- **What it does:** the first time, the app explains in four pages what it covers, where its data comes from, what the location is for, and that it sends no notifications. The user can skip it. The Settings tab has the settings: the theme, the preferred transport, the downloads with mobile data, a button to delete the downloaded data, and the sources and licences. In a debug build they also open a screen that hides and shows parts of the app.
 - **How to verify:** clear the data of the app and open it. Press "Siguiente" to the end, or "Saltar". Close the app and open it again: it starts in Home. In the settings, choose the dark theme and a transport: the colours, the list of Home, the layers of the map and the fares change at once, and stay after closing the app. Run `./gradlew :app:testDebugUnitTest :core:data:testDebugUnitTest`; the tests are `OnboardingTest`, `SettingsTest`, `LicencesTest`, `SettingsRepositoryTest`, `FeedRefresherTest`, `FeedUpdaterTest` and `FlagsTest`. On an emulator, run also `NavigationShellTest` and `SettingsInTheAppTest`, which change the settings of the app.
 - **Notes:**
   - **Shown once:** `SettingsRepository` (`:core:data`, package `settings`) remembers it, in its own file of preferences. Those who already had the app see it once too, after they update it.

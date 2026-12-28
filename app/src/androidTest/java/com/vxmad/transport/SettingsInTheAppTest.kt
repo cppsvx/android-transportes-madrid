@@ -50,7 +50,7 @@ class SettingsInTheAppTest {
         runBlocking { repository.update { Settings(isOnboardingDone = true) } }
         scenario = ActivityScenario.launch(MainActivity::class.java)
         waitFor(R.string.home_search)
-        compose.onNodeWithContentDescription(context.getString(R.string.settings_title)).performClick()
+        tab(R.string.settings_title).performClick()
         waitFor(R.string.settings_theme)
     }
 
@@ -73,7 +73,6 @@ class SettingsInTheAppTest {
         pressBack()
 
         tab(R.string.tab_home).performClick()
-        compose.onNodeWithContentDescription(context.getString(KitR.string.kit_back)).performClick()
         waitFor(R.string.home_search)
         compose.onNode(hasScrollToNodeAction())
             .performScrollToNode(hasText(context.getString(CityR.string.fares_title)))

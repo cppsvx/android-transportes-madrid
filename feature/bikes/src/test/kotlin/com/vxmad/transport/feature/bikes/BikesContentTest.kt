@@ -38,7 +38,7 @@ class BikesContentTest {
     val compose = createComposeRule()
 
     private val clicks = mutableListOf<String>()
-    private var choice by mutableStateOf(BikesChoice(BikesView.LIST))
+    private var view by mutableStateOf(BikesView.LIST)
 
     @Test
     fun `each station says what it has, or why it cannot be used`() {
@@ -148,26 +148,21 @@ class BikesContentTest {
     }
 
     @Test
-    fun `with several operators each station says its own, and the user can see only one`() {
+    fun `with several operators all their stations are in the list, and each one says its own`() {
         show(previewBikes(), bibo())
         compose.onNodeWithText("BiciMAD · 5 bicis · 21 anclajes libres").assertIsDisplayed()
         compose.onNodeWithText("Bibo · 2 bicis · zona sin anclajes").assertIsDisplayed()
-
-        compose.onNodeWithText("Bibo").performClick()
-
-        compose.onNodeWithText("2 bicis · zona sin anclajes").assertIsDisplayed()
-        compose.onNodeWithText("2 - Metro Callao").assertDoesNotExist()
     }
 
     @Test
     fun `the map says which stations are of each operator`() {
-        choice = BikesChoice(BikesView.MAP)
+        view = BikesView.MAP
         show(previewBikes(), bibo())
 
         compose.onNodeWithText("map with 6").assertIsDisplayed()
-        // The filter, and the ring of the legend.
-        compose.onAllNodesWithText("Bibo").assertCountEquals(2)
-        compose.onAllNodesWithText("BiciMAD").assertCountEquals(1)
+        // Only the ring of the legend: there is no filter by operator.
+        compose.onAllNodesWithText("Bibo").assertCountEquals(1)
+        compose.onAllNodesWithText("BiciMAD").assertCountEquals(0)
     }
 
     @Test
@@ -176,9 +171,6 @@ class BikesContentTest {
 
         compose.onNodeWithText("2 - Metro Callao").assertIsDisplayed()
         compose.onNodeWithText("Ahora no se puede saber cuántas bicis hay en: Bibo").assertIsDisplayed()
-
-        compose.onNodeWithText("Bibo").performClick()
-        compose.onNodeWithText("Reintentar").assertIsDisplayed()
     }
 
     private fun bibo(): SystemBikes {
@@ -196,12 +188,11 @@ class BikesContentTest {
         TransporteMadridTheme {
             BikesContent(
                 state = BikesUiState(bikes.toList()),
-                choice = choice,
+                view = view,
                 user = user,
                 actions = BikesActions(
                     onRefresh = { clicks += "refresh" },
-                    onSelectView = { choice = choice.copy(view = it) },
-                    onSelectSystem = { choice = choice.copy(system = it) },
+                    onSelectView = { view = it },
                     onOpenStation = { clicks += it.id },
                     onUseLocation = { clicks += "location" },
                     onSolve = { clicks += "solve $it" },

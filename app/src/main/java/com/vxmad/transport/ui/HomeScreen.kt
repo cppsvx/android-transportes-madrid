@@ -1,7 +1,5 @@
 package com.vxmad.transport.ui
 
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,19 +10,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -34,13 +29,12 @@ import com.vxmad.transport.TransportModesViewModel
 import com.vxmad.transport.core.common.FeedStatus
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.refresh.RefreshState
-import com.vxmad.transport.core.designsystem.component.ListCell
-import com.vxmad.transport.core.designsystem.component.SectionHeader
-import com.vxmad.transport.core.designsystem.component.StaleBadge
 import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
+import com.vxmad.transport.core.designsystem.theme.modeColors
 import com.vxmad.transport.preloadOf
+import com.vxmad.transport.transit.kit.ModeBadge
 import com.vxmad.transport.transit.kit.formatDateAndTime
 import com.vxmad.transport.transit.kit.nameRes
 import org.koin.androidx.compose.koinViewModel
@@ -50,10 +44,9 @@ import com.vxmad.transport.feature.city.R as CityR
 import com.vxmad.transport.transit.kit.R as KitR
 
 /**
- * Leads to the search, the nearby stops, the service alerts, the bikes, the car parks, the fares and the settings,
- * and has the transport modes and the state of their timetables.
- * Until all of them are downloaded, a card at the top has the progress.
- * The modes in [modeScreens] open their own screen.
+ * Starts with the search, and has a card for each transport: the modes, with the state of their timetables, the
+ * bikes and the car parks. After them are the nearby stops, the service alerts and the fares. Until all the
+ * timetables are downloaded, a card below the search has the progress.
  */
 @Composable
 fun HomeScreen(
@@ -63,22 +56,20 @@ fun HomeScreen(
     onBikesClick: () -> Unit,
     onParkingClick: () -> Unit,
     onFaresClick: () -> Unit,
-    onSettingsClick: () -> Unit,
-    modeScreens: Map<TransportMode, () -> Unit>,
+    onModeClick: (TransportMode) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TransportModesViewModel = koinViewModel(),
 ) {
     val modes by viewModel.modes.collectAsStateWithLifecycle()
     HomeContent(
         modes = modes,
-        modeScreens = modeScreens,
+        onModeClick = onModeClick,
         onSearchClick = onSearchClick,
         onNearbyClick = onNearbyClick,
         onAlertsClick = onAlertsClick,
         onBikesClick = onBikesClick,
         onParkingClick = onParkingClick,
         onFaresClick = onFaresClick,
-        onSettingsClick = onSettingsClick,
         onRefresh = viewModel::refresh,
         onDownload = viewModel::downloadMissing,
         modifier = modifier,
@@ -86,16 +77,15 @@ fun HomeScreen(
 }
 
 @Composable
-private fun HomeContent(
+internal fun HomeContent(
     modes: List<ModeUiState>,
-    modeScreens: Map<TransportMode, () -> Unit>,
+    onModeClick: (TransportMode) -> Unit,
     onSearchClick: () -> Unit,
     onNearbyClick: () -> Unit,
     onAlertsClick: () -> Unit,
     onBikesClick: () -> Unit,
     onParkingClick: () -> Unit,
     onFaresClick: () -> Unit,
-    onSettingsClick: () -> Unit,
     onRefresh: (TransportMode) -> Unit,
     onDownload: () -> Unit,
     modifier: Modifier = Modifier,
@@ -105,50 +95,46 @@ private fun HomeContent(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(vertical = Spacing.medium),
     ) {
-        item { HomeTitle(onSettingsClick) }
+        item(key = "search") {
+            SearchButton(
+                onSearchClick,
+                Modifier.padding(start = Spacing.medium, end = Spacing.medium, bottom = Spacing.small),
+            )
+        }
         if (preload != null) item(key = "preload") { PreloadCard(preload, onDownload) }
-        item {
-            Column(Modifier.padding(Spacing.medium), verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
-                HomeButton(R.string.home_search, KitR.drawable.kit_ic_search, onSearchClick)
-                HomeButton(KitR.string.kit_nearby, KitR.drawable.kit_ic_my_location, onNearbyClick)
-                HomeButton(KitR.string.kit_alerts, KitR.drawable.kit_ic_alert, onAlertsClick)
-                HomeButton(BikesR.string.bikes_title, BikesR.drawable.bikes_ic_bike, onBikesClick)
-                HomeButton(CityR.string.parking_title, CityR.drawable.city_ic_parking, onParkingClick)
-                HomeButton(CityR.string.fares_title, CityR.drawable.city_ic_fares, onFaresClick)
-            }
-        }
-        item { SectionHeader(stringResource(R.string.home_timetables)) }
         items(modes, key = { it.mode.name }) { state ->
-            Column { TransportModeRow(state, modeScreens[state.mode], onRefresh = { onRefresh(state.mode) }) }
+            ModeCard(state, onClick = { onModeClick(state.mode) }, onRefresh = { onRefresh(state.mode) })
         }
-    }
-}
-
-@Composable
-private fun HomeTitle(onSettingsClick: () -> Unit) {
-    Row(
-        modifier = Modifier.padding(start = Spacing.medium, end = Spacing.extraSmall),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(R.string.tab_home),
-            modifier = Modifier
-                .weight(1f)
-                .semantics { heading() },
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        IconButton(onClick = onSettingsClick) {
-            Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.settings_title))
+        item(key = "bikes") {
+            IconCard(
+                BikesR.string.bikes_title,
+                BikesR.drawable.bikes_ic_bike,
+                onBikesClick,
+                MaterialTheme.modeColors.bikes,
+            )
         }
+        item(key = "parking") {
+            IconCard(
+                CityR.string.parking_title,
+                CityR.drawable.city_ic_parking,
+                onParkingClick,
+                MaterialTheme.modeColors.parking,
+            )
+        }
+        item(key = "nearby") {
+            IconCard(KitR.string.kit_nearby, KitR.drawable.kit_ic_my_location, onNearbyClick)
+        }
+        item(key = "alerts") { IconCard(KitR.string.kit_alerts, KitR.drawable.kit_ic_alert, onAlertsClick) }
+        item(key = "fares") { IconCard(CityR.string.fares_title, CityR.drawable.city_ic_fares, onFaresClick) }
     }
 }
 
 /** Looks like the field of the search screen. */
 @Composable
-private fun HomeButton(@StringRes textRes: Int, @DrawableRes iconRes: Int, onClick: () -> Unit) {
+private fun SearchButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         onClick = onClick,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .semantics { role = Role.Button },
         shape = MaterialTheme.shapes.large,
@@ -158,29 +144,27 @@ private fun HomeButton(@StringRes textRes: Int, @DrawableRes iconRes: Int, onCli
             modifier = Modifier.padding(Spacing.medium),
             horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
         ) {
-            Icon(painterResource(iconRes), contentDescription = null)
-            Text(text = stringResource(textRes), style = MaterialTheme.typography.bodyLarge)
+            Icon(painterResource(KitR.drawable.kit_ic_search), contentDescription = null)
+            Text(text = stringResource(R.string.home_search), style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
 
 @Composable
-private fun TransportModeRow(state: ModeUiState, onOpen: (() -> Unit)?, onRefresh: () -> Unit) {
+private fun ModeCard(state: ModeUiState, onClick: () -> Unit, onRefresh: () -> Unit) {
     val name = stringResource(state.mode.nameRes)
-    ListCell(
-        title = name,
-        subtitle = timetableText(state),
-        trailing = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (state.status?.isStale == true) StaleBadge()
-                if (onOpen != null) Icon(painterResource(KitR.drawable.kit_ic_chevron_right), contentDescription = null)
+    Column {
+        HomeCard(
+            title = name,
+            badge = { ModeBadge(state.mode) },
+            onClick = onClick,
+            subtitle = timetableText(state),
+            isStale = state.status?.isStale == true,
+        )
+        if (state.canRefresh) {
+            TextButton(onClick = onRefresh, modifier = Modifier.padding(horizontal = Spacing.medium)) {
+                Text(text = stringResource(R.string.timetable_refresh, name))
             }
-        },
-        onClick = onOpen,
-    )
-    if (state.canRefresh) {
-        TextButton(onClick = onRefresh, modifier = Modifier.padding(horizontal = Spacing.small)) {
-            Text(text = stringResource(R.string.timetable_refresh, name))
         }
     }
 }
@@ -221,14 +205,13 @@ private fun HomeContentPreview() {
                     previewState(TransportMode.EMT_BUS, updatedAt = updated, hasFailed = true),
                     previewState(TransportMode.INTERURBAN_BUS, updatedAt = null, refresh = RefreshState.RUNNING),
                 ),
-                modeScreens = mapOf(TransportMode.METRO to {}),
+                onModeClick = {},
                 onSearchClick = {},
                 onNearbyClick = {},
                 onAlertsClick = {},
                 onBikesClick = {},
                 onParkingClick = {},
                 onFaresClick = {},
-                onSettingsClick = {},
                 onRefresh = {},
                 onDownload = {},
             )

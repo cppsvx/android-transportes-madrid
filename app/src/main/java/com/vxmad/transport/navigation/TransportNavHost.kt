@@ -20,6 +20,7 @@ import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.common.bikes.BikeStationRef
 import com.vxmad.transport.feature.bikes.BikesScreen
+import com.vxmad.transport.feature.bus.EmtScreen
 import com.vxmad.transport.feature.bus.InterurbanScreen
 import com.vxmad.transport.feature.cercanias.CercaniasScreen
 import com.vxmad.transport.feature.city.parking.ParkingScreen
@@ -66,6 +67,7 @@ fun TransportNavHost(
         ) {
             WeatherScreen()
         }
+        settingsGraph(navController)
     }
 
     // After NavHost, which sets the graph that handleDeepLink needs.
@@ -90,18 +92,10 @@ private fun NavGraphBuilder.homeGraph(navController: NavHostController, defaultM
                 onBikesClick = { navController.navigate(BikesRoute()) { launchSingleTop = true } },
                 onParkingClick = { navController.navigate(ParkingRoute) { launchSingleTop = true } },
                 onFaresClick = { navController.openFares(FaresRoute(defaultMode() ?: TransportMode.METRO)) },
-                onSettingsClick = { navController.navigate(SettingsRoute) { launchSingleTop = true } },
-                modeScreens = mapOf(
-                    TransportMode.METRO to { navController.navigate(MetroRoute) { launchSingleTop = true } },
-                    TransportMode.CERCANIAS to { navController.navigate(CercaniasRoute) { launchSingleTop = true } },
-                    TransportMode.INTERURBAN_BUS to {
-                        navController.navigate(InterurbanRoute) { launchSingleTop = true }
-                    },
-                ),
+                onModeClick = { mode -> navController.navigate(linesRouteOf(mode)) { launchSingleTop = true } },
             )
         }
         modes(navController)
-        settings(navController)
         composable<SearchRoute> { entry ->
             SearchScreen(
                 onBack = navController::navigateUp,
@@ -131,7 +125,7 @@ private fun NavGraphBuilder.homeGraph(navController: NavHostController, defaultM
     }
 }
 
-/** The screens that open from the rows of the modes in Home. */
+/** The screens that open from the cards of the modes in Home. */
 private fun NavGraphBuilder.modes(navController: NavHostController) {
     fun search(mode: TransportMode) = navController.navigate(SearchRoute(mode)) { launchSingleTop = true }
     composable<MetroRoute> {
@@ -147,6 +141,13 @@ private fun NavGraphBuilder.modes(navController: NavHostController) {
             onSearch = { search(TransportMode.CERCANIAS) },
             onOpenLine = navController::openLine,
             onOpenStop = navController::openStop,
+        )
+    }
+    composable<EmtRoute> {
+        EmtScreen(
+            onBack = navController::navigateUp,
+            onSearch = { search(TransportMode.EMT_BUS) },
+            onOpenLine = navController::openLine,
         )
     }
     composable<InterurbanRoute> {

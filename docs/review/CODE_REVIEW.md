@@ -697,7 +697,7 @@ Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f17--bike-sharing-bicimad-bibo-bici
 
 - **Files:** [BikeSystemUi.kt](../../feature/bikes/src/main/kotlin/com/vxmad/transport/feature/bikes/BikeSystemUi.kt), the sources in [DataModule.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/di/DataModule.kt)
 - **Tests:** `GbfsBikeSourceTest`, `BikeRepositoryTest`, `BikesContentTest`
-- **Prove it:** filter by Bibo: its areas say "without docks" and not "0 free docks".
+- **Prove it:** move the map to Boadilla and tap a station of Bibo: its areas say "without docks" and not "0 free docks".
 - **Look at:** BiciBinRivas must not be in the app without its permission.
 
 **F17-T4 · Favourite stations** — `9f2fab8`

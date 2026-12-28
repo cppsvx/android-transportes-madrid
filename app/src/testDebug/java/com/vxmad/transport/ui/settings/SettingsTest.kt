@@ -115,7 +115,7 @@ class SettingsTest {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
             AppTheme(settings?.theme ?: ThemeChoice.SYSTEM) {
                 background = MaterialTheme.colorScheme.background
-                SettingsScreen(onBack = {}, onOpenLicences = {}, viewModel = viewModel)
+                SettingsScreen(onOpenLicences = {}, viewModel = viewModel)
             }
         }
         waitFor("Tema")

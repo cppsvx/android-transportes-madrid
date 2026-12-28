@@ -74,6 +74,9 @@ class NavigationShellTest {
         tab(R.string.tab_weather).performClick()
         assertScreen(R.string.tab_weather, CityR.string.weather_title)
 
+        tab(R.string.settings_title).performClick()
+        assertScreen(R.string.settings_title, R.string.settings_theme)
+
         tab(R.string.tab_home).performClick()
         assertScreen(R.string.tab_home, R.string.home_search)
     }
@@ -128,6 +131,9 @@ class NavigationShellTest {
     fun cercaniasOpensFromHomeWithItsOwnSearch() = assertOpensWithItsOwnSearch(KitR.string.kit_mode_cercanias)
 
     @Test
+    fun emtBusesOpenFromHomeWithTheirOwnSearch() = assertOpensWithItsOwnSearch(KitR.string.kit_mode_emt_bus)
+
+    @Test
     fun interurbanBusesOpenFromHomeWithTheirOwnSearch() =
         assertOpensWithItsOwnSearch(KitR.string.kit_mode_interurban_bus)
 
@@ -135,9 +141,7 @@ class NavigationShellTest {
         launch()
         val mode = context.getString(modeRes)
         val searchInMode = context.getString(KitR.string.kit_search_in, mode)
-        // The modes are below the buttons, and a small screen does not have room for all.
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(mode))
-        compose.onNodeWithText(mode).performClick()
+        openCard(modeRes)
         tab(R.string.tab_home).assertIsSelected()
 
         compose.onNodeWithContentDescription(searchInMode).performClick()
@@ -148,32 +152,39 @@ class NavigationShellTest {
         assertScreen(R.string.tab_home, modeRes)
     }
 
+    /** A small screen does not have room for all the cards. */
+    private fun openCard(@StringRes titleRes: Int) {
+        val title = context.getString(titleRes)
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(title))
+        compose.onNodeWithText(title).performClick()
+    }
+
     @Test
     fun theAlertsOpenInsideHome() {
         launch()
-        compose.onNodeWithText(context.getString(KitR.string.kit_alerts)).performClick()
+        openCard(KitR.string.kit_alerts)
         compose.onNodeWithContentDescription(context.getString(KitR.string.kit_alerts_refresh)).assertIsDisplayed()
         tab(R.string.tab_home).assertIsSelected()
 
         pressBack()
-        assertScreen(R.string.tab_home, KitR.string.kit_nearby)
+        assertScreen(R.string.tab_home, KitR.string.kit_alerts)
     }
 
     @Test
     fun theCarParksOpenInsideHome() {
         launch()
-        compose.onNodeWithText(context.getString(CityR.string.parking_title)).performClick()
+        openCard(CityR.string.parking_title)
         compose.onNodeWithContentDescription(context.getString(CityR.string.parking_refresh)).assertIsDisplayed()
         tab(R.string.tab_home).assertIsSelected()
 
         pressBack()
-        assertScreen(R.string.tab_home, KitR.string.kit_nearby)
+        assertScreen(R.string.tab_home, CityR.string.parking_title)
     }
 
     @Test
     fun theFaresAndTheirSearchOfStationsOpenInsideHome() {
         launch()
-        compose.onNodeWithText(context.getString(CityR.string.fares_title)).performClick()
+        openCard(CityR.string.fares_title)
         val origin = context.getString(CityR.string.fares_origin)
         // The fares are read from the app first.
         compose.waitUntil(timeoutMillis = 5_000) {
@@ -185,24 +196,24 @@ class NavigationShellTest {
         tab(R.string.tab_home).assertIsSelected()
 
         tab(R.string.tab_home).performClick()
-        assertScreen(R.string.tab_home, KitR.string.kit_nearby)
+        assertScreen(R.string.tab_home, CityR.string.fares_title)
     }
 
     @Test
     fun theBikesOpenInsideHome() {
         launch()
-        compose.onNodeWithText(context.getString(BikesR.string.bikes_title)).performClick()
+        openCard(BikesR.string.bikes_title)
         compose.onNodeWithContentDescription(context.getString(BikesR.string.bikes_refresh)).assertIsDisplayed()
         tab(R.string.tab_home).assertIsSelected()
 
         pressBack()
-        assertScreen(R.string.tab_home, KitR.string.kit_nearby)
+        assertScreen(R.string.tab_home, BikesR.string.bikes_title)
     }
 
     @Test
     fun theNearbyStopsOfAPlaceStayInsideHome() {
         launch()
-        compose.onNodeWithText(context.getString(KitR.string.kit_nearby)).performClick()
+        openCard(KitR.string.kit_nearby)
         // It is there with the location and without it.
         compose.onNodeWithText(context.getString(KitR.string.kit_nearby_choose)).performClick()
         assertScreen(R.string.tab_home, KitR.string.kit_nearby_choose_title)

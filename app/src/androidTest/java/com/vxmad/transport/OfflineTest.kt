@@ -95,6 +95,7 @@ class OfflineTest {
     @Test
     fun theAlertsSayThatTheyAreNotAvailable() {
         app.open("home", needsData = true)
+        app.scrollTo(KitR.string.kit_alerts)
         app.click(KitR.string.kit_alerts)
         app.waitFor(KitR.string.kit_alerts_unavailable)
         app.click(DesignR.string.designsystem_retry)
@@ -104,6 +105,7 @@ class OfflineTest {
     @Test
     fun theBikesSayThatTheyAreNotAvailable() {
         app.open("home")
+        app.scrollTo(BikesR.string.bikes_title)
         app.click(BikesR.string.bikes_title)
         app.waitFor(BikesR.string.bikes_unavailable)
         app.click(DesignR.string.designsystem_retry)
@@ -113,6 +115,7 @@ class OfflineTest {
     @Test
     fun theCarParksAreThereWithoutTheirFreeSpaces() {
         app.open("home")
+        app.scrollTo(CityR.string.parking_title)
         app.click(CityR.string.parking_title)
         app.waitFor(CityR.string.parking_free_unavailable)
         app.waitFor(DesignR.string.designsystem_retry)
@@ -123,6 +126,7 @@ class OfflineTest {
     @Test
     fun theFaresAreInTheApp() {
         app.open("home")
+        app.scrollTo(CityR.string.fares_title)
         app.click(CityR.string.fares_title)
         app.waitFor(CityR.string.fares_origin)
     }
@@ -131,7 +135,10 @@ class OfflineTest {
     fun withoutDataTheScreensSayThatTheDownloadWaits() {
         listOf<Pair<String, () -> Unit>>(
             "home" to { app.click(R.string.home_search) },
-            "home" to { app.click(KitR.string.kit_alerts) },
+            "home" to {
+                app.scrollTo(KitR.string.kit_alerts)
+                app.click(KitR.string.kit_alerts)
+            },
             "home" to {
                 app.scrollTo(KitR.string.kit_mode_cercanias)
                 app.click(KitR.string.kit_mode_cercanias)

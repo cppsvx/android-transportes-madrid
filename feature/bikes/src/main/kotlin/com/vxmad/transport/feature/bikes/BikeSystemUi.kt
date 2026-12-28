@@ -8,7 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.vxmad.transport.core.common.bikes.BikeSystem
-import com.vxmad.transport.core.designsystem.component.ChipRow
 import com.vxmad.transport.core.designsystem.component.WarningBanner
 import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.transit.kit.AttributionLinks
@@ -31,17 +30,6 @@ internal val BikeSystem.ring: Color?
 @Composable
 internal fun systemRings(): Map<BikeSystem, Color> =
     BikeSystem.entries.mapNotNull { system -> system.ring?.let { system to it } }.toMap()
-
-/** To see the stations of only one operator. Null is all of them. */
-@Composable
-internal fun SystemChips(selected: BikeSystem?, onSelect: (BikeSystem?) -> Unit) {
-    val options = listOf(null) + BikeSystem.entries
-    ChipRow(
-        labels = options.map { stringResource(it?.nameRes ?: R.string.bikes_all) },
-        selectedIndex = options.indexOf(selected),
-        onChipClick = { onSelect(options[it]) },
-    )
-}
 
 /** Says that nobody knows how many bikes [systems] have. Nothing if there are none. */
 @Composable

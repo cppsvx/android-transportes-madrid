@@ -40,9 +40,21 @@ data object MetroRoute
 @Serializable
 data object CercaniasRoute
 
+/** The lines of the EMT buses. */
+@Serializable
+data object EmtRoute
+
 /** The lines of the interurban buses. */
 @Serializable
 data object InterurbanRoute
+
+/** The route of the lines of a [mode]. */
+internal fun linesRouteOf(mode: TransportMode): Any = when (mode) {
+    TransportMode.METRO -> MetroRoute
+    TransportMode.CERCANIAS -> CercaniasRoute
+    TransportMode.EMT_BUS -> EmtRoute
+    TransportMode.INTERURBAN_BUS -> InterurbanRoute
+}
 
 /** The service alerts of every mode. */
 @Serializable
@@ -205,7 +217,7 @@ data object FavouritesRoute
 @Serializable
 data object WeatherRoute
 
-/** The tabs of the bottom bar, in display order. Material recommends five at most. */
+/** The tabs of the bottom bar, in display order. They are one more than the five that Material recommends at most. */
 enum class TopLevelDestination(
     /** The graph of the tab, or its only screen. */
     val route: Any,
@@ -219,4 +231,5 @@ enum class TopLevelDestination(
     PLANNER(PlannerGraph, R.string.tab_planner, R.drawable.ic_planner),
     FAVOURITES(FavouritesGraph, R.string.tab_favourites, R.drawable.ic_favourites, FeatureFlag.FAVOURITES_TAB),
     WEATHER(WeatherRoute, R.string.tab_weather, CityR.drawable.city_ic_sun_cloud, FeatureFlag.WEATHER_TAB),
+    SETTINGS(SettingsGraph, R.string.settings_title, R.drawable.ic_settings),
 }

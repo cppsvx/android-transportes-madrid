@@ -12,7 +12,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -49,9 +48,6 @@ internal enum class BikesView(@param:StringRes val labelRes: Int) {
     LIST(R.string.bikes_view_list),
 }
 
-/** What the user has chosen to see. [system] is null for all the operators. */
-internal data class BikesChoice(val view: BikesView = BikesView.MAP, val system: BikeSystem? = null)
-
 private val stationRefSaver: Saver<BikeStationRef?, Any> = listSaver(
     save = { station -> station?.let { listOf(it.system.name, it.id) }.orEmpty() },
     restore = { (system, id) -> BikeStationRef(BikeSystem.valueOf(system), id) },
@@ -73,23 +69,18 @@ fun BikesScreen(
     val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     var view by rememberSaveable { mutableStateOf(BikesView.MAP) }
-    var system by rememberSaveable { mutableStateOf<BikeSystem?>(null) }
     var openStation by rememberSaveable(stateSaver = stationRefSaver) { mutableStateOf(station) }
     val following = rememberFollowing()
     val place = following.location?.place
 
     BikesContent(
         state = state,
-        choice = BikesChoice(view, system),
+        view = view,
         user = ListOrigin(place, following.problem, canAsk = !following.access.permission.isGranted),
         actions = BikesActions(
             onBack = onBack,
             onRefresh = viewModel::refresh,
             onSelectView = { view = it },
-            onSelectSystem = {
-                system = it
-                if (it != null) following.stop()
-            },
             onOpenStation = { openStation = it },
             onUseLocation = following.access.request,
             onSolve = context::solve,
@@ -104,7 +95,6 @@ fun BikesScreen(
             onStationClick = { openStation = it },
             modifier = Modifier.fillMaxSize(),
             start = station?.let { ref -> stations.find { it.ref == ref }?.place },
-            focus = system,
             me = following.me,
             buttons = { following.Button() },
         )
@@ -125,7 +115,6 @@ internal class BikesActions(
     val onBack: () -> Unit = {},
     val onRefresh: () -> Unit = {},
     val onSelectView: (BikesView) -> Unit = {},
-    val onSelectSystem: (BikeSystem?) -> Unit = {},
     val onOpenStation: (BikeStationRef) -> Unit = {},
     val onUseLocation: () -> Unit = {},
     val onSolve: (LocationProblem) -> Unit = {},
@@ -138,15 +127,14 @@ internal class BikesActions(
 @Composable
 internal fun BikesContent(
     state: BikesUiState?,
-    choice: BikesChoice,
+    view: BikesView,
     user: ListOrigin,
     actions: BikesActions,
     modifier: Modifier = Modifier,
     notice: @Composable () -> Unit = {},
     map: @Composable (List<GenericBikeStation>) -> Unit,
 ) {
-    val shown = remember(state, choice.system) { state?.only(choice.system) }
-    val unavailable = shown?.systems.orEmpty().filter { it.state == BikesState.UNAVAILABLE }.map { it.system }
+    val unavailable = state?.systems.orEmpty().filter { it.state == BikesState.UNAVAILABLE }.map { it.system }
     Column(modifier = modifier.fillMaxSize()) {
         ScreenHeader(title = stringResource(R.string.bikes_title), onBack = actions.onBack) {
             IconButton(onClick = actions.onRefresh) {
@@ -155,25 +143,24 @@ internal fun BikesContent(
         }
         ChipRow(
             labels = BikesView.entries.map { stringResource(it.labelRes) },
-            selectedIndex = choice.view.ordinal,
+            selectedIndex = view.ordinal,
             onChipClick = { actions.onSelectView(BikesView.entries[it]) },
         )
-        SystemChips(choice.system, actions.onSelectSystem)
         when {
-            shown == null || shown.stations.isEmpty() ->
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { NoStations(shown, actions) }
+            state == null || state.stations.isEmpty() ->
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { NoStations(state, actions) }
 
-            choice.view == BikesView.MAP -> {
+            view == BikesView.MAP -> {
                 notice()
                 UnavailableSystems(unavailable)
-                Box(Modifier.weight(1f)) { map(shown.stations) }
-                BikesLegend(shown.systems.map { it.system })
+                Box(Modifier.weight(1f)) { map(state.stations) }
+                BikesLegend(state.systems.map { it.system })
             }
 
             else -> {
                 UnavailableSystems(unavailable)
-                RefreshableContent(shown.isRefreshing, actions.onRefresh, Modifier.weight(1f)) {
-                    BikesList(shown, user, actions)
+                RefreshableContent(state.isRefreshing, actions.onRefresh, Modifier.weight(1f)) {
+                    BikesList(state, user, actions)
                 }
             }
         }
@@ -213,6 +200,6 @@ private fun NoBikesPreview() = BikesPreview(SystemBikes(BikeSystem.BICIMAD, Bike
 @Composable
 private fun BikesPreview(bikes: SystemBikes, user: ListOrigin) {
     TransporteMadridTheme {
-        Surface { BikesContent(BikesUiState(listOf(bikes)), BikesChoice(BikesView.LIST), user, BikesActions()) {} }
+        Surface { BikesContent(BikesUiState(listOf(bikes)), BikesView.LIST, user, BikesActions()) {} }
     }
 }

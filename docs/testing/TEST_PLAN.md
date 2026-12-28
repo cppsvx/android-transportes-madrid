@@ -209,7 +209,6 @@ An offline-first app for public transport in Madrid. Its timetables are on the p
 
 Known and documented. Do not report them, unless the app behaves worse than described.
 
-- EMT's row in Home does not open a screen.
 - The widgets follow the theme of the phone, not the one of the settings.
 - The release tasks (F25) are not built.
 - After the actions "Move up" or "Move down" of TalkBack, it goes back to the top of Favourites. After the menu of the handle it does not.
@@ -250,7 +249,7 @@ Columns: **Pr** is the priority (1 = essential, 2 = important, 3 = less common).
 | ID | Pr | Dev | Steps | Expected |
 |---|---|---|---|---|
 | F00-01 | 1 | A | Clean start of the debug build | Opens in Home without a crash. `DiHealth` logs "DI health check passed" |
-| F00-02 | 1 | A | Tap each of the five tabs | Each opens its screen and is highlighted |
+| F00-02 | 1 | A | Tap each of the six tabs | Each opens its screen and is highlighted |
 | F00-03 | 1 | A | From Map, go to Favourites and press back twice | First Home, then the app closes |
 | F00-04 | 1 | A | Home → Search → Map tab → Home tab | The search is still open. Another tap on Home returns to its first screen |
 | F00-05 | 2 | A | Open a stop in Home and another in Map; switch between tabs | Each tab keeps its own screen, and is highlighted inside it |
@@ -519,7 +518,7 @@ Columns: **Pr** is the priority (1 = essential, 2 = important, 3 = less common).
 | F12-09 | 2 | A | A circular line | Its directions have a name, and its stops an order |
 | F12-10 | 2 | A | Airport line, 203 | It opens with its stops and times |
 | F12-11 | 2 | A | Attribution in Settings → Sources and licences | "Powered by EMT de Madrid" |
-| F12-12 | 3 | A | Tap the EMT row in Home | It does nothing, and it has no arrow that promises otherwise |
+| F12-12 | 1 | A | Home → EMT bus | The lines of EMT. One opens with its stops, and the magnifying glass searches only the stops of EMT |
 
 ### F13 — Interurban buses
 
@@ -616,7 +615,7 @@ Add them by hand from the launcher: long press on the background → Widgets.
 | F17-01 | 1 | A | Home → Bikes | Stations with colours, a legend and an hour |
 | F17-02 | 1 | P | Compare 5 stations with the app of BiciMAD | The same numbers, or one or two of difference |
 | F17-03 | 1 | A | Change between Map and List | The same data |
-| F17-04 | 2 | A | Filter by Bibo and by BiciMAD | Only that operator; the map moves to its stations |
+| F17-04 | 2 | A | Move the map from Madrid to Boadilla | The stations of BiciMAD and Bibo, with no filter by operator |
 | F17-05 | 2 | A | Zoom in | Each circle has its number of bikes |
 | F17-06 | 1 | A | Tap a station | Its bikes, docks and star |
 | F17-07 | 2 | A | An area of Bibo without docks | "area without docks", not "0 free docks" |
@@ -628,8 +627,8 @@ Add them by hand from the launcher: long press on the background → Widgets.
 | F17-13 | 2 | A | Airplane mode with the data loaded; wait 11 min | The old numbers go away |
 | F17-14 | 2 | A | Leave the screen open for 3 min | The hour changes by itself |
 | F17-15 | 2 | A | Background for 5 min | No requests; it updates on return |
-| F17-16 | 2 | A | Dark theme, in Bibo | The rings and the numbers can be seen |
-| F17-17 | 3 | A | Rotate and process death with a filter and a station open | They are kept, and there is no crash |
+| F17-16 | 2 | A | Dark theme, over the stations of Bibo | The rings and the numbers can be seen |
+| F17-17 | 3 | A | Rotate and process death with the list and a station open | They are kept, and there is no crash |
 
 ### F18 — Car parks
 

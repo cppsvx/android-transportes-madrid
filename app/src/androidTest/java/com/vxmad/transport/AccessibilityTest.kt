@@ -163,7 +163,7 @@ class AccessibilityTest {
     @Test
     fun settingsAndIntroduction() = inBothThemes {
         app.open("home", needsData = true)
-        app.clickIcon(R.string.settings_title)
+        app.click(R.string.settings_title)
         app.waitFor(R.string.settings_theme)
         checkAllPages("Settings")
         // The app goes to the introduction by itself.
@@ -179,6 +179,7 @@ class AccessibilityTest {
 
     private fun openFromHome(@StringRes buttonRes: Int) {
         app.open("home", needsData = true)
+        app.scrollTo(buttonRes)
         app.click(buttonRes)
     }
 
