@@ -129,20 +129,35 @@ internal fun SearchContent(
     // A new search starts at the top, but the user can come back from a stop to the same place.
     val query = (state as? SearchUiState.Results)?.query
     val listState = rememberSaveable(query, saver = LazyListState.Saver) { LazyListState() }
-    LazyColumn(modifier = modifier.fillMaxSize(), state = listState) {
-        when (state) {
-            SearchUiState.Loading -> item { LoadingState() }
+    Column(modifier = modifier.fillMaxSize()) {
+        // Out of the list, which is another one for each search.
+        if (state is SearchUiState.Results && state.stops.isNotEmpty()) {
+            ResultCount(state.stops.values.sumOf { it.size })
+        }
+        LazyColumn(modifier = Modifier.weight(1f), state = listState) {
+            searchItems(state, favourites, distance, actions)
+        }
+    }
+}
 
-            is SearchUiState.NoStops -> item { NoStops(state.download, actions.onDownload) }
+private fun LazyListScope.searchItems(
+    state: SearchUiState,
+    favourites: Set<Favourite>,
+    distance: Distance,
+    actions: SearchActions,
+) {
+    when (state) {
+        SearchUiState.Loading -> item { LoadingState() }
 
-            is SearchUiState.Recents -> recentSearches(state.searches, actions.onRecentClick)
+        is SearchUiState.NoStops -> item { NoStops(state.download, actions.onDownload) }
 
-            is SearchUiState.Results -> if (state.stops.isEmpty()) {
-                item { EmptyState(message = stringResource(R.string.kit_search_no_results, state.query)) }
-            } else {
-                item { DistanceHeader(distance.order, distance.actions) }
-                results(state, favourites, actions)
-            }
+        is SearchUiState.Recents -> recentSearches(state.searches, actions.onRecentClick)
+
+        is SearchUiState.Results -> if (state.stops.isEmpty()) {
+            item { EmptyState(message = stringResource(R.string.kit_search_no_results, state.query)) }
+        } else {
+            item { DistanceHeader(distance.order, distance.actions) }
+            results(state, favourites, actions)
         }
     }
 }

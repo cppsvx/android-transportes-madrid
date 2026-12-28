@@ -3,6 +3,7 @@ package com.vxmad.transport.core.common.departures
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -26,6 +27,14 @@ class CountdownTest {
     fun `from an hour on it is the time in Madrid, whatever the zone of the phone`() {
         assertEquals(Countdown.At(LocalTime(13, 0)), countdown(now + 1.hours, now, madrid))
         assertEquals(Countdown.At(LocalTime(0, 30)), countdown(now + 12.hours + 30.minutes + 40.seconds, now, madrid))
+    }
+
+    @Test
+    fun `it is worth interrupting only for five minutes and for now`() {
+        val minutes = (0..59).filter { countdown(now + it.minutes, now, madrid).isMilestone }
+
+        assertEquals(listOf(0, 5), minutes)
+        assertFalse(countdown(now + 1.hours, now, madrid).isMilestone)
     }
 
     @Test

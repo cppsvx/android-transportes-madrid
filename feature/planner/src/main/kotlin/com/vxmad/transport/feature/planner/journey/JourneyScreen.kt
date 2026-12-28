@@ -15,6 +15,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vxmad.transport.core.common.RealTimeState
 import com.vxmad.transport.core.common.planner.Itinerary
@@ -122,8 +125,10 @@ private fun JourneySummary(state: JourneyUiState) {
     ) {
         // With a problem, the times of the end are no longer true.
         if (state.journey.problem == null) {
+            val hint = leaveHint(expected.start, expected.end, state.now)
             Text(
-                text = leaveText(leaveHint(expected.start, expected.end, state.now), expected.start),
+                text = leaveText(hint, expected.start),
+                modifier = Modifier.semantics { if (hint.isMilestone) liveRegion = LiveRegionMode.Polite },
                 color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.headlineSmall,
             )

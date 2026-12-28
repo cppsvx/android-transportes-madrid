@@ -1,5 +1,11 @@
 package com.vxmad.transport.feature.planner.journey
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -47,6 +53,21 @@ class JourneyContentTest {
         assertDescribed("10:49 en vez de 10:45")
         compose.onNodeWithText("Sal en 6 min").assertIsDisplayed()
         compose.onNodeWithText("Tiempo real de las 10:00").assertIsDisplayed()
+    }
+
+    @Test
+    fun `TalkBack says by itself only that there are five minutes to leave, and that it is time to`() {
+        var minutesLater by mutableIntStateOf(0)
+        val journey = previewJourney()
+        compose.setContent { Content(journey.copy(now = previewTime + minutesLater.minutes)) }
+
+        val spoken = (0..6).filter {
+            minutesLater = it
+            compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+
+        assertEquals(listOf(1, 6), spoken)
     }
 
     @Test
@@ -130,7 +151,10 @@ class JourneyContentTest {
         compose.onAllNodesWithContentDescription(text).onFirst().assertIsDisplayed()
     }
 
-    private fun show(state: JourneyUiState) = compose.setContent {
+    private fun show(state: JourneyUiState) = compose.setContent { Content(state) }
+
+    @Composable
+    private fun Content(state: JourneyUiState) {
         TransporteMadridTheme {
             JourneyContent(
                 state = state,

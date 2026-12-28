@@ -183,7 +183,7 @@ Card format:
   - Each stop shows only the direction chosen in its own screen, if there is one.
   - The network is used only while Home is visible. All the stops of Cercanías share one download; with the proxy (F02-T8), each EMT stop would be a request.
   - `ReorderState` has the logic of the drag. The order is saved when the finger is lifted. `FavouriteRepository.reorder` moves only the favourites that it receives, so those that are not stops keep their places.
-  - TalkBack users have the actions "Move up" and "Move down" on each stop instead of the handle. They are tested, but not tried with TalkBack on.
+  - TalkBack users have the actions "Move up" and "Move down" on each stop instead of the handle. Tried with TalkBack on 2026-12-28: they work, and then TalkBack goes back to the top of Home.
   - A stop that is no longer in the timetable stays, says so, and has a star to remove it, because its screen has none.
   - The Favourites tab is still a placeholder: no task of the roadmap fills it.
 
@@ -591,3 +591,17 @@ Card format:
   - **Without data:** a screen gives the `RefreshState` of the download to `NoStops` (`:transit:kit`), which has the text of each state.
   - **Without an answer:** a request for data of the moment goes through `answerInTime` (`:core:data`), which ends after 15 seconds. The limit of a connection is not enough, because it is for each address of the server.
   - The background of the map is only there for the places that were already seen with a connection.
+
+---
+
+## F24 · Accessibility pass
+- **Level:** 7
+- **In progress:** F24-T1 done on 2026-12-28
+- **What it does:** a TalkBack user can search for a stop, open it, star it and change the order of the favourites. While they type, TalkBack says how many stops there are. In a stop, it says by itself when the first line leaves in five minutes, and when it leaves now, and nothing else. The screen of a journey does the same with the time to leave.
+- **How to verify:**
+  - Run `./gradlew :core:common:test :transit:kit:testDebugUnitTest :feature:planner:testDebugUnitTest`. The tests with "TalkBack" in their names are in `StopContentTest`, `SearchContentTest`, `FavouriteStopsTest` and `JourneyContentTest`.
+  - With TalkBack, follow the cases of F24 in the [test plan](testing/TEST_PLAN.md). The last results are those of [2026-12-28](testing/results/2026-12-28-emulator-api36.md).
+- **Notes:**
+  - **When it talks:** `Countdown.isMilestone` (`:core:common`) decides it, for a stop and for a journey. The favourites of Home never talk by themselves, because there are several stops.
+  - `DepartureAnnouncement` (`:transit:kit`) is a view without a drawing, only for TalkBack. The row of the line cannot do it: it is long to hear, says "now" at the end, and each update of the real time would repeat it.
+  - The buttons of a search result say the name and the number of the stop, because the two sides of a street have the same name.

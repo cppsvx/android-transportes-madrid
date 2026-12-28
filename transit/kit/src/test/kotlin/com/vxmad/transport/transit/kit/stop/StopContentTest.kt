@@ -2,9 +2,12 @@ package com.vxmad.transport.transit.kit.stop
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
@@ -35,6 +38,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlin.time.Duration.Companion.minutes
 
 /** It is 12:37. */
 @RunWith(RobolectricTestRunner::class)
@@ -67,6 +71,36 @@ class StopContentTest {
                 hasContentDescription("12:43 en vez de 12:40, 13:10, 14:07 cancelado"),
         ).assertIsDisplayed()
         compose.onNodeWithText("Tiempo real de las 12:37").assertIsDisplayed()
+    }
+
+    @Test
+    fun `TalkBack says by itself only that the first line leaves in five minutes, and that it leaves now`() {
+        val departures = previewDepartures(
+            departures = listOf(
+                previewDeparture("C1", "Aeropuerto T4", minutes = 6),
+                previewDeparture("C5", "Móstoles-El Soto", minutes = 7),
+            ),
+        )
+        var minutesLater by mutableIntStateOf(0)
+        compose.setContent {
+            TransporteMadridTheme {
+                Content(
+                    departures.copy(now = previewNow + minutesLater.minutes),
+                    StopUiState.Found(stop, isFavourite = false, RefreshState.IDLE),
+                )
+            }
+        }
+        val spoken = (0..6).associateWith {
+            minutesLater = it
+            compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)).fetchSemanticsNodes()
+                .flatMap { node -> node.config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() } }
+                .joinToString()
+        }
+
+        assertEquals(
+            mapOf(1 to "Línea C1, Aeropuerto T4, En 5 minutos", 6 to "Línea C1, Aeropuerto T4, Ahora"),
+            spoken.filterValues { it.isNotEmpty() },
+        )
     }
 
     @Test

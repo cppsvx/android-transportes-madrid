@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDecoration
+import com.vxmad.transport.core.common.departures.MILESTONE_MINUTES
 import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
@@ -46,6 +47,10 @@ internal sealed interface LeaveHint {
 
     data object Finished : LeaveHint
 }
+
+/** When TalkBack says it without being asked, as with the departures of a stop. */
+internal val LeaveHint.isMilestone: Boolean
+    get() = this == LeaveHint.Now || this == LeaveHint.In(MILESTONE_MINUTES)
 
 /** In the minutes of the clock, as the times of the screen. */
 internal fun leaveHint(start: Instant, end: Instant, now: Instant): LeaveHint {

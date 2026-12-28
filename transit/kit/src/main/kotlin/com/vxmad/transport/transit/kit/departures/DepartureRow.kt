@@ -98,17 +98,23 @@ private fun CountdownText(countdown: Countdown) {
         is Countdown.Minutes -> stringResource(R.string.kit_departure_minutes, countdown.minutes)
         is Countdown.At -> countdown.time.toString()
     }
-    val spoken = when (countdown) {
-        is Countdown.Minutes ->
-            pluralStringResource(R.plurals.kit_departure_minutes_spoken, countdown.minutes, countdown.minutes)
-
-        else -> text
-    }
+    val spoken = spokenCountdown(countdown)
     Text(
         text = text,
         modifier = Modifier.semantics { contentDescription = spoken },
         style = MaterialTheme.typography.titleMedium,
     )
+}
+
+/** What TalkBack says instead of "3 min". */
+@Composable
+internal fun spokenCountdown(countdown: Countdown): String = when (countdown) {
+    Countdown.Now -> stringResource(R.string.kit_departure_now)
+
+    is Countdown.Minutes ->
+        pluralStringResource(R.plurals.kit_departure_minutes_spoken, countdown.minutes, countdown.minutes)
+
+    is Countdown.At -> countdown.time.toString()
 }
 
 /** Marks what comes from real time. Never next to a time of the timetable. */

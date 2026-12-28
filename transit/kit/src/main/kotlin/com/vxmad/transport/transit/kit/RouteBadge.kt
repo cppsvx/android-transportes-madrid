@@ -58,8 +58,7 @@ private val modesWithoutOrder = setOf(TransportMode.CERCANIAS, TransportMode.INT
 /** The sign of a line, in its colour, with a moon if it runs only at night. TalkBack reads "Line C1". */
 @Composable
 fun RouteBadge(route: Route, modifier: Modifier = Modifier) {
-    val lineRes = if (route.isNight) R.string.kit_line_night else R.string.kit_line
-    val description = stringResource(lineRes, route.displayName)
+    val description = route.spokenName
     ModeSurface(route.accent, modifier = modifier.clearAndSetSemantics { contentDescription = description }) {
         Row(
             modifier = Modifier
@@ -79,6 +78,10 @@ fun RouteBadge(route: Route, modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** Such as "Line C1". */
+internal val Route.spokenName: String
+    @Composable get() = stringResource(if (isNight) R.string.kit_line_night else R.string.kit_line, displayName)
 
 /** The border shows the shape of the badge if its colour is like the background. */
 internal val Route.accent: ModeAccent

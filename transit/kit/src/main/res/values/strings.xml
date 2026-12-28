@@ -24,6 +24,12 @@
     <string name="kit_search_recent">Búsquedas recientes</string>
     <!-- %s is the text that the user typed. -->
     <string name="kit_search_no_results">Ninguna parada coincide con «%s»</string>
+    <!-- The results. TalkBack says it each time that they change. -->
+    <plurals name="kit_search_count">
+        <item quantity="one">%d parada</item>
+        <item quantity="many">%d paradas</item>
+        <item quantity="other">%d paradas</item>
+    </plurals>
     <string name="kit_search_by_distance">Ver primero las más cercanas</string>
     <string name="kit_search_no_stops">Todavía no se han descargado las paradas. Puedes descargarlas ahora si tienes conexión.</string>
     <string name="kit_search_downloading">Descargando las paradas…</string>

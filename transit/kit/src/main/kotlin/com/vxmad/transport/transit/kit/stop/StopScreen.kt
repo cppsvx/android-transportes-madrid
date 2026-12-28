@@ -31,6 +31,7 @@ import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.ScreenHeader
 import com.vxmad.transport.transit.kit.alerts.AlertNotices
 import com.vxmad.transport.transit.kit.alerts.LocalActiveAlerts
+import com.vxmad.transport.transit.kit.departures.DepartureAnnouncement
 import com.vxmad.transport.transit.kit.departures.DepartureRow
 import com.vxmad.transport.transit.kit.departures.DeparturesStatus
 import com.vxmad.transport.transit.kit.departures.DeparturesUiState
@@ -89,7 +90,10 @@ internal fun StopContent(
         }
     }
     if (state is StopUiState.Found && departures?.timetable?.hasTimetable == true) {
-        RefreshableContent(departures.isRefreshing, actions.onRefresh, modifier) { content() }
+        RefreshableContent(departures.isRefreshing, actions.onRefresh, modifier) {
+            content()
+            DepartureAnnouncement(departures.board.lines(state.directionId).firstOrNull(), departures.now)
+        }
     } else {
         Box(modifier) { content() }
     }

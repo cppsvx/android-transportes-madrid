@@ -13,7 +13,7 @@ The goal is **to find errors**, not to confirm that the app works. The expected 
 5. [What the app is](#5-what-the-app-is)
 6. [Not bugs](#6-not-bugs)
 7. [Order of execution](#7-order-of-execution)
-8. [Test cases](#8-test-cases): F00 to F23, and cross-cutting
+8. [Test cases](#8-test-cases): F00 to F24, and cross-cutting
 9. [Reporting](#9-reporting)
 
 ---
@@ -210,7 +210,8 @@ Known and documented. Do not report them, unless the app behaves worse than desc
 
 - The Favourites tab is a placeholder. EMT's row in Home does not open a screen.
 - The widgets follow the theme of the phone, not the one of the settings.
-- The accessibility pass (F24) and the release tasks (F25) are not built.
+- The accessibility pass (F24) is not finished, and the release tasks (F25) are not built.
+- After "Move up" or "Move down", TalkBack goes back to the top of Home.
 - With no free storage at all, the app closes when it starts, because it cannot create its database.
 - Metro has no departures, and its times in the planner are approximate. EMT has no real time.
 - Interurban timetables can show departures that do not exist, with a warning. 19 of its lines, such as 223, have no stops or times.
@@ -375,7 +376,7 @@ Columns: **Pr** is the priority (1 = essential, 2 = important, 3 = less common).
 | F05-12 | 2 | A | Choose a direction in EMT 72 and look at its card | Only that direction |
 | F05-13 | 3 | E | 30 favourites | Home opens and scrolls without freezing |
 | F05-14 | 2 | E | Restart the device | The favourites and their order are still there |
-| F05-15 | 2 | P | With TalkBack, use "Move up" and "Move down" | The order changes; it has never been tried with TalkBack on |
+| F05-15 | 2 | P | With TalkBack, use "Move up" and "Move down" | The order changes |
 | F05-16 | 3 | A | Leave Home open for 5 min | The cards update by themselves, without moving the list |
 
 ### F06 — Line and timetable
@@ -732,6 +733,18 @@ adb -s $D shell am instrument -w -e class com.vxmad.transport.OfflineTest com.vx
 | F23-10 | 2 | E | Force-stop in the middle of the first download; open | It continues, and all the modes end with data |
 | F23-11 | 2 | E | Clear data, open, leave about 12 MB for the apps (`shell fallocate -l <size> /data/local/tmp/fill`; the system keeps some more for itself), "Download now" | It says that it could not, with "Retry". No crash. After deleting the file, "Retry" downloads the rest |
 
+### F24 — Accessibility pass
+
+An emulator with Google's images has TalkBack too. Turn it on with `shell settings put secure enabled_accessibility_services com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService`, and off with `shell settings delete secure enabled_accessibility_services`. In its developer settings, "Display speech output" shows on the screen what it says.
+
+| ID | Pr | Dev | Steps | Expected |
+|---|---|---|---|---|
+| F24-01 | 1 | A | With TalkBack: from Home, search for "recoletos", open the station and star it | Each thing has a name, in the order of the screen. The star says "checked" |
+| F24-02 | 1 | A | With TalkBack, type in the search, letter by letter | It says how many stops there are, or that no stop matches |
+| F24-03 | 1 | A | With TalkBack, a stop with few lines, from more than 5 min before a departure until it leaves | It says the first line, its destination and "In 5 minutes", and later "Now". Nothing at the other minutes |
+| F24-04 | 2 | A | With TalkBack, search for a bus stop with the same name on both sides of the street | The buttons of each one say its number |
+| F24-05 | 2 | A | With TalkBack, a journey that starts in more than 5 min, until its time | It says "Leave in 5 min" and that it is time to leave |
+
 ### X — Cross-cutting
 
 | ID | Pr | Dev | Steps | Expected |
@@ -741,7 +754,7 @@ adb -s $D shell am instrument -w -e class com.vxmad.transport.OfflineTest com.vx
 | X-03 | 2 | E | Phone in a third language, such as French | Spanish everywhere, not a mix |
 | X-04 | 2 | A | Look for counts of 1: "1 line", "1 bike", "1 change" | Right singular in both languages |
 | X-05 | 1 | P | TalkBack in Home, search, stop, planner and a widget | Everything has a name and an order that makes sense; cancelled and late trains are said |
-| X-06 | 2 | P | TalkBack in a stop for 2 min | It does not talk by itself each time the minutes change |
+| X-06 | 2 | P | TalkBack in a stop for 2 min | It does not talk by itself each time the minutes change, only as in F24-03 |
 | X-07 | 2 | A | Size of the buttons, from the `bounds` of the dump | At least 48 dp |
 | X-08 | 1 | A | Airplane mode from a cold start, through every screen | No crash; each one works or explains why not |
 | X-09 | 2 | A | Turn the network on and off 5 times in a stop, bikes and alerts | It recovers by itself; no endless loading |

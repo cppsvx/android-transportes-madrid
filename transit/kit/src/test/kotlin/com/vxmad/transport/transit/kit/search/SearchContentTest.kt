@@ -3,6 +3,8 @@ package com.vxmad.transport.transit.kit.search
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
@@ -68,6 +70,20 @@ class SearchContentTest {
     }
 
     @Test
+    fun `TalkBack says how many stops there are when the results change`() {
+        fun results(query: String) = SearchUiState.Results(query, index.search(query, limitPerMode = 20))
+        var state by mutableStateOf(results("atocha"))
+        val distance = Distance(DistanceOrder.Offered, DistanceActions({}, {}, {}))
+        compose.setContent { TransporteMadridTheme { SearchContent(state, emptySet(), distance, actions()) } }
+        val isLive = SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)
+        compose.onNode(isLive and hasText("3 paradas")).assertIsDisplayed()
+
+        state = results("sol")
+
+        compose.onNode(isLive and hasText("1 parada")).assertIsDisplayed()
+    }
+
+    @Test
     fun `the search of a mode gives only its stops`() {
         show(SearchUiState.Results("Atocha", index.search("Atocha", limitPerMode = 20)).only(TransportMode.METRO))
 
@@ -127,7 +143,8 @@ class SearchContentTest {
             favourites = setOf(Favourite.of(StopRef(TransportMode.EMT_BUS, "81"))),
         )
 
-        compose.onNodeWithContentDescription("Prado - Atocha, favorita").assertIsOn()
+        // The other side of the street can have the same name, so TalkBack also says the number.
+        compose.onNodeWithContentDescription("Prado - Atocha, Parada 81, favorita").assertIsOn()
         compose.onNodeWithContentDescription("Atocha, favorita").assertIsOff()
     }
 

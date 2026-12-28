@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is not needed ([D17](DECISIONS.md)). It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 79 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is not needed ([D17](DECISIONS.md)). It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 80 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 /gThe feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -145,7 +145,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 | F21 | Onboarding and settings | M | 3 | 3 |
 | F22 | Localisation (ES/EN) | S | 2 | 2 |
 | F23 | Offline resilience | M | 3 | 3 |
-| F24 | Accessibility pass | M | 3 | |
+| F24 | Accessibility pass | M | 3 | 1 |
 
 **Level 8 — Release**
 
@@ -653,9 +653,10 @@ Goal: the reference app has nothing here (fully live). Ours is a differentiator:
 #### F24 — Accessibility pass
 **Level 7** · **Size M**
 
-- [ ] **F24-T1 · TalkBack audit** — `Phone` · deps: F04-T2, F07-T1
+- [x] **F24-T1 · TalkBack audit** — `Phone` · deps: F04-T2, F07-T1
   - Do: reading order, labels and actions on the core screens; live-region announcements for countdown updates.
   - Done when: the core flow (search → stop → favourite) is fully operable by voice.
+  - Done: 2026-12-28. The flow was followed with TalkBack on an emulator, only with its keys. TalkBack says by itself how many stops a search finds, and when the first line leaves in five minutes and now. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [ ] **F24-T2 · Large text and contrast** — `Phone` · deps: F01-T2
   - Do: verify 200 % font scale and contrast ratios on every screen; fix offenders.
   - Done when: screenshots at 200 % pass a contrast check on core screens.

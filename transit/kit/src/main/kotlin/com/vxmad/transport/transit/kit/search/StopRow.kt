@@ -23,6 +23,9 @@ import com.vxmad.transport.transit.kit.stopDetails
 @Composable
 internal fun StopRow(stop: Stop, near: GeoPoint?, isFavourite: Boolean, actions: SearchActions) {
     val distance = near?.let { distanceText(it.metresTo(stop.place)) }
+    // The two sides of a street have the same name, and TalkBack says each button without the text of its row.
+    val spokenName = listOfNotNull(stop.name, stop.code?.let { stringResource(R.string.kit_stop_code, it) })
+        .joinToString()
     ListCell(
         title = stop.name,
         subtitle = listOfNotNull(stopDetails(stop), distance).joinToString(" · ").ifEmpty { null },
@@ -34,11 +37,11 @@ internal fun StopRow(stop: Stop, near: GeoPoint?, isFavourite: Boolean, actions:
                     IconButton(onClick = { actions.onShowOnMap(stop) }) {
                         Icon(
                             painter = painterResource(R.drawable.kit_ic_place),
-                            contentDescription = stringResource(R.string.kit_show_on_map, stop.name),
+                            contentDescription = stringResource(R.string.kit_show_on_map, spokenName),
                         )
                     }
                 }
-                FavouriteButton(stop.name, isFavourite, onToggle = { actions.onToggleFavourite(stop) })
+                FavouriteButton(spokenName, isFavourite, onToggle = { actions.onToggleFavourite(stop) })
             }
         },
         onClick = { actions.onOpenStop(stop) },
