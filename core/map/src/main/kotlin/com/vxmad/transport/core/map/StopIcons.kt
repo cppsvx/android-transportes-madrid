@@ -8,6 +8,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
+import androidx.core.graphics.drawable.toBitmap
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.designsystem.theme.ModeAccent
 import kotlin.math.roundToInt
@@ -20,22 +21,23 @@ private const val ICON_SIZE = 24f
 private const val GLYPH_SIZE = 14f
 private const val BORDER_WIDTH = 1f
 
-/** The images of the stops by their name: a disc of the colour of the mode, with its vehicle. */
+/** The images of the stops by their name: the logo of the network, or a disc of the colour of the mode with a bus. */
 internal fun stopIcons(context: Context, colours: MapColours): Map<String, Bitmap> =
     colours.modes.entries.associate { (mode, accent) ->
-        "$STOP_ICON_PREFIX${mode.ordinal}" to stopIcon(context, mode.glyph, accent)
+        "$STOP_ICON_PREFIX${mode.ordinal}" to when (mode) {
+            TransportMode.METRO -> logo(context, R.drawable.map_logo_metro)
+            TransportMode.CERCANIAS -> logo(context, R.drawable.map_logo_cercanias)
+            TransportMode.EMT_BUS, TransportMode.INTERURBAN_BUS -> disc(context, R.drawable.map_ic_bus, accent)
+        }
     }
 
-@get:DrawableRes
-private val TransportMode.glyph: Int
-    get() = when (this) {
-        TransportMode.METRO -> R.drawable.map_ic_metro
-        TransportMode.CERCANIAS -> R.drawable.map_ic_train
-        TransportMode.EMT_BUS, TransportMode.INTERURBAN_BUS -> R.drawable.map_ic_bus
-    }
+/** A logo keeps its own shape and colours, in both themes. */
+private fun logo(context: Context, @DrawableRes logo: Int): Bitmap =
+    checkNotNull(ContextCompat.getDrawable(context, logo)).toBitmap()
+        .apply { density = context.resources.displayMetrics.densityDpi }
 
 /** The disc and the vehicle are one image, so that a stop over another one hides both. */
-private fun stopIcon(context: Context, @DrawableRes glyph: Int, accent: ModeAccent): Bitmap {
+private fun disc(context: Context, @DrawableRes glyph: Int, accent: ModeAccent): Bitmap {
     val metrics = context.resources.displayMetrics
     val size = (ICON_SIZE * metrics.density).roundToInt()
     val centre = size / 2f

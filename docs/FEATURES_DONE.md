@@ -224,7 +224,7 @@ Card format:
 - **Notes:**
   - Why MapLibre and OpenFreeMap, with the measurements, is in [D4](DECISIONS.md). The program of the spike was thrown away.
   - **Map:** `StopsMap` (`:core:map`) receives the stops and the colours, and knows nothing about the timetables. The stops are circles that the graphics card draws, not views.
-  - **Icons:** from zoom 14 on, each stop is a disc with a bus, a train or a metro (`StopIcons.kt`). Further away it is a plain circle, because the icon would be too small.
+  - **Icons:** from zoom 14 on, each stop has the logo of [Metro de Madrid](https://es.wikipedia.org/wiki/Archivo:MetroMadridLogo.svg) or of [Cercanías](https://es.wikipedia.org/wiki/Archivo:Cercanias_Logo.svg), or a disc with a bus (`StopIcons.kt`). Further away it is a plain circle, because the icon would be too small.
   - **Clusters:** the library groups the stops up to zoom 13. A cluster has the colour of its mode, or a neutral one if it has several; it knows it because it keeps the first and the last mode of its stops (`StopLayers.kt`). Trains are drawn over buses.
   - The numbers use a font of the server of the map, so the plain background has clusters without a number.
   - **Speed:** a Perfetto trace of 12 seconds dragging the map at zoom 12, with every mode, on a moto g86 (debug build, 2026-12-26): 1,093 frames, 90 fps, and only one more than 16.7 ms after the previous one (22.5 ms). A frame takes 2.8 ms of the drawing thread, and 10.3 ms the slowest. The emulator gives 60 fps, which is its limit. To repeat it, record `gfx` and `sched` and look at the time between the `QueuePresentKHR` slices of the app.
@@ -302,7 +302,7 @@ Card format:
   - **Names:** `stationName` writes them with small letters. CRTM leaves out most accents ("Opera", "Chamartin"), and they are not added by hand.
   - **Lines:** 7, 9 and 10 have two parts, as in the trains. So line 10 goes "To Tres Olivos", and from there another train goes to Hospital Infanta Sofia: the two parts are the ways of the line.
   - 6 and 12 are circular. Both directions end where they start, so each one has the name of its next station (`destinationOf`). It is the same for the circular lines of the buses.
-  - The lines have no colours, because no open source gives them. They have the white of the mode.
+  - **Colours of the lines:** no open source gives them, so the app has those of the signs of Metro (`MetroLineColours.kt`). The text is black where the white of the sign could not be read.
   - `FeedStatus.hasTimetable` tells the screens that there are no times.
   - **Screen:** `LinesScreen` (`:transit:kit`, package `lines`) lists the lines of any mode, and `MetroScreen` (`:feature:metro`) only tells it the mode. The other modes can use it in the same way: their row in Home opens a screen when they are in `modeScreens`, in `TransportNavHost`.
   - `SearchRoute` has an optional mode, which limits the search to it.

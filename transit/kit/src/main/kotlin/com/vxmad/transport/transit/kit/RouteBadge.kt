@@ -85,10 +85,15 @@ internal val Route.spokenName: String
 
 /** The border shows the shape of the badge if its colour is like the background. */
 internal val Route.accent: ModeAccent
-    @Composable get() = colour?.let {
-        val container = Color(OPAQUE or it.toLong())
-        ModeAccent(container, contentColourOn(container), border = MaterialTheme.colorScheme.outline)
-    } ?: mode.accent
+    @Composable get() {
+        val outline = MaterialTheme.colorScheme.outline
+        val ofLine = colour?.let {
+            val container = Color(OPAQUE or it.toLong())
+            ModeAccent(container, contentColourOn(container), border = outline)
+        }
+        val ofMetro = if (mode == TransportMode.METRO) metroLineAccent(displayName, outline) else null
+        return ofLine ?: ofMetro ?: mode.accent
+    }
 
 /** The text colour of the operator is not used: some, such as white on the yellow of C5, cannot be read. */
 fun contentColourOn(container: Color): Color =
