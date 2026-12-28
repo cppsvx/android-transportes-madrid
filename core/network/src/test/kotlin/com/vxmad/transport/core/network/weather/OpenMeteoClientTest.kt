@@ -1,10 +1,14 @@
 package com.vxmad.transport.core.network.weather
 
+import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.weather.DayWeather
 import com.vxmad.transport.core.common.weather.HourWeather
 import com.vxmad.transport.core.common.weather.SkyCondition
+import com.vxmad.transport.core.common.weather.Town
+import com.vxmad.transport.core.common.weather.madrid
 import com.vxmad.transport.core.network.TextFetcher
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
@@ -55,12 +59,13 @@ class OpenMeteoClientTest {
     }
 
     @Test
-    fun `it asks for the centre of Madrid, without a key`() {
-        read(recorded)
+    fun `it asks for the centre of the town and its time zone, without a key`() {
+        val town = Town("Santa Cruz de Tenerife", GeoPoint(28.468, -16.255), TimeZone.of("Atlantic/Canary"))
+        read(recorded, town)
 
         val url = requests.single()
-        assertTrue(url, url.startsWith("https://api.open-meteo.com/v1/forecast?latitude=40.4168&longitude=-3.7038&"))
-        assertTrue(url, "timezone=Europe%2FMadrid" in url)
+        assertTrue(url, url.startsWith("https://api.open-meteo.com/v1/forecast?latitude=28.468&longitude=-16.255&"))
+        assertTrue(url, "timezone=Atlantic%2FCanary" in url)
         assertTrue(url, "key" !in url)
     }
 
@@ -108,10 +113,10 @@ class OpenMeteoClientTest {
             "precipitation_probability_max":[]}
     }"""
 
-    private fun read(text: String) = OpenMeteoClient(
+    private fun read(text: String, town: Town = madrid) = OpenMeteoClient(
         TextFetcher { url ->
             requests += url
             text
         },
-    ).forecast()
+    ).forecast(town)
 }

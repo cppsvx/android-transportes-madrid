@@ -68,7 +68,7 @@ private fun FlagsContent(
 private val FeatureFlag.nameRes: Int
     get() = when (this) {
         FeatureFlag.FAVOURITES_TAB -> R.string.flags_favourites_tab
-        FeatureFlag.HOME_WEATHER -> R.string.flags_home_weather
+        FeatureFlag.WEATHER_TAB -> R.string.flags_weather_tab
     }
 
 @ThemePreviews
@@ -76,7 +76,7 @@ private val FeatureFlag.nameRes: Int
 private fun FlagsContentPreview() {
     TransporteMadridTheme {
         Surface {
-            FlagsContent(on = setOf(FeatureFlag.HOME_WEATHER), onChange = { _, _ -> }, onReset = {}, onBack = {})
+            FlagsContent(on = setOf(FeatureFlag.WEATHER_TAB), onChange = { _, _ -> }, onReset = {}, onBack = {})
         }
     }
 }

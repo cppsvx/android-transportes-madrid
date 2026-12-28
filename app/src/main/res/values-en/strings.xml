@@ -22,11 +22,12 @@
     <string name="tab_map">Map</string>
     <string name="tab_planner">Planner</string>
     <string name="tab_favourites">Favourites</string>
+    <string name="tab_weather">Weather</string>
     <string name="onboarding_app_title">All the transport of Madrid</string>
     <string name="onboarding_app">Metro, Cercanías, EMT buses and interurban buses: stops, next departures, lines, a map and journeys. Also bikes, car parks, fares and the weather.\n\nThe timetables are saved on the phone, so they work without a connection. Cercanías also has real time. Nobody publishes the timetable of Metro: the app has its lines and stations.</string>
     <string name="onboarding_data_title">Where the data comes from</string>
     <string name="onboarding_data">This app is not official. It uses the open data that these organisations publish. They do not endorse it and are not responsible for it. There can be mistakes: if your trip is important, check with the operator too.</string>
-    <string name="onboarding_location">It is used to show where you are on the map, which stops are near you, and journeys from where you are. The app does not save it or send it.\n\nIt is optional. Android will ask you the first time that you use something that needs it, and without it you can choose a place on the map.</string>
+    <string name="onboarding_location">It is used to show where you are on the map, which stops are near you, journeys from where you are, and the weather. The app does not save it or send it. The weather service only receives which town is the nearest one.\n\nIt is optional. Android will ask you the first time that you use something that needs it, and without it you can choose a place on the map.</string>
     <string name="onboarding_notifications_title">No notifications</string>
     <string name="onboarding_notifications">The app does not send notifications, so it will not ask you for permission.\n\nThe service alerts of Cercanías are in Home, and in each line and station that they affect.</string>
     <string name="onboarding_step">%1$d of %2$d</string>

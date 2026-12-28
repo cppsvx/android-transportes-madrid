@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The icons of the weather. Each colour has enough contrast on both the light and the dark theme. -->
+<resources>
+    <color name="city_weather_sun">#D67A00</color>
+    <color name="city_weather_moon">#7C83D6</color>
+    <color name="city_weather_cloud">#7A8794</color>
+    <color name="city_weather_rain">#2F7FE0</color>
+    <color name="city_weather_snow">#1A93B8</color>
+    <color name="city_weather_lightning">#D67A00</color>
+</resources>

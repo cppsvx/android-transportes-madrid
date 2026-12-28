@@ -147,6 +147,9 @@ class AccessibilityTest {
         openFromHome(CityR.string.fares_title)
         app.waitFor(CityR.string.fares_origin)
         checkAllPages("Fares")
+        app.open("weather")
+        app.waitFor(CityR.string.weather_tomorrow)
+        checkAllPages("Weather")
     }
 
     @Test

@@ -23,6 +23,7 @@ import com.vxmad.transport.feature.bikes.BikesScreen
 import com.vxmad.transport.feature.bus.InterurbanScreen
 import com.vxmad.transport.feature.cercanias.CercaniasScreen
 import com.vxmad.transport.feature.city.parking.ParkingScreen
+import com.vxmad.transport.feature.city.weather.WeatherScreen
 import com.vxmad.transport.feature.metro.MetroScreen
 import com.vxmad.transport.transit.kit.alerts.AlertsScreen
 import com.vxmad.transport.transit.kit.map.LineMapScreen
@@ -60,6 +61,11 @@ fun TransportNavHost(
         mapGraph(navController, defaultMode)
         plannerGraph(navController)
         favouritesGraph(navController)
+        composable<WeatherRoute>(
+            deepLinks = listOf(navDeepLink<WeatherRoute>(basePath = "$DEEP_LINK_BASE/weather")),
+        ) {
+            WeatherScreen()
+        }
     }
 
     // After NavHost, which sets the graph that handleDeepLink needs.

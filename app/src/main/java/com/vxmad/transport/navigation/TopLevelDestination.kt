@@ -15,6 +15,7 @@ import com.vxmad.transport.feature.planner.JourneyEnd
 import com.vxmad.transport.flags.FeatureFlag
 import com.vxmad.transport.transit.kit.timetable.TimetableRef
 import kotlinx.serialization.Serializable
+import com.vxmad.transport.feature.city.R as CityR
 
 /** The Home tab: [HomeRoute], where it starts, and the screens that open from it. */
 @Serializable
@@ -200,9 +201,13 @@ data object FavouritesGraph
 @Serializable
 data object FavouritesRoute
 
-/** The tabs of the bottom bar, in display order. */
+/** The Weather tab. It has no graph, because no screen opens from it. */
+@Serializable
+data object WeatherRoute
+
+/** The tabs of the bottom bar, in display order. Material recommends five at most. */
 enum class TopLevelDestination(
-    /** The graph of the tab. */
+    /** The graph of the tab, or its only screen. */
     val route: Any,
     @param:StringRes val labelRes: Int,
     @param:DrawableRes val iconRes: Int,
@@ -213,4 +218,5 @@ enum class TopLevelDestination(
     MAP(MapGraph, R.string.tab_map, R.drawable.ic_map),
     PLANNER(PlannerGraph, R.string.tab_planner, R.drawable.ic_planner),
     FAVOURITES(FavouritesGraph, R.string.tab_favourites, R.drawable.ic_favourites, FeatureFlag.FAVOURITES_TAB),
+    WEATHER(WeatherRoute, R.string.tab_weather, CityR.drawable.city_ic_sun_cloud, FeatureFlag.WEATHER_TAB),
 }

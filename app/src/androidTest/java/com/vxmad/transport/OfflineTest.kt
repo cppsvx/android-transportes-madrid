@@ -51,11 +51,11 @@ class OfflineTest {
     fun closeActivity() = app.close()
 
     @Test
-    fun homeSaysThatThereIsNoWeather() {
-        app.open("home", needsData = true)
-        app.scrollTo(CityR.string.weather_title)
+    fun theWeatherSaysThatItIsNotAvailable() {
+        app.open("weather")
         app.waitFor(CityR.string.weather_unavailable)
-        app.scrollTo(R.string.home_timetables)
+        app.click(DesignR.string.designsystem_retry)
+        app.waitFor(CityR.string.weather_unavailable)
     }
 
     @Test

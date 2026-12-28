@@ -54,6 +54,7 @@ import com.vxmad.transport.core.network.parking.CarParkCopy
 import com.vxmad.transport.core.network.parking.ParkingClient
 import com.vxmad.transport.core.network.snapshot.SnapshotClient
 import com.vxmad.transport.core.network.weather.OpenMeteoClient
+import com.vxmad.transport.core.network.weather.townsOfTheApp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
 import org.koin.android.ext.koin.androidContext
@@ -185,7 +186,13 @@ val dataModule = module {
 
     single {
         val client = OpenMeteoClient(fetcher = get())
-        WeatherRepository(fetch = client::forecast, clock = get(), dispatcher = Dispatchers.IO)
+        val towns by lazy(::townsOfTheApp)
+        WeatherRepository(
+            fetch = client::forecast,
+            townAt = { towns.nearestTo(it) },
+            clock = get(),
+            dispatcher = Dispatchers.IO,
+        )
     }
 }
 

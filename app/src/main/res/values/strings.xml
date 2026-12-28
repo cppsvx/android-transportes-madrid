@@ -25,11 +25,12 @@
     <string name="tab_map">Mapa</string>
     <string name="tab_planner">Rutas</string>
     <string name="tab_favourites">Favoritos</string>
+    <string name="tab_weather">Tiempo</string>
     <string name="onboarding_app_title">Todo el transporte de Madrid</string>
     <string name="onboarding_app">Metro, Cercanías, autobuses de la EMT e interurbanos: paradas, próximas salidas, líneas, mapa y rutas. También bicicletas, aparcamientos, tarifas y el tiempo.\n\nLos horarios se guardan en el teléfono, así que funcionan sin conexión. Cercanías tiene además tiempo real. Del Metro nadie publica los horarios: la app tiene sus líneas y estaciones.</string>
     <string name="onboarding_data_title">De dónde salen los datos</string>
     <string name="onboarding_data">Esta app no es oficial. Usa los datos abiertos que publican estas entidades, que no la respaldan ni responden de ella. Puede haber errores: si el viaje es importante, consulta también al operador.</string>
-    <string name="onboarding_location">Sirve para situarte en el mapa, ver las paradas que tienes cerca y buscar rutas desde donde estás. La app no la guarda ni la envía.\n\nEs opcional. Android te preguntará la primera vez que uses algo que la necesite, y sin ella puedes elegir un sitio en el mapa.</string>
+    <string name="onboarding_location">Sirve para situarte en el mapa, ver las paradas que tienes cerca, buscar rutas desde donde estás y saber el tiempo. La app no la guarda ni la envía. El servicio del tiempo solo recibe cuál es el municipio más cercano.\n\nEs opcional. Android te preguntará la primera vez que uses algo que la necesite, y sin ella puedes elegir un sitio en el mapa.</string>
     <string name="onboarding_notifications_title">Sin notificaciones</string>
     <string name="onboarding_notifications">La app no envía notificaciones, así que no te pedirá permiso para ellas.\n\nLos avisos del servicio de Cercanías están en Inicio, y en cada línea y estación afectada.</string>
     <!-- Such as "1 de 4". -->

@@ -6,6 +6,6 @@
     <path
         android:pathData="M6,6H18M3,10H21M5,14H19M3,18H15M18.5,18H21"
         android:strokeWidth="2"
-        android:strokeColor="@android:color/white"
+        android:strokeColor="@color/city_weather_cloud"
         android:strokeLineCap="round" />
 </vector>

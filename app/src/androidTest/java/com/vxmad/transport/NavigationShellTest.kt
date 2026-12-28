@@ -70,6 +70,10 @@ class NavigationShellTest {
         tab(R.string.tab_favourites).performClick()
         assertScreen(R.string.tab_favourites, KitR.string.kit_favourite_stops)
 
+        // With a connection and without it.
+        tab(R.string.tab_weather).performClick()
+        assertScreen(R.string.tab_weather, CityR.string.weather_title)
+
         tab(R.string.tab_home).performClick()
         assertScreen(R.string.tab_home, R.string.home_search)
     }
@@ -184,15 +188,6 @@ class NavigationShellTest {
         assertScreen(R.string.tab_home, KitR.string.kit_nearby)
     }
 
-    /** With a connection and without it. */
-    @Test
-    fun homeHasTheWeather() {
-        launch()
-        val title = hasText(context.getString(CityR.string.weather_title))
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(title)
-        compose.onNode(title).assertIsDisplayed()
-    }
-
     @Test
     fun theBikesOpenInsideHome() {
         launch()
@@ -237,6 +232,7 @@ class NavigationShellTest {
             "map" to (R.string.tab_map to KitR.string.kit_map_layers),
             "planner" to (R.string.tab_planner to PlannerR.string.planner_title),
             "favourites" to (R.string.tab_favourites to KitR.string.kit_favourite_stops),
+            "weather" to (R.string.tab_weather to CityR.string.weather_title),
         )
         screens.entries.forEachIndexed { index, (path, screen) ->
             if (index > 0) scenario.close()
@@ -319,10 +315,11 @@ class NavigationShellTest {
     private fun assertScreen(@StringRes tabRes: Int, @StringRes contentRes: Int) {
         tab(tabRes).assertIsSelected()
         val content = context.getString(contentRes)
-        // The map has buttons with an icon, and no text.
-        val matcher = hasText(content) or hasContentDescription(content)
-        // The favourites are read first.
-        compose.waitUntil(timeoutMillis = 5_000) { compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
+        // The map has buttons with an icon, and no text. The title of the weather has a town, which can be any.
+        val matcher = hasText(content.substringBefore('%'), substring = '%' in content) or
+            hasContentDescription(content)
+        // The favourites are read first, and the weather can wait for the location.
+        compose.waitUntil(timeoutMillis = 10_000) { compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
         compose.onNode(matcher).assertIsDisplayed()
     }
 }

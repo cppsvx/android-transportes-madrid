@@ -111,7 +111,7 @@
     <string name="kit_map_follow">Follow my location</string>
     <string name="kit_location_searching">Looking for your location…</string>
     <string name="kit_location_why_title">Your location</string>
-    <string name="kit_location_why">It is used to show where you are on the map, which stops are near you, and journeys from where you are. The app does not save it or send it. The server of the map only receives which area you are looking at.</string>
+    <string name="kit_location_why">It is used to show where you are on the map, which stops are near you, journeys from where you are, and the weather. The app does not save it or send it. The server of the map only receives which area you are looking at, and that of the weather, which town is the nearest one.</string>
     <string name="kit_location_continue">Continue</string>
     <string name="kit_location_not_now">Not now</string>
     <string name="kit_location_denied">The app does not have permission to know where you are.</string>

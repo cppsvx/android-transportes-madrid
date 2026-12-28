@@ -61,13 +61,18 @@
     <string name="fares_checked">Checked on %s</string>
     <string name="fares_page_failed">There is no app that opens the page</string>
 
-    <string name="weather_title">Weather in Madrid</string>
+    <string name="weather_name">Weather</string>
+    <string name="weather_title">Weather in %s</string>
+    <string name="weather_ask">With your location you can see the weather of the nearest town. The weather service receives which town it is, and not where you are.</string>
+    <string name="weather_next_hours">Next hours</string>
     <string name="weather_searching">Looking for the weather…</string>
     <string name="weather_unavailable">It is not possible to know the weather now</string>
     <string name="weather_updated">Updated: %s</string>
     <string name="weather_degrees">%d°</string>
     <string name="weather_range">From %1$s to %2$s</string>
     <string name="weather_tomorrow">Tomorrow</string>
+    <string name="weather_temperature_header">Temp.</string>
+    <string name="weather_rain_header">Rain</string>
     <string name="weather_rain">Chance of rain: %d%%</string>
     <string name="weather_percentage">%d%%</string>
     <string name="weather_clear">Clear</string>
@@ -79,4 +84,5 @@
     <string name="weather_snow">Snow</string>
     <string name="weather_storm">Storm</string>
     <string name="weather_attribution">Weather data by Open-Meteo.com (CC BY 4.0)</string>
+    <string name="weather_towns_attribution">Towns: GeoNames (CC BY 4.0)</string>
 </resources>

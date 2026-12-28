@@ -6,12 +6,12 @@
     <path
         android:pathData="M15,2V3.5M8.7,4.7L9.7,5.7M21.3,4.7L20.3,5.7M22.5,11H21"
         android:strokeWidth="1.8"
-        android:strokeColor="@android:color/white"
+        android:strokeColor="@color/city_weather_sun"
         android:strokeLineCap="round" />
     <path
-        android:fillColor="@android:color/white"
+        android:fillColor="@color/city_weather_sun"
         android:pathData="M10.6,8.2A4.8,4.8 0,1 1,19.4 12.2A6.6,6.6 0,0 0,10.6 8.2z" />
     <path
-        android:fillColor="@android:color/white"
+        android:fillColor="@color/city_weather_cloud"
         android:pathData="M5.5,21a4,4 0,0 1,-0.4 -7.98a5.6,5.6 0,0 1,10.6 1.2A3.4,3.4 0,0 1,15.5 21z" />
 </vector>

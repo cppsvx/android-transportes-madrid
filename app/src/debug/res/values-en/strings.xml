@@ -5,5 +5,5 @@
     <string name="flags_off_by_default">Hidden in the release version</string>
     <string name="flags_reset">Leave as in the release version</string>
     <string name="flags_favourites_tab">Favourites tab</string>
-    <string name="flags_home_weather">The weather in Home</string>
+    <string name="flags_weather_tab">Weather tab</string>
 </resources>

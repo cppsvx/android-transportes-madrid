@@ -37,6 +37,15 @@ tasks.register<JavaExec>("carParks") {
     )
 }
 
+// `./gradlew :tools:feeds:towns` writes the list of towns that the app has inside, for the weather.
+tasks.register<JavaExec>("towns") {
+    group = "application"
+    description = "Downloads the municipalities of Spain from GeoNames."
+    mainClass = "com.vxmad.transport.tools.feeds.TownsKt"
+    classpath = sourceSets.main.get().runtimeClasspath
+    args(rootProject.file("core/network/src/main/resources/weather/towns.tsv").path)
+}
+
 dependencies {
     implementation(project(":core:network"))
     implementation(libs.kotlinx.serialization.json)

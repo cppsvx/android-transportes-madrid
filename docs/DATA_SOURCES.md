@@ -87,7 +87,8 @@ Checked by hand on 2026-12-25, unless another date is given.
   - **To review them** (each January, and when the app says that they can be old): open the pages, correct the prices and the texts in both languages, change the two dates, and type the new prices again in `FareFileTest`. A price that changes on a known day has two entries, with `ends` and `starts`.
   - Read on 2026-12-27. The pages of Metro and CRTM say the prices of 2026. The regional government [says](https://www.comunidad.madrid/noticias/2026/12/09/comunidad-madrid-fija-150-euros-billete-sencillo-metro-zona-mantiene-descuentos-transporte-publico-2027) that in 2027 only the single ticket of Metro in zone A changes. The page of the tickets of Renfe has no date.
   - The page of EMT with its fares answers 404, so its prices are from CRTM.
-- **F20 Weather.** AEMET OpenData is out because it needs a key ([D11](DECISIONS.md)). The app always asks Open-Meteo for the centre of Madrid, never for the place of the user. It asks for the times in Unix format, so they do not depend on a time zone, and for the days of Madrid.
+- **F20 Weather.** AEMET OpenData is out because it needs a key ([D11](DECISIONS.md)). The app asks Open-Meteo for the centre of the town nearest to the user, or of Madrid, and never for the place of the user ([D19](DECISIONS.md)). It asks for the times in Unix format, so they do not depend on a time zone, and for the days of the town.
+- **F20 towns.** `./gradlew :tools:feeds:towns` makes `core/network/src/main/resources/weather/towns.tsv` from the [file of Spain](https://download.geonames.org/export/dump/ES.zip) of GeoNames. Read on 2026-12-28: it has the 8,132 municipalities, but says which is the main town of only 6,072. For the others it is the town with the same name, or else the largest one, or else the centre of the municipality. The districts of the cities are there too, because the border of a city can be nearer to the next town.
 - **Real time.** Only Cercanías has it without a key, and EMT with one. None was found for Metro or interurban buses in CRTM's catalogue.
 - **Incidents of Metro.** No open source was found on 2026-12-26: only the web and the app of Metro show them. CRTM's catalogue has a layer of closed entrances ("Accesos y Vestíbulos cerrados"), but it was last edited on 2020-04-06, so it must not be used.
 
@@ -101,6 +102,7 @@ A reading of the published terms, not legal advice. The full texts are in [licen
 - **BiciMAD:** treat it as **non-commercial** until EMT clarifies it, with the same attribution as EMT.
 - **Bibo:** CC0, no conditions.
 - **Parking (Madrid city council):** CC BY 4.0, so attribution is required.
+- **GeoNames:** CC BY 4.0, so attribution is required.
 - **Open-Meteo:** the free service is for **non-commercial use only**, which excludes apps with advertising or subscriptions, and allows fewer than 10,000 requests a day. Attribution is required (CC BY 4.0).
 
 The snapshots of F11, F12 and F13 that we publish ([D13](DECISIONS.md)) are processed copies. The manifest of each one has its attribution, its licence, the source with its date, and what was changed. If a condition above changes, update `SnapshotBuilder.kt` too.

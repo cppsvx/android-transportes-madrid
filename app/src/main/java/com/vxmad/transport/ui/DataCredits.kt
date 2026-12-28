@@ -33,7 +33,7 @@ fun DataCredits(modifier: Modifier = Modifier) {
         BikesAttribution()
         SectionHeader(stringResource(CityR.string.parking_title))
         ParkingAttribution()
-        SectionHeader(stringResource(CityR.string.weather_title))
+        SectionHeader(stringResource(CityR.string.weather_name))
         WeatherAttribution()
         SectionHeader(stringResource(R.string.tab_map))
         MapCredits(Modifier.padding(horizontal = Spacing.small, vertical = Spacing.medium))

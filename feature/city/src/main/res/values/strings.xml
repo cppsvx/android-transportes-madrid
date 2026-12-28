@@ -84,7 +84,11 @@
     <string name="fares_checked">Comprobado el %s</string>
     <string name="fares_page_failed">No hay ninguna aplicación que abra la página</string>
 
-    <string name="weather_title">El tiempo en Madrid</string>
+    <string name="weather_name">El tiempo</string>
+    <!-- %s is a town. -->
+    <string name="weather_title">El tiempo en %s</string>
+    <string name="weather_ask">Con tu ubicación puedes ver el tiempo del municipio más cercano. El servicio del tiempo recibe qué municipio es, y no dónde estás.</string>
+    <string name="weather_next_hours">Próximas horas</string>
     <string name="weather_searching">Buscando el tiempo…</string>
     <string name="weather_unavailable">Ahora no se puede saber el tiempo</string>
     <!-- %s is a time, such as 17:30. -->
@@ -94,8 +98,10 @@
     <!-- They are temperatures: the lowest and the highest one of the day. -->
     <string name="weather_range">De %1$s a %2$s</string>
     <string name="weather_tomorrow">Mañana</string>
+    <string name="weather_temperature_header">Temp.</string>
+    <string name="weather_rain_header">Lluvia</string>
     <string name="weather_rain">Probabilidad de lluvia: %d %%</string>
-    <!-- How likely it is to rain in an hour, below its temperature. -->
+    <!-- How likely it is to rain in an hour, next to its temperature. -->
     <string name="weather_percentage">%d %%</string>
     <string name="weather_clear">Despejado</string>
     <string name="weather_partly_cloudy">Parcialmente nublado</string>
@@ -106,4 +112,5 @@
     <string name="weather_snow">Nieve</string>
     <string name="weather_storm">Tormenta</string>
     <string name="weather_attribution">Datos del tiempo: Open-Meteo.com (CC BY 4.0)</string>
+    <string name="weather_towns_attribution">Municipios: GeoNames (CC BY 4.0)</string>
 </resources>

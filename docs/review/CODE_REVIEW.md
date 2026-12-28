@@ -766,13 +766,13 @@ Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f20--weather).
 - **Files:** [Weather.kt](../../core/common/src/main/kotlin/com/vxmad/transport/core/common/weather/Weather.kt), [OpenMeteoClient.kt](../../core/network/src/main/kotlin/com/vxmad/transport/core/network/weather/OpenMeteoClient.kt)
 - **Tests:** `OpenMeteoClientTest`
 - **Prove it:** the test reads an answer that was recorded.
-- **Look at:** it always asks for the centre of Madrid, and never for the place of the user.
+- **Look at:** it asks for the centre of a town, and never for the place of the user (D19).
 
 **F20-T2 · Home weather card** — `d98e9a8`
 
-- **Files:** [WeatherRepository.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/WeatherRepository.kt), [WeatherCard.kt](../../feature/city/src/main/kotlin/com/vxmad/transport/feature/city/weather/WeatherCard.kt), [WeatherViewModel.kt](../../feature/city/src/main/kotlin/com/vxmad/transport/feature/city/weather/WeatherViewModel.kt)
-- **Tests:** `WeatherRepositoryTest`, `WeatherCardTest`
-- **Prove it:** compare the card with the answer of Open-Meteo. In airplane mode from the start, it says that it is not available.
+- **Files:** [WeatherRepository.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/WeatherRepository.kt), [WeatherScreen.kt](../../feature/city/src/main/kotlin/com/vxmad/transport/feature/city/weather/WeatherScreen.kt), [WeatherViewModel.kt](../../feature/city/src/main/kotlin/com/vxmad/transport/feature/city/weather/WeatherViewModel.kt)
+- **Tests:** `WeatherRepositoryTest`, `WeatherScreenTest`
+- **Prove it:** compare the Weather tab, which was a card in Home until 2026-12-28, with the answer of Open-Meteo. In airplane mode from the start, it says that it is not available.
 - **Look at:** no more than one request each 30 minutes, and the credit with its link.
 
 ### F21 — Onboarding and settings

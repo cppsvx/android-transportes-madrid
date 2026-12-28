@@ -119,7 +119,8 @@ private fun TransportBottomBar(
 private fun TabLabel(text: String) {
     Text(
         text = text,
-        autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = LocalTextStyle.current.fontSize),
+        // With five tabs, a minimum of 8 sp cuts "Favourites" at 200 % on a screen of 360 dp.
+        autoSize = TextAutoSize.StepBased(minFontSize = 6.sp, maxFontSize = LocalTextStyle.current.fontSize),
         maxLines = 1,
     )
 }

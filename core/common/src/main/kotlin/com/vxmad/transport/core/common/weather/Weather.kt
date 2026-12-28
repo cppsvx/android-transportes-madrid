@@ -37,11 +37,14 @@ data class WeatherForecast(val now: HourWeather, val hours: List<HourWeather>, v
 }
 
 sealed interface WeatherState {
-    data object Loading : WeatherState
+    /** Null while it is not known in which one the user is. */
+    val town: Town?
+
+    data class Loading(override val town: Town?) : WeatherState
 
     /** There is no connection, and no recent forecast either. */
-    data object Unavailable : WeatherState
+    data class Unavailable(override val town: Town) : WeatherState
 
     /** [at] is the moment to know which hours are the next ones, and which day is tomorrow. */
-    data class Loaded(val forecast: WeatherForecast, val at: Instant) : WeatherState
+    data class Loaded(override val town: Town, val forecast: WeatherForecast, val at: Instant) : WeatherState
 }

@@ -40,14 +40,10 @@ import com.vxmad.transport.core.designsystem.component.StaleBadge
 import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
-import com.vxmad.transport.feature.city.weather.WeatherCard
-import com.vxmad.transport.flags.FeatureFlag
-import com.vxmad.transport.flags.FeatureFlags
 import com.vxmad.transport.preloadOf
 import com.vxmad.transport.transit.kit.formatDateAndTime
 import com.vxmad.transport.transit.kit.nameRes
 import org.koin.androidx.compose.koinViewModel
-import org.koin.compose.koinInject
 import kotlin.time.Instant
 import com.vxmad.transport.feature.bikes.R as BikesR
 import com.vxmad.transport.feature.city.R as CityR
@@ -55,7 +51,7 @@ import com.vxmad.transport.transit.kit.R as KitR
 
 /**
  * Leads to the search, the nearby stops, the service alerts, the bikes, the car parks, the fares and the settings,
- * and has the weather, the transport modes and the state of their timetables.
+ * and has the transport modes and the state of their timetables.
  * Until all of them are downloaded, a card at the top has the progress.
  * The modes in [modeScreens] open their own screen.
  */
@@ -71,14 +67,11 @@ fun HomeScreen(
     modeScreens: Map<TransportMode, () -> Unit>,
     modifier: Modifier = Modifier,
     viewModel: TransportModesViewModel = koinViewModel(),
-    flags: FeatureFlags = koinInject(),
 ) {
-    val flagsOn by flags.on.collectAsStateWithLifecycle()
     val modes by viewModel.modes.collectAsStateWithLifecycle()
     HomeContent(
         modes = modes,
         modeScreens = modeScreens,
-        weather = { if (FeatureFlag.HOME_WEATHER in flagsOn) WeatherCard() },
         onSearchClick = onSearchClick,
         onNearbyClick = onNearbyClick,
         onAlertsClick = onAlertsClick,
@@ -96,7 +89,6 @@ fun HomeScreen(
 private fun HomeContent(
     modes: List<ModeUiState>,
     modeScreens: Map<TransportMode, () -> Unit>,
-    weather: @Composable () -> Unit,
     onSearchClick: () -> Unit,
     onNearbyClick: () -> Unit,
     onAlertsClick: () -> Unit,
@@ -125,7 +117,6 @@ private fun HomeContent(
                 HomeButton(CityR.string.fares_title, CityR.drawable.city_ic_fares, onFaresClick)
             }
         }
-        item { weather() }
         item { SectionHeader(stringResource(R.string.home_timetables)) }
         items(modes, key = { it.mode.name }) { state ->
             Column { TransportModeRow(state, modeScreens[state.mode], onRefresh = { onRefresh(state.mode) }) }
@@ -231,7 +222,6 @@ private fun HomeContentPreview() {
                     previewState(TransportMode.INTERURBAN_BUS, updatedAt = null, refresh = RefreshState.RUNNING),
                 ),
                 modeScreens = mapOf(TransportMode.METRO to {}),
-                weather = {},
                 onSearchClick = {},
                 onNearbyClick = {},
                 onAlertsClick = {},

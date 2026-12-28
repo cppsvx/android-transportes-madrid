@@ -4,11 +4,11 @@
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="@android:color/white"
+        android:fillColor="@color/city_weather_cloud"
         android:pathData="M6,15a5,5 0,0 1,-0.6 -9.96a7,7 0,0 1,13.3 1.5A4.3,4.3 0,0 1,18.5 15z" />
     <path
         android:pathData="M7,18.3V18.3M12,18.3V18.3M17,18.3V18.3M9.5,21.6V21.6M14.5,21.6V21.6"
         android:strokeWidth="2.4"
-        android:strokeColor="@android:color/white"
+        android:strokeColor="@color/city_weather_snow"
         android:strokeLineCap="round" />
 </vector>

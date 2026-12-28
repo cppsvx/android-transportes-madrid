@@ -71,7 +71,7 @@ A task is finished only when all of these hold:
 ### Cross-cutting requirements
 
 - **Attribution.** "Sources and licences", in the settings, credits every operator and feed licence (see [DATA_SOURCES.md](DATA_SOURCES.md)); the screens with their data do not. The map shows its provider's attribution.
-- **Privacy.** Location stays on the device unless a feature clearly needs it (nearby stops). No analytics or crash reporting ships unless a new decision supersedes [D6](DECISIONS.md) and adds consent. The reference app ships five data-collection SDKs; that is listed there as a trap to avoid, not a feature to copy.
+- **Privacy.** Location stays on the device unless a feature clearly needs it (the weather sends the nearest town, [D19](DECISIONS.md)). No analytics or crash reporting ships unless a new decision supersedes [D6](DECISIONS.md) and adds consent. The reference app ships five data-collection SDKs; that is listed there as a trap to avoid, not a feature to copy.
 - **Battery.** No foreground services. Periodic refresh is WorkManager only.
 - **Accessibility.** Content descriptions on map controls, TalkBack on lists, minimum 48dp touch targets, text scales to 200 %.
 - **Offline first.** Static data (stops, routes, shapes, tariffs) is cached; every screen shows last-updated time and works with stale data when offline.
@@ -606,7 +606,7 @@ Goal: a small weather card on Home. Evidence: `com/bidea/weatherkmp` (72 classes
 - [x] **F20-T2 · Home weather card** — `Phone` · deps: F20-T1, F05-T2
   - Do: card on Home: now, next hours, tomorrow; refreshes with the app.
   - Done when: the card shows and degrades to "unavailable" offline.
-  - Done: 2026-12-27. The card is below the favourites. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
+  - Done: 2026-12-27. Since 2026-12-28 it is not a card in Home, but a tab of its own. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 
 ### Level 7 — Experience
 

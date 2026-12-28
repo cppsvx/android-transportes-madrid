@@ -530,15 +530,17 @@ Card format:
 ## F20 · Weather
 - **Level:** 6
 - **Done:** 2026-12-27 (tasks: F20-T1 and F20-T2)
-- **What it does:** a card in Home has the weather of Madrid: now, the next twelve hours with their chance of rain, and tomorrow. It updates by itself while Home is open. Without a connection it says that the weather is not available, with a button to try again.
-- **How to verify:** run `./gradlew :core:network:test :core:data:testDebugUnitTest :feature:city:testDebugUnitTest`. The tests are `OpenMeteoClientTest`, which reads an answer that was recorded on 2026-12-27, `WeatherRepositoryTest` and `WeatherCardTest`. By hand: open Home and scroll below the buttons. Then stop the app, turn on the airplane mode and open it again.
+- **What it does:** the Weather tab has the weather of the town where the user is, or of Madrid without their location: now, the next 24 hours in a list with their chance of rain, and tomorrow. It updates by itself while it is open. Without a connection it says that the weather is not available, with a button to try again.
+- **How to verify:** run `./gradlew :core:network:test :core:data:testDebugUnitTest :feature:city:testDebugUnitTest`. The tests are `OpenMeteoClientTest`, which reads an answer that was recorded on 2026-12-27, `TownFileTest`, `WeatherRepositoryTest` and `WeatherScreenTest`; those of the list of towns are in `:tools:feeds:test`. By hand: open the Weather tab, tap "Use my location", and on an emulator put it in Toledo (`adb emu geo fix -4.0273 39.8628`). Then stop the app, turn on the airplane mode and open it again.
 - **Notes:**
   - **Source:** Open-Meteo, without a key. Its free service is only for non-commercial use, with fewer than 10,000 requests a day: see [DATA_SOURCES.md](DATA_SOURCES.md) (F20). The app has no advertising and no subscriptions.
-  - **Privacy:** `OpenMeteoClient` always asks for the centre of Madrid, so the service never knows where the user is.
-  - The temperatures are in degrees Celsius. The times are instants, and the days are those of Madrid.
-  - **Requests:** at most one each 30 minutes, and only while Home is visible. A failed one is repeated after 5 minutes, or with the button. Without a connection, the last forecast stays for two hours, with its time. It is not saved on the phone, so the app starts without it.
-  - **Card:** `WeatherCard` (`:feature:city`, package `weather`) is below the buttons.
-  - The card was checked on an Android 17 phone, in Spanish and in the light theme, with a connection and without it.
+  - **Privacy:** `OpenMeteoClient` asks for the centre of the town, so the service knows the town and never the place of the user ([D19](DECISIONS.md)). Until 2026-12-28 it was always Madrid.
+  - **Town:** `Towns` (`:core:common`) finds the nearest one in a list that is inside the app, made with `./gradlew :tools:feeds:towns`. It is the nearest centre and not the real border, so near a border it can be the next town. The districts of the cities count as their city.
+  - While the location is unknown the app waits 5 seconds, and then has the weather of Madrid until it is known.
+  - The temperatures are in degrees Celsius. The times are instants, and the hours and the days are those of the town, which matters in the Canary Islands.
+  - **Requests:** at most one each 30 minutes for each town, and only while the Weather tab is visible. A failed one is repeated after 5 minutes, or with the button. Without a connection, the last forecast stays for two hours, with its time. It is not saved on the phone, so the app starts without it.
+  - **Tab:** `WeatherScreen` (`:feature:city`, package `weather`) is the fifth tab, with the link `transportemadrid://app/weather` and the flag `WEATHER_TAB`. Until 2026-12-28 it was a card in Home.
+  - The card, before it was a tab, was checked on an Android 17 phone, in Spanish and in the light theme, with a connection and without it.
 
 ---
 

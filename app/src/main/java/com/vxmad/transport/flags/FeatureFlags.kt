@@ -10,8 +10,8 @@ enum class FeatureFlag(
     /** The tab of the favourites, the only place that shows them together. */
     FAVOURITES_TAB(isOnByDefault = true),
 
-    /** The weather in Home. */
-    HOME_WEATHER(isOnByDefault = true),
+    /** The tab of the weather. */
+    WEATHER_TAB(isOnByDefault = true),
 }
 
 /** The flags that are on when nobody has changed them. */

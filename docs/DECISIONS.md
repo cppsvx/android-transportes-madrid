@@ -278,3 +278,20 @@ Reading the timetables took between 2.8 and 4.2 seconds in several runs, and it 
 4. Use a new release name in the daily job and in the app (D13).
 
 **Trade-off.** There is only one format so far, so the tests migrate from an invented older one.
+
+## D19 · The weather service receives the town of the user — 2026-12-28
+
+**Supersedes**, only for the weather, "location stays on-device" of D6 and "not sent" of D15.
+
+**Context.** The weather was always that of Madrid, so that Open-Meteo never knew where the user was. In Toledo that weather is of no use.
+
+**Chosen.**
+
+- **The nearest town, found on the phone.** The app has inside a list of the 8,132 municipalities of Spain, from GeoNames. Nobody is asked in which one the user is.
+- **Only the centre of that town is sent**, never the place of the user. The location is neither saved nor logged, as before.
+- **The app says so** in the introduction, in the explanation of the permission and in the Weather tab.
+- **Optional.** Without the permission, or more than 50 km away from every town, it is the weather of Madrid. It asks for the permission only when the user taps the button.
+
+**Ruled out.** Sending rounded coordinates: they say more than the town, and have no name. The `Geocoder` of Android: on phones with Google, it sends the exact place to Google.
+
+**Trade-off.** Open-Meteo sees the IP address and the town, and in a small village that says a lot. The privacy policy (F25) must mention it.

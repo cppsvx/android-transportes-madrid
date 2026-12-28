@@ -104,10 +104,10 @@ Reinstall the app afterwards. `:core:data:connectedDebugAndroidTest` also exists
 | Tap, swipe, long press | `adb -s $D shell input tap X Y`; `input swipe X1 Y1 X2 Y2 300`; `input swipe X Y X Y 1000` |
 | Type | `adb -s $D shell input text "plaza%sde"` (`%s` is a space; it cannot write accents or ñ) |
 | Keys | `adb -s $D shell input keyevent KEYCODE_BACK` (also `KEYCODE_HOME`, `KEYCODE_SEARCH`, `KEYCODE_ENTER`) |
-| Open a tab by link | `adb -s $D shell am start -n $pkg/.MainActivity -d transportemadrid://app/planner` (`home`, `map`, `planner`, `favourites`) |
+| Open a tab by link | `adb -s $D shell am start -n $pkg/.MainActivity -d transportemadrid://app/planner` (`home`, `map`, `planner`, `favourites`, `weather`) |
 | Open a stop by link | `… -d transportemadrid://app/stop/CERCANIAS/18000` (modes: `METRO`, `CERCANIAS`, `EMT_BUS`, `INTERURBAN_BUS`) |
 
-Get tap coordinates from the `bounds` in the dump. The stops drawn on a map are not in it: use a screenshot for them. Refresh the dump after each action, because Home moves when the weather loads, and Favourites when the departures do.
+Get tap coordinates from the `bounds` in the dump. The stops drawn on a map are not in it: use a screenshot for them. Refresh the dump after each action, because Weather moves when the forecast loads, and Favourites when the departures do.
 
 With Android Studio's tools, `ui_state`, `take_screenshot`, `adb_shell_input` and `read_logcat` do the same.
 
@@ -170,10 +170,11 @@ An offline-first app for public transport in Madrid. Its timetables are on the p
 
 **Screens**
 
-- **Home** → Search · Nearby stops · Service alerts · Bikes · Car parks · Fares; then the weather and the row of each mode. Metro, Cercanías and Interurban bus open their lines. **The row of EMT does not open anything.**
+- **Home** → Search · Nearby stops · Service alerts · Bikes · Car parks · Fares; then the row of each mode. Metro, Cercanías and Interurban bus open their lines. **The row of EMT does not open anything.**
 - **Map** → stops of all modes → sheet of a stop → line.
 - **Planner** → form → journeys → journey → map of a ride.
 - **Favourites** → favourite stops, with their next departures, and favourite bikes. They are not in Home.
+- **Weather** → the weather of the town of the user, or of Madrid: now, the next hours and tomorrow. It is not in Home.
 - Shared: stop → line → timetable of a stop, map of the line, fares.
 - Launcher: four widgets, one for each mode.
 
@@ -198,7 +199,7 @@ An offline-first app for public transport in Madrid. Its timetables are on the p
 | Leave now / at a time / Arrive by | Salir ahora / a una hora / Llegar a una hora | Only accessible stops | Solo paradas accesibles |
 | Choose a place on the map | Elegir un sitio en el mapa | Follow my location | Seguir mi ubicación |
 | How much is this trip? | ¿Cuánto cuesta el viaje? | Out of date | Desactualizado |
-| Weather in Madrid | El tiempo en Madrid | Retry | Reintentar |
+| Weather in … | El tiempo en … | Retry | Reintentar |
 
 **The numbers in the cases** (lines, stations, stops) are those of the feeds of 2026-12-26 and 27. If one differs a little, check whether the operator changed its data before you report it.
 
@@ -249,13 +250,13 @@ Columns: **Pr** is the priority (1 = essential, 2 = important, 3 = less common).
 | ID | Pr | Dev | Steps | Expected |
 |---|---|---|---|---|
 | F00-01 | 1 | A | Clean start of the debug build | Opens in Home without a crash. `DiHealth` logs "DI health check passed" |
-| F00-02 | 1 | A | Tap each of the four tabs | Each opens its screen and is highlighted |
+| F00-02 | 1 | A | Tap each of the five tabs | Each opens its screen and is highlighted |
 | F00-03 | 1 | A | From Map, go to Favourites and press back twice | First Home, then the app closes |
 | F00-04 | 1 | A | Home → Search → Map tab → Home tab | The search is still open. Another tap on Home returns to its first screen |
 | F00-05 | 2 | A | Open a stop in Home and another in Map; switch between tabs | Each tab keeps its own screen, and is highlighted inside it |
 | F00-06 | 1 | A | Rotate in each tab, and in a stop, a line and the planner form | Same screen and content; no crash |
 | F00-07 | 1 | A | Process death ([4.2](#42-change-the-conditions)) in a stop, a line, a timetable and the map | Returns to the same screen with its data |
-| F00-08 | 2 | A | Open the four tab links with the app closed | Each one opens its tab |
+| F00-08 | 2 | A | Open the five tab links with the app closed | Each one opens its tab |
 | F00-09 | 2 | A | The same links with the app open in another tab | The tab changes in place; only one `MainActivity` in `dumpsys activity activities` |
 | F00-10 | 1 | A | Link `stop/CERCANIAS/18000`, then back | Opens the stop inside Home; back goes to Home |
 | F00-11 | 2 | A | Links `stop/TRAM/1`, `stop/METRO/does-not-exist`, `stop/METRO`, `nothing` | No crash. Unknown mode: Home. Unknown stop: says that it is no longer in the timetable |
@@ -679,18 +680,19 @@ Prices change on 1 January 2027. Write down the date of the device.
 
 | ID | Pr | Dev | Steps | Expected |
 |---|---|---|---|---|
-| F20-01 | 1 | A | Home, below the buttons | Now, the next twelve hours with rain, and tomorrow |
+| F20-01 | 1 | A | Weather tab without the permission | "Weather in Madrid" and "Use my location"; now, the next 24 hours with rain, one below the other, and tomorrow |
 | F20-02 | 1 | A | Compare with open-meteo.com for Madrid | Same temperatures, with 1° of difference at most |
-| F20-03 | 1 | A | Force-stop, airplane mode, open | It is not possible to know the weather, with a button; no "0°" |
+| F20-03 | 1 | A | Force-stop, airplane mode, open the Weather tab | It is not possible to know the weather, with a button; no "0°" |
 | F20-04 | 2 | A | Turn the network on and tap the button | The weather loads |
 | F20-05 | 2 | A | Airplane mode with the weather loaded | It stays, with its hour |
 | F20-06 | 2 | E | Clock at 22:30 | The hours go through midnight in order; "Tomorrow" is the right day |
-| F20-07 | 2 | E | Zone of New York | The hours are those of Madrid |
-| F20-08 | 2 | A | Swipe the hours | They scroll sideways without moving Home by mistake |
-| F20-09 | 2 | E | Location in Barcelona | It is still the weather of Madrid |
+| F20-07 | 2 | E | Zone of New York on the phone | The hours are those of the town |
+| F20-08 | 2 | A | Swipe up | It scrolls down to tomorrow |
+| F20-09 | 1 | E | "Use my location", with the location in Toledo and then in Tenerife | The name and the weather of each one; in Tenerife the hours are one less than in Madrid |
 | F20-10 | 2 | A | 200 % text, dark theme | Nothing cut; the icons can be seen |
-| F20-11 | 2 | A | Leave Home and return ten times | No more than one request each 30 min, except after a failure |
-| F20-12 | 2 | A | Attribution in Settings → Sources and licences | Open-Meteo, with a link that opens |
+| F20-11 | 2 | A | Leave the Weather tab and return ten times | No more than one request each 30 min, except after a failure |
+| F20-12 | 2 | A | Attribution in Settings → Sources and licences | Open-Meteo and GeoNames, with links that open |
+| F20-13 | 1 | E | Refuse the permission; turn off the location of the phone; put the location in Paris | The weather of Madrid. In the first two, a message with a button to solve it |
 
 ### F21 — Onboarding and settings
 
@@ -710,7 +712,7 @@ After clearing the data, every case starts with the introduction. Tap "Skip" ("S
 | F21-10 | 1 | E | With favourites, delete the downloaded data; cancel; repeat and accept | Nothing the first time. The second, there are no stops until they are downloaded again; the favourites stay |
 | F21-11 | 2 | E | The same during a download, leaving the screen | It is deleted when the download ends |
 | F21-12 | 2 | A | Sources and licences: open each licence and each source | The text or the page opens |
-| F21-13 | 2 | A | Settings, "Features (debug)"; hide the favourites tab and the weather; restart; restore them | Each one disappears at once, stays hidden, and returns |
+| F21-13 | 2 | A | Settings, "Features (debug)"; hide the favourites tab and the weather tab; restart; restore them | Each one disappears at once, stays hidden, and returns |
 | F21-14 | 1 | E | Release build: open the settings | There is no "Features (debug)" |
 
 ### F23 — Offline resilience

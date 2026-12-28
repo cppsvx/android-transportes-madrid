@@ -164,7 +164,7 @@
     <string name="kit_map_follow">Seguir mi ubicación</string>
     <string name="kit_location_searching">Buscando tu ubicación…</string>
     <string name="kit_location_why_title">Tu ubicación</string>
-    <string name="kit_location_why">Sirve para situarte en el mapa, ver las paradas que tienes cerca y buscar rutas desde donde estás. La app no la guarda ni la envía. El servidor del mapa solo recibe qué zona estás viendo.</string>
+    <string name="kit_location_why">Sirve para situarte en el mapa, ver las paradas que tienes cerca, buscar rutas desde donde estás y saber el tiempo. La app no la guarda ni la envía. El servidor del mapa solo recibe qué zona estás viendo, y el del tiempo, cuál es el municipio más cercano.</string>
     <string name="kit_location_continue">Continuar</string>
     <string name="kit_location_not_now">Ahora no</string>
     <string name="kit_location_denied">La app no tiene permiso para saber dónde estás.</string>
