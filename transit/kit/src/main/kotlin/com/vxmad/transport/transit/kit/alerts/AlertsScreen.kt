@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -13,16 +14,21 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vxmad.transport.core.common.CercaniasArea
 import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.common.alerts.AlertsState
 import com.vxmad.transport.core.common.alerts.ModeAlerts
 import com.vxmad.transport.core.data.refresh.RefreshState
+import com.vxmad.transport.core.designsystem.component.ChipRow
 import com.vxmad.transport.core.designsystem.component.EmptyState
 import com.vxmad.transport.core.designsystem.component.ErrorState
 import com.vxmad.transport.core.designsystem.component.LoadingState
@@ -68,18 +74,22 @@ internal class AlertsActions(
 
 @Composable
 internal fun AlertsContent(state: AlertsUiState?, actions: AlertsActions, modifier: Modifier = Modifier) {
+    var city by rememberSaveable { mutableStateOf<CercaniasArea?>(null) }
+    // Each city starts at the top of its list.
+    val listState = rememberSaveable(city, saver = LazyListState.Saver) { LazyListState() }
     Column(modifier = modifier.fillMaxSize()) {
         ScreenHeader(title = stringResource(R.string.kit_alerts), onBack = actions.onBack) {
             IconButton(onClick = actions.onRefresh) {
                 Icon(painterResource(R.drawable.kit_ic_refresh), stringResource(R.string.kit_alerts_refresh))
             }
         }
+        if (state != null) CityChips(state.citiesWith(city), city, onChoose = { city = it })
         RefreshableContent(state?.isRefreshing == true, actions.onRefresh, Modifier.weight(1f)) {
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
                 if (state == null) {
                     item { LoadingState() }
                 } else {
-                    state.modes.forEach { alertsOf(it, state, actions) }
+                    state.modes.forEach { alertsOf(it, city, state, actions) }
                     item { Sources(state.modes.map { it.mode }) }
                 }
             }
@@ -87,7 +97,24 @@ internal fun AlertsContent(state: AlertsUiState?, actions: AlertsActions, modifi
     }
 }
 
-private fun LazyListScope.alertsOf(mode: ModeAlerts, state: AlertsUiState, actions: AlertsActions) {
+/** With only one city there is nothing to choose, unless it is already chosen. */
+@Composable
+private fun CityChips(cities: List<CercaniasArea>, chosen: CercaniasArea?, onChoose: (CercaniasArea?) -> Unit) {
+    if (cities.size < 2 && chosen == null) return
+    val choices = listOf(null) + cities
+    ChipRow(
+        labels = choices.map { it?.label ?: stringResource(R.string.kit_alerts_all_cities) },
+        selectedIndex = choices.indexOf(chosen),
+        onChipClick = { onChoose(choices[it]) },
+    )
+}
+
+private fun LazyListScope.alertsOf(
+    mode: ModeAlerts,
+    city: CercaniasArea?,
+    state: AlertsUiState,
+    actions: AlertsActions,
+) {
     item { SectionHeader(stringResource(mode.mode.nameRes)) }
     when (mode.state) {
         AlertsState.LOADING -> item { LoadingState() }
@@ -104,9 +131,10 @@ private fun LazyListScope.alertsOf(mode: ModeAlerts, state: AlertsUiState, actio
         AlertsState.LOADED -> {
             val updatedAt = checkNotNull(mode.updatedAt)
             item { Note(stringResource(R.string.kit_alerts_updated, formatDateAndTime(updatedAt))) }
-            if (mode.alerts.isEmpty()) item { EmptyState(stringResource(R.string.kit_alerts_none)) }
-            areaSections(mode.alerts, state::areaOf) { alerts ->
-                items(alerts) { AlertItem(it, updatedAt, actions.onOpenLine, actions.onOpenStop) }
+            val alerts = mode.alerts.filter { state.mattersTo(city, it) }
+            if (alerts.isEmpty()) item { EmptyState(stringResource(R.string.kit_alerts_none)) }
+            areaSections(alerts, state::areaOf) { ofArea ->
+                items(ofArea) { AlertItem(it, updatedAt, actions.onOpenLine, actions.onOpenStop) }
             }
         }
     }

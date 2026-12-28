@@ -1,10 +1,17 @@
 package com.vxmad.transport.transit.kit.alerts
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -66,8 +73,62 @@ class AlertsContentTest {
         )
 
         val tops = listOf("Varias zonas", "Huelga", "Madrid", "Obras", "Málaga", "Ascensor")
-            .map { compose.onNodeWithText(it).getUnclippedBoundsInRoot().top }
+            .map { compose.onNode(hasText(it) and !isSelectable()).getUnclippedBoundsInRoot().top }
         assertEquals(tops.sorted(), tops)
+    }
+
+    @Test
+    fun `a city has its alerts, those that it shares and those of the whole country`() {
+        showCities("Obras", "Ascensor", "Retrasos", "Huelga")
+        chip("Todas").assertIsSelected()
+
+        chip("Madrid").performClick()
+        assertAlerts(shown = listOf("Obras", "Retrasos", "Huelga"), hidden = listOf("Ascensor"))
+
+        chip("Málaga").performClick()
+        assertAlerts(shown = listOf("Ascensor", "Retrasos", "Huelga"), hidden = listOf("Obras"))
+
+        chip("Todas").performClick()
+        assertAlerts(shown = listOf("Obras", "Ascensor", "Retrasos", "Huelga"), hidden = emptyList())
+    }
+
+    @Test
+    fun `only the cities with alerts can be chosen, and not if there is only one`() {
+        showCities("Obras", "Ascensor")
+        listOf("Todas", "Madrid", "Málaga").forEach { chip(it).assertIsDisplayed() }
+        chip("Valencia").assertDoesNotExist()
+
+        cityAlerts = cityAlerts("Obras", "Huelga")
+        compose.onAllNodes(isSelectable()).assertCountEquals(0)
+    }
+
+    @Test
+    fun `the chosen city stays when its alerts end`() {
+        showCities("Obras", "Ascensor")
+        chip("Málaga").performClick()
+
+        cityAlerts = cityAlerts("Obras")
+        chip("Málaga").assertIsSelected()
+        compose.onNodeWithText("No hay avisos ahora").assertIsDisplayed()
+        assertAlerts(shown = emptyList(), hidden = listOf("Obras"))
+
+        cityAlerts = cityAlerts()
+        chip("Málaga").assertIsSelected()
+        chip("Todas").performClick()
+        compose.onAllNodes(isSelectable()).assertCountEquals(0)
+    }
+
+    @Test
+    fun `the chosen city survives a rotation`() {
+        val restoration = StateRestorationTester(compose)
+        cityAlerts = cityAlerts("Obras", "Ascensor")
+        restoration.setContent { CityAlerts() }
+        chip("Málaga").performClick()
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        chip("Málaga").assertIsSelected()
+        assertAlerts(shown = listOf("Ascensor"), hidden = listOf("Obras"))
     }
 
     @Test
@@ -129,14 +190,53 @@ class AlertsContentTest {
     private fun headerTop(text: String) =
         compose.onNode(hasText(text) and isHeading()).getUnclippedBoundsInRoot().top
 
+    private fun chip(text: String) = compose.onNode(hasText(text) and isSelectable())
+
+    private fun assertAlerts(shown: List<String>, hidden: List<String>) {
+        shown.forEach { compose.onNodeWithText(it).assertIsDisplayed() }
+        hidden.forEach { compose.onNodeWithText(it).assertDoesNotExist() }
+    }
+
+    private var cityAlerts by mutableStateOf(cityAlerts())
+
+    private fun showCities(vararg titles: String) {
+        cityAlerts = cityAlerts(*titles)
+        compose.setContent { CityAlerts() }
+    }
+
+    @Composable
+    private fun CityAlerts() = Content(cityAlerts)
+
+    /** "Obras" is of Madrid, "Ascensor" of Málaga, "Retrasos" of both and "Huelga" of the whole country. */
+    private fun cityAlerts(vararg titles: String): AlertsUiState {
+        val stop = previewStop(TransportMode.CERCANIAS, "Fuengirola")
+        val lines = listOf("10T1C5", "32T1C1")
+        val alerts = listOf(
+            previewAlert("Obras", lines = lines.take(1)),
+            previewAlert("Ascensor", stops = listOf(stop)),
+            previewAlert("Retrasos", lines = lines),
+            previewAlert("Huelga").copy(targets = listOf(AlertTarget())),
+        ).zip(listOf("Obras", "Ascensor", "Retrasos", "Huelga")).filter { it.second in titles }.map { it.first }
+            .matchedWith(lines.map { previewRoute(it.takeLast(2), null).copy(id = it) }, listOf(stop), previewNow)
+        return AlertsUiState(
+            modes = listOf(ModeAlerts(TransportMode.CERCANIAS, AlertsState.LOADED, alerts, previewNow)),
+            areasOfStops = areasOfStops(mapOf("32T1C1" to setOf(stop.id))),
+        )
+    }
+
     private fun show(
         vararg modes: ModeAlerts,
         downloads: Map<TransportMode, RefreshState> = emptyMap(),
         areasOfStops: Map<String, CercaniasArea> = emptyMap(),
     ) = compose.setContent {
+        Content(AlertsUiState(modes.toList(), downloads = downloads, areasOfStops = areasOfStops))
+    }
+
+    @Composable
+    private fun Content(state: AlertsUiState) {
         TransporteMadridTheme {
             AlertsContent(
-                state = AlertsUiState(modes.toList(), downloads = downloads, areasOfStops = areasOfStops),
+                state = state,
                 actions = AlertsActions(
                     onBack = { clicks += "back" },
                     onOpenLine = { clicks += "line ${it.id}" },

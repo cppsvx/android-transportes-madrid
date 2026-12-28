@@ -607,6 +607,7 @@ Add them by hand from the launcher: long press on the background → Widgets.
 | F16-12 | 2 | A | "More information", if there is any | It opens the page |
 | F16-13 | 2 | A | A journey of the planner on a line with alerts | The badge in the card, and the text in the journey |
 | F16-14 | 3 | A | Very long texts at 200 % | They can be read whole |
+| F16-15 | 2 | A | Choose a city, rotate, go back to Home and open the alerts again | Only its alerts and those of several areas, also after the rotation; then "All" again |
 
 ### F17 — Bikes
 

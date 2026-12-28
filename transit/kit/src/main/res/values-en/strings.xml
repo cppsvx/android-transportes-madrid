@@ -132,6 +132,7 @@
     <string name="kit_alerts_refresh">Refresh the alerts</string>
     <string name="kit_alerts_updated">Alerts of the lines and stations. Updated: %s</string>
     <string name="kit_several_areas">Several areas</string>
+    <string name="kit_alerts_all_cities">All</string>
     <string name="kit_alerts_none">There are no alerts now</string>
     <string name="kit_alerts_unavailable">The alerts are not available now</string>
     <string name="kit_alerts_unpublished">The app has no alerts of: %s. Their operators do not publish any that it can use.</string>

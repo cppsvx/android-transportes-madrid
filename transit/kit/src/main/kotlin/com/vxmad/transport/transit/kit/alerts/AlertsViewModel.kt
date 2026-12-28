@@ -36,8 +36,21 @@ internal data class AlertsUiState(
     val areasOfStops: Map<String, CercaniasArea> = emptyMap(),
 ) {
     /** Null if the alert is of the whole country, or of several areas. */
-    fun areaOf(match: MatchedAlert): CercaniasArea? =
-        (match.routes.map { it.ref.area } + match.stops.map { areasOfStops[it.id] }).distinct().singleOrNull()
+    fun areaOf(match: MatchedAlert): CercaniasArea? = areasOf(match).singleOrNull()
+
+    /** The cities that have alerts, and the [chosen] one even if its alerts ended, so that its filter is visible. */
+    fun citiesWith(chosen: CercaniasArea?): List<CercaniasArea> =
+        (modes.flatMap { it.alerts }.flatMap(::areasOf) + chosen).filterNotNull().distinct().sorted()
+
+    /** Also if the alert is of more cities, or it is not known of which ones. With a null [city], all of them do. */
+    fun mattersTo(city: CercaniasArea?, match: MatchedAlert): Boolean {
+        val areas = areasOf(match)
+        return city == null || match.isAboutEverything || areas.isEmpty() || null in areas || city in areas
+    }
+
+    /** It has a null if the area of a line or of a station is not known. */
+    private fun areasOf(match: MatchedAlert): Set<CercaniasArea?> =
+        (match.routes.map { it.ref.area } + match.stops.map { areasOfStops[it.id] }).toSet()
 }
 
 class AlertsViewModel(
