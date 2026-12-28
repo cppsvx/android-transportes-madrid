@@ -1,5 +1,6 @@
 package com.vxmad.transport.core.data
 
+import com.vxmad.transport.core.common.GeoArea
 import com.vxmad.transport.core.common.Route
 import com.vxmad.transport.core.common.ScheduledDeparture
 import com.vxmad.transport.core.common.StopRef
@@ -67,6 +68,19 @@ class TransitRepositoriesTest {
         // Now it says that none of them is.
         database.import(testTables + accessibleStops(), TransitFeed.EMT_BUS)
         assertEquals(emptyList<TransportMode>(), stops.accessibleModes().first())
+    }
+
+    @Test
+    fun `the modes of an area are those with stops near it, and those that were not downloaded`() = runBlocking {
+        val valencia = GeoArea(south = 39.45, west = -0.40, north = 39.49, east = -0.35)
+        // Without stops, but 10 km away from Atocha.
+        val getafe = GeoArea(south = 40.30, west = -3.74, north = 40.31, east = -3.73)
+        assertEquals(TransportMode.entries, stops.modesNear(valencia).first())
+
+        database.import()
+
+        assertEquals(TransportMode.entries, stops.modesNear(getafe).first())
+        assertEquals(TransportMode.entries - TransportMode.CERCANIAS, stops.modesNear(valencia).first())
     }
 
     @Test

@@ -1,6 +1,6 @@
 # TransporteMadrid — Roadmap
 
-What to build, in order, and the rules for building it. The app has **26 features (F00–F25) split into 93 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is not needed ([D17](DECISIONS.md)). It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 82 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
+What to build, in order, and the rules for building it. The app has **27 features (F00–F26) split into 99 tasks**, grouped by level from the foundations (project modules and the data pipeline) to release readiness and other cities. The app runs **on the phone** ([D11](DECISIONS.md)), so the server planner, F14-T5, is not needed ([D17](DECISIONS.md)). It has two helpers that it can do without: a daily job that prepares the timetables ([D13](DECISIONS.md)), and a small proxy for the real time of EMT ([D14](DECISIONS.md)). 82 tasks are done. Every task is a small vertical slice: when it is finished, the app still builds, installs and runs, and unfinished parts of a feature are hidden behind a flag or unreachable from the UI.
 
 /gThe feature list comes from the static analysis of Madrid MBC (summary in [REFERENCE_FINDINGS.md](REFERENCE_FINDINGS.md); the full report is kept locally, not in Git). Choices already taken are in [DECISIONS.md](DECISIONS.md); feeds and licences in [DATA_SOURCES.md](DATA_SOURCES.md).
 
@@ -152,6 +152,12 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 | ID | Feature | Size | Tasks | Done |
 |---|---|:-:|:-:|:-:|
 | F25 | Release readiness | M | 5 | |
+
+**Level 9 — Other cities**
+
+| ID | Feature | Size | Tasks | Done |
+|---|---|:-:|:-:|:-:|
+| F26 | Valencia: Metrovalencia, EMT València and interurban buses | L | 6 | |
 
 ---
 
@@ -689,6 +695,32 @@ Goal: everything a store release needs that no feature covers. F25-T1 is worth d
   - Do: set budgets for cold start, scrolling, database size and download size; add a macrobenchmark and a baseline profile.
   - Done when: the budgets are written here and measured on a mid-range phone.
 
+### Level 9 — Other cities
+
+#### F26 — Valencia: Metrovalencia, EMT València and interurban buses
+**Level 9** · **Size L**
+
+Goal: in Valencia, the app has the networks of Valencia, with their own names, logos, stops and timetables, as it has those of Madrid. Today only Cercanías covers it (F11), and the layers of the map offer only what has stops near (F07). The hard part is not the data: the app has one operator for each `TransportMode`, and the feeds, the snapshots, the cache, the favourites, the names, the logos and the credits all depend on it. Fares, bikes, car parks and real time of Valencia are not part of this feature.
+
+- [ ] **F26-T1 · Verify the data of Valencia** — `JVM` · deps: F02-T1
+  - Do: download the three feeds and check their dates, size, licence and quirks, as in F02-T1. Where to start, found on 2026-12-28 and **not downloaded yet**: [Metrovalencia](https://mobilitydatabase.org/feeds/gtfs/mdb-2830) (its listed dates end in December 2025), [EMT València](https://datos.gob.es/catalogo/l01462508-google-transit-lineas-paradas-horarios-de-autobuses-de-la-emt-de-valencia) (CC BY 4.0; a copy of its page says 2019) and the [interurban buses of the Generalitat](https://mobilitydatabase.org/feeds/gtfs/mdb-1870) (its listed dates end in April 2026).
+  - Done when: each feed has a row in [DATA_SOURCES.md](DATA_SOURCES.md) that says if it can be used. A network without a current feed is dropped or blocked here, before any code.
+- [ ] **F26-T2 · Several operators for each mode** — `Phone` · deps: F26-T1
+  - Do: decide how to tell apart the networks of a mode, and write it in [DECISIONS.md](DECISIONS.md). Then change the feeds, the snapshots, the cache, the stops and the lines to use it. Migrate the favourites, the recent searches, the widgets and the links, which keep the mode today.
+  - Done when: the app does the same as before in Madrid, and an update keeps the favourites and the widgets.
+- [ ] **F26-T3 · Metrovalencia** — `Phone` · deps: F26-T2
+  - Do: load its feed, with its name, logo, line colours and credits, also as a layer of the map.
+  - Done when: with the map in Valencia, the layers offer Metrovalencia and not Metro de Madrid, and one of its stations shows its departures.
+- [ ] **F26-T4 · EMT València** — `Phone` · deps: F26-T2
+  - Do: the same for its buses.
+  - Done when: the layers offer EMT València and not EMT Madrid, and one of its stops shows its departures.
+- [ ] **F26-T5 · Interurban buses of Valencia** — `Phone` · deps: F26-T2
+  - Do: the same for the interurban buses. The feed is of the whole region: decide which part to load.
+  - Done when: the layers offer them, and a line from Valencia to a town near it opens with its timetable.
+- [ ] **F26-T6 · The city in the rest of the app** — `Phone` · deps: F26-T3, F26-T4, F26-T5
+  - Do: in Home, the search, the lists of lines and the planner, show the networks of the city of the user, and let them choose the city without the location. Download only the feeds of that city. Hide what is only of Madrid: fares, car parks and bikes.
+  - Done when: a new user in Valencia searches a stop and plans a journey there, and downloads nothing that is only of Madrid.
+
 ---
 
 ## Milestones
@@ -699,6 +731,7 @@ Goal: everything a store release needs that no feature covers. F25-T1 is worth d
 | **M2 — Real app** | + F06–F09, F10 (except T3), F11-T3, F12, F13 (except T3) | All four modes with map, route detail and night buses; EMT with schedules only |
 | **M3 — Planner and home** | + F14 (except T5), F15, F16, F10-T3 | Plan a trip across modes; alerts; widgets on the home screen |
 | **M4 — Complete** | + F02-T6, F13-T3, F17–F24 | Bikes, parking, fares, weather, offline, accessible, ES/EN |
+| **M5 — Valencia** | + F26 | The same app in a second city |
 
 Cercanías goes first because it has the best open data: static and real time, no key, CC BY 4.0.
 
@@ -729,7 +762,7 @@ Found in the reference app, deliberately left out (with reasons — revisit only
 | EMT has no real time without a server | Weaker than rival apps on the busiest bus network | The proxy of F02-T8 ([D14](DECISIONS.md)); without it, label times as scheduled |
 | Real time does not exist for a mode (none found for Metro and interurban) | No live countdowns | Scheduled fallback with an explicit "no live data" badge (F12-T4 pattern for all modes) |
 | Operator changes or kills a public endpoint | Silent breakage | Run the verification script (`:tools:feeds:run`) before each data task and release; stale detection is a first-class UI state |
-| Madrid-only scope traps | Reuse elsewhere is hard | Mode-agnostic kit (`:transit:kit`) and feed-per-row DATA_SOURCES make a second city a data task, not a code task |
+| Madrid-only scope traps | Reuse elsewhere is hard | Mode-agnostic kit (`:transit:kit`) and feed-per-row DATA_SOURCES make the screens reusable. A second operator of the same mode still needs code: F26-T2 |
 | Planner engine choice (F14-T1) blocks M3 | Milestone slip | On-device spike is time-boxed; the fake-engine UI flow (F14-T2) proceeds in parallel |
 
 ---

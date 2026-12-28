@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onFirst
@@ -113,8 +114,11 @@ class AccessibilityTest {
     @Test
     fun map() = inBothThemes {
         app.open("map", needsData = true)
-        app.waitFor(KitR.string.kit_map_all)
+        app.waitFor { hasContentDescription(it.getString(KitR.string.kit_map_layers)) }
         check("Map")
+        app.clickIcon(KitR.string.kit_map_layers)
+        app.waitFor(KitR.string.kit_mode_metro)
+        check("Layers of the map")
     }
 
     @Test

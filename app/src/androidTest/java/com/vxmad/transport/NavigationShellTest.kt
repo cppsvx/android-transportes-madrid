@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
@@ -61,7 +62,7 @@ class NavigationShellTest {
         assertScreen(R.string.tab_home, R.string.home_search)
 
         tab(R.string.tab_map).performClick()
-        assertScreen(R.string.tab_map, KitR.string.kit_map_all)
+        assertScreen(R.string.tab_map, KitR.string.kit_map_layers)
 
         tab(R.string.tab_planner).performClick()
         assertScreen(R.string.tab_planner, PlannerR.string.planner_title)
@@ -107,7 +108,7 @@ class NavigationShellTest {
 
         // Another tab keeps the search open, and Home returns to it.
         tab(R.string.tab_map).performClick()
-        assertScreen(R.string.tab_map, KitR.string.kit_map_all)
+        assertScreen(R.string.tab_map, KitR.string.kit_map_layers)
         tab(R.string.tab_home).performClick()
         assertScreen(R.string.tab_home, KitR.string.kit_search_hint)
 
@@ -233,7 +234,7 @@ class NavigationShellTest {
     fun deepLinksOpenTheirTab() {
         val screens = mapOf(
             "home" to (R.string.tab_home to R.string.home_search),
-            "map" to (R.string.tab_map to KitR.string.kit_map_all),
+            "map" to (R.string.tab_map to KitR.string.kit_map_layers),
             "planner" to (R.string.tab_planner to PlannerR.string.planner_title),
             "favourites" to (R.string.tab_favourites to R.string.placeholder_favourites),
         )
@@ -264,7 +265,7 @@ class NavigationShellTest {
         tab(R.string.tab_favourites).performClick()
 
         sendToOpenApp(Intent().setData(Uri.parse("transportemadrid://app/map")))
-        assertScreen(R.string.tab_map, KitR.string.kit_map_all)
+        assertScreen(R.string.tab_map, KitR.string.kit_map_layers)
 
         pressBack()
         assertScreen(R.string.tab_home, R.string.home_search)
@@ -317,6 +318,8 @@ class NavigationShellTest {
 
     private fun assertScreen(@StringRes tabRes: Int, @StringRes contentRes: Int) {
         tab(tabRes).assertIsSelected()
-        compose.onNodeWithText(context.getString(contentRes)).assertIsDisplayed()
+        val content = context.getString(contentRes)
+        // The map has buttons with an icon, and no text.
+        compose.onNode(hasText(content) or hasContentDescription(content)).assertIsDisplayed()
     }
 }

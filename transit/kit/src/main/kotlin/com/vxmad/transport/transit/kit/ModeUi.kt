@@ -57,13 +57,14 @@ val TransportMode.shortNameRes: Int
         TransportMode.INTERURBAN_BUS -> R.string.kit_mode_interurban_bus_short
     }
 
-/** The same logos as on the map. The buses have none. */
+/** Those of the trains are also on the map. The interurban buses have none. */
 @get:DrawableRes
 private val TransportMode.logoRes: Int?
     get() = when (this) {
         TransportMode.METRO -> MapR.drawable.map_logo_metro
         TransportMode.CERCANIAS -> MapR.drawable.map_logo_cercanias
-        TransportMode.EMT_BUS, TransportMode.INTERURBAN_BUS -> null
+        TransportMode.EMT_BUS -> R.drawable.kit_logo_emt
+        TransportMode.INTERURBAN_BUS -> null
     }
 
 internal val TransportMode.accent: ModeAccent

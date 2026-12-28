@@ -279,7 +279,7 @@ Columns: **Pr** is the priority (1 = essential, 2 = important, 3 = less common).
 | F01-06 | 2 | A | Metro badges in the light theme | White with a visible border |
 | F01-07 | 2 | A | Compare the accent of each mode in Home, search, map and planner | The same colour for the same mode everywhere |
 | F01-08 | 2 | A | Look for "España", "Núñez de Balboa", "Alcalá" | Accents and ñ in the same typeface, not cut |
-| F01-09 | 2 | P | Selected chips in the map, the planner and the directions, in both themes | The selected one is easy to tell apart, and not only by colour |
+| F01-09 | 2 | P | Selected chips in the bikes, the planner and the directions, in both themes | The selected one is easy to tell apart, and not only by colour |
 | F01-10 | 2 | A | Error states: map, weather and data without a network | A message and a way to try again, in every one |
 | F01-11 | 2 | A | Pull down to refresh in a stop, bikes and alerts, where there is that gesture | The indicator appears and goes away, also when it fails |
 | F01-12 | 3 | P | Change the wallpaper colours | The colours of the app do not change |
@@ -412,13 +412,13 @@ Columns: **Pr** is the priority (1 = essential, 2 = important, 3 = less common).
 | F07-02 | 1 | A | Tap a group several times | It zooms in until there are single stops |
 | F07-03 | 1 | A | Tap a stop | A sheet with its lines and next departures |
 | F07-04 | 2 | A | Tap a line in the sheet, then back | Opens the line; back returns to the map with the sheet |
-| F07-05 | 1 | A | Tap each chip | Only the stops of that mode; "All" shows them all |
+| F07-05 | 1 | A | Button of the layers: remove and add each mode, and remove them all | Only the stops of the checked modes; the sheet stays open and does not move; without any, the map is empty |
 | F07-06 | 2 | A | Close the sheet by dragging, with back and by tapping outside | The three work; the map does not move |
 | F07-07 | 2 | A | Compare five stops with a real map | They are in their place |
 | F07-08 | 2 | A | Change the theme with the map open | The map changes too; its names can be read |
 | F07-09 | 2 | E | Force-stop, `run-as com.vxmad.transport rm files/mbgl-offline.db`, airplane mode, open Map | Within 10 s, a message and a button; the stops are there |
 | F07-10 | 2 | E | From F07-09, turn the network on and tap the button | The background loads |
-| F07-11 | 2 | A | Rotate, change tab and return | The same place, zoom and chip |
+| F07-11 | 2 | A | Rotate, change tab and return | The same place, zoom and layers |
 | F07-12 | 2 | P | Drag and zoom for a minute; look at `gfxinfo` | Smooth; no long pauses |
 | F07-13 | 2 | A | Try to turn and to tilt with two fingers | The north stays up |
 | F07-14 | 2 | A | Tap where two stops are very close | Opens the nearest one, never two sheets |
@@ -426,6 +426,7 @@ Columns: **Pr** is the priority (1 = essential, 2 = important, 3 = less common).
 | F07-16 | 2 | A | Tap the credits | They open their pages |
 | F07-17 | 3 | A | Star a stop in its sheet | It appears in Home |
 | F07-18 | 3 | A | Change between Map and Home 30 times; compare `meminfo` | The memory does not grow without end |
+| F07-19 | 2 | A | Open the layers in Madrid, in Valencia and in the sea; return to Madrid | The four modes; only Cercanías; a message that there are no stops; the four again, as they were |
 
 ### F08 — Line on the map
 

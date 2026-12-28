@@ -2,10 +2,13 @@ package com.vxmad.transport
 
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -13,6 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ActivityScenario
+import androidx.test.espresso.Espresso.pressBack
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.vxmad.transport.core.common.TransportMode
@@ -63,7 +67,10 @@ class SettingsInTheAppTest {
         compose.waitUntil { runBlocking { repository.settings.first() }.defaultMode == TransportMode.CERCANIAS }
 
         tab(R.string.tab_map).performClick()
-        compose.onNode(hasText(cercanias) and isSelectable()).assertIsSelected()
+        compose.onNodeWithContentDescription(context.getString(KitR.string.kit_map_layers)).performClick()
+        compose.onNode(hasText(cercanias) and isToggleable()).assertIsOn()
+        compose.onNode(hasText(context.getString(KitR.string.kit_mode_metro)) and isToggleable()).assertIsOff()
+        pressBack()
 
         tab(R.string.tab_home).performClick()
         compose.onNodeWithContentDescription(context.getString(KitR.string.kit_back)).performClick()

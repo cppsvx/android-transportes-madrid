@@ -155,8 +155,10 @@
     <!-- %s is the name of a stop, or a line, such as "Línea C1". -->
     <string name="kit_show_on_map">Ver %s en el mapa</string>
     <string name="kit_map">Mapa</string>
-    <!-- The stops of every transport mode. -->
-    <string name="kit_map_all">Todos</string>
+    <!-- What TalkBack says for the button that adds the stops of each transport mode to the map, or removes them. -->
+    <string name="kit_map_layers">Capas del mapa</string>
+    <!-- Instead of the modes, where the app knows no stops. -->
+    <string name="kit_map_layers_none">La app no tiene paradas en esta zona.</string>
     <!-- In the map of a line. -->
     <string name="kit_map_no_path">El operador no publica todo el recorrido de esta línea. Las paradas están en su sitio.</string>
     <string name="kit_map_follow">Seguir mi ubicación</string>

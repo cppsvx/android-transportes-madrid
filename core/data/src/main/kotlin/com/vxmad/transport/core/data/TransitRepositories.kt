@@ -1,6 +1,7 @@
 package com.vxmad.transport.core.data
 
 import com.vxmad.transport.core.common.Cached
+import com.vxmad.transport.core.common.GeoArea
 import com.vxmad.transport.core.common.Route
 import com.vxmad.transport.core.common.ScheduledDeparture
 import com.vxmad.transport.core.common.Stop
@@ -28,6 +29,9 @@ import kotlin.time.Instant
 // One repository per kind of data. They read only what is saved on the phone, so they work without
 // a connection. Each value comes with the status of its feed, and a new one is sent after an update.
 
+/** So that a mode of the city is still near in a neighbourhood without its stops. */
+private const val NEAR_KILOMETRES = 20.0
+
 class StopRepository(private val dao: TimetableDao, private val feeds: FeedStatusRepository) {
     /** Every stop of [mode], by name. Empty if nothing was downloaded yet. */
     fun stops(mode: TransportMode): Flow<Cached<List<Stop>>> =
@@ -39,6 +43,14 @@ class StopRepository(private val dao: TimetableDao, private val feeds: FeedStatu
 
     /** The modes whose operator says which stops are accessible in a wheelchair, if any of them is. In order. */
     fun accessibleModes(): Flow<List<TransportMode>> = dao.observeAccessibleModes().map { it.sorted() }
+
+    /**
+     * The modes with stops in [area] or not far from it, in order. Those that were not downloaded yet are there too,
+     * because nobody knows where their stops are.
+     */
+    fun modesNear(area: GeoArea): Flow<List<TransportMode>> = with(area.grownBy(NEAR_KILOMETRES)) {
+        dao.observeModesOutOf(south, west, north, east).map { TransportMode.entries - it.toSet() }
+    }
 }
 
 class RouteRepository(

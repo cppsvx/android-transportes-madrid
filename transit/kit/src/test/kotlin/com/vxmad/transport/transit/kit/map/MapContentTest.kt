@@ -1,11 +1,14 @@
 package com.vxmad.transport.transit.kit.map
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -40,7 +43,7 @@ class MapContentTest {
     private val stop = previewStop(TransportMode.CERCANIAS, "Madrid-Recoletos")
     private val clicks = mutableListOf<String>()
     private val found = MapUiState.Found(listOf(stop), listOf(TransportMode.CERCANIAS))
-    private var mode by mutableStateOf<TransportMode?>(null)
+    private var layers by mutableStateOf(TransportMode.entries.toSet())
 
     @Test
     fun `the state depends on the stops, and on whether they are being downloaded`() {
@@ -72,17 +75,66 @@ class MapContentTest {
     }
 
     @Test
-    fun `it starts with every mode, lets choose one, and credits the operators of the stops`() {
+    fun `the map credits the operators of its stops, and its modes are behind a button`() {
         show(found)
 
-        compose.onNodeWithText("Todos").assertIsSelected()
         compose.onNodeWithText("map with 1").assertIsDisplayed()
         compose.onNodeWithText("Renfe Operadora", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Autobús EMT").assertDoesNotExist()
+    }
 
+    @Test
+    fun `the layers are removed and added one by one, without closing the sheet`() {
+        show(found)
+        compose.onNodeWithContentDescription("Capas del mapa").performClick()
+
+        compose.onNodeWithText("Autobús EMT").assertIsOn().performClick()
+        compose.onNodeWithText("Autobús EMT").assertIsOff()
+        compose.onNodeWithText("Metro").assertIsOn().performClick()
+        assertEquals(TransportMode.entries.toSet() - TransportMode.EMT_BUS - TransportMode.METRO, layers)
+
+        compose.onNodeWithText("Metro").assertIsOff().performClick()
+        assertEquals(TransportMode.entries.toSet() - TransportMode.EMT_BUS, layers)
+    }
+
+    @Test
+    fun `only the modes of the place are offered, and the others are not lost`() {
+        show(found, modesHere = listOf(TransportMode.CERCANIAS))
+        compose.onNodeWithContentDescription("Capas del mapa").performClick()
+
+        compose.onNodeWithText("Metro").assertDoesNotExist()
+        compose.onNodeWithText("Autobús EMT").assertDoesNotExist()
+        compose.onNodeWithText("Cercanías").assertIsOn().performClick()
+
+        assertEquals(TransportMode.entries.toSet() - TransportMode.CERCANIAS, layers)
+    }
+
+    @Test
+    fun `where there are no stops, the layers say so`() {
+        show(found, modesHere = emptyList())
+        compose.onNodeWithContentDescription("Capas del mapa").performClick()
+
+        compose.onNodeWithText("La app no tiene paradas en esta zona.").assertIsDisplayed()
+    }
+
+    @Test
+    fun `without layers there is still a map`() {
+        layers = emptySet()
+        show(MapUiState.Found(emptyList(), emptyList()))
+
+        compose.onNodeWithText("map with 0").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Capas del mapa").assertIsDisplayed()
+    }
+
+    @Test
+    fun `without the stops of a layer, others can be added`() {
+        layers = setOf(TransportMode.METRO)
+        show(MapUiState.NoStops(RefreshState.IDLE))
+
+        compose.onNodeWithContentDescription("Capas del mapa").performClick()
         compose.onNodeWithText("Autobús EMT").performClick()
 
-        compose.onNodeWithText("Autobús EMT").assertIsSelected()
-        assertEquals(TransportMode.EMT_BUS, mode)
+        assertEquals(setOf(TransportMode.METRO, TransportMode.EMT_BUS), layers)
     }
 
     @Test
@@ -138,14 +190,20 @@ class MapContentTest {
         compose.onNodeWithContentDescription("Seguir mi ubicación").assertIsSelected()
     }
 
-    private fun show(state: MapUiState) = compose.setContent {
+    private fun show(state: MapUiState, modesHere: List<TransportMode> = TransportMode.entries) = compose.setContent {
         TransporteMadridTheme {
             MapContent(
                 state = state,
-                mode = mode,
-                onSelectMode = { mode = it },
+                layers = layers,
+                onChangeLayers = { layers = it },
                 onDownload = { clicks += "download" },
-            ) { stops -> Text("map with ${stops.size}") }
+                modesHere = modesHere,
+            ) { stops, layersButton ->
+                Column {
+                    Text("map with ${stops.size}")
+                    layersButton()
+                }
+            }
         }
     }
 }

@@ -6,6 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import com.vxmad.transport.core.common.GeoArea
 import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.StopRef
@@ -22,6 +23,7 @@ import kotlinx.coroutines.withContext
  *
  * With [me], it shows where the user is. [buttons] are in a corner, over the map.
  * With [onChoosePlace], the user can choose the centre of the map with a button, whose text is [chooseLabel].
+ * [onAreaChange] receives what is on the screen each time that the map stops moving.
  *
  * The stops are visible also without a connection, over a plain background. The background is light or
  * dark, like the theme.
@@ -37,6 +39,7 @@ fun StopsMap(
     me: MyLocation? = null,
     onChoosePlace: ((GeoPoint) -> Unit)? = null,
     chooseLabel: String? = null,
+    onAreaChange: (GeoArea) -> Unit = {},
     buttons: @Composable () -> Unit = {},
 ) {
     val isLine = line != null
@@ -61,6 +64,7 @@ fun StopsMap(
         }
     }
     MyLocationLayer(map, state.loaded?.style, me)
+    VisibleArea(map, state.loaded?.style, onAreaChange)
     MapTaps(map) { place, reach ->
         val tapped = tappedAt(place, reach)
         when (tapped) {

@@ -105,7 +105,8 @@
     <string name="kit_favourite_move_down">Move down</string>
     <string name="kit_show_on_map">See %s on the map</string>
     <string name="kit_map">Map</string>
-    <string name="kit_map_all">All</string>
+    <string name="kit_map_layers">Map layers</string>
+    <string name="kit_map_layers_none">The app has no stops in this area.</string>
     <string name="kit_map_no_path">The operator does not publish the whole path of this line. The stops are in their places.</string>
     <string name="kit_map_follow">Follow my location</string>
     <string name="kit_location_searching">Looking for your location…</string>

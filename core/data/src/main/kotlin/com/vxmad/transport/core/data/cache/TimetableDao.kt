@@ -47,6 +47,22 @@ interface TimetableDao {
     )
     fun observeAccessibleModes(): Flow<List<TransportMode>>
 
+    /** The modes that have stops, but none in this area. */
+    @Query(
+        """
+        SELECT feeds.mode FROM feeds WHERE EXISTS (
+            SELECT 1 FROM stops WHERE stops.key >= feeds.snapshotId * $KEYS_PER_SNAPSHOT
+                AND stops.key < (feeds.snapshotId + 1) * $KEYS_PER_SNAPSHOT
+        ) AND NOT EXISTS (
+            SELECT 1 FROM stops WHERE stops.latitude BETWEEN :south AND :north
+                AND stops.longitude BETWEEN :west AND :east
+                AND stops.key >= feeds.snapshotId * $KEYS_PER_SNAPSHOT
+                AND stops.key < (feeds.snapshotId + 1) * $KEYS_PER_SNAPSHOT
+        )
+        """,
+    )
+    fun observeModesOutOf(south: Double, west: Double, north: Double, east: Double): Flow<List<TransportMode>>
+
     @Query(
         """
         SELECT routes.* FROM feeds

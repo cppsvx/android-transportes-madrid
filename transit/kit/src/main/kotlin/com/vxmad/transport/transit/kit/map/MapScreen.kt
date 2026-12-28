@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -17,6 +18,7 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -26,9 +28,9 @@ import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.refresh.RefreshState
-import com.vxmad.transport.core.designsystem.component.ChipRow
 import com.vxmad.transport.core.designsystem.component.LoadingState
 import com.vxmad.transport.core.designsystem.theme.ModeAccent
+import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.core.map.MapColours
@@ -38,7 +40,6 @@ import com.vxmad.transport.transit.kit.NoStops
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.ScreenHeader
 import com.vxmad.transport.transit.kit.accent
-import com.vxmad.transport.transit.kit.nameRes
 import org.koin.androidx.compose.koinViewModel
 
 internal val stopRefSaver: Saver<StopRef?, Any> = listSaver(
@@ -46,11 +47,18 @@ internal val stopRefSaver: Saver<StopRef?, Any> = listSaver(
     restore = { (mode, id) -> StopRef(TransportMode.valueOf(mode), id) },
 )
 
+/** Not a [listSaver], which forgets an empty list: the user can remove every layer. */
+private val layersSaver: Saver<Set<TransportMode>, Any> = Saver(
+    save = { layers -> ArrayList(layers.map { it.name }) },
+    restore = { names -> (names as List<*>).map { TransportMode.valueOf(it as String) }.toSet() },
+)
+
 /**
- * The stops of every mode on a map, or those of the mode that the user chooses. A tap on one shows its
- * next departures. If the user allows it, they are on the map too, and a button makes the map follow them.
+ * The stops of every mode on a map. Each mode is a layer that the user can remove and add with a button. A tap
+ * on a stop shows its next departures. If the user allows it, they are on the map too, and a button makes the
+ * map follow them.
  *
- * It opens with the stops of [startMode], if there is one.
+ * It opens only with the stops of [startMode], if there is one.
  * With [focus], the map opens over that stop, only with its mode, and [onBack] returns to the screen that asked for it.
  * With [onChoosePlace], the map is to choose a place, which is its centre. [chooseLabel] is the text of the
  * button; without it, the button offers the stops of that place.
@@ -67,21 +75,25 @@ fun MapScreen(
     viewModel: MapViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var mode by rememberSaveable { mutableStateOf(focus?.mode ?: startMode) }
+    val modesHere by viewModel.modesHere.collectAsStateWithLifecycle()
+    var layers by rememberSaveable(stateSaver = layersSaver) {
+        mutableStateOf((focus?.mode ?: startMode)?.let(::setOf) ?: TransportMode.entries.toSet())
+    }
     var openStop by rememberSaveable(stateSaver = stopRefSaver) { mutableStateOf(null) }
-    LaunchedEffect(mode) { viewModel.show(mode?.let(::listOf) ?: TransportMode.entries) }
+    LaunchedEffect(layers) { viewModel.show(layers) }
     val following = rememberFollowing()
 
     MapContent(
         state = state,
-        mode = mode,
-        onSelectMode = { mode = it },
+        layers = layers,
+        onChangeLayers = { layers = it },
+        modesHere = modesHere,
         onDownload = viewModel::downloadStops,
         modifier = modifier,
         titleRes = if (onChoosePlace != null) R.string.kit_nearby_choose_title else R.string.kit_map,
         onBack = onBack,
         notice = { following.Notice() },
-    ) { stops ->
+    ) { stops, layersButton ->
         StopsMap(
             stops = stops,
             colours = mapColours(),
@@ -91,7 +103,11 @@ fun MapScreen(
             me = following.me,
             onChoosePlace = onChoosePlace,
             chooseLabel = chooseLabel,
-            buttons = { following.Button() },
+            onAreaChange = viewModel::moveTo,
+            buttons = {
+                layersButton()
+                following.Button()
+            },
         )
     }
     openStop?.let { stop -> StopSheet(stop, onDismiss = { openStop = null }, onOpenRoute = onOpenRoute) }
@@ -105,39 +121,42 @@ fun mapColours() = MapColours(
 )
 
 /**
- * A null [mode] is all of them. [map] draws the stops; it is a parameter because the real one cannot run
- * in previews and tests. [notice] goes over it.
+ * [map] draws the stops of the [layers], and the button to change them; it is a parameter because the real one
+ * cannot run in previews and tests. [notice] goes over it. Only [modesHere] are offered as layers; the others stay
+ * as they are, for when the map goes back to where they have stops.
  */
 @Composable
 internal fun MapContent(
     state: MapUiState,
-    mode: TransportMode?,
-    onSelectMode: (TransportMode?) -> Unit,
+    layers: Set<TransportMode>,
+    onChangeLayers: (Set<TransportMode>) -> Unit,
     onDownload: () -> Unit,
     modifier: Modifier = Modifier,
+    modesHere: List<TransportMode> = TransportMode.entries,
     @StringRes titleRes: Int = R.string.kit_map,
     onBack: (() -> Unit)? = null,
     notice: @Composable () -> Unit = {},
-    map: @Composable (List<Stop>) -> Unit,
+    map: @Composable (stops: List<Stop>, layersButton: @Composable () -> Unit) -> Unit,
 ) {
-    val options = listOf(null) + TransportMode.entries
+    var areLayersOpen by rememberSaveable { mutableStateOf(false) }
+    val layersButton = @Composable { LayersButton(onClick = { areLayersOpen = true }) }
     Column(modifier = modifier.fillMaxSize()) {
         if (onBack != null) ScreenHeader(title = stringResource(titleRes), onBack = onBack)
-        ChipRow(
-            labels = options.map { stringResource(it?.nameRes ?: R.string.kit_map_all) },
-            selectedIndex = options.indexOf(mode),
-            onChipClick = { onSelectMode(options[it]) },
-        )
         if (state is MapUiState.Found) {
             notice()
-            Box(modifier = Modifier.weight(1f)) { map(state.stops) }
-            DataAttribution(state.modes)
+            Box(modifier = Modifier.weight(1f)) { map(state.stops, layersButton) }
+            if (state.modes.isNotEmpty()) DataAttribution(state.modes)
         } else {
-            Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                NoMap(state, onDownload)
+            Box(modifier = Modifier.weight(1f)) {
+                Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                    NoMap(state, onDownload)
+                }
+                // Other layers can have stops.
+                Box(modifier = Modifier.align(Alignment.BottomEnd).padding(Spacing.small)) { layersButton() }
             }
         }
     }
+    if (areLayersOpen) LayersSheet(modesHere, layers, onChangeLayers, onDismiss = { areLayersOpen = false })
 }
 
 /** Why there is no map. */
@@ -158,7 +177,7 @@ private fun NoStopsMapPreview() = MapPreview(MapUiState.NoStops(RefreshState.IDL
 private fun MapPreview(state: MapUiState) {
     TransporteMadridTheme {
         Surface {
-            MapContent(state, TransportMode.METRO, onSelectMode = {}, onDownload = {}, onBack = {}) {}
+            MapContent(state, setOf(TransportMode.METRO), onChangeLayers = {}, onDownload = {}, onBack = {}) { _, _ -> }
         }
     }
 }
