@@ -429,6 +429,420 @@ Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f07--stops-map). Decisions: D4. Mea
 - **Prove it:** the credits are over the map in both themes. Without network or saved map, a message and a button within 10 seconds.
 - **Look at:** the text that the provider asks for; the names of the dark map can be read.
 
+### F08 — Route shapes on the map
+
+Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f08--route-shapes-on-the-map). Decisions: D4.
+
+**F08-T1 · Shape decoder** — `4f0e53e`
+
+- **Files:** [PolylineEncoder.kt](../../core/common/src/main/kotlin/com/vxmad/transport/core/common/PolylineEncoder.kt) (`decodePolyline`), [PathSimplifier.kt](../../core/common/src/main/kotlin/com/vxmad/transport/core/common/PathSimplifier.kt)
+- **Tests:** `PolylineDecoderTest`, `PathSimplifierTest`, with the real path of EMT 27
+- **Prove it:** the tests: the simplified path keeps its two ends.
+- **Look at:** a path that starts and ends in the same place, such as Metro 6.
+
+**F08-T2 · Polyline rendering** — `e96ee88`
+
+- **Files:** [LineLayers.kt](../../core/map/src/main/kotlin/com/vxmad/transport/core/map/LineLayers.kt), [LineMapScreen.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/map/LineMapScreen.kt), [LineMapViewModel.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/map/LineMapViewModel.kt), `path` in [LineRepository.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/LineRepository.kt)
+- **Tests:** `LineDirectionTest`, `LineRepositoryTest`, `LineFeaturesTest`, `LineMapContentTest`
+- **Prove it:** the maps of Metro 6 and EMT 27 follow the real way, and change with the direction.
+- **Look at:** both themes, because Metro is white; paths of Renfe that are longer than the line (C8a, C8b).
+
+**F08-T3 · Camera fit** — `ee90132`
+
+- **Files:** [LineFrame.kt](../../core/map/src/main/kotlin/com/vxmad/transport/core/map/LineFrame.kt), [StopsMap.kt](../../core/map/src/main/kotlin/com/vxmad/transport/core/map/StopsMap.kt)
+- **Tests:** `LineFrameTest`
+- **Prove it:** open the map of a line: all of it is on the screen. Drag it and tap the button: it is again.
+- **Look at:** the camera does not move when a stop is tapped or the theme changes.
+
+### F09 — My location and nearby stops
+
+Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f09--my-location-and-nearby-stops). Decisions: D15.
+
+**F09-T1 · Location permission flow** — `28ce848`
+
+- **Files:** [LocationRepository.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/location/LocationRepository.kt), [LocationAccess.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/location/LocationAccess.kt), [LocationProblem.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/location/LocationProblem.kt)
+- **Tests:** `LocationRepositoryTest`, `LocationAccessTest`
+- **Prove it:** refuse twice: a message offers the settings and the map still works. Turn the location of the phone off and on.
+- **Look at:** `dumpsys location` has no request of the app when it is hidden; no coordinates in Logcat.
+
+**F09-T2 · Follow mode** — `6798c0a`
+
+- **Files:** [MyLocation.kt](../../core/map/src/main/kotlin/com/vxmad/transport/core/map/MyLocation.kt), [FollowButton.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/map/FollowButton.kt), [Following.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/map/Following.kt)
+- **Tests:** `MapContentTest`
+- **Prove it:** with `adb emu geo fix`, the map goes with the user; after a drag, it stays.
+- **Look at:** the state of the button after a drag, a zoom and a tap on a group.
+
+**F09-T3 · Nearby list** — `319fc2c`
+
+- **Files:** [NearbyStops.kt](../../core/common/src/main/kotlin/com/vxmad/transport/core/common/NearbyStops.kt), the [nearby](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/nearby) package of the kit, [PlacePicker.kt](../../core/map/src/main/kotlin/com/vxmad/transport/core/map/PlacePicker.kt), [Moves.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/location/Moves.kt)
+- **Tests:** `NearbyStopsTest`, `NearbyStatesTest`, `NearbyContentTest`, `NavigationShellTest` (needs a device)
+- **Prove it:** at Sol, Atocha and Chamartín, the first of Metro and of Cercanías is the station of that place.
+- **Look at:** choosing a place on the map without permission.
+
+### F10 — Metro
+
+Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f10--metro). Decisions: D16. F10-T3 and F10-T4 are **blocked**: `7ee3cc6` only writes it down.
+
+**F10-T1 · Metro feed ingest** — `060e14f`
+
+- **Files:** the [crtm](../../core/network/src/main/kotlin/com/vxmad/transport/core/network/crtm) package (`CrtmMetroClient`, `MetroNetwork`, `StationName`), [MetroImport.kt](../../core/feeds/src/main/kotlin/com/vxmad/transport/core/feeds/MetroImport.kt), [FeedImporter.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/feed/FeedImporter.kt)
+- **Tests:** `CrtmMetroClientTest`, `StationNameTest`, `MetroImportTest`, `FeedUpdaterTest`
+- **Prove it:** in the app, 13 lines with their stations. Metro 6 and 12 are closed circles.
+- **Look at:** the service of CRTM has no contract: compare its answer with the code. New stations with the same name in different places.
+
+**F10-T2 · Metro screen** — `0bd8848`
+
+- **Files:** [MetroScreen.kt](../../feature/metro/src/main/kotlin/com/vxmad/transport/feature/metro/MetroScreen.kt), [LinesScreen.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/lines/LinesScreen.kt), [LinesViewModel.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/lines/LinesViewModel.kt)
+- **Tests:** `LinesContentTest`, `SearchContentTest`, `NavigationShellTest` (needs a device)
+- **Prove it:** open the 13 lines, one by one.
+- **Look at:** every screen of Metro says that there is no timetable, and none shows a time.
+
+### F11 — Cercanías
+
+Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f11--cercanías).
+
+**F11-T1 · Cercanías feed ingest** — `c183191`
+
+- **Files:** [RealSnapshotsImportTest.kt](../../core/data/src/androidTest/kotlin/com/vxmad/transport/core/data/feed/RealSnapshotsImportTest.kt). The code is that of F02
+- **Tests:** the same one (needs a device and network)
+- **Prove it:** run it: Chamartín, Atocha, Aranjuez, Cercedilla and Guadalajara have trains in the next 24 hours.
+- **Look at:** nothing of other cities is loaded.
+
+**F11-T2 · Cercanías screen** — `ec02dcb`
+
+- **Files:** [CercaniasScreen.kt](../../feature/cercanias/src/main/kotlin/com/vxmad/transport/feature/cercanias/CercaniasScreen.kt), [LineNameOrder.kt](../../core/common/src/main/kotlin/com/vxmad/transport/core/common/lines/LineNameOrder.kt), [RouteBadge.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/RouteBadge.kt)
+- **Tests:** `LineNameOrderTest`
+- **Prove it:** open the 13 lines, from C1 to C10: each one has its stations and its hours.
+- **Look at:** C2c, which can say "No service": look in the feed for the days when it runs.
+
+**F11-T3 · Line and zone grouping** — `b4a5168`
+
+- **Files:** [StationGroups.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/lines/StationGroups.kt), `stopsOfRoutes` in [TransitRepositories.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/TransitRepositories.kt)
+- **Tests:** `StationGroupsTest`, `TransitRepositoriesTest`, `RealSnapshotsImportTest` (needs a device)
+- **Prove it:** in "Stations", Atocha is under C3 and its other lines.
+- **Look at:** whether the feed has fare zones one day.
+
+### F12 — EMT bus
+
+Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f12--emt-bus). Decisions: D14.
+
+**F12-T1 · EMT feed ingest** — `f488202`
+
+- **Files:** [RealSnapshotsImportTest.kt](../../core/data/src/androidTest/kotlin/com/vxmad/transport/core/data/feed/RealSnapshotsImportTest.kt). The code is that of F02
+- **Tests:** the same one (needs a device and network)
+- **Prove it:** the stop 72 has 14 lines and says that its times are those of the timetable.
+- **Look at:** no trip leaves twice on the same day.
+
+**F12-T2 · Bus stop detail polish** — `bc31bbc`
+
+- **Files:** the [search](../../core/common/src/main/kotlin/com/vxmad/transport/core/common/search) package of `:core:common`, [DistanceOrder.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/search/DistanceOrder.kt)
+- **Tests:** `StopSearchIndexTest`, `SearchStatesTest`, `SearchContentTest`
+- **Prove it:** at Sol, "calle alcala" goes from near to far, and the first EMT stop of "72" is Cibeles.
+- **Look at:** the location is used only while there are results.
+
+**F12-T3 · Night buses (Nm)** — `b9ecfcf`
+
+- **Files:** [NightLine.kt](../../core/common/src/main/kotlin/com/vxmad/transport/core/common/lines/NightLine.kt), [NightLines.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/NightLines.kt), [CalendarWriter.kt](../../core/feeds/src/main/kotlin/com/vxmad/transport/core/feeds/CalendarWriter.kt) (`addedServicesReplaceOthers`), [TimetableTable.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/timetable/TimetableTable.kt)
+- **Tests:** `NightLineTest`, `NightBusTest`
+- **Prove it:** the tests with the clock at 00:30, and the moon in the N lines of the stop 72.
+- **Look at:** the holidays in the calendar of EMT: they must still only add the service of Sundays.
+
+**F12-T4 · Real-time health (all modes)** — `8e5ee9a`
+
+- **Files:** [LiveDepartureRepository.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/LiveDepartureRepository.kt) (`maxLiveAge`), [GtfsRealTimeSource.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/realtime/GtfsRealTimeSource.kt)
+- **Tests:** `LiveDepartureRepositoryTest`; `RealTimeRenfeTest` with the real trains (needs a device, network and the daytime)
+- **Prove it:** open Madrid-Atocha and turn on the airplane mode: a banner within 3 minutes. Turn it off: the real time comes back.
+- **Look at:** each mode with real time goes through the same limit.
+
+### F13 — CRTM interurban buses
+
+Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f13--crtm-interurban-buses). F13-T3 is **not done**: `01fe818` only wrote down why it was blocked then.
+
+**F13-T1 · CRTM feed ingest** — `a0844fe`
+
+- **Files:** [RealSnapshotsImportTest.kt](../../core/data/src/androidTest/kotlin/com/vxmad/transport/core/data/feed/RealSnapshotsImportTest.kt). The code is that of F02
+- **Tests:** the same one (needs a device and network)
+- **Prove it:** run it: 191, 423, 551, 664 and 824 stop in Madrid and in their towns, and leave in the next 24 hours.
+- **Look at:** the lines without trips (223, 227, 229 and others): whether CRTM publishes them one day.
+
+**F13-T2 · CRTM screen** — `137a35c`
+
+- **Files:** [InterurbanScreen.kt](../../feature/bus/src/main/kotlin/com/vxmad/transport/feature/bus/InterurbanScreen.kt), [LinesScreen.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/lines/LinesScreen.kt), [LinesViewModel.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/lines/LinesViewModel.kt)
+- **Tests:** `LinesContentTest`, `RouteContentTest`, `NavigationShellTest` (needs a device)
+- **Prove it:** search "12242", open the stop and the line 824: it has its hours and the warning about mixed days.
+- **Look at:** the warning is on every screen with interurban times, also outside this feature. A line without trips says so.
+
+### F14 — Multi-modal journey planner
+
+Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f14--multi-modal-journey-planner). Decisions: D16, D17. F14-T5 is not needed: `f0dfc6d` only writes it down.
+
+**F14-T1 · Routing engine decision** — `3bdcc32`
+
+- **Files:** the [planner](../../core/common/src/main/kotlin/com/vxmad/transport/core/common/planner) package of `:core:common` (`JourneySearch`, `Raptor`, `WalkGraph`, `StopPattern`), [PlannerTimetable.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/planner/PlannerTimetable.kt), [PlannerTimetableLoader.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/planner/PlannerTimetableLoader.kt)
+- **Tests:** `JourneySearchTest` (also against a slow search, with 300 random networks), `PlannerTimetableTest`, `RealJourneysTest` (needs a device and network)
+- **Prove it:** run `RealJourneysTest` and read the tag `RealJourneys`: compare the time and the memory with D17.
+- **Look at:** trips after midnight, circular lines, and the search by arrival time.
+
+**F14-T2 · Planner screens** — `cfad2f2`
+
+- **Files:** [PlannerScreen.kt](../../feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/PlannerScreen.kt), [PlannerForm.kt](../../feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/PlannerForm.kt), [PlannerViewModel.kt](../../feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/PlannerViewModel.kt), [ChoosePlaceScreen.kt](../../feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/ChoosePlaceScreen.kt)
+- **Tests:** `PlannerFormTest`, `PlannerViewModelTest`, `PlannerContentTest`
+- **Prove it:** the button is off without the two ends. Kill the app in the background: the form is still there.
+- **Look at:** the location of the user is never in a route or in the saved state.
+
+**F14-T3 · Results across modes** — `4e376b3`
+
+- **Files:** [TimetableJourneyPlanner.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/planner/TimetableJourneyPlanner.kt), [ItineraryBuilder.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/planner/ItineraryBuilder.kt), [JourneyList.kt](../../feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/JourneyList.kt), [JourneyCard.kt](../../feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/JourneyCard.kt)
+- **Tests:** `TimetableJourneyPlannerTest`, `JourneysContentTest`, `RealJourneysTest` (needs a device and network)
+- **Prove it:** Sol – Barajas, Chamberí – Alcalá and Atocha – El Escorial give journeys that a person would take.
+- **Look at:** what is not certain (Metro, walks, interurban buses) is said on the list and on the journey.
+
+**F14-T4 · Journey detail with real time** — `cac57fa`
+
+- **Files:** [LiveItinerary.kt](../../core/common/src/main/kotlin/com/vxmad/transport/core/common/planner/LiveItinerary.kt), [LiveJourneys.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/planner/LiveJourneys.kt), the [journey](../../feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/journey) package of `:feature:planner`
+- **Tests:** `LiveItineraryTest`, `PathSectionTest`, `LiveJourneysTest`, `JourneyContentTest`, `JourneyViewModelTest`, `LeaveHintTest`
+- **Prove it:** in the daytime, look in the feed of Renfe for a late train and open a journey with it: its delay moves what comes after, and a missed connection offers another search.
+- **Look at:** a cancelled train; the map of each ride has only its part of the line.
+
+**F14-T6 · Accessibility-aware routing** — `62ac43d`
+
+- **Files:** [StepFreeOption.kt](../../feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/StepFreeOption.kt), [PlannerTimetable.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/planner/PlannerTimetable.kt)
+- **Tests:** `JourneySearchTest`, `TimetableJourneyPlannerTest`, `PlannerContentTest`, `JourneysContentTest`
+- **Prove it:** from Quevedo, with the option, nobody gets on there: the journeys start at Bilbao, Iglesia or Canal.
+- **Look at:** a stop whose operator says nothing is never taken for accessible.
+
+### F15 — Home-screen widgets
+
+Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f15--home-screen-widgets-glance). Decisions: D16.
+
+**F15-T1 · Glance foundation** — `b5a330f`
+
+- **Files:** [WidgetContentLoader.kt](../../feature/widgets/src/main/kotlin/com/vxmad/transport/feature/widgets/WidgetContentLoader.kt), [WidgetContent.kt](../../feature/widgets/src/main/kotlin/com/vxmad/transport/feature/widgets/WidgetContent.kt), the [refresh](../../feature/widgets/src/main/kotlin/com/vxmad/transport/feature/widgets/refresh) package
+- **Tests:** `WidgetContentTest`, `WidgetRefresherTest`
+- **Prove it:** tap the refresh button: the hour of the data changes. In airplane mode, it goes back to the timetable and says so.
+- **Look at:** without widgets there is no periodic work.
+
+**F15-T2 · Metro widget** — `0e99e75`
+
+- **Files:** [StopWidgetLayout.kt](../../feature/widgets/src/main/kotlin/com/vxmad/transport/feature/widgets/StopWidgetLayout.kt), [StopWidget.kt](../../feature/widgets/src/main/kotlin/com/vxmad/transport/feature/widgets/StopWidget.kt)
+- **Tests:** `StopWidgetLayoutTest`, `NavigationShellTest` (the link of the tap; needs a device)
+- **Prove it:** Sol has the lines 1, 2 and 3 and no times. A tap opens the station.
+- **Look at:** the sizes 2×1, 4×1 and 4×2, and big text.
+
+**F15-T3 · EMT widget** — `0b34ade`
+
+- **Files:** [WidgetTypes.kt](../../feature/widgets/src/main/kotlin/com/vxmad/transport/feature/widgets/WidgetTypes.kt), [DepartureLine.kt](../../feature/widgets/src/main/kotlin/com/vxmad/transport/feature/widgets/DepartureLine.kt)
+- **Tests:** `StopWidgetLayoutTest`, `WidgetTypesTest`
+- **Prove it:** the stop 2711 beside a Metro widget.
+- **Look at:** it never says "real time" while the proxy of EMT is not running.
+
+**F15-T4 · Cercanías and CRTM widgets** — `6a576e5`
+
+- **Files:** those of F15-T3
+- **Tests:** `StopWidgetLayoutTest`, `WidgetTypesTest`
+- **Prove it:** Atocha has real time; the stop 12242 says "unconfirmed timetable".
+- **Look at:** a cancelled train is struck through, and TalkBack says it.
+
+**F15-T5 · Widget configuration** — `5679a82`
+
+- **Files:** [WidgetConfigurationActivity.kt](../../feature/widgets/src/main/kotlin/com/vxmad/transport/feature/widgets/WidgetConfigurationActivity.kt), [WidgetState.kt](../../feature/widgets/src/main/kotlin/com/vxmad/transport/feature/widgets/WidgetState.kt)
+- **Tests:** `WidgetConfigurationActivityTest`
+- **Prove it:** add a widget: the search opens, only for its mode, and the stop stays.
+- **Look at:** the activity is exported: without extras it must close. From Android 12, the stop can be changed from the launcher.
+
+### F16 — Service alerts
+
+Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f16--service-alerts).
+
+**F16-T1 · Alert model and matcher** — `e5c9aa0`
+
+- **Files:** the [alerts](../../core/common/src/main/kotlin/com/vxmad/transport/core/common/alerts) package of `:core:common`, [AlertJson.kt](../../core/network/src/main/kotlin/com/vxmad/transport/core/network/gtfsrt/AlertJson.kt), [AlertFeed.kt](../../core/network/src/main/kotlin/com/vxmad/transport/core/network/gtfsrt/AlertFeed.kt)
+- **Tests:** `MatchedAlertTest`, `AlertsTest`
+- **Prove it:** the tests: causes and effects, periods, and alerts of several routes.
+- **Look at:** only what is in the timetable of Madrid passes.
+
+**F16-T2 · Alerts screen** — `c1d5401`
+
+- **Files:** [AlertRepository.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/AlertRepository.kt), [AlertsScreen.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/alerts/AlertsScreen.kt), [AlertsViewModel.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/alerts/AlertsViewModel.kt)
+- **Tests:** `AlertRepositoryTest`, `AlertsContentTest`
+- **Prove it:** compare the screen with `alerts.json` of Renfe. In airplane mode from the start, it says that they are not available, and not that there are none.
+- **Look at:** it says which modes have no alerts.
+
+**F16-T3 · Alert badges** — `71c02ca`
+
+- **Files:** [ActiveAlerts.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/alerts/ActiveAlerts.kt)
+- **Tests:** `AlertBadgesTest` (from the answer of a fake server to the screen), `JourneysContentTest`
+- **Prove it:** a line with an alert has its badge in the list of Cercanías.
+- **Look at:** the badge goes when the alert goes.
+
+### F17 — Bike sharing
+
+Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f17--bike-sharing-bicimad-bibo-bicibinrivas).
+
+**F17-T1 · BiciMAD stations** — `613b520`
+
+- **Files:** [BikeStations.kt](../../core/common/src/main/kotlin/com/vxmad/transport/core/common/bikes/BikeStations.kt), [BikeSource.kt](../../core/network/src/main/kotlin/com/vxmad/transport/core/network/gbfs/BikeSource.kt), [BikeRepository.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/BikeRepository.kt)
+- **Tests:** `GbfsBikeSourceTest`, `BikeRepositoryTest`, `BikeLevelTest`
+- **Prove it:** compare some stations with the feed, and with the official app if you have it.
+- **Look at:** a station out of service has no numbers; without a connection there are no zeros.
+
+**F17-T2 · Bike map and list** — `1f2af67`
+
+- **Files:** [BikesMap.kt](../../core/map/src/main/kotlin/com/vxmad/transport/core/map/BikesMap.kt), [BikeLayers.kt](../../core/map/src/main/kotlin/com/vxmad/transport/core/map/BikeLayers.kt), [BikesScreen.kt](../../feature/bikes/src/main/kotlin/com/vxmad/transport/feature/bikes/BikesScreen.kt), [BikesList.kt](../../feature/bikes/src/main/kotlin/com/vxmad/transport/feature/bikes/BikesList.kt)
+- **Tests:** `BikeFeaturesTest`, `BikesContentTest`
+- **Prove it:** the map and the list have the same numbers.
+- **Look at:** the colour is not the only sign of how many bikes there are.
+
+**F17-T3 · Other operators** — `798ab40`
+
+- **Files:** [BikeSystemUi.kt](../../feature/bikes/src/main/kotlin/com/vxmad/transport/feature/bikes/BikeSystemUi.kt), the sources in [DataModule.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/di/DataModule.kt)
+- **Tests:** `GbfsBikeSourceTest`, `BikeRepositoryTest`, `BikesContentTest`
+- **Prove it:** filter by Bibo: its areas say "without docks" and not "0 free docks".
+- **Look at:** BiciBinRivas must not be in the app without its permission.
+
+**F17-T4 · Favourite stations** — `9f2fab8`
+
+- **Files:** [FavouriteBikes.kt](../../feature/bikes/src/main/kotlin/com/vxmad/transport/feature/bikes/FavouriteBikes.kt), [FavouriteBikesViewModel.kt](../../feature/bikes/src/main/kotlin/com/vxmad/transport/feature/bikes/FavouriteBikesViewModel.kt)
+- **Tests:** `FavouriteBikesTest`, `FavouriteTest`
+- **Prove it:** star a station of each operator: both are in Home with their numbers.
+- **Look at:** without favourites, Home does not ask the operators for anything.
+
+### F18 — Parking
+
+Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f18--parking).
+
+**F18-T1 · Parking data verification** — `ea16661`
+
+- **Files:** [CarParks.kt](../../tools/feeds/src/main/kotlin/com/vxmad/transport/tools/feeds/CarParks.kt), [CarParkCorrections.kt](../../tools/feeds/src/main/kotlin/com/vxmad/transport/tools/feeds/CarParkCorrections.kt), the row F18 of [DATA_SOURCES.md](../DATA_SOURCES.md)
+- **Tests:** `CarParkCorrectionsTest`
+- **Prove it:** the row says which source was chosen, its licence and its fallback.
+- **Look at:** the service refuses who asks too much. Do not run the script again and again.
+
+**F18-T2 · Parking map and list** — `cf524bb`
+
+- **Files:** [ParkingClient.kt](../../core/network/src/main/kotlin/com/vxmad/transport/core/network/parking/ParkingClient.kt), [CarParkCopy.kt](../../core/network/src/main/kotlin/com/vxmad/transport/core/network/parking/CarParkCopy.kt), [ParkingRepository.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/ParkingRepository.kt), [CarParksMap.kt](../../core/map/src/main/kotlin/com/vxmad/transport/core/map/CarParksMap.kt), [ParkingScreen.kt](../../feature/city/src/main/kotlin/com/vxmad/transport/feature/city/parking/ParkingScreen.kt)
+- **Tests:** `ParkingClientTest`, `HttpSoapSenderTest`, `CarParkCopyTest`, `ParkingRepositoryTest`, `CarParkFeaturesTest`, `ParkingContentTest`
+- **Prove it:** Plaza Mayor, Jacinto Benavente and Olavide are in the list with their prices.
+- **Look at:** free spaces that are not known are never "0" or "Full".
+
+**F18-T3 · Parking detail** — `f290167`
+
+- **Files:** [Money.kt](../../core/common/src/main/kotlin/com/vxmad/transport/core/common/Money.kt), [ParkingRate.kt](../../core/common/src/main/kotlin/com/vxmad/transport/core/common/parking/ParkingRate.kt), [CarParkSheet.kt](../../feature/city/src/main/kotlin/com/vxmad/transport/feature/city/parking/CarParkSheet.kt), [RatesTable.kt](../../feature/city/src/main/kotlin/com/vxmad/transport/feature/city/parking/RatesTable.kt)
+- **Tests:** `MoneyTest`, `ParkingRateTest`, `ParkingSummaryTest`, `ParkingContentTest`
+- **Prove it:** compare the rates of one car park with its sign, in the street.
+- **Look at:** a longer stay never costs less, and no price is in floating point.
+
+### F19 — Fares and tariffs
+
+Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f19--fares-and-tariffs).
+
+**F19-T1 · Fare content model** — `c3bf4ad`
+
+- **Files:** [Fares.kt](../../core/common/src/main/kotlin/com/vxmad/transport/core/common/fares/Fares.kt), [FareFile.kt](../../core/network/src/main/kotlin/com/vxmad/transport/core/network/fares/FareFile.kt), [fares.json](../../core/network/src/main/resources/fares/fares.json)
+- **Tests:** `FareFileTest`
+- **Prove it:** compare the prices with the official pages. That of Metro has to be opened in a browser.
+- **Look at:** the prices that start or end on a day, such as those of 2027.
+
+**F19-T2 · Fares screens** — `1bd7f67`
+
+- **Files:** [MetroFares.kt](../../core/common/src/main/kotlin/com/vxmad/transport/core/common/fares/MetroFares.kt), [FareRepository.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/FareRepository.kt), [FaresScreen.kt](../../feature/city/src/main/kotlin/com/vxmad/transport/feature/city/fares/FaresScreen.kt), [FareTrip.kt](../../feature/city/src/main/kotlin/com/vxmad/transport/feature/city/fares/FareTrip.kt), [FaresButton.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/FaresButton.kt)
+- **Tests:** `MetroTripFaresTest`, `FareRepositoryTest`, `FaresContentTest`
+- **Prove it:** Sol – La Granja suggests the combined ticket and its ten trips.
+- **Look at:** the button of a stop opens the fares of its mode, and a station of Metro is already the start.
+
+**F19-T3 · Official-source links** — `d827418`
+
+- **Files:** [OfficialPage.kt](../../feature/city/src/main/kotlin/com/vxmad/transport/feature/city/fares/OfficialPage.kt)
+- **Tests:** `FaresContentTest`
+- **Prove it:** open each link; each one has "Checked on" with its day.
+- **Look at:** the day is that of the last comparison, and not that of today.
+
+### F20 — Weather
+
+Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f20--weather).
+
+**F20-T1 · Weather client** — `d988de9`
+
+- **Files:** [Weather.kt](../../core/common/src/main/kotlin/com/vxmad/transport/core/common/weather/Weather.kt), [OpenMeteoClient.kt](../../core/network/src/main/kotlin/com/vxmad/transport/core/network/weather/OpenMeteoClient.kt)
+- **Tests:** `OpenMeteoClientTest`
+- **Prove it:** the test reads an answer that was recorded.
+- **Look at:** it always asks for the centre of Madrid, and never for the place of the user.
+
+**F20-T2 · Home weather card** — `d98e9a8`
+
+- **Files:** [WeatherRepository.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/WeatherRepository.kt), [WeatherCard.kt](../../feature/city/src/main/kotlin/com/vxmad/transport/feature/city/weather/WeatherCard.kt), [WeatherViewModel.kt](../../feature/city/src/main/kotlin/com/vxmad/transport/feature/city/weather/WeatherViewModel.kt)
+- **Tests:** `WeatherRepositoryTest`, `WeatherCardTest`
+- **Prove it:** compare the card with the answer of Open-Meteo. In airplane mode from the start, it says that it is not available.
+- **Look at:** no more than one request each 30 minutes, and the credit with its link.
+
+### F21 — Onboarding and settings
+
+Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f21--onboarding-and-settings).
+
+**F21-T1 · First-run onboarding** — `3333c19`
+
+- **Files:** [OnboardingScreen.kt](../../app/src/main/java/com/vxmad/transport/ui/onboarding/OnboardingScreen.kt), [DataCredits.kt](../../app/src/main/java/com/vxmad/transport/ui/DataCredits.kt)
+- **Tests:** `OnboardingTest`
+- **Prove it:** clear the data and open the app: four pages, once.
+- **Look at:** the second page has every source, with its link.
+
+**F21-T2 · Settings** — `1f0e316`
+
+- **Files:** [SettingsRepository.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/settings/SettingsRepository.kt), [SettingsScreen.kt](../../app/src/main/java/com/vxmad/transport/ui/settings/SettingsScreen.kt), [LicencesScreen.kt](../../app/src/main/java/com/vxmad/transport/ui/settings/LicencesScreen.kt), [SettingsEffects.kt](../../app/src/main/java/com/vxmad/transport/SettingsEffects.kt), [CacheCleaner.kt](../../app/src/main/java/com/vxmad/transport/CacheCleaner.kt)
+- **Tests:** `SettingsTest`, `LicencesTest`, `SettingsRepositoryTest`, `FeedRefresherTest`, `FeedUpdaterTest`; on an emulator, `SettingsInTheAppTest`
+- **Prove it:** change the theme, the transport and the mobile data, stop the app and open it: all of them stay.
+- **Look at:** `SettingsInTheAppTest` deletes the downloaded data. A new library needs its licence in the screen.
+
+**F21-T3 · Feature flags screen (debug)** — `c34196d`
+
+- **Files:** [FeatureFlags.kt](../../app/src/main/java/com/vxmad/transport/flags/FeatureFlags.kt), [SavedFeatureFlags.kt](../../app/src/debug/java/com/vxmad/transport/flags/SavedFeatureFlags.kt), [FlagsScreen.kt](../../app/src/debug/java/com/vxmad/transport/flags/FlagsScreen.kt)
+- **Tests:** `FlagsTest`; on an emulator, `SettingsInTheAppTest`
+- **Prove it:** hide the tab of the favourites: it goes at once.
+- **Look at:** the release build has no "Features (debug)".
+
+### F22 — Localisation (ES/EN)
+
+Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f22--localisation-esen).
+
+**F22-T1 · String resources ES/EN** — `51cb72a`
+
+- **Files:** [HardcodedText.kt](../../tools/detekt-rules/src/main/kotlin/com/vxmad/transport/tools/detekt/HardcodedText.kt), the `values` and `values-en` of each module
+- **Tests:** `HardcodedTextTest`, and `:app:lintDebug` for the missing translations
+- **Prove it:** use the app in both languages.
+- **Look at:** the rule does not see a text that reaches the screen through a variable.
+
+**F22-T2 · Locale-aware times** — `d32a841`
+
+- **Files:** [DateUi.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/DateUi.kt)
+- **Tests:** `DateUiTest`
+- **Prove it:** the tests: both languages, a phone in New Zealand and the two clock changes.
+- **Look at:** every screen uses these functions, and none formats a date by itself.
+
+### F23 — Offline resilience
+
+Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f23--offline-resilience).
+
+**F23-T1 · Static snapshot export/import** — `fc3548b`
+
+- **Files:** [SnapshotFormat.kt](../../core/feeds/src/main/kotlin/com/vxmad/transport/core/feeds/SnapshotFormat.kt), [SnapshotFile.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/feed/SnapshotFile.kt), [SnapshotExport.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/feed/SnapshotExport.kt), [FeedImporter.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/feed/FeedImporter.kt)
+- **Tests:** `SnapshotFileTest`
+- **Prove it:** the tests: a file with old tables gets the new ones and keeps its rows.
+- **Look at:** a change of the tables needs a new version and a migration ([D18](../DECISIONS.md)).
+
+**F23-T2 · Offline states audit** — `c7d23ae`
+
+- **Files:** [AnswerInTime.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/AnswerInTime.kt), [NoStops.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/NoStops.kt)
+- **Tests:** `AnswerInTimeTest`; on an emulator, `OfflineTest`
+- **Prove it:** `OfflineTest` in airplane mode, once with the data and once without it.
+- **Look at:** it skips what does not match the state of the device, so read which tests really ran.
+
+**F23-T3 · Preload on first run** — `9a548bb`
+
+- **Files:** [Preload.kt](../../app/src/main/java/com/vxmad/transport/Preload.kt), [PreloadCard.kt](../../app/src/main/java/com/vxmad/transport/ui/PreloadCard.kt), [FeedRefresher.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/refresh/FeedRefresher.kt)
+- **Tests:** `PreloadTest`, `SettingsEffectsTest`
+- **Prove it:** clear the data and end the introduction: the four modes arrive, and then the app works in airplane mode.
+- **Look at:** nothing is downloaded before the introduction ends.
+
 ---
 
 ## Known issues
@@ -439,12 +853,20 @@ Problems that already exist, so a review can tell old from new. Each one has a c
 - **Fixed issue:** remove its row and write its code in the [Review log](#review-log), in the row of the review that found it. Start the commit message with the task ID and include the code: `F00-T4 · Fix KI-01: …`.
 - Codes never change and are never used again.
 
-**Next free code: KI-08**
+**Next free code: KI-16**
 
 | Code | Found | Where | Issue | Severity |
 |---|---|---|---|---|
 | KI-06 | 2026-12-28 | F06-T2, [RouteUiState.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/route/RouteUiState.kt#L67) | Some interurban lines have two directions (154, 252) or two ways (155 and others) with exactly the same name, so the user cannot tell which one to choose | Medium |
 | KI-07 | 2026-12-28 | F04, [FEATURES_DONE.md](../FEATURES_DONE.md#f04--stop-detail-live-departures) | The card says that the dates of "Timetable updated" are in the time zone of the phone. The code uses that of Madrid | Low |
+| KI-08 | 2026-12-28 | F02-T5, [RealTimeRenfeTest.kt](../../core/data/src/androidTest/kotlin/com/vxmad/transport/core/data/realtime/RealTimeRenfeTest.kt#L93) | The test fails when a train of Madrid is cancelled: it has no stops in the feed, so the test takes it for one with stops left and expects a prediction. The app is right | Low |
+| KI-09 | 2026-12-28 | F14-T3 and F14-T4, `Notes` in [JourneyList.kt](../../feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/JourneyList.kt#L33) | The planner does not warn that the interurban timetables mix types of day. The stop, the line, the timetable and the widget do. Atocha – El Escorial gives five journeys, all with the 661 or the 664, and nothing says that those buses may not exist | Medium |
+| KI-10 | 2026-12-28 | F15-T5, and the search of each mode, [SearchViewModel.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/search/SearchViewModel.kt#L133) | The search of one mode offers the recent searches of all of them. A tap on one of another mode only says that no stop matches | Low |
+| KI-11 | 2026-12-28 | F13, [FEATURES_DONE.md](../FEATURES_DONE.md#f13--crtm-interurban-buses) | The card says that F13-T3 is blocked by F19-T1 and F19-T2. Both are done since 2026-12-27, and the roadmap already says that it is not blocked | Low |
+| KI-12 | 2026-12-28 | F18-T3, `toRate` in [ParkingClient.kt](../../core/network/src/main/kotlin/com/vxmad/transport/core/network/parking/ParkingClient.kt#L127) | Plaza de las Cortes says "From 1 h 31 min to 11 h — €0.05 in total". The service gives a price per minute (0.0498) as if it was a total, and the app corrects only the opposite mistake | Medium |
+| KI-13 | 2026-12-28 | F23-T1, `exportSnapshot` in [FeedImporter.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/feed/FeedImporter.kt#L79) | It copies the rows without the lock of `FeedUpdater` and without one transaction. If an update replaces the timetable meanwhile, the file can be incomplete without an error. Seen in the code, not reproduced; no screen uses it yet | Low |
+| KI-14 | 2026-12-28 | F21, F22, F23 and F10, [ROADMAP.md](../ROADMAP.md#feature-catalogue) | In the catalogue, F21, F22 and F23 have a number and not ✓, although all their tasks are done. F10 has nothing, although two of its four are done | Low |
+| KI-15 | 2026-12-28 | F21-T2, `tellSystem` in [SettingsEffects.kt](../../app/src/main/java/com/vxmad/transport/SettingsEffects.kt#L35) | With the theme "Dark" in the app and the phone in light mode, a cold start shows a white window for about 1 s. The card in FEATURES_DONE.md says that from Android 12 it has the right colour. Seen 3 of 3 times on a Motorola with API 37: the system has the choice of the app, but the window follows the mode of the phone. Not tried on other phones | Medium |
 
 Not issues, because they are planned or documented: empty feature modules, placeholder tabs, backup rules (F25-T4), no CI (F25-T1), no signing (F25-T3), alpha version of detekt.
 
@@ -508,6 +930,22 @@ One row per review, newest first. Findings that stay open go to [Known issues](#
 
 | Date | Task or feature | Reviewed at | Verdict | Findings (C/H/M/L) | Notes |
 |---|---|---|---|---|---|
+| 2026-12-28 | F23 (T1–T3) | `5d79759` | Approved with follow-ups | 0/0/0/1 | KI-13 (low, T1) is open. On an emulator with API 30, `OfflineTest` passed in airplane mode after a real first download, and also without data. A network that does not answer was checked only with unit tests |
+| 2026-12-28 | F22 (T1, T2) | `5d79759` | Approved | 0/0/0/0 | Used in English and in Spanish on an emulator with API 30. On a phone with API 37, the main screens were read in both languages, without a text in the wrong one; the results of the planner were not. Lint and detekt cover the rest. No text was written in the code to see detekt fail: its own tests do it |
+| 2026-12-28 | F21 (T1–T3) | `5d79759` | Approved with follow-ups | 0/0/1/1 | KI-15 (medium, T2: white window at a cold start) and KI-14 (low, document, also of F10, F22 and F23) are open. On a phone with API 37, the introduction was read with the text at 200 %. `NavigationShellTest` and `SettingsInTheAppTest` passed on an emulator with API 30. The release build was opened, signed with the debug key: it has no "Features (debug)" |
+| 2026-12-28 | F20 (T1, T2) | `5d79759` | Approved | 0/0/0/0 | The card was compared with the answer of Open-Meteo, on an emulator with API 30, also without a connection. On a phone with API 37, nothing is cut with the text at 200 % in the dark theme |
+| 2026-12-28 | F19 (T1–T3) | `5d79759` | Approved | 0/0/0/0 | The prices were compared with the pages of CRTM, Renfe and Metro, the last one on a phone, with the tourist tickets. The six official links of the app in Spanish were opened from it. Those that are different in English only answer |
+| 2026-12-28 | F18 (T1–T3) | `5d79759` | Incomplete | 0/0/1/0 | KI-12 (medium, T3) is open. The rates were not compared with the sign of a car park, which T3 asks for. The rest was checked on an emulator with API 30 |
+| 2026-12-28 | F17 (T1–T4) | `5d79759` | Incomplete | 0/0/0/0 | The numbers of BiciMAD were compared with its feed and not with the official app, which T1 asks for. T3 has two operators and not three, as its card says. The rest was checked on an emulator with API 30, also without a connection |
+| 2026-12-28 | F16 (T1–T3) | `5d79759` | Approved | 0/0/0/0 | The alert of C9 and its badge were compared with the feed of Renfe, on an emulator with API 30. That a badge goes away was checked only with a test |
+| 2026-12-28 | F15 (T1–T5) | `5d79759` | Approved with follow-ups | 0/0/0/1 | KI-10 (low, T5) is open. The four widgets were placed on the launcher of an emulator with API 30. One refresh of Atocha, at 12:51, had only the timetable while a train was late; there was no error in the log, the next ones had real time, and the cause was not found. Changing the stop from the launcher (Android 12 and later) and removing the widgets were not tried |
+| 2026-12-28 | F14 (T1–T4, T6) | `5d79759` | Approved with follow-ups | 0/0/1/0 | KI-09 (medium, T3 and T4) is open. For the first time, a real late train was seen in a journey: a C4a, 9 minutes late, with its missed connection. A cancelled train in a journey was checked only with tests. `RealJourneysTest` passed on an emulator with API 30 |
+| 2026-12-28 | F13 (T1, T2) | `5d79759` | Approved with follow-ups | 0/0/0/1 | KI-11 (low, document) is open. Checked on an emulator with API 30 and the real timetable. T3 is not done |
+| 2026-12-28 | F12 (T1–T4) | `5d79759` | Approved with follow-ups | 0/0/0/1 | KI-08 (low, in a device test of F02-T5 that F12-T4 uses) is open. Every "Done when" was checked, on an emulator with API 30 and with tests. The real time of EMT was not tried, because its proxy is not running |
+| 2026-12-28 | F11 (T1–T3) | `5d79759` | Approved | 0/0/0/0 | The 13 lines were opened on an emulator with API 30. C2c says "No service" because its trips start on 2027-01-11 |
+| 2026-12-28 | F10 (T1, T2) | `5d79759` | Approved | 0/0/0/0 | The 13 lines were opened, and the code was compared with the real service of CRTM. T3 and T4 are blocked, as their cards say |
+| 2026-12-28 | F09 (T1–T3) | `5d79759` | Approved | 0/0/0/0 | Checked on an emulator with API 30, with simulated places. The approximate permission (Android 12 and later) and a walk in the street were not tried |
+| 2026-12-28 | F08 (T1–T3) | `5d79759` | Approved | 0/0/0/0 | Metro 6, EMT 27 and C8a checked on an emulator with API 30; Metro 6 also in the dark theme. No interurban line was opened |
 | 2026-12-28 | F07 (T0–T3) | `9a548bb` | Incomplete | 0/0/0/0 | The trace of T2 was not repeated, because it needs a phone. The rest of "Done when" was checked on an emulator with API 30, also without a network |
 | 2026-12-28 | F06 (T1, T2) | `9a548bb` | Approved with follow-ups | 0/0/1/0 | KI-06 (medium, T2) is open. T3 was only looked at: it is still not done, as its card says |
 | 2026-12-28 | F05 (T1–T2) | `9a548bb` | Approved | 0/0/0/0 | Star, order and restart checked on an emulator with API 30. TalkBack was not tried |
