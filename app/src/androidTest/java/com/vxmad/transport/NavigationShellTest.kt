@@ -68,7 +68,7 @@ class NavigationShellTest {
         assertScreen(R.string.tab_planner, PlannerR.string.planner_title)
 
         tab(R.string.tab_favourites).performClick()
-        assertScreen(R.string.tab_favourites, R.string.placeholder_favourites)
+        assertScreen(R.string.tab_favourites, KitR.string.kit_favourite_stops)
 
         tab(R.string.tab_home).performClick()
         assertScreen(R.string.tab_home, R.string.home_search)
@@ -89,7 +89,7 @@ class NavigationShellTest {
         launch()
         tab(R.string.tab_map).performClick()
         tab(R.string.tab_favourites).performClick()
-        assertScreen(R.string.tab_favourites, R.string.placeholder_favourites)
+        assertScreen(R.string.tab_favourites, KitR.string.kit_favourite_stops)
 
         pressBack()
         assertScreen(R.string.tab_home, R.string.home_search)
@@ -236,7 +236,7 @@ class NavigationShellTest {
             "home" to (R.string.tab_home to R.string.home_search),
             "map" to (R.string.tab_map to KitR.string.kit_map_layers),
             "planner" to (R.string.tab_planner to PlannerR.string.planner_title),
-            "favourites" to (R.string.tab_favourites to R.string.placeholder_favourites),
+            "favourites" to (R.string.tab_favourites to KitR.string.kit_favourite_stops),
         )
         screens.entries.forEachIndexed { index, (path, screen) ->
             if (index > 0) scenario.close()
@@ -320,6 +320,9 @@ class NavigationShellTest {
         tab(tabRes).assertIsSelected()
         val content = context.getString(contentRes)
         // The map has buttons with an icon, and no text.
-        compose.onNode(hasText(content) or hasContentDescription(content)).assertIsDisplayed()
+        val matcher = hasText(content) or hasContentDescription(content)
+        // The favourites are read first.
+        compose.waitUntil(timeoutMillis = 5_000) { compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(matcher).assertIsDisplayed()
     }
 }

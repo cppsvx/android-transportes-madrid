@@ -193,12 +193,16 @@ data class JourneyRoute(val index: Int)
 @Serializable
 data class RideOnMapRoute(val journey: Int, val leg: Int)
 
+/** The Favourites tab: [FavouritesRoute], where it starts, and the screens that open from it. */
+@Serializable
+data object FavouritesGraph
+
 @Serializable
 data object FavouritesRoute
 
 /** The tabs of the bottom bar, in display order. */
 enum class TopLevelDestination(
-    /** The graph of the tab, or its only screen. */
+    /** The graph of the tab. */
     val route: Any,
     @param:StringRes val labelRes: Int,
     @param:DrawableRes val iconRes: Int,
@@ -208,5 +212,5 @@ enum class TopLevelDestination(
     HOME(HomeGraph, R.string.tab_home, R.drawable.ic_home),
     MAP(MapGraph, R.string.tab_map, R.drawable.ic_map),
     PLANNER(PlannerGraph, R.string.tab_planner, R.drawable.ic_planner),
-    FAVOURITES(FavouritesRoute, R.string.tab_favourites, R.drawable.ic_favourites, FeatureFlag.FAVOURITES_TAB),
+    FAVOURITES(FavouritesGraph, R.string.tab_favourites, R.drawable.ic_favourites, FeatureFlag.FAVOURITES_TAB),
 }

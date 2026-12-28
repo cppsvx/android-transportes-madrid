@@ -7,7 +7,7 @@ enum class FeatureFlag(
     /** What a release build has. It cannot be changed there. */
     val isOnByDefault: Boolean,
 ) {
-    /** The tab of the favourites, which only says that it is not available yet. */
+    /** The tab of the favourites, the only place that shows them together. */
     FAVOURITES_TAB(isOnByDefault = true),
 
     /** The weather in Home. */

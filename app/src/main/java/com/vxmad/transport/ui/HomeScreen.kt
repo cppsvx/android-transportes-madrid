@@ -10,10 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,9 +32,7 @@ import com.vxmad.transport.ModeUiState
 import com.vxmad.transport.R
 import com.vxmad.transport.TransportModesViewModel
 import com.vxmad.transport.core.common.FeedStatus
-import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
-import com.vxmad.transport.core.common.bikes.BikeStationRef
 import com.vxmad.transport.core.data.refresh.RefreshState
 import com.vxmad.transport.core.designsystem.component.ListCell
 import com.vxmad.transport.core.designsystem.component.SectionHeader
@@ -45,12 +40,10 @@ import com.vxmad.transport.core.designsystem.component.StaleBadge
 import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
-import com.vxmad.transport.feature.bikes.rememberFavouriteBikes
 import com.vxmad.transport.feature.city.weather.WeatherCard
 import com.vxmad.transport.flags.FeatureFlag
 import com.vxmad.transport.flags.FeatureFlags
 import com.vxmad.transport.preloadOf
-import com.vxmad.transport.transit.kit.favourites.rememberFavouriteStops
 import com.vxmad.transport.transit.kit.formatDateAndTime
 import com.vxmad.transport.transit.kit.nameRes
 import org.koin.androidx.compose.koinViewModel
@@ -62,7 +55,7 @@ import com.vxmad.transport.transit.kit.R as KitR
 
 /**
  * Leads to the search, the nearby stops, the service alerts, the bikes, the car parks, the fares and the settings,
- * and has the favourite stops and bike stations, the weather, the transport modes and the state of their timetables.
+ * and has the weather, the transport modes and the state of their timetables.
  * Until all of them are downloaded, a card at the top has the progress.
  * The modes in [modeScreens] open their own screen.
  */
@@ -75,8 +68,6 @@ fun HomeScreen(
     onParkingClick: () -> Unit,
     onFaresClick: () -> Unit,
     onSettingsClick: () -> Unit,
-    onOpenBikeStation: (BikeStationRef) -> Unit,
-    onOpenStop: (StopRef) -> Unit,
     modeScreens: Map<TransportMode, () -> Unit>,
     modifier: Modifier = Modifier,
     viewModel: TransportModesViewModel = koinViewModel(),
@@ -84,16 +75,9 @@ fun HomeScreen(
 ) {
     val flagsOn by flags.on.collectAsStateWithLifecycle()
     val modes by viewModel.modes.collectAsStateWithLifecycle()
-    val listState = rememberLazyListState()
-    val favouriteStops = rememberFavouriteStops(listState, onOpenStop)
-    val favouriteBikes = rememberFavouriteBikes(onOpenBikeStation)
     HomeContent(
         modes = modes,
         modeScreens = modeScreens,
-        favourites = {
-            favouriteStops()
-            favouriteBikes()
-        },
         weather = { if (FeatureFlag.HOME_WEATHER in flagsOn) WeatherCard() },
         onSearchClick = onSearchClick,
         onNearbyClick = onNearbyClick,
@@ -105,7 +89,6 @@ fun HomeScreen(
         onRefresh = viewModel::refresh,
         onDownload = viewModel::downloadMissing,
         modifier = modifier,
-        listState = listState,
     )
 }
 
@@ -113,7 +96,6 @@ fun HomeScreen(
 private fun HomeContent(
     modes: List<ModeUiState>,
     modeScreens: Map<TransportMode, () -> Unit>,
-    favourites: LazyListScope.() -> Unit,
     weather: @Composable () -> Unit,
     onSearchClick: () -> Unit,
     onNearbyClick: () -> Unit,
@@ -125,12 +107,10 @@ private fun HomeContent(
     onRefresh: (TransportMode) -> Unit,
     onDownload: () -> Unit,
     modifier: Modifier = Modifier,
-    listState: LazyListState = rememberLazyListState(),
 ) {
     val preload = preloadOf(modes)
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        state = listState,
         contentPadding = PaddingValues(vertical = Spacing.medium),
     ) {
         item { HomeTitle(onSettingsClick) }
@@ -145,7 +125,6 @@ private fun HomeContent(
                 HomeButton(CityR.string.fares_title, CityR.drawable.city_ic_fares, onFaresClick)
             }
         }
-        favourites()
         item { weather() }
         item { SectionHeader(stringResource(R.string.home_timetables)) }
         items(modes, key = { it.mode.name }) { state ->
@@ -252,7 +231,6 @@ private fun HomeContentPreview() {
                     previewState(TransportMode.INTERURBAN_BUS, updatedAt = null, refresh = RefreshState.RUNNING),
                 ),
                 modeScreens = mapOf(TransportMode.METRO to {}),
-                favourites = {},
                 weather = {},
                 onSearchClick = {},
                 onNearbyClick = {},

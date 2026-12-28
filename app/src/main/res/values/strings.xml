@@ -25,7 +25,6 @@
     <string name="tab_map">Mapa</string>
     <string name="tab_planner">Rutas</string>
     <string name="tab_favourites">Favoritos</string>
-    <string name="placeholder_favourites">Aquí verás tus paradas favoritas. Todavía no está disponible.</string>
     <string name="onboarding_app_title">Todo el transporte de Madrid</string>
     <string name="onboarding_app">Metro, Cercanías, autobuses de la EMT e interurbanos: paradas, próximas salidas, líneas, mapa y rutas. También bicicletas, aparcamientos, tarifas y el tiempo.\n\nLos horarios se guardan en el teléfono, así que funcionan sin conexión. Cercanías tiene además tiempo real. Del Metro nadie publica los horarios: la app tiene sus líneas y estaciones.</string>
     <string name="onboarding_data_title">De dónde salen los datos</string>

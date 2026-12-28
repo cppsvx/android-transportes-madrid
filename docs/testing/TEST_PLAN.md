@@ -107,7 +107,7 @@ Reinstall the app afterwards. `:core:data:connectedDebugAndroidTest` also exists
 | Open a tab by link | `adb -s $D shell am start -n $pkg/.MainActivity -d transportemadrid://app/planner` (`home`, `map`, `planner`, `favourites`) |
 | Open a stop by link | `… -d transportemadrid://app/stop/CERCANIAS/18000` (modes: `METRO`, `CERCANIAS`, `EMT_BUS`, `INTERURBAN_BUS`) |
 
-Get tap coordinates from the `bounds` in the dump. The stops drawn on a map are not in it: use a screenshot for them. Refresh the dump after each action, because Home moves when the favourites and the weather load.
+Get tap coordinates from the `bounds` in the dump. The stops drawn on a map are not in it: use a screenshot for them. Refresh the dump after each action, because Home moves when the weather loads, and Favourites when the departures do.
 
 With Android Studio's tools, `ui_state`, `take_screenshot`, `adb_shell_input` and `read_logcat` do the same.
 
@@ -170,10 +170,10 @@ An offline-first app for public transport in Madrid. Its timetables are on the p
 
 **Screens**
 
-- **Home** → Search · Nearby stops · Service alerts · Bikes · Car parks · Fares; then favourite stops, favourite bikes, weather, and the row of each mode. Metro, Cercanías and Interurban bus open their lines. **The row of EMT does not open anything.**
+- **Home** → Search · Nearby stops · Service alerts · Bikes · Car parks · Fares; then the weather and the row of each mode. Metro, Cercanías and Interurban bus open their lines. **The row of EMT does not open anything.**
 - **Map** → stops of all modes → sheet of a stop → line.
 - **Planner** → form → journeys → journey → map of a ride.
-- **Favourites** → only a text: not available yet. The favourites are in Home.
+- **Favourites** → favourite stops, with their next departures, and favourite bikes. They are not in Home.
 - Shared: stop → line → timetable of a stop, map of the line, fares.
 - Launcher: four widgets, one for each mode.
 
@@ -208,10 +208,10 @@ An offline-first app for public transport in Madrid. Its timetables are on the p
 
 Known and documented. Do not report them, unless the app behaves worse than described.
 
-- The Favourites tab is a placeholder. EMT's row in Home does not open a screen.
+- EMT's row in Home does not open a screen.
 - The widgets follow the theme of the phone, not the one of the settings.
 - The release tasks (F25) are not built.
-- After the actions "Move up" or "Move down" of TalkBack, it goes back to the top of Home. After the menu of the handle it does not.
+- After the actions "Move up" or "Move down" of TalkBack, it goes back to the top of Favourites. After the menu of the handle it does not.
 - The map has no zoom buttons.
 - With no free storage at all, the app closes when it starts, because it cannot create its database.
 - Metro has no departures, and its times in the planner are approximate. EMT has no real time.
@@ -324,7 +324,7 @@ Columns: **Pr** is the priority (1 = essential, 2 = important, 3 = less common).
 | F03-09 | 1 | A | Tap a result, then back | Opens the stop; back returns to the search with its text |
 | F03-10 | 2 | A | Press the search key, clear the text | The search is in "Recent searches"; a tap repeats it |
 | F03-11 | 2 | A | Ten different searches, one repeated | At most 8, the newest first, without duplicates; still there after a restart |
-| F03-12 | 1 | A | Star a result, force-stop, search again | The star is still on, and the stop is in Home |
+| F03-12 | 1 | A | Star a result, force-stop, search again | The star is still on, and the stop is in Favourites |
 | F03-13 | 2 | A | Button "See … on the map" of a result | The map opens over that stop, with a ring; back returns to the search |
 | F03-14 | 2 | A | Search from the screens of Metro, Cercanías and Interurban bus | Only stops of that mode |
 | F03-15 | 2 | E | Location at Sol, permission given, "calle alcala" | From near to far, with distances |
@@ -355,7 +355,7 @@ Columns: **Pr** is the priority (1 = essential, 2 = important, 3 = less common).
 | F04-15 | 2 | E | Zone of New York, stop 72 | Madrid times; the minutes are right |
 | F04-16 | 2 | A | Leave the app in the background for 5 min; watch the traffic or the log | No requests in the background; it updates on return |
 | F04-17 | 2 | A | Tap a line in the header, and one in the departures | Each opens its line |
-| F04-18 | 2 | A | Star and unstar from the stop; look in Home and in the search | It changes in all of them at once |
+| F04-18 | 2 | A | Star and unstar from the stop; look in Favourites and in the search | It changes in all of them at once |
 | F04-19 | 3 | A | Pull and tap refresh many times | No duplicated rows, no jumps, no endless indicator |
 | F04-20 | 3 | A | A stop with many lines, such as 17480 (32 lines) | Smooth, everything can be reached, nothing overlaps |
 
@@ -363,22 +363,22 @@ Columns: **Pr** is the priority (1 = essential, 2 = important, 3 = less common).
 
 | ID | Pr | Dev | Steps | Expected |
 |---|---|---|---|---|
-| F05-01 | 1 | E | Without favourites, look at Home | An explanation of how to add one |
-| F05-02 | 1 | A | Star a stop of each mode | The four are in Home, the newest last, each with its next departures |
+| F05-01 | 1 | E | Without favourites, open the Favourites tab | An explanation of how to add one |
+| F05-02 | 1 | A | Star a stop of each mode | The four are in Favourites, the newest last, each with its next departures |
 | F05-03 | 1 | A | Look at the Metro one | Says that there is no published timetable |
 | F05-04 | 2 | A | Look at the interurban one | "Unconfirmed timetable" |
 | F05-05 | 1 | A | Drag the first one to the end; force-stop; open | The new order is kept |
 | F05-06 | 2 | A | With 10 favourites, hold one at the bottom edge | The list scrolls and the card does not get lost |
 | F05-07 | 2 | A | Start a drag and rotate, or press Home, halfway | No crash; no favourite lost or repeated |
-| F05-08 | 1 | A | Tap a card | Opens its stop; back returns to the same place in Home |
-| F05-09 | 2 | A | Remove the star from the stop | It is no longer in Home |
+| F05-08 | 1 | A | Tap a card | Opens its stop; back returns to the same place in Favourites |
+| F05-09 | 2 | A | Remove the star from the stop | It is no longer in Favourites |
 | F05-10 | 2 | A | Star and unstar 10 times quickly | The final state is right in every screen |
 | F05-11 | 2 | A | Airplane mode with a Cercanías favourite; wait 4 min | A banner says that there is no real time; the timetable stays |
 | F05-12 | 2 | A | Choose a direction in EMT 72 and look at its card | Only that direction |
-| F05-13 | 3 | E | 30 favourites | Home opens and scrolls without freezing |
+| F05-13 | 3 | E | 30 favourites | The Favourites tab opens and scrolls without freezing |
 | F05-14 | 2 | E | Restart the device | The favourites and their order are still there |
 | F05-15 | 2 | P | With TalkBack, use "Move up" and "Move down" | The order changes |
-| F05-16 | 3 | A | Leave Home open for 5 min | The cards update by themselves, without moving the list |
+| F05-16 | 3 | A | Leave Favourites open for 5 min | The cards update by themselves, without moving the list |
 
 ### F06 — Line and timetable
 
@@ -424,7 +424,7 @@ Columns: **Pr** is the priority (1 = essential, 2 = important, 3 = less common).
 | F07-14 | 2 | A | Tap where two stops are very close | Opens the nearest one, never two sheets |
 | F07-15 | 3 | A | Zoom out to the whole world, and move to another country | No crash; it is possible to return |
 | F07-16 | 2 | A | Tap the credits | They open their pages |
-| F07-17 | 3 | A | Star a stop in its sheet | It appears in Home |
+| F07-17 | 3 | A | Star a stop in its sheet | It appears in Favourites |
 | F07-18 | 3 | A | Change between Map and Home 30 times; compare `meminfo` | The memory does not grow without end |
 | F07-19 | 2 | A | Open the layers in Madrid, in Valencia and in the sea; return to Madrid | The four modes; only Cercanías; a message that there are no stops; the four again, as they were |
 
@@ -622,7 +622,7 @@ Add them by hand from the launcher: long press on the background → Widgets.
 | F17-08 | 2 | A | A station out of service | It says so, and not only "0 bikes" |
 | F17-09 | 2 | E | List with location at Sol | The nearest ones first, with distances |
 | F17-10 | 2 | E | The same without permission, and refusing it | A message; the list stays |
-| F17-11 | 1 | A | Star two and return to Home | "Favourite bikes" with their numbers; a tap opens the map there |
+| F17-11 | 1 | A | Star two and open the Favourites tab | "Favourite bikes" with their numbers; a tap opens the map there |
 | F17-12 | 1 | A | Airplane mode from the start | It says that it cannot know; no numbers and no zeros |
 | F17-13 | 2 | A | Airplane mode with the data loaded; wait 11 min | The old numbers go away |
 | F17-14 | 2 | A | Leave the screen open for 3 min | The hour changes by itself |
@@ -679,7 +679,7 @@ Prices change on 1 January 2027. Write down the date of the device.
 
 | ID | Pr | Dev | Steps | Expected |
 |---|---|---|---|---|
-| F20-01 | 1 | A | Home, below the favourites | Now, the next twelve hours with rain, and tomorrow |
+| F20-01 | 1 | A | Home, below the buttons | Now, the next twelve hours with rain, and tomorrow |
 | F20-02 | 1 | A | Compare with open-meteo.com for Madrid | Same temperatures, with 1° of difference at most |
 | F20-03 | 1 | A | Force-stop, airplane mode, open | It is not possible to know the weather, with a button; no "0°" |
 | F20-04 | 2 | A | Turn the network on and tap the button | The weather loads |

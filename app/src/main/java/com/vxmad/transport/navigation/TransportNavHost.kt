@@ -15,10 +15,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
-import com.vxmad.transport.R
 import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.common.bikes.BikeStationRef
 import com.vxmad.transport.feature.bikes.BikesScreen
 import com.vxmad.transport.feature.bus.InterurbanScreen
 import com.vxmad.transport.feature.cercanias.CercaniasScreen
@@ -33,7 +33,6 @@ import com.vxmad.transport.transit.kit.search.SearchScreen
 import com.vxmad.transport.transit.kit.stop.StopScreen
 import com.vxmad.transport.transit.kit.timetable.TimetableScreen
 import com.vxmad.transport.ui.HomeScreen
-import com.vxmad.transport.ui.PlaceholderScreen
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -60,14 +59,7 @@ fun TransportNavHost(
         homeGraph(navController, defaultMode)
         mapGraph(navController, defaultMode)
         plannerGraph(navController)
-        composable<FavouritesRoute>(
-            deepLinks = listOf(navDeepLink<FavouritesRoute>(basePath = "$DEEP_LINK_BASE/favourites")),
-        ) {
-            PlaceholderScreen(
-                titleRes = R.string.tab_favourites,
-                messageRes = R.string.placeholder_favourites,
-            )
-        }
+        favouritesGraph(navController)
     }
 
     // After NavHost, which sets the graph that handleDeepLink needs.
@@ -93,8 +85,6 @@ private fun NavGraphBuilder.homeGraph(navController: NavHostController, defaultM
                 onParkingClick = { navController.navigate(ParkingRoute) { launchSingleTop = true } },
                 onFaresClick = { navController.openFares(FaresRoute(defaultMode() ?: TransportMode.METRO)) },
                 onSettingsClick = { navController.navigate(SettingsRoute) { launchSingleTop = true } },
-                onOpenBikeStation = { navController.navigate(BikesRoute(it)) { launchSingleTop = true } },
-                onOpenStop = navController::openStop,
                 modeScreens = mapOf(
                     TransportMode.METRO to { navController.navigate(MetroRoute) { launchSingleTop = true } },
                     TransportMode.CERCANIAS to { navController.navigate(CercaniasRoute) { launchSingleTop = true } },
@@ -128,9 +118,7 @@ private fun NavGraphBuilder.homeGraph(navController: NavHostController, defaultM
                 onOpenStop = navController::openStop,
             )
         }
-        composable<BikesRoute> { entry ->
-            BikesScreen(onBack = navController::navigateUp, station = entry.toRoute<BikesRoute>().toStation())
-        }
+        bikes(navController)
         composable<ParkingRoute> { ParkingScreen(onBack = navController::navigateUp) }
         nearbyStops(navController)
         stopsAndLines(navController, stopLinks = listOf(navDeepLink<StopRoute>(basePath = STOP_LINK_BASE)))
@@ -161,6 +149,13 @@ private fun NavGraphBuilder.modes(navController: NavHostController) {
             onSearch = { search(TransportMode.INTERURBAN_BUS) },
             onOpenLine = navController::openLine,
         )
+    }
+}
+
+/** Each tab that opens the bikes has its own copy, as with [stopsAndLines]. */
+internal fun NavGraphBuilder.bikes(navController: NavHostController) {
+    composable<BikesRoute> { entry ->
+        BikesScreen(onBack = navController::navigateUp, station = entry.toRoute<BikesRoute>().toStation())
     }
 }
 
@@ -256,5 +251,8 @@ internal fun NavGraphBuilder.stopsAndLines(
 }
 
 internal fun NavHostController.openStop(stop: StopRef) = navigate(StopRoute(stop)) { launchSingleTop = true }
+
+internal fun NavHostController.openBikeStation(station: BikeStationRef) =
+    navigate(BikesRoute(station)) { launchSingleTop = true }
 
 private fun NavHostController.openLine(line: RouteRef) = navigate(LineRoute(line)) { launchSingleTop = true }

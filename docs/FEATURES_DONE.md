@@ -172,20 +172,20 @@ Card format:
 ## F05 · Favourites
 - **Level:** 1
 - **Done:** 2026-12-26 (tasks: F05-T1..T2)
-- **What it does:** the app remembers the stops that the user stars. Home shows them with the next departures of the first three lines, which update by themselves, and a tap opens the stop. The user can drag them by their handle to change the order, which is saved. A tap on the handle opens a menu to move the stop up or down.
-- **How to verify:** run `./gradlew :core:data:testDebugUnitTest :transit:kit:testDebugUnitTest`; the tests are in `FavouriteRepositoryTest` and `FavouriteStopsTest`. By hand: star three or four stops in the search and go back to Home. Drag the first one down, and hold it at the bottom edge: the list scrolls. Stop the app with `adb shell am force-stop com.vxmad.transport` and open it: the order is the same. In airplane mode, a banner says that there is no real time.
+- **What it does:** the app remembers the stops that the user stars. The Favourites tab shows them with the next departures of the first three lines, which update by themselves, and a tap opens the stop. The user can drag them by their handle to change the order, which is saved. A tap on the handle opens a menu to move the stop up or down.
+- **How to verify:** run `./gradlew :core:data:testDebugUnitTest :transit:kit:testDebugUnitTest`; the tests are in `FavouriteRepositoryTest` and `FavouriteStopsTest`. By hand: star three or four stops in the search and open the Favourites tab. Drag the first one down, and hold it at the bottom edge: the list scrolls. Stop the app with `adb shell am force-stop com.vxmad.transport` and open it: the order is the same. In airplane mode, a banner says that there is no real time.
 - **Notes:**
   - `FavouriteRepository` (`:core:data`) gives the favourites as a `Flow`, so a star changes in every screen at once. `toggle` adds or removes one.
   - They are in `UserDatabase` (package `user`, file `user.db`), not with the timetables, which can be deleted and downloaded again ([D12](DECISIONS.md)). A change of its tables always needs a migration.
   - A favourite is only a type, a source (the mode) and an id. The stop can disappear from a new timetable: who shows the favourites has to cope with it.
   - A new favourite goes last. Bike stations are also saved here (F17-T4). Routes can be saved, but nothing stars them yet.
-  - **Home:** `rememberFavouriteStops` (`:transit:kit`, package `favourites`) gives the section, and `HomeScreen` puts it in its list. Home is a lazy list since then.
+  - **Section:** `rememberFavouriteStops` (`:transit:kit`, package `favourites`) gives it, and `FavouritesScreen` puts it in its list.
   - Each stop shows only the direction chosen in its own screen, if there is one.
-  - The network is used only while Home is visible. All the stops of Cercanías share one download; with the proxy (F02-T8), each EMT stop would be a request.
+  - The network is used only while the Favourites tab is visible. All the stops of Cercanías share one download; with the proxy (F02-T8), each EMT stop would be a request.
   - `ReorderState` has the logic of the drag. The order is saved when the finger is lifted. `FavouriteRepository.reorder` moves only the favourites that it receives, so those that are not stops keep their places.
-  - The menu of the handle has only the moves that are possible, and with one favourite there is no handle. TalkBack also offers the same moves as actions of each stop. Tried with TalkBack on 2026-12-28: both work. After the menu it stays on the stop; after an action it goes back to the top of Home.
+  - The menu of the handle has only the moves that are possible, and with one favourite there is no handle. TalkBack also offers the same moves as actions of each stop. Tried with TalkBack on 2026-12-28: both work. After the menu it stays on the stop; after an action it goes back to the top of the screen.
   - A stop that is no longer in the timetable stays, says so, and has a star to remove it, because its screen has none.
-  - The Favourites tab is still a placeholder: no task of the roadmap fills it.
+  - **Favourites tab:** `FavouritesScreen` (`:app`) has the stops and the bikes. Until 2026-12-28 they were in Home, and the tab was a placeholder. They open inside the tab, from `favouritesGraph`. The test is `FavouritesTabTest`.
 
 ---
 
@@ -463,7 +463,7 @@ Card format:
 - **Level:** 6
 - **Done:** 2026-12-27 (tasks: F17-T1..T4)
 - **What it does:** "Bikes" in Home opens the stations of BiciMAD and Bibo, with the bikes and the free docks that each one has now. They are on a map, with a colour for many, few or no bikes, or in a list, with the nearest ones first if the user gives their location. The user can see only one operator, and then the map moves to its stations. A tap on a station opens its details, with a star. The starred ones are in Home, with what they have now. If a station is out of service, or does not take bikes back, it says so. The data is refreshed every two minutes while the screen is open, and with a button.
-- **How to verify:** run `./gradlew :core:common:test :core:network:test testDebugUnitTest`. The tests are `BikeLevelTest`, `GbfsBikeSourceTest`, `BikeRepositoryTest`, `BikeFeaturesTest`, `BikesContentTest`, `FavouriteBikesTest` and `FavouriteTest`. By hand: tap "Bikes" in Home, tap the location button and a station near you, and compare some stations with the app of BiciMAD. Star one, and go back to Home.
+- **How to verify:** run `./gradlew :core:common:test :core:network:test testDebugUnitTest`. The tests are `BikeLevelTest`, `GbfsBikeSourceTest`, `BikeRepositoryTest`, `BikeFeaturesTest`, `BikesContentTest`, `FavouriteBikesTest` and `FavouriteTest`. By hand: tap "Bikes" in Home, tap the location button and a station near you, and compare some stations with the app of BiciMAD. Star one, and open the Favourites tab.
 - **Notes:**
   - **Model:** `GenericBikeStation` (`:core:common`, package `bikes`) is a station of any operator, and `BikeSystem` lists the operators. `BikeSource` (`:core:network`, package `gbfs`) reads each one.
   - **Refresh:** `BikeRepository` (`:core:data`) asks for the bikes while a screen shows them, and all the screens share the same request. The list of stations is read only once a day, or when the app starts again.
@@ -476,7 +476,7 @@ Card format:
   - **Map:** `BikesMap` (`:core:map`) and `StopsMap` share `MapFrame`, which has the background, the credits and the taps. From zoom 14 on, each circle also has its number of bikes, so the colour is not the only sign. `rememberFollowing` (`:transit:kit`) is the location button of both maps.
   - "Few" is from one to three bikes: `MAX_FEW_BIKES`.
   - The location stays on the phone: the app downloads all the stations and sorts them itself.
-  - **Favourites:** `rememberFavouriteBikes` (`:feature:bikes`) is a section of the list of Home, like that of the stops. Without favourite stations it is not there, and Home does not ask the operators for anything. A tap opens the map over that station.
+  - **Favourites:** `rememberFavouriteBikes` (`:feature:bikes`) is a section of the Favourites tab, like that of the stops. Without favourite stations it is not there, and the tab does not ask the operators for anything. A tap opens the map over that station.
   - The favourite bikes are in the order in which the user starred them, and they cannot be dragged like the stops.
   - The names of the stations are not saved on the phone. So, without a connection, Home only says which operator does not answer.
   - If an operator takes a station away, Home says that it no longer exists, and the user can remove its star.
@@ -531,13 +531,13 @@ Card format:
 - **Level:** 6
 - **Done:** 2026-12-27 (tasks: F20-T1 and F20-T2)
 - **What it does:** a card in Home has the weather of Madrid: now, the next twelve hours with their chance of rain, and tomorrow. It updates by itself while Home is open. Without a connection it says that the weather is not available, with a button to try again.
-- **How to verify:** run `./gradlew :core:network:test :core:data:testDebugUnitTest :feature:city:testDebugUnitTest`. The tests are `OpenMeteoClientTest`, which reads an answer that was recorded on 2026-12-27, `WeatherRepositoryTest` and `WeatherCardTest`. By hand: open Home and scroll below the favourites. Then stop the app, turn on the airplane mode and open it again.
+- **How to verify:** run `./gradlew :core:network:test :core:data:testDebugUnitTest :feature:city:testDebugUnitTest`. The tests are `OpenMeteoClientTest`, which reads an answer that was recorded on 2026-12-27, `WeatherRepositoryTest` and `WeatherCardTest`. By hand: open Home and scroll below the buttons. Then stop the app, turn on the airplane mode and open it again.
 - **Notes:**
   - **Source:** Open-Meteo, without a key. Its free service is only for non-commercial use, with fewer than 10,000 requests a day: see [DATA_SOURCES.md](DATA_SOURCES.md) (F20). The app has no advertising and no subscriptions.
   - **Privacy:** `OpenMeteoClient` always asks for the centre of Madrid, so the service never knows where the user is.
   - The temperatures are in degrees Celsius. The times are instants, and the days are those of Madrid.
   - **Requests:** at most one each 30 minutes, and only while Home is visible. A failed one is repeated after 5 minutes, or with the button. Without a connection, the last forecast stays for two hours, with its time. It is not saved on the phone, so the app starts without it.
-  - **Card:** `WeatherCard` (`:feature:city`, package `weather`) is below the favourites, because the stops of the user go first.
+  - **Card:** `WeatherCard` (`:feature:city`, package `weather`) is below the buttons.
   - The card was checked on an Android 17 phone, in Spanish and in the light theme, with a connection and without it.
 
 ---
@@ -608,7 +608,7 @@ Card format:
   - Star two stops and tap the handle of one in Home: a menu moves it up or down.
   - With TalkBack, follow the cases of F24 in the [test plan](testing/TEST_PLAN.md). The last results are those of [2026-12-28](testing/results/2026-12-28-emulator-api36.md).
 - **Notes:**
-  - **When it talks:** `Countdown.isMilestone` (`:core:common`) decides it, for a stop and for a journey. The favourites of Home never talk by themselves, because there are several stops.
+  - **When it talks:** `Countdown.isMilestone` (`:core:common`) decides it, for a stop and for a journey. The favourites never talk by themselves, because there are several stops.
   - `DepartureAnnouncement` (`:transit:kit`) is a view without a drawing, only for TalkBack. The row of the line cannot do it: it is long to hear, says "now" at the end, and each update of the real time would repeat it.
   - The buttons of a search result say the name and the number of the stop, because the two sides of a street have the same name.
   - **What `AccessibilityTest` leaves out:** the contrast of what is disabled, as the WCAG does, and what a list cuts at its edge.

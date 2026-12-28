@@ -22,7 +22,6 @@
     <string name="tab_map">Map</string>
     <string name="tab_planner">Planner</string>
     <string name="tab_favourites">Favourites</string>
-    <string name="placeholder_favourites">You will see your favourite stops here. Not available yet.</string>
     <string name="onboarding_app_title">All the transport of Madrid</string>
     <string name="onboarding_app">Metro, Cercanías, EMT buses and interurban buses: stops, next departures, lines, a map and journeys. Also bikes, car parks, fares and the weather.\n\nThe timetables are saved on the phone, so they work without a connection. Cercanías also has real time. Nobody publishes the timetable of Metro: the app has its lines and stations.</string>
     <string name="onboarding_data_title">Where the data comes from</string>
