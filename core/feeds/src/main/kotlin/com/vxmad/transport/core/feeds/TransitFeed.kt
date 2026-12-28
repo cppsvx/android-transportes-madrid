@@ -8,9 +8,6 @@ import kotlin.time.Duration.Companion.days
 /** The time zone of every feed: their times are local times of Madrid. */
 val madridTimeZone = TimeZone.of("Europe/Madrid")
 
-/** A Renfe route in Madrid. The feed has the whole country. */
-private const val RENFE_MADRID_PREFIX = "10"
-
 /**
  * The data of each mode, and where its operator publishes it. Each one is a row of
  * docs/DATA_SOURCES.md, where its licence and its problems are.
@@ -20,7 +17,6 @@ enum class TransitFeed(
     val url: String,
     /** How often to look for a new version. No operator says how often it publishes one. */
     val refreshInterval: Duration,
-    val keepRoute: (routeId: String) -> Boolean = { true },
     /**
      * False if the feed already has a trip for each departure, and its `frequencies.txt` only
      * repeats them. Expanding it would then multiply the departures.
@@ -42,12 +38,11 @@ enum class TransitFeed(
         hasTimetable = false,
     ),
 
-    /** The file changes about once a day, and covers only about 30 days. */
+    /** The networks of the whole country. The file changes about once a day, and covers only about 30 days. */
     CERCANIAS(
         mode = TransportMode.CERCANIAS,
         url = "https://ssl.renfe.com/ftransit/Fichero_CER_FOMENTO/fomento_transit.zip",
         refreshInterval = 1.days,
-        keepRoute = { it.startsWith(RENFE_MADRID_PREFIX) },
     ),
     EMT_BUS(
         mode = TransportMode.EMT_BUS,

@@ -73,7 +73,7 @@ private fun TransitFeed.source(lastModified: String?): SnapshotSource = when (th
         attributionUrl = "https://data.renfe.com",
         licence = "CC BY 4.0",
         licenceUrl = "https://creativecommons.org/licenses/by/4.0/",
-        changes = "$CHANGES. Only the lines of Madrid",
+        changes = CHANGES,
     )
 
     TransitFeed.EMT_BUS -> SnapshotSource(

@@ -84,6 +84,25 @@ class LineRepositoryTest {
     }
 
     @Test
+    fun `the lines of two cities with the same name are not one`() = runBlocking {
+        fun with(table: String, rows: String) = table to testTables.getValue(table) + "\n" + rows
+        database.import(
+            testTables + mapOf(
+                with("routes.txt", "40T1,C1,València - Gandia,2,75B6E0,FFFFFF"),
+                with("trips.txt", "40T1,LAB,VALENCIA,,0,"),
+                with("stop_times.txt", "VALENCIA,12:00:00,12:00:00,65000,1\nVALENCIA,13:00:00,13:00:00,69110,2"),
+                with("stops.txt", "65000,València Nord,39.4665,-0.3771\n69110,Gandia,38.9689,-0.1797"),
+            ),
+        )
+
+        val stops = listOf("10T1", "40T1").map { id ->
+            checkNotNull(line(id)).directions.single().branches.single().stopIds
+        }
+
+        assertEquals(listOf(listOf("18000", "18001", "17000"), listOf("65000", "69110")), stops)
+    }
+
+    @Test
     fun `gives the path of a branch, if the operator publishes it`() = runBlocking {
         suspend fun path(mode: TransportMode) =
             lines.path(checkNotNull(line("10T1", mode)).directions.single().branches.single())

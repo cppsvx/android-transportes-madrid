@@ -5,7 +5,7 @@ import com.vxmad.transport.core.common.metresTo
 
 private const val INITIAL_CAPACITY = 64
 
-/** 120 km/h, in a straight line. No bus or train of Madrid keeps it from one stop to another. */
+/** 120 km/h, in a straight line. No bus of Madrid and almost no train of Cercanías keeps it between two stops. */
 private const val MAX_METRES_PER_SECOND = 33.3
 
 /** Many timetables have only minutes. */

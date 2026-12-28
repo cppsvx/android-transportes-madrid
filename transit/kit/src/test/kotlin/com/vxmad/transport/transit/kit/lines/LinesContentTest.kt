@@ -96,6 +96,18 @@ class LinesContentTest {
     }
 
     @Test
+    fun `the C1 of each city is another line, under the name of its city`() {
+        val routes = listOf("32T1C1", "10T1C1", "10T2C1").map { previewRoute("C1", null).copy(id = it) }
+
+        val state = linesState(Cached(routes, status), RefreshState.IDLE)
+        show(state)
+
+        assertEquals(listOf("10T1C1", "32T1C1"), (state as LinesUiState.Found).lines.map { it.id })
+        compose.onNodeWithText("Madrid").assertIsDisplayed()
+        compose.onNodeWithText("Málaga").assertIsDisplayed()
+    }
+
+    @Test
     fun `the lines of the interurban buses are in the order of their numbers`() {
         val routes = listOf("421", "N401", "312A", "FS2", "312", "151")
             .map { previewRoute(it, colour = null, TransportMode.INTERURBAN_BUS) }

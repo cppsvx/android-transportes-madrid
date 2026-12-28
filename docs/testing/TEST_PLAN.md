@@ -489,11 +489,11 @@ Columns: **Pr** is the priority (1 = essential, 2 = important, 3 = less common).
 
 | ID | Pr | Dev | Steps | Expected |
 |---|---|---|---|---|
-| F11-01 | 1 | A | Home → Cercanías | C1, C2, C2c, C3, C4, C4a, C4b, C5, C7, C8a, C8b, C9, C10, in that order |
+| F11-01 | 1 | A | Home → Cercanías | Under "Madrid", C1, C2, C2c, C3, C4, C4a, C4b, C5, C7, C8a, C8b, C9, C10, in that order. Then the other networks by name, each under its title |
 | F11-02 | 1 | A | Open every line | Each has its stations, and its hours or "No service" |
 | F11-03 | 1 | A | Tap "Stations" and open C1 and C3 | Their stations by name; Atocha is in both |
 | F11-04 | 2 | A | Open and close all the lines of that list | No jumps, and the scroll stays |
-| F11-05 | 1 | A | Search for "sants", "valencia nord" | No stations of other cities |
+| F11-05 | 1 | A | Search for "sants", "valencia nord"; open their C1 or R1 | The stations of those cities, and only the stations and alerts of their own line |
 | F11-06 | 2 | A | Search for Aranjuez, Cercedilla, Guadalajara, Chamartín | All are there, with trains in the daytime |
 | F11-07 | 2 | A | Tap a station in the list, then back | Returns to the list with the same line open |
 | F11-08 | 2 | A | Change between Lines and Stations, and rotate | The choice is kept |
@@ -592,7 +592,7 @@ Add them by hand from the launcher: long press on the background → Widgets.
 
 | ID | Pr | Dev | Steps | Expected |
 |---|---|---|---|---|
-| F16-01 | 1 | A | Home → Service alerts | Alerts of Cercanías Madrid, or "There are no alerts now" |
+| F16-01 | 1 | A | Home → Service alerts | Alerts of Cercanías under the title of each network, Madrid first, or "There are no alerts now" |
 | F16-02 | 1 | A | Compare with Renfe's page | None of Madrid is missing, and there are none of other cities |
 | F16-03 | 2 | A | Tap a line and a station of an alert | Each one opens |
 | F16-04 | 2 | A | Order | First those of the lines, then those of the stations |

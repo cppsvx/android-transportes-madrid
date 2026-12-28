@@ -4,6 +4,7 @@ import com.vxmad.transport.core.common.Route
 import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.StopRef
+import com.vxmad.transport.core.common.areaCode
 import kotlin.time.Instant
 
 /** An alert that is active, with the lines and the stops of the timetable that it is about. */
@@ -48,7 +49,7 @@ data class MatchedTarget(val routeIds: Set<String>?, val stopId: String?) {
 
 /**
  * The alerts that are active at [now] and are about something in [routes] or [stops], which are those
- * of one mode. The others are left out: the feed of Renfe is for the whole country.
+ * of one mode. The others are left out: the alerts can be newer than the timetable.
  *
  * First those of the lines and then those of the stops, and the last ones to start go before.
  */
@@ -67,7 +68,7 @@ fun ServiceAlert.startedAt(now: Instant): Instant? = periods.filter { now in it 
 
 private class AlertTimetable(private val routes: List<Route>, private val stops: List<Stop>) {
     private val routesById = routes.associateBy { it.id }
-    private val routesByName = routes.groupBy { it.shortName }
+    private val routesByLine = routes.groupBy { it.ref.areaCode to it.shortName }
     private val stopIds = stops.mapTo(HashSet()) { it.id }
 
     /** Null if the alert is about nothing that is here. */
@@ -90,6 +91,9 @@ private class AlertTimetable(private val routes: List<Route>, private val stops:
         return if (isHere) MatchedTarget(route?.let(::sameLine), target.stopId) else null
     }
 
-    private fun sameLine(route: Route): Set<String> =
-        if (route.shortName == null) setOf(route.id) else routesByName.getValue(route.shortName).map { it.id }.toSet()
+    private fun sameLine(route: Route): Set<String> = if (route.shortName == null) {
+        setOf(route.id)
+    } else {
+        routesByLine.getValue(route.ref.areaCode to route.shortName).map { it.id }.toSet()
+    }
 }

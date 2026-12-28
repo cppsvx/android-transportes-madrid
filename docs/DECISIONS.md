@@ -169,6 +169,8 @@ The limits are met, so D9 stays deferred. While a feed is replaced, its old and 
 | EMT | 20.9 MB | 4.2 MB | 27 s | 6.1 s |
 | Interurban | 74 MB | 4.0 MB | 43 s | 3.9 s |
 
+Renfe was then only Madrid. With the 15 networks of the country (F11, measured on 2026-12-28 on the same phone), its snapshot has 2.0 MB and its import takes 3.6 s. The raw import on the phone, which is the fallback, takes 23 s with 53 MB of Java memory, and leaves a database of 11 MB (29 MB with EMT), so the limits of D12 are still met.
+
 ## D14 · A proxy for EMT real time, which the app can do without — 2026-12-26
 
 **Supersedes** the deferral of D10 in D11 and D13. F14-T5 (server planner) is still deferred.
@@ -244,7 +246,7 @@ The limits are met, so D9 stays deferred. While a feed is replaced, its old and 
 | Móstoles – San Sebastián de los Reyes | 0.53 s | 0.39 s |
 | Villaverde – Hortaleza | 0.41 s | 0.34 s |
 
-Reading the timetables took between 2.8 and 4.2 seconds in several runs, and it is done once. They take 13 MB of Java memory, and with the searches there were at most 20 MB in use.
+Reading the timetables took between 2.8 and 4.2 seconds in several runs, and it is done once. They take 13 MB of Java memory, and with the searches there were at most 20 MB in use. With Cercanías of the whole country (2026-12-28) they take 16 MB, with at most 23 MB in use, and are read in 3.0 seconds.
 
 **Consequence.** The phone is enough, so F14-T5 (server planner) is not needed.
 

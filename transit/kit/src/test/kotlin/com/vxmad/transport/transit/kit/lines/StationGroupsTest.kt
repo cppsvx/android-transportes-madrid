@@ -52,6 +52,21 @@ class StationGroupsTest {
     }
 
     @Test
+    fun `the lines of two cities with the same name do not share their stations`() {
+        val sol = previewStop(TransportMode.CERCANIAS, "Sol").copy(id = "18101")
+        val fuengirola = previewStop(TransportMode.CERCANIAS, "Fuengirola").copy(id = "54516")
+        val routes = listOf("10T1C1", "32T1C1").map { previewRoute("C1", colour = null).copy(id = it) }
+
+        val groups = stationsByLine(
+            routes = routes,
+            stations = listOf(sol, fuengirola),
+            stopsOfRoutes = mapOf("10T1C1" to setOf("18101"), "32T1C1" to setOf("54516")),
+        )
+
+        assertEquals(listOf(listOf(sol), listOf(fuengirola)), groups.map { it.stations })
+    }
+
+    @Test
     fun `each line opens and closes, and its stations open`() {
         show()
         compose.onNodeWithText("Estaciones").performClick()

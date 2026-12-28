@@ -33,7 +33,6 @@ val testTables = mapOf(
     "routes.txt" to """
         route_id,route_short_name,route_long_name,route_type,route_color,route_text_color
         10T1,C1,Atocha - Chamartín,2,75B6E0,FFFFFF
-        40T1,C1,Valencia - Gandia,2,75B6E0,FFFFFF
     """,
     "trips.txt" to """
         route_id,service_id,trip_id,trip_headsign,direction_id,shape_id
@@ -41,7 +40,6 @@ val testTables = mapOf(
         10T1,LAB,DAY2,,0,S1
         10T1,LAB,NIGHT,Chamartín por Sol,0,S1
         10T1,FES,HOLIDAY,,0,S1
-        40T1,LAB,VALENCIA,,0,
     """,
     "stop_times.txt" to """
         trip_id,arrival_time,departure_time,stop_id,stop_sequence
@@ -57,14 +55,12 @@ val testTables = mapOf(
         HOLIDAY,12:40:00,12:40:00,18000,1
         HOLIDAY,12:44:00,12:45:00,18001,2
         HOLIDAY,12:55:00,12:55:00,17000,3
-        VALENCIA,12:00:00,12:00:00,65000,1
     """,
     "stops.txt" to """
         stop_id,stop_name,stop_lat,stop_lon
         18000,Atocha,40.4065,-3.6909
         18001,Recoletos,40.4234,-3.6911
         17000,Chamartín,40.4721,-3.6825
-        65000,Valencia Nord,39.4665,-0.3771
     """,
     "calendar.txt" to """
         service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date

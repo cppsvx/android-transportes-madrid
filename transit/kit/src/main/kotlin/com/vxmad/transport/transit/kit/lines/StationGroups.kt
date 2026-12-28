@@ -21,6 +21,7 @@ import com.vxmad.transport.core.common.Route
 import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.common.area
 import com.vxmad.transport.core.designsystem.component.ListCell
 import com.vxmad.transport.core.designsystem.component.LoadingState
 import com.vxmad.transport.core.designsystem.theme.Spacing
@@ -31,8 +32,10 @@ import com.vxmad.transport.transit.kit.RouteBadge
 import com.vxmad.transport.transit.kit.alerts.AlertCount
 import com.vxmad.transport.transit.kit.alerts.LocalActiveAlerts
 import com.vxmad.transport.transit.kit.alerts.alertCountOrNull
+import com.vxmad.transport.transit.kit.areaSections
 import com.vxmad.transport.transit.kit.displayName
 import com.vxmad.transport.transit.kit.eachLineOnce
+import com.vxmad.transport.transit.kit.lineKey
 import com.vxmad.transport.transit.kit.previewRoute
 import com.vxmad.transport.transit.kit.previewStop
 import com.vxmad.transport.transit.kit.stopDetails
@@ -51,9 +54,9 @@ internal fun stationsByLine(
     stations: List<Stop>,
     stopsOfRoutes: Map<String, Set<String>>,
 ): List<LineStations> {
-    val routesByLine = routes.groupBy { it.displayName }
+    val routesByLine = routes.groupBy { it.lineKey }
     return routes.eachLineOnce().map { line ->
-        val ids = routesByLine.getValue(line.displayName).flatMap { stopsOfRoutes[it.id].orEmpty() }.toSet()
+        val ids = routesByLine.getValue(line.lineKey).flatMap { stopsOfRoutes[it.id].orEmpty() }.toSet()
         LineStations(line, stations.filter { it.id in ids })
     }.filter { it.stations.isNotEmpty() }
 }
@@ -62,28 +65,32 @@ internal fun stationsByLine(
 internal class StationsList(
     val isShown: Boolean,
     val groups: List<LineStations>?,
-    /** The names of the lines whose stations are visible. */
+    /** The ids of the lines whose stations are visible. */
     val openLines: List<String>,
     val onShow: (Boolean) -> Unit,
-    val onToggleLine: (String) -> Unit,
+    val onToggleLine: (id: String) -> Unit,
     val onOpenStop: (StopRef) -> Unit,
 )
 
 internal fun LazyListScope.stationGroups(list: StationsList) {
     if (list.groups == null) item { LoadingState() }
-    list.groups?.forEach { group ->
-        val name = group.line.displayName
-        val isOpen = name in list.openLines
-        item(key = "line $name") { LineHeader(group, isOpen, onToggle = { list.onToggleLine(name) }) }
-        if (isOpen) {
-            items(group.stations, key = { "$name ${it.id}" }) { station ->
-                ListCell(
-                    title = station.name,
-                    subtitle = stopDetails(station),
-                    trailing = alertCountOrNull(LocalActiveAlerts.current.about(station.ref)),
-                    onClick = { list.onOpenStop(station.ref) },
-                )
-            }
+    areaSections(list.groups.orEmpty(), areaOf = { it.line.ref.area }) { groups ->
+        groups.forEach { stationGroup(it, list) }
+    }
+}
+
+private fun LazyListScope.stationGroup(group: LineStations, list: StationsList) {
+    val id = group.line.id
+    val isOpen = id in list.openLines
+    item(key = "line $id") { LineHeader(group, isOpen, onToggle = { list.onToggleLine(id) }) }
+    if (isOpen) {
+        items(group.stations, key = { "$id ${it.id}" }) { station ->
+            ListCell(
+                title = station.name,
+                subtitle = stopDetails(station),
+                trailing = alertCountOrNull(LocalActiveAlerts.current.about(station.ref)),
+                onClick = { list.onOpenStop(station.ref) },
+            )
         }
     }
 }

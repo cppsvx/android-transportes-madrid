@@ -17,7 +17,7 @@ enum class AlertsState {
     LOADING,
     LOADED,
 
-    /** The timetable was not downloaded yet, so nobody knows which alerts are of Madrid. */
+    /** The timetable was not downloaded yet, so nobody knows what the alerts are about. */
     NO_TIMETABLE,
 
     /** The operator does not answer, and what it said before is too old. */

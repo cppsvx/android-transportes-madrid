@@ -3,7 +3,9 @@ package com.vxmad.transport.core.data.cache
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Transaction
+import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.common.areaCode
 import com.vxmad.transport.core.feeds.RouteEntity
 import com.vxmad.transport.core.feeds.ServiceEntity
 import com.vxmad.transport.core.feeds.ServiceExceptionEntity
@@ -27,14 +29,16 @@ interface LineDao {
     fun observeSnapshotId(mode: TransportMode): Flow<Long?>
 
     /**
-     * The line that a route belongs to, with the other routes that have its short name. Null if the
-     * route is not in the timetable.
+     * The line that a route belongs to, with the other routes that have its short name in the same area.
+     * Null if the route is not in the timetable.
      */
     @Transaction
     suspend fun findLine(mode: TransportMode, routeId: String): LineRows? {
         val feed = findFeed(mode) ?: return null
         val keys = SnapshotKeys(feed.snapshotId).all
-        val routes = findRoutesOfLine(routeId, keys.first, keys.last)
+        val area = RouteRef(mode, routeId).areaCode
+        val routes = findRoutesNamedLike(routeId, keys.first, keys.last)
+            .filter { RouteRef(mode, it.routeId).areaCode == area }
         return if (routes.isEmpty()) null else readLine(feed, keys, routes)
     }
 
@@ -58,6 +62,7 @@ interface LineDao {
     @Query("SELECT * FROM feeds WHERE mode = :mode")
     suspend fun findFeed(mode: TransportMode): FeedEntity?
 
+    /** The route, and those with its short name in any area. */
     @Query(
         """
         SELECT * FROM routes
@@ -69,7 +74,7 @@ interface LineDao {
         ORDER BY `key`
         """,
     )
-    suspend fun findRoutesOfLine(routeId: String, firstKey: Long, lastKey: Long): List<RouteEntity>
+    suspend fun findRoutesNamedLike(routeId: String, firstKey: Long, lastKey: Long): List<RouteEntity>
 
     @Query(
         """

@@ -5,9 +5,10 @@ import android.util.Log
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
+import com.vxmad.transport.core.common.CercaniasArea
 import com.vxmad.transport.core.common.RealTimeState
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.common.area
 import com.vxmad.transport.core.data.DepartureRepository
 import com.vxmad.transport.core.data.FeedStatusRepository
 import com.vxmad.transport.core.data.LiveDepartureRepository
@@ -15,12 +16,6 @@ import com.vxmad.transport.core.data.RouteRepository
 import com.vxmad.transport.core.data.StopRepository
 import com.vxmad.transport.core.data.cache.TransitDatabase
 import com.vxmad.transport.core.feeds.TransitFeed
-import com.vxmad.transport.core.network.FileDownloader
-import com.vxmad.transport.core.network.FileVersion
-import com.vxmad.transport.core.network.HttpFileDownloader
-import com.vxmad.transport.core.network.HttpTextFetcher
-import com.vxmad.transport.core.network.TextFetcher
-import com.vxmad.transport.core.network.snapshot.SnapshotClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -37,23 +32,14 @@ import kotlin.time.measureTime
 
 private const val TAG = "RealSnapshotsImport"
 
-/**
- * Downloads and imports the published snapshots, as the app does. Before publishing them, it can
- * read those of `./gradlew :tools:snapshots:run` instead: copy them to a folder of the phone, and
- * give it in the instrumentation argument `snapshots`.
- */
+/** Downloads and imports the published snapshots, as the app does, or those of [testSnapshotClient]. */
 @RunWith(AndroidJUnit4::class)
 class RealSnapshotsImportTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
-    private val localDirectory: String? = InstrumentationRegistry.getArguments().getString("snapshots")
     private val databaseFile = File(context.noBackupFilesDir, "real-snapshots-test.db")
     private val database = Room.databaseBuilder(context, TransitDatabase::class.java, databaseFile.path).build()
     private val snapshots = PublishedSnapshots(
-        client = if (localDirectory == null) {
-            SnapshotClient(HttpTextFetcher(), HttpFileDownloader(), SNAPSHOTS_URL)
-        } else {
-            SnapshotClient(TextFetcher { File(it).readText() }, copyingDownloader, localDirectory)
-        },
+        client = testSnapshotClient(),
         importer = FeedImporter(database, Clock.System, Dispatchers.IO),
         feedDao = database.feedDao(),
         directory = File(context.cacheDir, "real-snapshots-test"),
@@ -85,9 +71,9 @@ class RealSnapshotsImportTest {
         }
     }
 
-    /** The feed has the whole country: only Madrid is saved, and nothing of it is missing. */
+    /** Madrid, with all its lines, and the other networks of the country. */
     @Test
-    fun cercaniasHasTheStationsOfMadrid() = runBlocking {
+    fun cercaniasHasTheStationsOfEveryArea() = runBlocking {
         snapshots.update(TransitFeed.CERCANIAS)
         val feeds = FeedStatusRepository(database.feedDao(), Clock.System)
         val stops = StopRepository(database.timetableDao(), feeds).stops(TransportMode.CERCANIAS).first().value
@@ -99,6 +85,7 @@ class RealSnapshotsImportTest {
             "60200" to "Aranjuez",
             "12006" to "Cercedilla",
             "70200" to "Guadalajara",
+            "05451" to "Bilbao la Concordia",
         )
 
         assertEquals(stations, stops.filter { it.id in stations }.associate { it.id to it.name })
@@ -106,15 +93,16 @@ class RealSnapshotsImportTest {
             val leaving = departures.departures(TransportMode.CERCANIAS, id, Clock.System.now(), 24.hours).first().value
             assertTrue("Nothing leaves from $name", leaving.isNotEmpty())
         }
-        val names = routes.routes(TransportMode.CERCANIAS).first().value.associate { it.id to it.shortName }
-        val lines = names.values.filterNotNull().toSet()
+        val all = routes.routes(TransportMode.CERCANIAS).first().value
+        assertEquals(CercaniasArea.entries.toSet(), all.map { it.ref.area }.toSet())
+        val names = all.associate { it.id to it.shortName }
+        val lines = all.filter { it.ref.area == CercaniasArea.MADRID }.mapNotNull { it.shortName }.toSet()
         Log.i(TAG, "Cercanías: ${stops.size} stations, lines $lines")
         assertTrue("Lines are missing: $lines", lines.containsAll(listOf(1, 2, 3, 4, 5, 7, 9, 10).map { "C$it" }))
         val linesOfAtocha = routes.stopsOfRoutes(TransportMode.CERCANIAS).first()
             .filterValues { "18000" in it }.keys.map { names[it] }.toSet()
         assertEquals(setOf("C1", "C2", "C3", "C4", "C4a", "C4b", "C5", "C7", "C10"), linesOfAtocha)
-        val far = stops.filterNot { it.latitude in 39.9..41.0 && it.longitude in -4.5..-3.0 }
-        assertEquals("Stations of other cities", emptyList<String>(), far.map { it.name })
+        assertTrue("${stops.size} stations", stops.size > 800)
     }
 
     /** Without the proxy of its real time, a stop of EMT has the departures of the timetable, and says so. */
@@ -172,13 +160,6 @@ class RealSnapshotsImportTest {
                 .departures(TransportMode.INTERURBAN_BUS, stopIds.first(), Clock.System.now(), 24.hours)
                 .first().value.filter { it.route.id == line.id }
             assertTrue("$name does not leave from Madrid", leaving.isNotEmpty())
-        }
-    }
-
-    private companion object {
-        val copyingDownloader = FileDownloader { url, target, _, _ ->
-            File(url).copyTo(target, overwrite = true)
-            FileVersion(null, null)
         }
     }
 }

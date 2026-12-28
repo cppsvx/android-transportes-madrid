@@ -20,6 +20,7 @@ import com.vxmad.transport.core.common.Route
 import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.common.area
 import com.vxmad.transport.core.data.refresh.RefreshState
 import com.vxmad.transport.core.designsystem.component.ChipRow
 import com.vxmad.transport.core.designsystem.component.ListCell
@@ -33,6 +34,7 @@ import com.vxmad.transport.transit.kit.RouteBadge
 import com.vxmad.transport.transit.kit.ScreenHeader
 import com.vxmad.transport.transit.kit.alerts.LocalActiveAlerts
 import com.vxmad.transport.transit.kit.alerts.alertCountOrNull
+import com.vxmad.transport.transit.kit.areaSections
 import com.vxmad.transport.transit.kit.departures.TimetableStatus
 import com.vxmad.transport.transit.kit.departures.previewNow
 import com.vxmad.transport.transit.kit.displayName
@@ -115,7 +117,9 @@ internal fun LinesContent(
                 if (stations?.isShown == true) {
                     stationGroups(stations)
                 } else {
-                    items(state.lines, key = { it.id }) { LineRow(it, onClick = { actions.onOpenLine(it.ref) }) }
+                    areaSections(state.lines, areaOf = { it.ref.area }) { lines ->
+                        items(lines, key = { it.id }) { LineRow(it, onClick = { actions.onOpenLine(it.ref) }) }
+                    }
                 }
             }
         }

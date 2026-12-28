@@ -33,7 +33,7 @@ private const val TAG = "Alerts"
 /** An alert says nothing when it ends, so after this time without news nobody knows if it still is. */
 internal val maxAlertsAge = 30.minutes
 
-/** The lines and the stops of a mode, which tell which alerts are of Madrid. */
+/** The lines and the stops of a mode, which tell what each alert is about. */
 class LinesAndStops(val routes: List<Route>, val stops: List<Stop>)
 
 /** The service alerts of the operators that publish them. */

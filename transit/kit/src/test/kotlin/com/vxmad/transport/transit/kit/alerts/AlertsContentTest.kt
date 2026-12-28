@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.vxmad.transport.core.common.CercaniasArea
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.common.alerts.AlertTarget
 import com.vxmad.transport.core.common.alerts.AlertText
@@ -20,6 +21,7 @@ import com.vxmad.transport.core.data.refresh.RefreshState
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.transit.kit.departures.previewNow
 import com.vxmad.transport.transit.kit.previewRoute
+import com.vxmad.transport.transit.kit.previewStop
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -48,6 +50,24 @@ class AlertsContentTest {
         compose.onNodeWithText("Madrid-Atocha Cercanías").performClick()
 
         assertEquals(listOf("line C9", "stop Madrid-Atocha Cercanías"), clicks)
+    }
+
+    @Test
+    fun `the alerts are under their city, and those of the whole country go first`() {
+        val stop = previewStop(TransportMode.CERCANIAS, "Fuengirola")
+        val alerts = listOf(
+            previewAlert("Ascensor", stops = listOf(stop)),
+            previewAlert("Obras", lines = listOf("10T1C5")),
+            previewAlert("Huelga").copy(targets = listOf(AlertTarget())),
+        ).matchedWith(listOf(previewRoute("C5", null).copy(id = "10T1C5")), listOf(stop), previewNow)
+        show(
+            ModeAlerts(TransportMode.CERCANIAS, AlertsState.LOADED, alerts, previewNow),
+            areasOfStops = areasOfStops(mapOf("32T1C1" to setOf(stop.id))),
+        )
+
+        val tops = listOf("Varias zonas", "Huelga", "Madrid", "Obras", "Málaga", "Ascensor")
+            .map { compose.onNodeWithText(it).getUnclippedBoundsInRoot().top }
+        assertEquals(tops.sorted(), tops)
     }
 
     @Test
@@ -112,10 +132,11 @@ class AlertsContentTest {
     private fun show(
         vararg modes: ModeAlerts,
         downloads: Map<TransportMode, RefreshState> = emptyMap(),
+        areasOfStops: Map<String, CercaniasArea> = emptyMap(),
     ) = compose.setContent {
         TransporteMadridTheme {
             AlertsContent(
-                state = AlertsUiState(modes.toList(), downloads = downloads),
+                state = AlertsUiState(modes.toList(), downloads = downloads, areasOfStops = areasOfStops),
                 actions = AlertsActions(
                     onBack = { clicks += "back" },
                     onOpenLine = { clicks += "line ${it.id}" },

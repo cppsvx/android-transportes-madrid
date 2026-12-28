@@ -183,7 +183,9 @@
     <string name="kit_alerts">Avisos del servicio</string>
     <string name="kit_alerts_refresh">Actualizar los avisos</string>
     <!-- %s is a date and a time. -->
-    <string name="kit_alerts_updated">Avisos de las líneas y estaciones de Madrid. Actualizados: %s</string>
+    <string name="kit_alerts_updated">Avisos de las líneas y estaciones. Actualizados: %s</string>
+    <!-- The title of what is not of only one network of Cercanías, before those of each one. -->
+    <string name="kit_several_areas">Varias zonas</string>
     <string name="kit_alerts_none">No hay avisos ahora</string>
     <string name="kit_alerts_unavailable">Ahora no se pueden consultar los avisos</string>
     <!-- %s is a list of transport modes, such as "Metro, Autobús EMT". -->

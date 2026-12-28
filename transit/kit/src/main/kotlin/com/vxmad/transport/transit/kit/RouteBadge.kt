@@ -21,8 +21,11 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.vxmad.transport.core.common.CercaniasArea
 import com.vxmad.transport.core.common.Route
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.common.area
+import com.vxmad.transport.core.common.areaCode
 import com.vxmad.transport.core.common.lines.lineNameOrder
 import com.vxmad.transport.core.designsystem.theme.ModeAccent
 import com.vxmad.transport.core.designsystem.theme.ModeSurface
@@ -38,18 +41,22 @@ private const val LIGHT_LUMINANCE = 0.179f
 /** What people call the line. */
 val Route.displayName: String get() = shortName ?: longName ?: id
 
+/** The same in every route of a line. The C1 of Madrid and that of Málaga are two lines. */
+internal val Route.lineKey: Pair<String?, String> get() = ref.areaCode to displayName
+
 /**
  * Renfe publishes some lines as several routes with the same short name. The long name of each one is
  * only one of its ways, so the line has none.
  *
- * The lines of [modesWithoutOrder] go by their number, and the others in the order of the operator.
+ * The lines of [modesWithoutOrder] go by their area and their number, and the others in the order of the operator.
  */
 internal fun List<Route>.eachLineOnce(): List<Route> {
-    val lines = groupBy { it.displayName }.values.map { routes ->
+    val lines = groupBy { it.lineKey }.values.map { routes ->
         routes.first().copy(longName = routes.map { it.longName }.distinct().singleOrNull())
     }
     val (unordered, ordered) = lines.partition { it.mode in modesWithoutOrder }
-    return unordered.sortedWith(compareBy(lineNameOrder) { it.displayName }) + ordered
+    val byArea = compareBy<Route, CercaniasArea?>(nullsLast()) { it.ref.area }
+    return unordered.sortedWith(byArea.thenBy(lineNameOrder) { it.displayName }) + ordered
 }
 
 /** Their feeds have the lines in no order that people know. That of CRTM has them by bus company. */

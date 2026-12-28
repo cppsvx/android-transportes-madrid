@@ -35,6 +35,7 @@ import com.vxmad.transport.transit.kit.DataAttribution
 import com.vxmad.transport.transit.kit.NoStops
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.ScreenHeader
+import com.vxmad.transport.transit.kit.areaSections
 import com.vxmad.transport.transit.kit.departures.previewNow
 import com.vxmad.transport.transit.kit.formatDateAndTime
 import com.vxmad.transport.transit.kit.nameRes
@@ -79,7 +80,7 @@ internal fun AlertsContent(state: AlertsUiState?, actions: AlertsActions, modifi
                 if (state == null) {
                     item { LoadingState() }
                 } else {
-                    state.modes.forEach { alertsOf(it, state.downloads[it.mode] ?: RefreshState.IDLE, actions) }
+                    state.modes.forEach { alertsOf(it, state, actions) }
                     item { Sources(state.modes.map { it.mode }) }
                 }
             }
@@ -87,12 +88,13 @@ internal fun AlertsContent(state: AlertsUiState?, actions: AlertsActions, modifi
     }
 }
 
-private fun LazyListScope.alertsOf(mode: ModeAlerts, download: RefreshState, actions: AlertsActions) {
+private fun LazyListScope.alertsOf(mode: ModeAlerts, state: AlertsUiState, actions: AlertsActions) {
     item { SectionHeader(stringResource(mode.mode.nameRes)) }
     when (mode.state) {
         AlertsState.LOADING -> item { LoadingState() }
 
         AlertsState.NO_TIMETABLE -> item {
+            val download = state.downloads[mode.mode] ?: RefreshState.IDLE
             NoStops(download, onDownload = { actions.onDownloadTimetable(mode.mode) })
         }
 
@@ -104,7 +106,9 @@ private fun LazyListScope.alertsOf(mode: ModeAlerts, download: RefreshState, act
             val updatedAt = checkNotNull(mode.updatedAt)
             item { Note(stringResource(R.string.kit_alerts_updated, formatDateAndTime(updatedAt))) }
             if (mode.alerts.isEmpty()) item { EmptyState(stringResource(R.string.kit_alerts_none)) }
-            items(mode.alerts) { AlertItem(it, updatedAt, actions.onOpenLine, actions.onOpenStop) }
+            areaSections(mode.alerts, state::areaOf) { alerts ->
+                items(alerts) { AlertItem(it, updatedAt, actions.onOpenLine, actions.onOpenStop) }
+            }
         }
     }
 }

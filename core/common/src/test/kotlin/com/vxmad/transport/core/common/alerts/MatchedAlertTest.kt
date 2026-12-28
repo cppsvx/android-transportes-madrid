@@ -57,6 +57,15 @@ class MatchedAlertTest {
     }
 
     @Test
+    fun `an alert of the C5 of a city is not about that of another one`() {
+        val c5s = listOf("10T1C5", "10T2C5", "40T1C5").map { route(it, "C5") }
+
+        val match = listOf(alert(targets = listOf(AlertTarget("10T1C5")))).matchedWith(c5s, stops, now).single()
+
+        assertEquals(listOf("10T1C5", "10T2C5"), match.routes.map { it.id })
+    }
+
+    @Test
     fun `two lines without a name are not the same line`() {
         val unnamed = listOf(route("x", null), route("y", null))
 

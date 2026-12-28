@@ -80,14 +80,17 @@ class SnapshotBuilderTest {
     }
 
     @Test
-    fun `the snapshot has only the trips of Madrid`() {
+    fun `the snapshot has the trips of every city`() {
         val manifest = builder.build(TransitFeed.CERCANIAS)
 
         val database = File(folder.newFolder(), "snapshot.db")
         client().download(manifest, database) {}
 
-        assertEquals(listOf("MADRID"), database.query("SELECT tripId FROM trips"))
-        assertEquals(listOf("Atocha", "Chamartín"), database.query("SELECT name FROM stops ORDER BY name"))
+        assertEquals(listOf("MADRID", "VALENCIA"), database.query("SELECT tripId FROM trips ORDER BY tripId"))
+        assertEquals(
+            listOf("Atocha", "Chamartín", "Valencia Nord"),
+            database.query("SELECT name FROM stops ORDER BY name"),
+        )
     }
 
     @Test

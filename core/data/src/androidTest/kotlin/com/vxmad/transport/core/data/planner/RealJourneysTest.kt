@@ -14,12 +14,11 @@ import com.vxmad.transport.core.data.cache.TransitDatabase
 import com.vxmad.transport.core.data.feed.FeedImporter
 import com.vxmad.transport.core.data.feed.FeedUpdater
 import com.vxmad.transport.core.data.feed.PublishedSnapshots
-import com.vxmad.transport.core.data.feed.SNAPSHOTS_URL
+import com.vxmad.transport.core.data.feed.testSnapshotClient
 import com.vxmad.transport.core.feeds.TransitFeed
 import com.vxmad.transport.core.network.HttpFileDownloader
 import com.vxmad.transport.core.network.HttpTextFetcher
 import com.vxmad.transport.core.network.crtm.CrtmMetroClient
-import com.vxmad.transport.core.network.snapshot.SnapshotClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -115,7 +114,7 @@ class RealJourneysTest {
         val downloader = HttpFileDownloader()
         val updater = FeedUpdater(
             snapshots = PublishedSnapshots(
-                client = SnapshotClient(fetcher, downloader, SNAPSHOTS_URL),
+                client = testSnapshotClient(),
                 importer = importer,
                 feedDao = database.feedDao(),
                 directory = directory,

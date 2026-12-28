@@ -72,7 +72,7 @@ class FeedImporterTest {
         database.import(feed = TransitFeed.CERCANIAS)
 
         assertEquals(3, database.timetableDao().observeStops(TransportMode.CERCANIAS).first().size)
-        assertEquals(4, database.timetableDao().observeStops(TransportMode.EMT_BUS).first().size)
+        assertEquals(3, database.timetableDao().observeStops(TransportMode.EMT_BUS).first().size)
     }
 
     @Test

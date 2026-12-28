@@ -34,7 +34,7 @@ fun writeSnapshot(
 ): TimetableDays {
     val writer = SnapshotWriter(SnapshotKeys(snapshotId), rows, feed)
     var rejectedCount = 0
-    GtfsReader(files, feed.keepRoute) { rejectedCount++ }.read(writer)
+    GtfsReader(files) { rejectedCount++ }.read(writer)
     writer.finish()
 
     findProblem(writer, rejectedCount)?.let { throw UnusableFeedException(it) }
