@@ -596,7 +596,7 @@ Add them by hand from the launcher: long press on the background → Widgets.
 | F16-01 | 1 | A | Home → Service alerts | Alerts of Cercanías under the title of each network, Madrid first, or "There are no alerts now" |
 | F16-02 | 1 | A | Compare with Renfe's page | None of Madrid is missing, and there are none of other cities |
 | F16-03 | 2 | A | Tap a line and a station of an alert | Each one opens |
-| F16-04 | 2 | A | Order | First those of the lines, then those of the stations |
+| F16-04 | 2 | A | Order | In each network, the newest first |
 | F16-05 | 1 | A | Badge of a line with alerts in: list of Cercanías, stop, line | The same number, and the text in the screen of the line |
 | F16-06 | 2 | A | An alert of a lift | It marks the station, not its lines |
 | F16-07 | 1 | E | Clear data, download, airplane mode, restart, open alerts | "Not available now", and **not** "There are no alerts" |

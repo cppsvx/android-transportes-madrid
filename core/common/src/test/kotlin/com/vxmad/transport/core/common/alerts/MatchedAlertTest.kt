@@ -120,18 +120,20 @@ class MatchedAlertTest {
     }
 
     @Test
-    fun `what is not in the timetable or not active is left out, and the lines go first`() {
+    fun `what is not in the timetable or not active is left out, and the newest go first`() {
         val alerts = listOf(
             alert("valencia", targets = listOf(AlertTarget("40T1"), AlertTarget(stopId = "65000"))),
             alert("valencia at atocha", targets = listOf(AlertTarget("40T1", "atocha"))),
             alert("nothing", targets = emptyList()),
-            alert("lift", targets = listOf(AlertTarget(stopId = "atocha"))),
+            alert("no date", targets = listOf(AlertTarget("9"))),
             alert("old", listOf(AlertPeriod(now - 9.hours, null)), listOf(AlertTarget("9"))),
             alert("finished", listOf(AlertPeriod(null, now)), listOf(AlertTarget("9"))),
             alert("new", listOf(AlertPeriod(now - 1.hours, null)), listOf(AlertTarget("5a"), AlertTarget("40T1"))),
+            alert("lift", listOf(AlertPeriod(now - 0.5.hours, null)), listOf(AlertTarget(stopId = "atocha"))),
         )
 
-        assertEquals(listOf("new", "old", "lift"), alerts.matchedWith(routes, stops, now).map { it.alert.id })
+        val ids = alerts.matchedWith(routes, stops, now).map { it.alert.id }
+        assertEquals(listOf("lift", "new", "old", "no date"), ids)
     }
 
     @Test

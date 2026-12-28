@@ -51,16 +51,13 @@ data class MatchedTarget(val routeIds: Set<String>?, val stopId: String?) {
  * The alerts that are active at [now] and are about something in [routes] or [stops], which are those
  * of one mode. The others are left out: the alerts can be newer than the timetable.
  *
- * First those of the lines and then those of the stops, and the last ones to start go before.
+ * The newest go first, and those that do not say when they started go last.
  */
 fun List<ServiceAlert>.matchedWith(routes: List<Route>, stops: List<Stop>, now: Instant): List<MatchedAlert> {
     val timetable = AlertTimetable(routes, stops)
     return filter { it.isActiveAt(now) }
         .mapNotNull(timetable::match)
-        .sortedWith(
-            compareBy<MatchedAlert> { it.routes.isEmpty() && !it.isAboutEverything }
-                .thenByDescending { it.alert.startedAt(now) },
-        )
+        .sortedByDescending { it.alert.startedAt(now) }
 }
 
 /** When it began, or null if the operator does not say it. At [now] it is active. */
