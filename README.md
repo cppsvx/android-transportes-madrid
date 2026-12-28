@@ -22,10 +22,10 @@ What is left of the work already started. The tasks that nobody has started are 
 
 **To finish F02-T8 (EMT real time).** The code is ready; without these steps EMT has only its timetable.
 
-- [ ] Register an app in [MobilityLabs](https://mobilitylabs.emtmadrid.es) to get a key. Never write it in the repository.
+- [ ] Register an app in [MobilityLabs](https://mobilitylabs.emtmadrid.es) to get a key. Never write it in the repository. On 2026-12-28 EMT rejected the login with the key in `secrets.properties` (HTTP 405, code 84, the same as with an invented key). Its pass key has 123 hexadecimal characters, an odd number, so it is probably cut: copy it again.
 - [ ] Ask EMT (mobilitylabs@emtmadrid.es) if its terms allow a public proxy.
 - [ ] Run the proxy on a computer with the real key, and `RealTimeEmtTest` on a phone ([steps](server/emt-proxy/README.md#run-it-on-a-computer)). Look at what EMT answers for a stop without buses, and at whether its lines and destinations are those of the timetable.
-- [ ] Build the container image, which has never been built, and choose where to run it, with HTTPS and only one instance.
+- [ ] Choose where to run the container, with HTTPS and only one instance. The image was built on 2026-12-28: it starts, and it reaches EMT.
 - [ ] Write the address of the proxy in `emtProxyUrl`, in `gradle.properties`, and tick the task.
 
 **To finish F06-T3 (timetable of a stop).** The screen is ready, and Cercanías and EMT match the official timetables.
