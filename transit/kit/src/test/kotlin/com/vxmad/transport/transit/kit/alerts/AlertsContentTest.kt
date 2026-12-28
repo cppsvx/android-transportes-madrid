@@ -11,7 +11,6 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isSelectable
-import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -107,25 +106,21 @@ class AlertsContentTest {
         showCities("Obras", "Ascensor")
         chip("Málaga").performClick()
 
-        cityAlerts = cityAlerts("Obras")
+        cityAlerts = cityAlerts("Obras").copy(city = cityAlerts.city)
         chip("Málaga").assertIsSelected()
         compose.onNodeWithText("No hay avisos ahora").assertIsDisplayed()
         assertAlerts(shown = emptyList(), hidden = listOf("Obras"))
 
-        cityAlerts = cityAlerts()
+        cityAlerts = cityAlerts().copy(city = cityAlerts.city)
         chip("Málaga").assertIsSelected()
         chip("Todas").performClick()
         compose.onAllNodes(isSelectable()).assertCountEquals(0)
     }
 
     @Test
-    fun `the chosen city survives a rotation`() {
-        val restoration = StateRestorationTester(compose)
-        cityAlerts = cityAlerts("Obras", "Ascensor")
-        restoration.setContent { CityAlerts() }
-        chip("Málaga").performClick()
-
-        restoration.emulateSavedInstanceStateRestore()
+    fun `the city that was chosen the last time is chosen from the start`() {
+        cityAlerts = cityAlerts("Obras", "Ascensor").copy(city = CercaniasArea.MALAGA)
+        compose.setContent { Content(cityAlerts) }
 
         chip("Málaga").assertIsSelected()
         assertAlerts(shown = listOf("Ascensor"), hidden = listOf("Obras"))
@@ -201,11 +196,8 @@ class AlertsContentTest {
 
     private fun showCities(vararg titles: String) {
         cityAlerts = cityAlerts(*titles)
-        compose.setContent { CityAlerts() }
+        compose.setContent { Content(cityAlerts) }
     }
-
-    @Composable
-    private fun CityAlerts() = Content(cityAlerts)
 
     /** "Obras" is of Madrid, "Ascensor" of Málaga, "Retrasos" of both and "Huelga" of the whole country. */
     private fun cityAlerts(vararg titles: String): AlertsUiState {
@@ -243,6 +235,7 @@ class AlertsContentTest {
                     onOpenStop = { clicks += "stop ${it.id}" },
                     onRefresh = { clicks += "refresh" },
                     onDownloadTimetable = { clicks += "download $it" },
+                    onChooseCity = { cityAlerts = cityAlerts.copy(city = it) },
                 ),
             )
         }

@@ -3,11 +3,13 @@ package com.vxmad.transport.core.data.settings
 import android.content.Context
 import androidx.core.content.edit
 import androidx.test.core.app.ApplicationProvider
+import com.vxmad.transport.core.common.CercaniasArea
 import com.vxmad.transport.core.common.TransportMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -41,10 +43,21 @@ class SettingsRepositoryTest {
     }
 
     @Test
+    fun `the city of the alerts is saved, and also that there is none`() = runBlocking {
+        repository.update { it.copy(alertsCity = CercaniasArea.MALAGA) }
+        assertEquals(CercaniasArea.MALAGA, newRepository().settings.first().alertsCity)
+
+        repository.update { it.copy(alertsCity = null) }
+        assertNull(newRepository().settings.first().alertsCity)
+    }
+
+    @Test
     fun `a choice that no longer exists is the default one`() = runBlocking {
         ApplicationProvider.getApplicationContext<Context>()
             .getSharedPreferences("settings", Context.MODE_PRIVATE)
-            .edit(commit = true) { putString("theme", "SEPIA").putString("default_mode", "TRAM") }
+            .edit(commit = true) {
+                putString("theme", "SEPIA").putString("default_mode", "TRAM").putString("alerts_city", "ATLANTIS")
+            }
 
         assertEquals(Settings(), newRepository().settings.first())
     }

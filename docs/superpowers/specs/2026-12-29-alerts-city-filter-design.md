@@ -14,12 +14,13 @@ See only the alerts of one city, without scrolling past those of the others.
 - A city keeps the alerts that include it, also those of several cities, and those of the whole country.
 - If the alerts of the chosen city end, its chip stays, also when it is the only one. The list has the alerts of the
   whole country, or "No hay avisos ahora".
-- The choice survives a rotation. When the screen opens again it is "Todas", so a forgotten filter hides nothing.
+- The last choice is remembered, also after the app restarts (changed on 2026-12-29 after using it; the first design
+  went back to "Todas"). The row does not scroll to its chip.
 
 ## Non-goals
 
 - Towns: some networks are regions, such as "Rodalies de Catalunya".
-- Remembering the city between visits, and filtering the badges of alerts in other screens.
+- Filtering the badges of alerts in other screens.
 
 ## Constraints
 

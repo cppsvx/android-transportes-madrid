@@ -3,6 +3,7 @@ package com.vxmad.transport.core.data.settings
 import android.content.Context
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import androidx.core.content.edit
+import com.vxmad.transport.core.common.CercaniasArea
 import com.vxmad.transport.core.common.TransportMode
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.channels.awaitClose
@@ -20,6 +21,7 @@ private const val KEY_ONBOARDING_DONE = "onboarding_done"
 private const val KEY_THEME = "theme"
 private const val KEY_DEFAULT_MODE = "default_mode"
 private const val KEY_MOBILE_DATA = "mobile_data"
+private const val KEY_ALERTS_CITY = "alerts_city"
 
 /** Keeps the [Settings] on the phone. */
 class SettingsRepository(private val context: Context, private val dispatcher: CoroutineDispatcher) {
@@ -46,11 +48,13 @@ class SettingsRepository(private val context: Context, private val dispatcher: C
     private fun read(): Settings {
         val theme = preferences.getString(KEY_THEME, null)
         val mode = preferences.getString(KEY_DEFAULT_MODE, null)
+        val city = preferences.getString(KEY_ALERTS_CITY, null)
         return Settings(
             isOnboardingDone = preferences.getBoolean(KEY_ONBOARDING_DONE, false),
             theme = ThemeChoice.entries.find { it.name == theme } ?: ThemeChoice.SYSTEM,
             defaultMode = TransportMode.entries.find { it.name == mode },
             usesMobileData = preferences.getBoolean(KEY_MOBILE_DATA, false),
+            alertsCity = CercaniasArea.entries.find { it.name == city },
         )
     }
 
@@ -59,5 +63,6 @@ class SettingsRepository(private val context: Context, private val dispatcher: C
         putString(KEY_THEME, settings.theme.name)
         putString(KEY_DEFAULT_MODE, settings.defaultMode?.name)
         putBoolean(KEY_MOBILE_DATA, settings.usesMobileData)
+        putString(KEY_ALERTS_CITY, settings.alertsCity?.name)
     }
 }

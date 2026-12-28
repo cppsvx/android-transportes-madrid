@@ -14,9 +14,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -58,7 +56,14 @@ fun AlertsScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     AlertsContent(
         state = state,
-        actions = AlertsActions(onBack, onOpenLine, onOpenStop, viewModel::refresh, viewModel::downloadTimetable),
+        actions = AlertsActions(
+            onBack = onBack,
+            onOpenLine = onOpenLine,
+            onOpenStop = onOpenStop,
+            onRefresh = viewModel::refresh,
+            onDownloadTimetable = viewModel::downloadTimetable,
+            onChooseCity = viewModel::chooseCity,
+        ),
         modifier = modifier,
     )
 }
@@ -70,26 +75,27 @@ internal class AlertsActions(
     val onOpenStop: (StopRef) -> Unit,
     val onRefresh: () -> Unit,
     val onDownloadTimetable: (TransportMode) -> Unit,
+    /** Null is all of them. */
+    val onChooseCity: (CercaniasArea?) -> Unit,
 )
 
 @Composable
 internal fun AlertsContent(state: AlertsUiState?, actions: AlertsActions, modifier: Modifier = Modifier) {
-    var city by rememberSaveable { mutableStateOf<CercaniasArea?>(null) }
     // Each city starts at the top of its list.
-    val listState = rememberSaveable(city, saver = LazyListState.Saver) { LazyListState() }
+    val listState = rememberSaveable(state?.city, saver = LazyListState.Saver) { LazyListState() }
     Column(modifier = modifier.fillMaxSize()) {
         ScreenHeader(title = stringResource(R.string.kit_alerts), onBack = actions.onBack) {
             IconButton(onClick = actions.onRefresh) {
                 Icon(painterResource(R.drawable.kit_ic_refresh), stringResource(R.string.kit_alerts_refresh))
             }
         }
-        if (state != null) CityChips(state.citiesWith(city), city, onChoose = { city = it })
+        if (state != null) CityChips(state.cities, state.city, actions.onChooseCity)
         RefreshableContent(state?.isRefreshing == true, actions.onRefresh, Modifier.weight(1f)) {
             LazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
                 if (state == null) {
                     item { LoadingState() }
                 } else {
-                    state.modes.forEach { alertsOf(it, city, state, actions) }
+                    state.modes.forEach { alertsOf(it, state, actions) }
                     item { Sources(state.modes.map { it.mode }) }
                 }
             }
@@ -109,12 +115,7 @@ private fun CityChips(cities: List<CercaniasArea>, chosen: CercaniasArea?, onCho
     )
 }
 
-private fun LazyListScope.alertsOf(
-    mode: ModeAlerts,
-    city: CercaniasArea?,
-    state: AlertsUiState,
-    actions: AlertsActions,
-) {
+private fun LazyListScope.alertsOf(mode: ModeAlerts, state: AlertsUiState, actions: AlertsActions) {
     item { SectionHeader(stringResource(mode.mode.nameRes)) }
     when (mode.state) {
         AlertsState.LOADING -> item { LoadingState() }
@@ -131,7 +132,7 @@ private fun LazyListScope.alertsOf(
         AlertsState.LOADED -> {
             val updatedAt = checkNotNull(mode.updatedAt)
             item { Note(stringResource(R.string.kit_alerts_updated, formatDateAndTime(updatedAt))) }
-            val alerts = mode.alerts.filter { state.mattersTo(city, it) }
+            val alerts = mode.alerts.filter(state::isShown)
             if (alerts.isEmpty()) item { EmptyState(stringResource(R.string.kit_alerts_none)) }
             areaSections(alerts, state::areaOf) { ofArea ->
                 items(ofArea) { AlertItem(it, updatedAt, actions.onOpenLine, actions.onOpenStop) }
@@ -179,6 +180,6 @@ private fun OfflineAlertsPreview() = AlertsPreview(ModeAlerts(TransportMode.CERC
 @Composable
 private fun AlertsPreview(alerts: ModeAlerts) {
     TransporteMadridTheme {
-        Surface { AlertsContent(AlertsUiState(listOf(alerts)), AlertsActions({}, {}, {}, {}, {})) }
+        Surface { AlertsContent(AlertsUiState(listOf(alerts)), AlertsActions({}, {}, {}, {}, {}, {})) }
     }
 }
