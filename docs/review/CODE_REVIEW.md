@@ -443,7 +443,6 @@ Problems that already exist, so a review can tell old from new. Each one has a c
 
 | Code | Found | Where | Issue | Severity |
 |---|---|---|---|---|
-| KI-05 | 2026-12-28 | F04-T1, [DepartureBoard.kt](../../core/common/src/main/kotlin/com/vxmad/transport/core/common/departures/DepartureBoard.kt#L56) | `toBoard` groups by line and destination, not by direction. If a line goes to the same destination in both directions, all its departures go to the direction of the first one, and are missing from the other. Seen at interurban stop 08316, line 455. Also affects the favourite cards and the map sheet, which use the same choice | Medium |
 | KI-06 | 2026-12-28 | F06-T2, [RouteUiState.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/route/RouteUiState.kt#L67) | Some interurban lines have two directions (154, 252) or two ways (155 and others) with exactly the same name, so the user cannot tell which one to choose | Medium |
 | KI-07 | 2026-12-28 | F04, [FEATURES_DONE.md](../FEATURES_DONE.md#f04--stop-detail-live-departures) | The card says that the dates of "Timetable updated" are in the time zone of the phone. The code uses that of Madrid | Low |
 
@@ -512,7 +511,7 @@ One row per review, newest first. Findings that stay open go to [Known issues](#
 | 2026-12-28 | F07 (T0–T3) | `9a548bb` | Incomplete | 0/0/0/0 | The trace of T2 was not repeated, because it needs a phone. The rest of "Done when" was checked on an emulator with API 30, also without a network |
 | 2026-12-28 | F06 (T1, T2) | `9a548bb` | Approved with follow-ups | 0/0/1/0 | KI-06 (medium, T2) is open. T3 was only looked at: it is still not done, as its card says |
 | 2026-12-28 | F05 (T1–T2) | `9a548bb` | Approved | 0/0/0/0 | Star, order and restart checked on an emulator with API 30. TalkBack was not tried |
-| 2026-12-28 | F04 (T1–T4) | `9a548bb` | Approved with follow-ups | 0/0/1/1 | KI-05 (medium, T1) and KI-07 (low, document) are open. Checked at night: the real time of Renfe answered, but no train was late or cancelled |
+| 2026-12-28 | F04 (T1–T4) | `9a548bb` | Approved with follow-ups | 0/0/1/1 | KI-05 (medium, T1: a line with the same destination in both directions was only in one) was fixed the same day. KI-07 (low, document) is open. Checked at night: the real time of Renfe answered, but no train was late or cancelled |
 | 2026-12-28 | F03 (T1–T3) | `9a548bb` | Approved | 0/0/0/0 | Every "Done when" was checked on an emulator with API 30 and the real timetables |
 | 2026-12-25 | F01 (T1–T3) | `85131bb` | Approved with follow-ups | 0/0/1/1 | Every "Done when" was checked, with previews and on a phone with API 37. KI-03 (medium, T1: white window at a cold start in the dark theme) and KI-04 (low, T3: selected chip hard to tell apart) were fixed the same day. The release build was built but not opened |
 | 2026-12-24 | F00 (T1–T4) | `a351fa9` | Approved with follow-ups | 0/0/1/1 | Second review, after the fixes. Every "Done when" was checked again, on a phone with API 37; the release build opens its four tabs. KI-01 (medium, T4: secrets in UTF-16 files were not found) was fixed on 2026-12-25. KI-02 (low, T3: the tab label "Favoritos" broke mid-word at 200 % text) was fixed the same day |

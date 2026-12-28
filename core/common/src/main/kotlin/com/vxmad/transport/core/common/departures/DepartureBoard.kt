@@ -10,16 +10,13 @@ import kotlin.time.Instant
 data class DepartureBoard(
     /** One for each direction that the feed gives. Only one, with a null id, if it gives none. Empty at night. */
     val directions: List<DirectionDepartures>,
+    /** Of every direction. A line that goes to the same place in both is here only once. */
+    val allLines: List<LineDepartures>,
     val realTime: RealTimeState,
 ) {
     /** The lines that leave in a direction, or in any if it is null or nothing leaves in it now. */
-    fun lines(directionId: Int? = null): List<LineDepartures> {
-        val chosen = directions.find { it.directionId == directionId } ?: return allLines()
-        return chosen.lines
-    }
-
-    /** A line without direction is in all of them, but here only once. */
-    private fun allLines() = directions.flatMap { it.lines }.distinct().sortedBy { it.departures.first().time }
+    fun lines(directionId: Int? = null): List<LineDepartures> =
+        directions.find { it.directionId == directionId }?.lines ?: allLines
 }
 
 /** The lines that leave in one direction, the first one to leave first. */
@@ -55,28 +52,42 @@ fun LiveDepartures.toBoard(now: Instant, maxPerLine: Int): DepartureBoard {
         .sortedBy { it.time }
         .groupBy { LineKey(it.route?.shortName ?: it.route?.id, it.destination) }
         .values
-    val linesByDirection = lines.groupBy(::directionOf) { departures ->
-        LineDepartures(
-            route = departures.first().route,
-            destination = departures.first().destination,
-            departures = departures.takeRunning(maxPerLine),
-        )
-    }
-    return DepartureBoard(directions(linesByDirection), realTime)
+    return DepartureBoard(
+        directions = directions(lines, maxPerLine),
+        allLines = lines.toLineDepartures(maxPerLine),
+        realTime = realTime,
+    )
 }
 
-/** A trip that real time added can have no direction, but the others of its line do. */
-private fun directionOf(departures: List<LiveDeparture>): Int? = departures.firstNotNullOfOrNull { it.directionId }
-
-/** A line without direction, where others have one, is in all of them: it is worse to hide it. */
-private fun directions(lines: Map<Int?, List<LineDepartures>>): List<DirectionDepartures> {
-    val unknown = lines[null].orEmpty()
-    val known = lines.keys.filterNotNull().sorted()
-    if (known.isEmpty()) return if (unknown.isEmpty()) emptyList() else listOf(DirectionDepartures(null, unknown))
-    return known.map { id ->
-        DirectionDepartures(id, (lines.getValue(id) + unknown).sortedBy { it.departures.first().time })
+private fun directions(lines: Collection<List<LiveDeparture>>, maxPerLine: Int): List<DirectionDepartures> {
+    val ids = lines.flatten().map { it.directionId }.distinct()
+    val known = ids.filterNotNull().sorted()
+    // Without any known direction, there is only the null one, or none if nothing leaves.
+    return known.ifEmpty { ids }.map { id ->
+        DirectionDepartures(id, lines.map { it.inDirection(id) }.toLineDepartures(maxPerLine))
     }
 }
+
+/**
+ * The departures of a line in a direction. A trip that real time added can have no direction: it goes
+ * in those of its line, or in all if its line has none, because it is worse to hide it.
+ */
+private fun List<LiveDeparture>.inDirection(id: Int?): List<LiveDeparture> {
+    val isElsewhere = none { it.directionId == id } && any { it.directionId != null }
+    return if (isElsewhere) emptyList() else filter { it.directionId == id || it.directionId == null }
+}
+
+/** Each element has the departures of a line, in order. The first line to leave goes first. */
+private fun Collection<List<LiveDeparture>>.toLineDepartures(maxPerLine: Int): List<LineDepartures> =
+    filter { it.isNotEmpty() }
+        .map { departures ->
+            LineDepartures(
+                route = departures.first().route,
+                destination = departures.first().destination,
+                departures = departures.takeRunning(maxPerLine),
+            )
+        }
+        .sortedBy { it.departures.first().time }
 
 private fun List<LiveDeparture>.takeRunning(count: Int): List<LiveDeparture> {
     var running = 0

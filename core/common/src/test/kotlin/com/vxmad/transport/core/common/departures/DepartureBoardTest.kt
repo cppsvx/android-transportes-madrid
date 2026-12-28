@@ -136,6 +136,34 @@ class DepartureBoardTest {
     }
 
     @Test
+    fun `a line that goes to the same place in both directions has its departures in each one`() {
+        val board = toBoard(
+            maxPerLine = 2,
+            departure("455", "Getafe", 3, direction = 1),
+            departure("455", "Getafe", 5, direction = 0),
+            departure("455", "Getafe", 8, direction = 1),
+            departure("455", "Getafe", 12, direction = 0),
+        )
+
+        assertEquals(listOf("455 Getafe [5, 12]"), board.lines(0).map(::describe))
+        assertEquals(listOf("455 Getafe [3, 8]"), board.lines(1).map(::describe))
+        assertEquals("one row in all", listOf("455 Getafe [3, 5]"), board.lines().map(::describe))
+    }
+
+    @Test
+    fun `an added trip is in both directions if its line goes to the same place in both`() {
+        val board = board(
+            departure("455", "Getafe", 3, direction = 1),
+            departure("455", "Getafe", 5, direction = 0),
+            departure("455", "Getafe", 7, direction = null),
+        )
+
+        assertEquals(listOf("455 Getafe [5, 7]"), board.lines(0).map(::describe))
+        assertEquals(listOf("455 Getafe [3, 7]"), board.lines(1).map(::describe))
+        assertEquals(listOf("455 Getafe [3, 5, 7]"), board.lines().map(::describe))
+    }
+
+    @Test
     fun `gives the lines of one direction, or of all in order and without repeating them`() {
         val board = board(
             departure("27", "Embajadores", 6, direction = 0),

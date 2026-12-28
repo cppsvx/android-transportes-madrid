@@ -158,6 +158,7 @@ Card format:
   - If the timetable is out of date, there is another banner, with a button to update it. If it was never downloaded, the screen offers it.
   - The dates of "Timetable updated" are in the time zone of the phone, as on Home; the departures are always in Madrid time.
   - **Directions:** there are chips only if the departures have more than one direction, which happens with EMT and the interurban buses. Renfe does not give the direction. "All" is the default, so that nobody misses a bus because it was in the other one.
+  - Some interurban lines go to the same place in both directions, such as 455 at stop 08316. Each direction has its own departures, and "All" has them together in one row.
   - The feeds give only 0 or 1, and each line decides what it means. So a chip has the destinations as its name, and at a stop with many lines it can mix places that are far apart.
   - `StopDirections` (`:core:data`) remembers the choice, in the preferences file `stop_directions`. If nothing leaves now in that direction, the screen shows them all.
   - **Header:** `StopInfo` shows only what the feed says. EMT does not say if its stops are accessible, so there is nothing. The interurban feed says that most are not and nothing about the others. Cercanías has no numbers of stops.
