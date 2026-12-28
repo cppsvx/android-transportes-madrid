@@ -15,6 +15,12 @@ import org.maplibre.android.style.layers.PropertyFactory.circleColor
 import org.maplibre.android.style.layers.PropertyFactory.circleRadius
 import org.maplibre.android.style.layers.PropertyFactory.circleStrokeColor
 import org.maplibre.android.style.layers.PropertyFactory.circleStrokeWidth
+import org.maplibre.android.style.layers.PropertyFactory.textColor
+import org.maplibre.android.style.layers.PropertyFactory.textFont
+import org.maplibre.android.style.layers.PropertyFactory.textHaloColor
+import org.maplibre.android.style.layers.PropertyFactory.textHaloWidth
+import org.maplibre.android.style.layers.PropertyFactory.textSize
+import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
@@ -29,6 +35,16 @@ private const val ID_PROPERTY = "stationId"
 
 private const val BORDER_WIDTH = 1f
 private const val RING_WIDTH = 3f
+
+/** Bigger than in the car parks: a station has two digits at most, so they still fit in the circle. */
+private const val BIKE_COUNT_SIZE = 15f
+
+/** The server of the background map has it too. */
+private const val BIKE_COUNT_FONT = "Noto Sans Bold"
+
+/** White alone cannot be read on yellow, so the numbers have a dark outline. */
+private val BikeCountOutline = Color(0xFF191C20)
+private const val OUTLINE_WIDTH = 1.5f
 
 /**
  * Adds the layers of the bike stations, which are empty until [showBikes]. As in [withStops], without
@@ -49,8 +65,17 @@ internal fun Style.Builder.withBikes(
             circleRadius(byZoom(far = 3f, near = 15f)),
         ),
     )
-    return if (hasFonts) withLayer(countLayer(BIKE_COUNTS, BIKES, colours)) else this
+    return if (hasFonts) withLayer(bikeCountLayer(colours)) else this
 }
+
+private fun bikeCountLayer(colours: Map<BikeLevel, ModeAccent>): SymbolLayer =
+    countLayer(BIKE_COUNTS, BIKES, colours).withProperties(
+        textFont(arrayOf(BIKE_COUNT_FONT)),
+        textSize(BIKE_COUNT_SIZE),
+        textColor(Color.White.toArgb()),
+        textHaloColor(BikeCountOutline.toArgb()),
+        textHaloWidth(OUTLINE_WIDTH),
+    )
 
 /** Does nothing if another style is taking the place of this one. */
 internal fun Style.showBikes(stations: FeatureCollection) {

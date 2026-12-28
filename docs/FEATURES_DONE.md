@@ -476,6 +476,7 @@ Card format:
   - Many stations of Bibo are areas without docks, and the app says so instead of "0 free docks".
   - **Map:** `BikesMap` (`:core:map`) and `StopsMap` share `MapFrame`, which has the background, the credits and the taps. From zoom 14 on, each circle also has its number of bikes, so the colour is not the only sign. `rememberFollowing` (`:transit:kit`) is the location button of both maps.
   - "Few" is from one to three bikes: `MAX_FEW_BIKES`.
+  - **Colours:** many, few and no bikes are green, yellow and red, as in a traffic light: `manyBikes`, `fewBikes` and `noBikes` in `ModeColors`. They are the same in both themes. White alone cannot be read on them, so the numbers are dark in the list, and white and bold with a dark outline on the map.
   - The location stays on the phone: the app downloads all the stations and sorts them itself.
   - **Favourites:** `rememberFavouriteBikes` (`:feature:bikes`) is a section of the Favourites tab, like that of the stops. Without favourite stations it is not there, and the tab does not ask the operators for anything. A tap opens the map over that station.
   - The favourite bikes are in the order in which the user starred them, and they cannot be dragged like the stops.
