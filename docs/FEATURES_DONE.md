@@ -596,12 +596,15 @@ Card format:
 
 ## F24 · Accessibility pass
 - **Level:** 7
-- **In progress:** F24-T1 done on 2026-12-28
-- **What it does:** a TalkBack user can search for a stop, open it, star it and change the order of the favourites. While they type, TalkBack says how many stops there are. In a stop, it says by itself when the first line leaves in five minutes, and when it leaves now, and nothing else. The screen of a journey does the same with the time to leave.
+- **In progress:** F24-T1 and F24-T2 done on 2026-12-28
+- **What it does:** a TalkBack user can search for a stop, open it, star it and change the order of the favourites. While they type, TalkBack says how many stops there are. In a stop, it says by itself when the first line leaves in five minutes, and when it leaves now, and nothing else. The screen of a journey does the same with the time to leave. With the text at 200 %, every screen can be read, in the light and the dark theme.
 - **How to verify:**
   - Run `./gradlew :core:common:test :transit:kit:testDebugUnitTest :feature:planner:testDebugUnitTest`. The tests with "TalkBack" in their names are in `StopContentTest`, `SearchContentTest`, `FavouriteStopsTest` and `JourneyContentTest`.
+  - On an emulator with Android 14 or later and the text at 200 %, run `AccessibilityTest` as the test plan says. It checks the contrast, the size of the targets, the names and the cut texts of every screen.
   - With TalkBack, follow the cases of F24 in the [test plan](testing/TEST_PLAN.md). The last results are those of [2026-12-28](testing/results/2026-12-28-emulator-api36.md).
 - **Notes:**
   - **When it talks:** `Countdown.isMilestone` (`:core:common`) decides it, for a stop and for a journey. The favourites of Home never talk by themselves, because there are several stops.
   - `DepartureAnnouncement` (`:transit:kit`) is a view without a drawing, only for TalkBack. The row of the line cannot do it: it is long to hear, says "now" at the end, and each update of the real time would repeat it.
   - The buttons of a search result say the name and the number of the stop, because the two sides of a street have the same name.
+  - **What `AccessibilityTest` leaves out:** the contrast of what is disabled, as the WCAG does, and what a list cuts at its edge.
+  - Material's row makes the buttons inside it of 40 dp, so `ListCell` gives them the 48 dp back.

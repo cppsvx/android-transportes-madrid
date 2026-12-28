@@ -9,12 +9,14 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import com.vxmad.transport.core.common.Favourite
 import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.Stop
@@ -29,6 +31,7 @@ import com.vxmad.transport.transit.kit.location.LocationPermission
 import com.vxmad.transport.transit.kit.location.LocationProblem
 import com.vxmad.transport.transit.kit.previewStop
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -153,6 +156,21 @@ class SearchContentTest {
         show(SearchUiState.Results("sol", index.search("sol", limitPerMode = 20)))
 
         compose.onNodeWithContentDescription("Ver Sol en el mapa").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a finger has 48 dp for each button of a result`() {
+        show(
+            SearchUiState.Results("sol", index.search("sol", limitPerMode = 20)),
+            SearchActions({}, {}, {}, {}, onShowOnMap = {}),
+        )
+
+        val (map, star) = listOf("Ver Sol en el mapa", "Sol, favorita").map {
+            val bounds = compose.onNodeWithContentDescription(it).getBoundsInRoot()
+            (bounds.left + bounds.right) / 2
+        }
+        // Closer than that, the area of one is over the other.
+        assertTrue("${star - map} between them", star - map >= 48.dp)
     }
 
     @Test

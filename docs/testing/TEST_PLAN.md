@@ -744,6 +744,14 @@ An emulator with Google's images has TalkBack too. Turn it on with `shell settin
 | F24-03 | 1 | A | With TalkBack, a stop with few lines, from more than 5 min before a departure until it leaves | It says the first line, its destination and "In 5 minutes", and later "Now". Nothing at the other minutes |
 | F24-04 | 2 | A | With TalkBack, search for a bus stop with the same name on both sides of the street | The buttons of each one say its number |
 | F24-05 | 2 | A | With TalkBack, a journey that starts in more than 5 min, until its time | It says "Leave in 5 min" and that it is time to leave |
+| F24-06 | 1 | E | With the data of the four modes and a connection, `shell settings put system font_scale 2.0` (back with `1.0`); `AccessibilityTest`, in both languages | It passes |
+| F24-07 | 2 | A | Text at 200 %: look at Home, search, stop, planner and map | No word is broken and nothing is over something else |
+
+`AccessibilityTest` goes through every screen in the two themes, with the checks of Google's Accessibility Scanner: contrast, size of the targets and names. It also looks for cut texts. It needs Android 14, it keeps the settings of the app, and it runs like `OfflineTest`:
+
+```powershell
+adb -s $D shell am instrument -w -e class com.vxmad.transport.AccessibilityTest com.vxmad.transport.test/androidx.test.runner.AndroidJUnitRunner
+```
 
 ### X — Cross-cutting
 

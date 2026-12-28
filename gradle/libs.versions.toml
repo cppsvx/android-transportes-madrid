@@ -1,4 +1,5 @@
 [versions]
+accessibilityTestFramework = "4.1.1"
 agp = "9.5.3"
 coreKtx = "1.20.0"
 junit = "4.13.2"
@@ -27,6 +28,7 @@ testRunner = "1.7.0"
 work = "2.12.0"
 
 [libraries]
+accessibility-test-framework = { group = "com.google.android.apps.common.testing.accessibility.framework", name = "accessibility-test-framework", version.ref = "accessibilityTestFramework" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
