@@ -112,12 +112,37 @@ class SnapshotBuilderTest {
     fun `a missing feed is reported, and the others are published`() {
         published -= TransitFeed.EMT_BUS
 
-        assertEquals(listOf(TransitFeed.EMT_BUS), buildAll(builder))
+        assertEquals(listOf(TransitFeed.EMT_BUS), buildAll(builder) {})
 
         assertEquals(
             setOf("cercanias.json", "interurban_bus.json"),
             files().filter { it.endsWith(".json") }.toSet(),
         )
+    }
+
+    @Test
+    fun `a feed that fails for a moment is tried again`() {
+        published -= TransitFeed.EMT_BUS
+        var pauses = 0
+
+        val failed = buildAll(builder) {
+            pauses++
+            published[TransitFeed.EMT_BUS] = tables
+        }
+
+        assertEquals(emptyList<TransitFeed>(), failed)
+        assertEquals(1, pauses)
+    }
+
+    @Test
+    fun `an expired feed is not tried again`() {
+        val expired = tables.getValue("calendar.txt").replace("20270121", "20261223")
+        published[TransitFeed.CERCANIAS] = tables + ("calendar.txt" to expired)
+        var pauses = 0
+
+        assertEquals(listOf(TransitFeed.CERCANIAS), buildAll(builder) { pauses++ })
+
+        assertEquals(0, pauses)
     }
 
     /** Reads the files as the app does. */
