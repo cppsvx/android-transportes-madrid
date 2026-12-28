@@ -20,7 +20,10 @@ import com.vxmad.transport.transit.kit.DataAttribution
 import com.vxmad.transport.feature.bikes.R as BikesR
 import com.vxmad.transport.feature.city.R as CityR
 
-/** Who publishes all the data of the app, with links to their pages. The screens with that data credit them too. */
+/**
+ * Who publishes all the data of the app, with links to their pages. The screens with that data do not credit them,
+ * except the maps, which have the credits of their background. A new source has to be added here.
+ */
 @Composable
 fun DataCredits(modifier: Modifier = Modifier) {
     Column(modifier = modifier) {

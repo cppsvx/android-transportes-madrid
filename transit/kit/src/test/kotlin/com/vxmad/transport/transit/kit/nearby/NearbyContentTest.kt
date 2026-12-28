@@ -60,7 +60,7 @@ class NearbyContentTest {
     fun `each stop has its distance, and opens`() {
         show(NearbyOrigin.User(isApproximate = false))
 
-        compose.onNodeWithText("Renfe Operadora", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Renfe Operadora", substring = true).assertDoesNotExist()
         compose.onNode(hasText("Cibeles") and hasText("1,2 km")).assertIsDisplayed()
         compose.onNode(hasText("Sevilla") and hasText("90 m")).performClick()
 

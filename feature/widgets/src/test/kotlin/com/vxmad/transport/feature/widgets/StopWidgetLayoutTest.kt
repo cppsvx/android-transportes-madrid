@@ -40,7 +40,7 @@ class StopWidgetLayoutTest {
         assertNoText("13:27")
         assertNoText("Cercedilla")
         assertText("Tiempo real de las 12:37")
-        assertText("Origen de los datos: Renfe")
+        assertNoText("Origen de los datos")
         onNode(hasContentDescription("Línea C1")).assertExists()
         onNode(hasContentDescription("Actualizar el widget")).assertExists()
     }
@@ -67,7 +67,7 @@ class StopWidgetLayoutTest {
 
     @Test
     fun `the small one has the first line without its destination`() = widget(small, testContent(lines = lines)) {
-        listOf("Atocha", "C1", "12:40", "Origen de los datos: Renfe").forEach { assertText(it) }
+        listOf("Atocha", "C1", "12:40").forEach { assertText(it) }
         assertNoText("Aeropuerto T4")
     }
 
@@ -106,7 +106,7 @@ class StopWidgetLayoutTest {
         widget(wide, testContent(WidgetSource.STALE_TIMETABLE)) { assertText("puede estar desactualizado") }
         widget(wide, testContent(WidgetSource.TIMETABLE), TransportMode.INTERURBAN_BUS) {
             assertText("Horario sin confirmar")
-            assertText("Powered by CRTM")
+            assertNoText("Powered by")
         }
     }
 

@@ -168,7 +168,6 @@ internal fun BikesContent(
                 UnavailableSystems(unavailable)
                 Box(Modifier.weight(1f)) { map(shown.stations) }
                 BikesLegend(shown.systems.map { it.system })
-                BikesAttribution(shown.systems.map { it.system })
             }
 
             else -> {

@@ -25,7 +25,6 @@ import com.vxmad.transport.core.designsystem.component.ListCell
 import com.vxmad.transport.core.designsystem.component.LoadingState
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
-import com.vxmad.transport.transit.kit.DataAttribution
 import com.vxmad.transport.transit.kit.NoStops
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.RouteBadge
@@ -101,7 +100,6 @@ internal fun TimetableContent(
                 state.timetable.days[type]?.let { table(it) }
             }
         }
-        item { DataAttribution(listOf(mode)) }
     }
 }
 

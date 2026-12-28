@@ -482,7 +482,7 @@ Columns: **Pr** is the priority (1 = essential, 2 = important, 3 = less common).
 | F10-07 | 2 | A | Compare the accessibility of 5 stations with the official page | It matches |
 | F10-08 | 2 | A | A station with several lines, such as Avenida de América | One stop only, with all its lines |
 | F10-09 | 2 | A | Line R | It opens, with its two stations |
-| F10-10 | 2 | A | Attribution in the lines, a line and a station | "Powered by CRTM" |
+| F10-10 | 2 | A | Attribution in Settings → Sources and licences | "Powered by CRTM"; not in the lines, a line or a station |
 | F10-11 | 2 | A | "How much is this trip?" in a station | Fares of Metro, with that station as the start |
 | F10-12 | 2 | E | Metro without its data and without a network | It says so and offers to download it |
 
@@ -500,7 +500,7 @@ Columns: **Pr** is the priority (1 = essential, 2 = important, 3 = less common).
 | F11-08 | 2 | A | Change between Lines and Stations, and rotate | The choice is kept |
 | F11-09 | 2 | A | Compare the badges of alerts with the alerts screen | The same lines have them |
 | F11-10 | 2 | A | Look at the badge of C5 in both themes | The number can be read on its yellow |
-| F11-11 | 2 | A | Attribution | Renfe, CC BY 4.0 |
+| F11-11 | 2 | A | Attribution in Settings → Sources and licences | Renfe, CC BY 4.0 |
 | F11-12 | 2 | A | C9 (Cercedilla – Cotos) | Its stations and hours, or "No service"; no error |
 
 ### F12 — EMT bus
@@ -517,7 +517,7 @@ Columns: **Pr** is the priority (1 = essential, 2 = important, 3 = less common).
 | F12-08 | 3 | E | At Sol, "sol" | Whole words before "Solano" |
 | F12-09 | 2 | A | A circular line | Its directions have a name, and its stops an order |
 | F12-10 | 2 | A | Airport line, 203 | It opens with its stops and times |
-| F12-11 | 2 | A | Attribution | "Powered by EMT de Madrid" |
+| F12-11 | 2 | A | Attribution in Settings → Sources and licences | "Powered by EMT de Madrid" |
 | F12-12 | 3 | A | Tap the EMT row in Home | It does nothing, and it has no arrow that promises otherwise |
 
 ### F13 — Interurban buses
@@ -534,7 +534,7 @@ Columns: **Pr** is the priority (1 = essential, 2 = important, 3 = less common).
 | F13-08 | 2 | A | Different lines that share a number or a name | It is possible to tell them apart |
 | F13-09 | 2 | A | A stop with two directions | The chips have understandable destinations |
 | F13-10 | 2 | E | Clock at 23:55 and then 00:05 | No gap and no duplicates at midnight |
-| F13-11 | 2 | A | Attribution | "Powered by CRTM" |
+| F13-11 | 2 | A | Attribution in Settings → Sources and licences | "Powered by CRTM" |
 | F13-12 | 3 | A | Very long names of stops and destinations | Cut with care, without covering the times |
 
 ### F14 — Planner
@@ -690,7 +690,7 @@ Prices change on 1 January 2027. Write down the date of the device.
 | F20-09 | 2 | E | Location in Barcelona | It is still the weather of Madrid |
 | F20-10 | 2 | A | 200 % text, dark theme | Nothing cut; the icons can be seen |
 | F20-11 | 2 | A | Leave Home and return ten times | No more than one request each 30 min, except after a failure |
-| F20-12 | 2 | A | Attribution | Open-Meteo, with a link that opens |
+| F20-12 | 2 | A | Attribution in Settings → Sources and licences | Open-Meteo, with a link that opens |
 
 ### F21 — Onboarding and settings
 

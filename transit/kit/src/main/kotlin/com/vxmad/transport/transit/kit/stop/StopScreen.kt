@@ -23,7 +23,6 @@ import com.vxmad.transport.core.designsystem.component.LoadingState
 import com.vxmad.transport.core.designsystem.component.RefreshableContent
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
-import com.vxmad.transport.transit.kit.DataAttribution
 import com.vxmad.transport.transit.kit.FaresButton
 import com.vxmad.transport.transit.kit.FavouriteButton
 import com.vxmad.transport.transit.kit.NoStops
@@ -86,7 +85,7 @@ internal fun StopContent(
     val content = @Composable {
         LazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
             item { StopHeader(mode, state as? StopUiState.Found, actions) }
-            stopItems(mode, state, departures, actions)
+            stopItems(state, departures, actions)
         }
     }
     if (state is StopUiState.Found && departures?.timetable?.hasTimetable == true) {
@@ -101,7 +100,6 @@ internal fun StopContent(
 
 /** What is known about a stop, without its name. The map shows it too. */
 internal fun LazyListScope.stopItems(
-    mode: TransportMode,
     state: StopUiState,
     departures: DeparturesUiState?,
     actions: StopActions,
@@ -112,7 +110,6 @@ internal fun LazyListScope.stopItems(
         StopUiState.NotFound -> item { EmptyState(message = stringResource(R.string.kit_stop_not_found)) }
         is StopUiState.Found -> departures(state, departures, actions)
     }
-    item { DataAttribution(listOf(mode)) }
 }
 
 @Composable

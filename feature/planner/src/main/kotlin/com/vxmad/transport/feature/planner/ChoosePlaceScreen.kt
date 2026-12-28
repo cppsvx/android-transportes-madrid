@@ -28,7 +28,6 @@ import com.vxmad.transport.core.designsystem.component.WarningBanner
 import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
-import com.vxmad.transport.transit.kit.DataAttribution
 import com.vxmad.transport.transit.kit.ModeBadge
 import com.vxmad.transport.transit.kit.ScreenHeader
 import com.vxmad.transport.transit.kit.location.LocationProblem
@@ -129,7 +128,6 @@ internal fun ChoosePlaceContent(
                         onClick = { actions.onChooseStop(stop) },
                     )
                 }
-                item { DataAttribution(favourites.map { it.mode }) }
             }
         }
     }

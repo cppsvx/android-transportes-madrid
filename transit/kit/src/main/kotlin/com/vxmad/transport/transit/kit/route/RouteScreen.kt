@@ -29,7 +29,6 @@ import com.vxmad.transport.core.designsystem.component.LoadingState
 import com.vxmad.transport.core.designsystem.component.SectionHeader
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
-import com.vxmad.transport.transit.kit.DataAttribution
 import com.vxmad.transport.transit.kit.FaresButton
 import com.vxmad.transport.transit.kit.NoStops
 import com.vxmad.transport.transit.kit.R
@@ -142,7 +141,6 @@ internal fun RouteContent(
                 stops(state.line.route, direction, branch, hasTimetable, actions)
             }
         }
-        item { DataAttribution(listOf(mode)) }
     }
 }
 

@@ -26,7 +26,6 @@ import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.core.map.LinePaths
 import com.vxmad.transport.core.map.StopsMap
-import com.vxmad.transport.transit.kit.DataAttribution
 import com.vxmad.transport.transit.kit.NoStops
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.ScreenHeader
@@ -102,7 +101,6 @@ internal fun LineMapContent(
             }
             if (!direction.isComplete) WarningBanner(message = stringResource(R.string.kit_map_no_path))
             Box(modifier = Modifier.weight(1f)) { map(direction) }
-            DataAttribution(listOf(mode))
         } else {
             Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                 NoLine(state, onDownload)

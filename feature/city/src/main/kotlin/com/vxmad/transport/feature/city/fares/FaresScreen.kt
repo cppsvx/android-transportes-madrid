@@ -23,7 +23,6 @@ import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.feature.city.R
-import com.vxmad.transport.transit.kit.DataAttribution
 import com.vxmad.transport.transit.kit.ScreenHeader
 import com.vxmad.transport.transit.kit.nameRes
 
@@ -96,7 +95,6 @@ private fun FaresList(state: FaresUiState, actions: FaresActions) {
         }
         item { SectionHeader(stringResource(R.string.fares_official)) }
         items(state.products.map { it.source }.distinct()) { OfficialPage(it, actions.onOpenPage) }
-        item { DataAttribution(listOf(state.mode)) }
     }
 }
 

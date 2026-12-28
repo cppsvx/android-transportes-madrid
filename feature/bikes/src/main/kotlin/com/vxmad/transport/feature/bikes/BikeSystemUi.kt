@@ -54,11 +54,11 @@ internal fun UnavailableSystems(systems: List<BikeSystem>) {
     )
 }
 
-/** Credits the operators of [systems], as [com.vxmad.transport.transit.kit.DataAttribution]. */
+/** Credits every operator, as [com.vxmad.transport.transit.kit.DataAttribution]. */
 @Composable
-fun BikesAttribution(systems: List<BikeSystem> = BikeSystem.entries) {
+fun BikesAttribution() {
     AttributionLinks(
-        systems.map {
+        BikeSystem.entries.map {
             when (it) {
                 BikeSystem.BICIMAD -> stringResource(KitR.string.kit_attribution_emt) to "https://www.bicimad.com"
                 BikeSystem.BIBO -> stringResource(R.string.bikes_attribution_bibo) to "https://www.biciboadilla.com"

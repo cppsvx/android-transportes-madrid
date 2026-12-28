@@ -149,7 +149,6 @@ internal fun ParkingContent(
                 notice()
                 Box(Modifier.weight(1f)) { map(state.parking.carParks) }
                 ParkingLegend()
-                ParkingAttribution()
             }
 
             ParkingView.LIST ->
@@ -195,7 +194,6 @@ private fun CarParksList(parking: Parking, origin: ListOrigin, actions: ParkingA
             // Without keys: with them, the list would scroll after a car park that changes its place.
             items(carParks) { CarParkRow(it, onClick = { actions.onOpenCarPark(it.now.carPark.id) }) }
         }
-        item { ParkingAttribution() }
     }
 }
 

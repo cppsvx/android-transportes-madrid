@@ -30,7 +30,6 @@ import com.vxmad.transport.core.designsystem.component.WarningBanner
 import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
-import com.vxmad.transport.transit.kit.DataAttribution
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.departures.DeparturesUiState
 import com.vxmad.transport.transit.kit.departures.previewDepartures
@@ -96,7 +95,6 @@ private fun LazyListScope.favouriteStops(
             modifier = draggable(favourite.key, reorder),
         )
     }
-    item { DataAttribution(favourites.map { it.ref.mode }.distinct()) }
 }
 
 /** The dragged item follows the finger above the others, which move to make room for it. */

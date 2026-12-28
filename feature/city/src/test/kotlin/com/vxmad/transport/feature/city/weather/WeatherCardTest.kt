@@ -35,7 +35,7 @@ class WeatherCardTest {
         compose.onNodeWithText("12°").assertIsDisplayed()
         compose.onNodeWithText("Parcialmente nublado").assertIsDisplayed()
         compose.onNodeWithText("Actualizado: 17:30").assertIsDisplayed()
-        compose.onNodeWithText("Open-Meteo.com", substring = true).assertIsDisplayed()
+        compose.onAllNodesWithText("Open-Meteo.com", substring = true).assertCountEquals(0)
     }
 
     @Test

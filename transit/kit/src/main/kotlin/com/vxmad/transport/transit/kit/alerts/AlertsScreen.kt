@@ -31,7 +31,6 @@ import com.vxmad.transport.core.designsystem.component.SectionHeader
 import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
-import com.vxmad.transport.transit.kit.DataAttribution
 import com.vxmad.transport.transit.kit.NoStops
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.ScreenHeader
@@ -117,10 +116,9 @@ private fun LazyListScope.alertsOf(mode: ModeAlerts, state: AlertsUiState, actio
 @Composable
 private fun Sources(modes: List<TransportMode>) {
     val others = (TransportMode.entries - modes.toSet()).map { stringResource(it.nameRes) }
-    Column(Modifier.padding(top = Spacing.medium)) {
+    Column(Modifier.padding(vertical = Spacing.medium)) {
         Note(stringResource(R.string.kit_alerts_texts))
         if (others.isNotEmpty()) Note(stringResource(R.string.kit_alerts_unpublished, others.joinToString()))
-        DataAttribution(modes)
     }
 }
 

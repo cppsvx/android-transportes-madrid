@@ -13,7 +13,6 @@ import com.vxmad.transport.core.common.planner.Itinerary
 import com.vxmad.transport.core.common.planner.ItineraryLeg
 import com.vxmad.transport.core.designsystem.component.EmptyState
 import com.vxmad.transport.core.designsystem.theme.Spacing
-import com.vxmad.transport.transit.kit.DataAttribution
 
 /** [onOpen] receives the position of a journey. With [isStepFree], the user asked for accessible stops. */
 internal fun LazyListScope.journeys(itineraries: List<Itinerary>, isStepFree: Boolean, onOpen: (Int) -> Unit) {
@@ -24,8 +23,6 @@ internal fun LazyListScope.journeys(itineraries: List<Itinerary>, isStepFree: Bo
     }
     itemsIndexed(itineraries) { index, itinerary -> JourneyCard(itinerary, onClick = { onOpen(index) }) }
     item { Notes(itineraries, isStepFree) }
-    val modes = itineraries.flatMapTo(LinkedHashSet()) { it.modes }
-    if (modes.isNotEmpty()) item { DataAttribution(modes) }
 }
 
 /** What is only an estimate, or is not known. */

@@ -38,7 +38,6 @@ import com.vxmad.transport.feature.planner.durationText
 import com.vxmad.transport.feature.planner.isWorthShowing
 import com.vxmad.transport.feature.planner.previewItineraries
 import com.vxmad.transport.feature.planner.previewTime
-import com.vxmad.transport.transit.kit.DataAttribution
 import com.vxmad.transport.transit.kit.ScreenHeader
 import com.vxmad.transport.transit.kit.departures.RealTimeText
 import org.koin.androidx.compose.koinViewModel
@@ -109,7 +108,6 @@ internal fun JourneyContent(
                 }
             }
             item { Notes(listOf(journey.planned), isStepFree) }
-            if (journey.planned.modes.isNotEmpty()) item { DataAttribution(journey.planned.modes) }
         }
     }
 }

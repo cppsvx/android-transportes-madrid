@@ -38,7 +38,6 @@ internal fun BikesList(state: BikesUiState, user: ListOrigin, actions: BikesActi
                 showSystem = state.systems.size > 1,
             )
         }
-        item { BikesAttribution(state.systems.map { it.system }) }
     }
 }
 

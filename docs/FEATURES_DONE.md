@@ -237,10 +237,10 @@ Card format:
   - The servers of OpenFreeMap see the IP address of the phone and the area that it looks at. The privacy policy (F25) has to say it.
   - **Screen:** `MapScreen` and `StopSheet` are in `:transit:kit`, package `map`. The sheet has the same content as `StopScreen`, from `stopItems`.
   - TalkBack cannot reach the circles. The map says so in its description, and that the stops can be searched by name.
-  - **Layers:** the sheet (`LayersSheet`) replaced the chips on 2026-12-28. It stays open to change several modes, and the map can be left without any. It is not a menu over the button, because the credits change with the layers and the menu moved under the finger. Each mode has its `ModeBadge`; the one of EMT is the symbol of [its logo](https://commons.wikimedia.org/wiki/File:EMTlogo.svg), also in the rest of the app, but its stops on the map are still discs with a bus.
+  - **Layers:** the sheet (`LayersSheet`) replaced the chips on 2026-12-28. It stays open to change several modes, and the map can be left without any. It is not a menu over the button, because the credits changed with the layers (until 2026-12-28) and the menu moved under the finger. Each mode has its `ModeBadge`; the one of EMT is the symbol of [its logo](https://commons.wikimedia.org/wiki/File:EMTlogo.svg), also in the rest of the app, but its stops on the map are still discs with a bus.
   - **Layers of the place:** the sheet offers only the modes with stops in what the map shows, or less than 20 km away (`StopRepository.modesNear`). In Valencia that is only Cercanías; its other networks are F26. It follows the map and not the location of the phone. A mode that was not downloaded yet is always offered. The hidden modes keep their choice for when the map goes back. With several modes, one whose stops are not downloaded yet is left out without a message.
   - Checked on an Android 16 emulator and on a moto g86 with Android 17. The navigation tests and the text at 200 % were checked only on the emulator.
-  - On a phone in landscape the map is only a strip, because the credits and the tabs take most of the height.
+  - On a phone in landscape the map is only a strip, because the tabs take much of the height.
 
 ---
 
@@ -551,7 +551,7 @@ Card format:
   - **Shown once:** `SettingsRepository` (`:core:data`, package `settings`) remembers it, in its own file of preferences. Those who already had the app see it once too, after they update it.
   - A link that opens the app for the first time, such as that of a widget, waits until the introduction ends.
   - It does not ask for any permission. Android asks for the location when a screen needs it (F09).
-  - `DataCredits` (`:app`) has the sources of all the data, with their links. A new source has to be added there too.
+  - `DataCredits` (`:app`) has the sources of all the data, with their links. Since 2026-12-28 the other screens and the widgets do not credit them; only the maps keep the credits of their background. A new source has to be added there too.
   - If the app gets notifications one day, change the last page and ask for their permission when the user turns them on.
   - **Settings:** a new one goes in `Settings`, which `SettingsRepository` saves. A screen reads it from there; `SettingsEffects` (`:app`) applies those that are not of a screen.
   - **Theme:** every activity must use `AppTheme` (`:transit:kit`). From Android 12 the system knows the choice too, so the window that it shows at the start has the right colour; in older versions that window follows the phone. The widgets always follow the phone, because the launcher draws them.

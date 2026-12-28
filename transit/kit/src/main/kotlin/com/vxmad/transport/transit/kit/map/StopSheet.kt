@@ -72,7 +72,7 @@ internal fun StopSheetContent(
 ) {
     LazyColumn(modifier = modifier.fillMaxWidth()) {
         item { SheetHeader(mode, state as? StopUiState.Found, actions.onToggleFavourite) }
-        stopItems(mode, state, departures, actions)
+        stopItems(state, departures, actions)
     }
 }
 

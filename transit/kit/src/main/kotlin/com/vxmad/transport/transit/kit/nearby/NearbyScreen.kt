@@ -29,7 +29,6 @@ import com.vxmad.transport.core.designsystem.component.SectionHeader
 import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
-import com.vxmad.transport.transit.kit.DataAttribution
 import com.vxmad.transport.transit.kit.ModeBadge
 import com.vxmad.transport.transit.kit.NoStops
 import com.vxmad.transport.transit.kit.R
@@ -122,7 +121,6 @@ private fun LazyListScope.nearbyStops(state: NearbyUiState, actions: NearbyActio
                 // Without keys: with them, the list would scroll after a stop that changes its place.
                 items(stops) { NearbyStopRow(it, onClick = { actions.onOpenStop(it.stop.ref) }) }
             }
-            item { DataAttribution(state.stops.keys) }
         }
     }
 }

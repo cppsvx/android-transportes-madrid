@@ -171,7 +171,7 @@ Use the ones that apply.
 - [ ] Large files are streamed, never held whole in memory.
 - [ ] Requests respect the feed's update cadence, and stop when the screen is not visible.
 - [ ] Only HTTPS is used, and the User-Agent or parameters contain nothing personal.
-- [ ] The operator's attribution is on every screen with its data, with the wording in [DATA_SOURCES.md](../DATA_SOURCES.md).
+- [ ] The operator's attribution is in Settings → Sources and licences (`DataCredits`), with the wording in [DATA_SOURCES.md](../DATA_SOURCES.md).
 
 **GTFS and time**
 

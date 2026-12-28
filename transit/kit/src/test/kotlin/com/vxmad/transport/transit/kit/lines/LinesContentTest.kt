@@ -47,7 +47,7 @@ class LinesContentTest {
         show(LinesUiState.Found(lines, status, RefreshState.IDLE))
 
         compose.onNodeWithText("La app no tiene horarios de Metro", substring = true).assertIsDisplayed()
-        compose.onNodeWithText("Powered by CRTM", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Powered by", substring = true).assertDoesNotExist()
         compose.onNode(hasText("Línea R") and hasClickAction()).assertIsDisplayed()
         compose.onNode(hasContentDescription("Línea 1") and hasText("Pinar de Chamartin - Valdecarros"))
             .performClick()

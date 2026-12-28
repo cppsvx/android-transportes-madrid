@@ -70,7 +70,7 @@ A task is finished only when all of these hold:
 
 ### Cross-cutting requirements
 
-- **Attribution.** Every screen that shows operator data credits the operator and the feed licence (see [DATA_SOURCES.md](DATA_SOURCES.md)). The map shows its provider's attribution.
+- **Attribution.** "Sources and licences", in the settings, credits every operator and feed licence (see [DATA_SOURCES.md](DATA_SOURCES.md)); the screens with their data do not. The map shows its provider's attribution.
 - **Privacy.** Location stays on the device unless a feature clearly needs it (nearby stops). No analytics or crash reporting ships unless a new decision supersedes [D6](DECISIONS.md) and adds consent. The reference app ships five data-collection SDKs; that is listed there as a trap to avoid, not a feature to copy.
 - **Battery.** No foreground services. Periodic refresh is WorkManager only.
 - **Accessibility.** Content descriptions on map controls, TalkBack on lists, minimum 48dp touch targets, text scales to 200 %.

@@ -64,7 +64,7 @@ class FavouriteStopsTest {
 
         compose.onNodeWithText("Atocha").assertIsDisplayed()
         compose.onNode(hasText("Aranjuez") and hasText("5 min")).assertIsDisplayed()
-        compose.onNodeWithText("Origen de los datos: Renfe", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Origen de los datos", substring = true).assertDoesNotExist()
 
         compose.onNodeWithText("Atocha").performClick()
         assertEquals(listOf("open Atocha"), clicks)

@@ -33,7 +33,6 @@ import com.vxmad.transport.core.designsystem.component.LoadingState
 import com.vxmad.transport.core.designsystem.component.SectionHeader
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
-import com.vxmad.transport.transit.kit.DataAttribution
 import com.vxmad.transport.transit.kit.NoStops
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.location.rememberLocation
@@ -185,7 +184,6 @@ private fun LazyListScope.results(
             StopRow(stop, results.near, isFavourite = Favourite.of(stop.ref) in favourites, actions = actions)
         }
     }
-    item { DataAttribution(results.stops.keys) }
 }
 
 @ThemePreviews

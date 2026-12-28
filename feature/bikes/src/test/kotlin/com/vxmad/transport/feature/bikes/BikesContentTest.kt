@@ -54,7 +54,7 @@ class BikesContentTest {
             compose.onNodeWithText(name).assertIsDisplayed()
             compose.onNodeWithText(availability).assertIsDisplayed()
         }
-        compose.onNodeWithText("Powered by EMT de Madrid", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Powered by", substring = true).assertDoesNotExist()
         compose.onNodeWithText("10 - Sol").performClick()
         assertEquals(listOf("10 - Sol"), clicks)
     }
@@ -157,8 +157,6 @@ class BikesContentTest {
 
         compose.onNodeWithText("2 bicis · zona sin anclajes").assertIsDisplayed()
         compose.onNodeWithText("2 - Metro Callao").assertDoesNotExist()
-        compose.onNodeWithText("Powered by EMT de Madrid", substring = true).assertDoesNotExist()
-        compose.onNodeWithText("Bibo (CC0)", substring = true).assertIsDisplayed()
     }
 
     @Test

@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -93,7 +95,7 @@ private fun Forecast(state: WeatherState.Loaded) {
     Now(state.forecast.now)
     NextHours(nextHours(state))
     state.forecast.day(tomorrowOf(state))?.let { Tomorrow(it) }
-    WeatherAttribution()
+    Spacer(Modifier.height(Spacing.medium))
 }
 
 /** The sky goes below the temperature if the text is large. */

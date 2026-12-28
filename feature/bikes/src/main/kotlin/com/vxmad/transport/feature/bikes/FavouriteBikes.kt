@@ -54,7 +54,6 @@ internal fun LazyListScope.favouriteBikes(
             MissingStation(favourite.ref, onRemove = { onToggleFavourite(favourite.ref) })
         }
     }
-    systemsByState[BikesState.LOADED]?.let { item { BikesAttribution(it) } }
 }
 
 /** Not only the station: the list has other things. */

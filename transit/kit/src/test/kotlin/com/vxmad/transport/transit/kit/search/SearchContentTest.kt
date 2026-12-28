@@ -69,7 +69,7 @@ class SearchContentTest {
         }
         compose.onNode(hasText("Sol")).assertDoesNotExist()
         compose.onNodeWithText("Parada 81").assertIsDisplayed()
-        compose.onNodeWithText("Powered by EMT", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Powered by", substring = true).assertDoesNotExist()
     }
 
     @Test

@@ -42,7 +42,7 @@ class MapContentTest {
 
     private val stop = previewStop(TransportMode.CERCANIAS, "Madrid-Recoletos")
     private val clicks = mutableListOf<String>()
-    private val found = MapUiState.Found(listOf(stop), listOf(TransportMode.CERCANIAS))
+    private val found = MapUiState.Found(listOf(stop))
     private var layers by mutableStateOf(TransportMode.entries.toSet())
 
     @Test
@@ -50,36 +50,30 @@ class MapContentTest {
         fun state(stops: List<Stop>, refresh: RefreshState) =
             mapState(Cached(stops, FeedStatus(TransportMode.METRO, null, false, isStale = false)), refresh)
 
-        assertEquals(
-            MapUiState.Found(listOf(stop), listOf(TransportMode.METRO)),
-            state(listOf(stop), RefreshState.RUNNING),
-        )
+        assertEquals(MapUiState.Found(listOf(stop)), state(listOf(stop), RefreshState.RUNNING))
         RefreshState.entries.forEach { assertEquals(MapUiState.NoStops(it), state(emptyList(), it)) }
     }
 
     @Test
     fun `all the modes together show the stops that there are`() {
         val bus = previewStop(TransportMode.EMT_BUS, "Cibeles")
-        val buses = MapUiState.Found(listOf(bus), listOf(TransportMode.EMT_BUS))
+        val buses = MapUiState.Found(listOf(bus))
         val downloading = MapUiState.NoStops(RefreshState.RUNNING)
         val waiting = MapUiState.NoStops(RefreshState.WAITING)
         val missing = MapUiState.NoStops(RefreshState.IDLE)
 
-        assertEquals(
-            MapUiState.Found(listOf(stop, bus), listOf(TransportMode.CERCANIAS, TransportMode.EMT_BUS)),
-            listOf(found, buses, missing).together(),
-        )
+        assertEquals(MapUiState.Found(listOf(stop, bus)), listOf(found, buses, missing).together())
         assertEquals(downloading, listOf(missing, waiting, downloading).together())
         assertEquals(waiting, listOf(missing, waiting).together())
         assertEquals(missing, listOf(missing, missing).together())
     }
 
     @Test
-    fun `the map credits the operators of its stops, and its modes are behind a button`() {
+    fun `the modes of the map are behind a button, and the credits are not under it`() {
         show(found)
 
         compose.onNodeWithText("map with 1").assertIsDisplayed()
-        compose.onNodeWithText("Renfe Operadora", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Renfe Operadora", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Autobús EMT").assertDoesNotExist()
     }
 
@@ -120,7 +114,7 @@ class MapContentTest {
     @Test
     fun `without layers there is still a map`() {
         layers = emptySet()
-        show(MapUiState.Found(emptyList(), emptyList()))
+        show(MapUiState.Found(emptyList()))
 
         compose.onNodeWithText("map with 0").assertIsDisplayed()
         compose.onNodeWithContentDescription("Capas del mapa").assertIsDisplayed()

@@ -20,7 +20,6 @@ import com.vxmad.transport.core.map.LinePaths
 import com.vxmad.transport.core.map.StopsMap
 import com.vxmad.transport.feature.planner.PlannerViewModel
 import com.vxmad.transport.feature.planner.previewItineraries
-import com.vxmad.transport.transit.kit.DataAttribution
 import com.vxmad.transport.transit.kit.ScreenHeader
 import com.vxmad.transport.transit.kit.displayName
 import com.vxmad.transport.transit.kit.map.mapColours
@@ -69,7 +68,6 @@ internal fun RideMapContent(
             is RideMapUiState.Found -> {
                 if (state.path == null) WarningBanner(message = stringResource(KitR.string.kit_map_no_path))
                 Box(modifier = Modifier.weight(1f)) { map(state.path) }
-                DataAttribution(listOf(ride.route.mode))
             }
         }
     }

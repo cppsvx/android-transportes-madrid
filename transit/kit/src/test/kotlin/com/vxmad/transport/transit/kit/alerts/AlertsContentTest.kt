@@ -92,7 +92,7 @@ class AlertsContentTest {
 
         compose.onNodeWithText("No hay avisos ahora").assertIsDisplayed()
         compose.onNodeWithText("Metro, Autobús EMT, Autobús interurbano", substring = true).assertIsDisplayed()
-        compose.onNodeWithText("Renfe Operadora", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Renfe Operadora", substring = true).assertDoesNotExist()
     }
 
     @Test

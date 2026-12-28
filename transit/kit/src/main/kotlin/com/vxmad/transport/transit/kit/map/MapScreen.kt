@@ -35,7 +35,6 @@ import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.core.map.MapColours
 import com.vxmad.transport.core.map.StopsMap
-import com.vxmad.transport.transit.kit.DataAttribution
 import com.vxmad.transport.transit.kit.NoStops
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.ScreenHeader
@@ -145,7 +144,6 @@ internal fun MapContent(
         if (state is MapUiState.Found) {
             notice()
             Box(modifier = Modifier.weight(1f)) { map(state.stops, layersButton) }
-            if (state.modes.isNotEmpty()) DataAttribution(state.modes)
         } else {
             Box(modifier = Modifier.weight(1f)) {
                 Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {

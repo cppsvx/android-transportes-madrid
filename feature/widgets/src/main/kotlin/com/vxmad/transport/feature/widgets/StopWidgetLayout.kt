@@ -33,7 +33,6 @@ import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.common.departures.clockTime
 import com.vxmad.transport.core.feeds.madridTimeZone
 import com.vxmad.transport.feature.widgets.refresh.RefreshAction
-import com.vxmad.transport.transit.kit.attributionRes
 import com.vxmad.transport.transit.kit.departures.departuresPeriod
 import com.vxmad.transport.transit.kit.nameRes
 import kotlin.time.Instant
@@ -41,22 +40,22 @@ import com.vxmad.transport.transit.kit.R as KitR
 
 private val wideWidth = 250.dp
 
-/** From here on there is room for the name of the stop, a line and the source of the data. */
-private val creditHeight = 64.dp
+/** From here on there is room for the name of the stop, a line and where its times come from. */
+private val statusHeight = 64.dp
 private val tallHeight = 150.dp
 
 /** 2×1, 4×1 and 4×2 cells. The first one is for launchers with very low cells, and the last one with high ones. */
 internal val widgetSizes = setOf(
     DpSize(110.dp, 40.dp),
-    DpSize(110.dp, creditHeight),
-    DpSize(wideWidth, creditHeight),
+    DpSize(110.dp, statusHeight),
+    DpSize(wideWidth, statusHeight),
     DpSize(wideWidth, tallHeight),
     DpSize(wideWidth, 230.dp),
 )
 
 /** The row of the refresh button and the padding, that do not grow with the text. */
 private val fixedHeight = 56.dp
-private val footerHeight = 28.dp
+private val footerHeight = 14.dp
 private val lineHeight = 22.dp
 
 /** How many lines a tall widget has room for. The user can make the text of the phone bigger. */
@@ -112,7 +111,7 @@ internal fun StopWidgetLayout(
                 }
                 if (isWide && !isTall && hasStop) RefreshButton()
             }
-            if (size.height >= creditHeight) Footer(mode, content, hasStatus = isWide)
+            if (isWide && size.height >= statusHeight && content != null) Footer(mode, content)
         }
     }
 }
@@ -122,7 +121,7 @@ internal fun StopWidgetLayout(
 private fun WidgetBody(mode: TransportMode, content: WidgetContent?, now: Instant, isWide: Boolean, maxLines: Int) {
     val context = LocalContext.current
     val lines = content?.linesFrom(now).orEmpty()
-    val messageLines = if (LocalSize.current.height >= creditHeight) 2 else 1
+    val messageLines = if (LocalSize.current.height >= statusHeight) 2 else 1
     when {
         content?.source == WidgetSource.UNPUBLISHED -> LinesWithoutTimes(mode, content.lines, isWide)
         lines.isEmpty() -> Message(emptyMessage(context, content), messageLines)
@@ -151,13 +150,11 @@ private fun Message(text: String, maxLines: Int) {
     Text(text = text, style = WidgetText.body, maxLines = maxLines)
 }
 
-/** Where the times come from and from when they are, if [hasStatus], and who gives the data. */
+/** Where the times come from, and from when they are. */
 @Composable
-private fun Footer(mode: TransportMode, content: WidgetContent?, hasStatus: Boolean) {
-    val context = LocalContext.current
-    val status = if (hasStatus) content?.let { statusOf(context, mode, it) } else null
-    if (status != null) Text(text = status, style = WidgetText.small, maxLines = 1)
-    Text(text = context.getString(mode.attributionRes), style = WidgetText.small, maxLines = 1)
+private fun Footer(mode: TransportMode, content: WidgetContent) {
+    val status = statusOf(LocalContext.current, mode, content) ?: return
+    Text(text = status, style = WidgetText.small, maxLines = 1)
 }
 
 /** Real time always says its hour, because it can be some minutes old. */

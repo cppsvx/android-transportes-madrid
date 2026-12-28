@@ -93,7 +93,7 @@ Checked by hand on 2026-12-25, unless another date is given.
 
 ### Licence conditions that affect the app
 
-A reading of the published terms, not legal advice. The full texts are in [licenses](licenses).
+A reading of the published terms, not legal advice. The full texts are in [licenses](licenses). The app shows these credits in Settings → Sources and licences, and in the introduction; those of the background of the map are also on the map.
 
 - **CRTM:** commercial and non-commercial reuse allowed. Show "Powered by CRTM" with a link to crtm.es, say whether the data is raw or processed, keep it up to date, keep the update-date and reuse metadata, and do not imply CRTM endorses the app. Data shared as is must keep the same type of licence; derived works that add value may use another.
 - **EMT:** commercial and non-commercial reuse allowed. Show "Powered by EMT de Madrid", preferably linked to emtmadrid.es. EMT's portal also puts the GTFS under ODC-BY 1.0, which asks for attribution. Real time needs a personal key that must be kept confidential and for exclusive use. The terms do not mention keys inside apps; we take that wording to rule it out ([D10](DECISIONS.md)).

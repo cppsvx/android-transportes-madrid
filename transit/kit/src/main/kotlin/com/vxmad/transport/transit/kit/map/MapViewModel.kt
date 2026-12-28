@@ -29,8 +29,8 @@ sealed interface MapUiState {
     /** No timetable was downloaded yet. */
     data class NoStops(val download: RefreshState) : MapUiState
 
-    /** [modes] are those of the stops, whose operators have to be credited. Both are empty if no mode was chosen. */
-    data class Found(val stops: List<Stop>, val modes: List<TransportMode>) : MapUiState
+    /** [stops] is empty if no mode was chosen. */
+    data class Found(val stops: List<Stop>) : MapUiState
 }
 
 class MapViewModel(stops: StopRepository, private val refresher: FeedRefresher) : ViewModel() {
@@ -53,7 +53,7 @@ class MapViewModel(stops: StopRepository, private val refresher: FeedRefresher) 
         modes.filterNotNull()
             .flatMapLatest { chosen ->
                 // To combine nothing never gives a state.
-                if (chosen.isEmpty()) return@flatMapLatest flowOf(MapUiState.Found(emptyList(), emptyList()))
+                if (chosen.isEmpty()) return@flatMapLatest flowOf(MapUiState.Found(emptyList()))
                 combine(chosen.map { combine(stops.stops(it), refresher.state(it), ::mapState) }) { states ->
                     states.toList().together()
                 }
@@ -73,7 +73,7 @@ class MapViewModel(stops: StopRepository, private val refresher: FeedRefresher) 
 }
 
 internal fun mapState(stops: Cached<List<Stop>>, refresh: RefreshState): MapUiState = when {
-    stops.value.isNotEmpty() -> MapUiState.Found(stops.value, listOf(stops.status.mode))
+    stops.value.isNotEmpty() -> MapUiState.Found(stops.value)
     else -> MapUiState.NoStops(refresh)
 }
 
@@ -83,7 +83,7 @@ internal fun List<MapUiState>.together(): MapUiState {
     val missing = filterIsInstance<MapUiState.NoStops>()
     return when {
         size == 1 -> single()
-        found.isNotEmpty() -> MapUiState.Found(found.flatMap { it.stops }, found.flatMap { it.modes })
+        found.isNotEmpty() -> MapUiState.Found(found.flatMap { it.stops })
         missing.isNotEmpty() -> MapUiState.NoStops(missing.map { it.download }.together())
         else -> first()
     }

@@ -33,13 +33,13 @@ class LineMapContentTest {
     private val clicks = mutableListOf<String>()
 
     @Test
-    fun `it opens in the given direction, lets change it, and credits the operator`() {
+    fun `it opens in the given direction, and lets change it`() {
         show(previewLineMap())
 
         compose.onNodeWithText("Línea 27").assertIsDisplayed()
         compose.onNodeWithText("Hacia Embajadores").assertIsSelected()
         compose.onNodeWithText("map of 1").assertIsDisplayed()
-        compose.onNodeWithText("EMT de Madrid", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("EMT de Madrid", substring = true).assertDoesNotExist()
         compose.onNodeWithText("no publica todo el recorrido", substring = true).assertDoesNotExist()
 
         compose.onNodeWithText("Hacia Plaza Castilla").performClick()

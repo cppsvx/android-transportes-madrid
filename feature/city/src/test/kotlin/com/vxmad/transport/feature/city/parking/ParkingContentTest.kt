@@ -53,7 +53,7 @@ class ParkingContentTest {
             compose.onNodeWithText(details.withPriceSpaces()).assertIsDisplayed()
         }
         compose.onNodeWithText("Tarifas del 27 de diciembre de 2026", substring = true).assertIsDisplayed()
-        compose.onNodeWithText("Ayuntamiento de Madrid (CC BY 4.0)", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Ayuntamiento de Madrid", substring = true).assertDoesNotExist()
 
         compose.onNodeWithText("Olavide").performClick()
         assertEquals(listOf("99"), clicks)
