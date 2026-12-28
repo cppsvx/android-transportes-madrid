@@ -297,6 +297,138 @@ Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f01--design-system-and-theme). Deci
 - **Prove it:** render every preview in light and dark; open them on a phone at 200 % text with `PreviewActivity` (command in the F01 card).
 - **Look at:** the first screen that uses each component: states inside something that scrolls, and a way to refresh without pulling.
 
+### F03 — Stop and station search
+
+Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f03--stop-and-station-search). The manual cases F03-01 to F03-20 are in the [test plan](../testing/TEST_PLAN.md).
+
+**F03-T1 · Local search index** — `eb373e7`
+
+- **Files:** the [search](../../core/common/src/main/kotlin/com/vxmad/transport/core/common/search) package (`StopSearchIndex`, `SearchWord`)
+- **Tests:** `StopSearchIndexTest`
+- **Prove it:** search "atocha", "72" and "juan de la cierva san sebastian": without accents, by number and with words left out.
+- **Look at:** the table of abbreviations when a new feed is added; the order of the results.
+
+**F03-T2 · Search screen** — `9b6a85b`
+
+- **Files:** the [search](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/search) package of the kit, [StopSearchRepository.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/StopSearchRepository.kt), [RecentSearches.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/RecentSearches.kt)
+- **Tests:** `SearchContentTest`, `SearchStatesTest`, `SearchTest`
+- **Prove it:** "atocha" shows Metro, Cercanías and EMT, each with its badge.
+- **Look at:** a new letter cancels the previous search; the state without data offers the download.
+
+**F03-T3 · Result actions** — `ec22975`
+
+- **Files:** [StopRow.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/search/StopRow.kt), [FavouriteButton.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/FavouriteButton.kt), [TransportNavHost.kt](../../app/src/main/java/com/vxmad/transport/navigation/TransportNavHost.kt)
+- **Tests:** `SearchContentTest`, `SearchStatesTest`, `NavigationShellTest` (needs a device)
+- **Prove it:** star a result, force-stop the app, and it is in Home; the map button opens the map over the stop.
+- **Look at:** back returns to the search with its text.
+
+### F04 — Stop detail: live departures
+
+Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f04--stop-detail-live-departures). Decisions: D14, D16. Later change, whose message does not start with a task ID: `61c62a4` (warning about mixed days).
+
+**F04-T1 · Departures use case** — `e27c134`
+
+- **Files:** the [departures](../../core/common/src/main/kotlin/com/vxmad/transport/core/common/departures) package (`DepartureBoard`, `Countdown`)
+- **Tests:** `DepartureBoardTest`, `CountdownTest`
+- **Prove it:** the tests, and EMT 72 with the clock just before and after midnight in Madrid.
+- **Look at:** what `toBoard` groups by; trips that real time adds without a direction.
+
+**F04-T2 · Departures list UI** — `aa79fd5`
+
+- **Files:** the [departures](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/departures) and [stop](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/stop) packages of the kit, [LiveDepartureRepository.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/LiveDepartureRepository.kt), the [realtime](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/realtime) package
+- **Tests:** `DeparturesStatesTest`, `StopContentTest`, `LiveDepartureRepositoryTest`
+- **Prove it:** Madrid-Atocha says "Real time from…". In airplane mode, a banner within 3 minutes, and the timetable stays.
+- **Look at:** no requests with the screen hidden; `maxLiveAge` against the answer timeout and the refresh interval.
+
+**F04-T3 · Direction switching** — `7ee33c1`
+
+- **Files:** [StopDirections.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/StopDirections.kt), [DirectionChips.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/departures/DirectionChips.kt)
+- **Tests:** `StopDirectionsTest`, `StopContentTest`
+- **Prove it:** choose a direction in EMT 72, force-stop, and it is still chosen, also in its card in Home.
+- **Look at:** interurban lines that go to the same place in both directions, such as 455 at stop 08316.
+
+**F04-T4 · Stop info header** — `561c030`
+
+- **Files:** [StopInfo.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/stop/StopInfo.kt), [RouteBadge.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/RouteBadge.kt), [TransitRepositories.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/TransitRepositories.kt)
+- **Tests:** `StopContentTest`, `TransitRepositoriesTest`
+- **Prove it:** Atocha is accessible with 9 lines, and EMT 72 has 14 lines and says nothing about accessibility.
+- **Look at:** nothing is said when the feed says nothing.
+
+### F05 — Favourites
+
+Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f05--favourites). Decisions: D12. Later change, whose message does not start with a task ID: `2e1cc27` (warning in the cards).
+
+**F05-T1 · Favourites store** — `1fe9a10`
+
+- **Files:** [Favourite.kt](../../core/common/src/main/kotlin/com/vxmad/transport/core/common/Favourite.kt), [FavouriteRepository.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/FavouriteRepository.kt), [UserDatabase.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/user/UserDatabase.kt)
+- **Tests:** `FavouriteRepositoryTest`, `FavouriteTest`
+- **Prove it:** star a stop, force-stop the app, and it is in Home and in the search.
+- **Look at:** `user.db` never falls back to deleting its tables; each change of schema has a migration.
+
+**F05-T2 · Home favourites** — `2480443`
+
+- **Files:** the [favourites](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/favourites) package of the kit, [HomeScreen.kt](../../app/src/main/java/com/vxmad/transport/ui/HomeScreen.kt)
+- **Tests:** `FavouriteStopsTest`
+- **Prove it:** drag the first favourite down, force-stop the app, and the order is the same.
+- **Look at:** a stop that is no longer in the timetable; favourites that are not stops keep their places.
+
+### F06 — Route (line) detail
+
+Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f06--route-line-detail). Decisions: D16. F06-T3 is built but **not done**.
+
+**F06-T1 · Route model and stop sequence** — `5af9ebf`
+
+- **Files:** the [lines](../../core/common/src/main/kotlin/com/vxmad/transport/core/common/lines) package (`LineDirection`, `LineTrip`, `DayTimetable`)
+- **Tests:** `LineDirectionTest`, `DayTimetableTest`
+- **Prove it:** the tests, which have C5, C8a and the interurban 632.
+- **Look at:** `findBranches` with the real interurban feed; directions that Renfe does not give.
+
+**F06-T2 · Route detail screen** — `725d377`
+
+- **Files:** the [route](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/route) package of the kit, [LineRepository.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/LineRepository.kt), [LineDao.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/cache/LineDao.kt)
+- **Tests:** `RouteContentTest`, `LineRepositoryTest`
+- **Prove it:** EMT 27 has 28 stops, C8a has two ways to choose from, and Metro 6 is a circle with two directions.
+- **Look at:** the names of the directions and of the ways can be told apart, also in lines 155 and 252.
+
+**F06-T3 · Timetable views** — `58f9cc8` (not done)
+
+- **Files:** the [timetable](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/timetable) package of the kit
+- **Tests:** `TimetableContentTest`
+- **Prove it:** compare one stop per mode with the timetable of the operator. Many interurban lines do not match, and Metro has no timetable.
+- **Look at:** the warning about mixed days is on every screen with interurban times.
+
+### F07 — Stops map
+
+Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f07--stops-map). Decisions: D4. Measurements on a phone: `7b7838d`.
+
+**F07-T0 · Map provider spike** — `81e9417`
+
+- **Files:** [DECISIONS.md](../DECISIONS.md) (D4) and its screenshot. The program was thrown away
+- **Tests:** none
+- **Prove it:** D4 has the choice, the measurements and the screenshot of 1,000 markers.
+- **Look at:** the conditions of OpenFreeMap are still the same. There is no map key.
+
+**F07-T1 · Map screen** — `7feadd7`
+
+- **Files:** [StopsMap.kt](../../core/map/src/main/kotlin/com/vxmad/transport/core/map/StopsMap.kt), [MapViewLifecycle.kt](../../core/map/src/main/kotlin/com/vxmad/transport/core/map/MapViewLifecycle.kt), the [map](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/map) package of the kit
+- **Tests:** `MapContentTest`, `StopFeaturesTest`, `NavigationShellTest` (needs a device)
+- **Prove it:** choose Metro, tap a station, open its line and go back: the sheet is still there. Change tab and return: the same place.
+- **Look at:** the map view is released with its screen.
+
+**F07-T2 · Clustering and density** — `a91b276`
+
+- **Files:** [StopLayers.kt](../../core/map/src/main/kotlin/com/vxmad/transport/core/map/StopLayers.kt), [StopFeatures.kt](../../core/map/src/main/kotlin/com/vxmad/transport/core/map/StopFeatures.kt), [Tapped.kt](../../core/map/src/main/kotlin/com/vxmad/transport/core/map/Tapped.kt)
+- **Tests:** `StopFeaturesTest`, `MapContentTest`
+- **Prove it:** repeat the Perfetto trace of the F07 card on a phone, at zoom 12 with every mode.
+- **Look at:** the speed after adding layers, such as those of F08 and F09.
+
+**F07-T3 · Map attribution and style** — `a019fdb`
+
+- **Files:** [MapCredits.kt](../../core/map/src/main/kotlin/com/vxmad/transport/core/map/MapCredits.kt), [MapStyle.kt](../../core/map/src/main/kotlin/com/vxmad/transport/core/map/MapStyle.kt)
+- **Tests:** `MapCreditsTest`
+- **Prove it:** the credits are over the map in both themes. Without network or saved map, a message and a button within 10 seconds.
+- **Look at:** the text that the provider asks for; the names of the dark map can be read.
+
 ---
 
 ## Known issues
@@ -307,12 +439,13 @@ Problems that already exist, so a review can tell old from new. Each one has a c
 - **Fixed issue:** remove its row and write its code in the [Review log](#review-log), in the row of the review that found it. Start the commit message with the task ID and include the code: `F00-T4 · Fix KI-01: …`.
 - Codes never change and are never used again.
 
-**Next free code: KI-05**
+**Next free code: KI-08**
 
 | Code | Found | Where | Issue | Severity |
 |---|---|---|---|---|
-
-No open issues.
+| KI-05 | 2026-12-28 | F04-T1, [DepartureBoard.kt](../../core/common/src/main/kotlin/com/vxmad/transport/core/common/departures/DepartureBoard.kt#L56) | `toBoard` groups by line and destination, not by direction. If a line goes to the same destination in both directions, all its departures go to the direction of the first one, and are missing from the other. Seen at interurban stop 08316, line 455. Also affects the favourite cards and the map sheet, which use the same choice | Medium |
+| KI-06 | 2026-12-28 | F06-T2, [RouteUiState.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/route/RouteUiState.kt#L67) | Some interurban lines have two directions (154, 252) or two ways (155 and others) with exactly the same name, so the user cannot tell which one to choose | Medium |
+| KI-07 | 2026-12-28 | F04, [FEATURES_DONE.md](../FEATURES_DONE.md#f04--stop-detail-live-departures) | The card says that the dates of "Timetable updated" are in the time zone of the phone. The code uses that of Madrid | Low |
 
 Not issues, because they are planned or documented: empty feature modules, placeholder tabs, backup rules (F25-T4), no CI (F25-T1), no signing (F25-T3), alpha version of detekt.
 
@@ -376,6 +509,11 @@ One row per review, newest first. Findings that stay open go to [Known issues](#
 
 | Date | Task or feature | Reviewed at | Verdict | Findings (C/H/M/L) | Notes |
 |---|---|---|---|---|---|
+| 2026-12-28 | F07 (T0–T3) | `9a548bb` | Incomplete | 0/0/0/0 | The trace of T2 was not repeated, because it needs a phone. The rest of "Done when" was checked on an emulator with API 30, also without a network |
+| 2026-12-28 | F06 (T1, T2) | `9a548bb` | Approved with follow-ups | 0/0/1/0 | KI-06 (medium, T2) is open. T3 was only looked at: it is still not done, as its card says |
+| 2026-12-28 | F05 (T1–T2) | `9a548bb` | Approved | 0/0/0/0 | Star, order and restart checked on an emulator with API 30. TalkBack was not tried |
+| 2026-12-28 | F04 (T1–T4) | `9a548bb` | Approved with follow-ups | 0/0/1/1 | KI-05 (medium, T1) and KI-07 (low, document) are open. Checked at night: the real time of Renfe answered, but no train was late or cancelled |
+| 2026-12-28 | F03 (T1–T3) | `9a548bb` | Approved | 0/0/0/0 | Every "Done when" was checked on an emulator with API 30 and the real timetables |
 | 2026-12-25 | F01 (T1–T3) | `85131bb` | Approved with follow-ups | 0/0/1/1 | Every "Done when" was checked, with previews and on a phone with API 37. KI-03 (medium, T1: white window at a cold start in the dark theme) and KI-04 (low, T3: selected chip hard to tell apart) were fixed the same day. The release build was built but not opened |
 | 2026-12-24 | F00 (T1–T4) | `a351fa9` | Approved with follow-ups | 0/0/1/1 | Second review, after the fixes. Every "Done when" was checked again, on a phone with API 37; the release build opens its four tabs. KI-01 (medium, T4: secrets in UTF-16 files were not found) was fixed on 2026-12-25. KI-02 (low, T3: the tab label "Favoritos" broke mid-word at 200 % text) was fixed the same day |
 | 2026-12-24 | F00 (T1–T4) | `93c5fd5` | Changes needed | 1/0/2/1 | Release build crashed at startup because of `packageScope` (T4). All fixed the same day, and also the lint error and warnings that were already known, which are not counted. Checked on a phone with API 37 |

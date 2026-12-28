@@ -40,6 +40,7 @@
             <option value="$PROJECT_DIR$/server" />
             <option value="$PROJECT_DIR$/server/emt-proxy" />
             <option value="$PROJECT_DIR$/tools" />
+            <option value="$PROJECT_DIR$/tools/detekt-rules" />
             <option value="$PROJECT_DIR$/tools/feeds" />
             <option value="$PROJECT_DIR$/tools/snapshots" />
             <option value="$PROJECT_DIR$/transit" />
