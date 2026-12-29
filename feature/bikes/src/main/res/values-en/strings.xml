@@ -1,6 +1,7 @@
 <resources>
     <string name="bikes_title">Bikes</string>
     <string name="bikes_attribution_bibo">Data source: Bibo (CC0). Processed data</string>
+    <string name="bikes_attribution_rivas">Data source: BicinRivas. Processed data</string>
     <string name="bikes_system_unavailable">It is not possible to know how many bikes there are now in: %s</string>
     <string name="bikes_refresh">Refresh the stations</string>
     <string name="bikes_updated">Updated: %s</string>

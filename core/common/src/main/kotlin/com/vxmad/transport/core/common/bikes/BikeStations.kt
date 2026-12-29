@@ -9,6 +9,9 @@ enum class BikeSystem {
 
     /** That of Boadilla del Monte. Many of its stations are areas without docks. */
     BIBO,
+
+    /** That of Rivas-Vaciamadrid. Its data has no licence: see F17c in docs/DATA_SOURCES.md. */
+    RIVAS,
 }
 
 data class BikeStationRef(val system: BikeSystem, val id: String)

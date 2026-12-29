@@ -13,11 +13,14 @@ import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.transit.kit.AttributionLinks
 import com.vxmad.transport.transit.kit.R as KitR
 
+private const val RIVAS_URL = "https://bicinrivas.rivasciudad.es"
+
 @get:StringRes
 internal val BikeSystem.nameRes: Int
     get() = when (this) {
         BikeSystem.BICIMAD -> R.string.bikes_bicimad
         BikeSystem.BIBO -> R.string.bikes_bibo
+        BikeSystem.RIVAS -> R.string.bikes_rivas
     }
 
 /** Around the stations of the smaller operators, to tell them from those of BiciMAD. Null if there is none. */
@@ -25,6 +28,7 @@ internal val BikeSystem.ring: Color?
     @Composable get() = when (this) {
         BikeSystem.BICIMAD -> null
         BikeSystem.BIBO -> MaterialTheme.colorScheme.onSurface
+        BikeSystem.RIVAS -> MaterialTheme.colorScheme.tertiary
     }
 
 @Composable
@@ -50,6 +54,7 @@ fun BikesAttribution() {
             when (it) {
                 BikeSystem.BICIMAD -> stringResource(KitR.string.kit_attribution_emt) to "https://www.bicimad.com"
                 BikeSystem.BIBO -> stringResource(R.string.bikes_attribution_bibo) to "https://www.biciboadilla.com"
+                BikeSystem.RIVAS -> stringResource(R.string.bikes_attribution_rivas) to RIVAS_URL
             }
         },
     )

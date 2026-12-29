@@ -3,6 +3,8 @@
     <string name="bikes_bicimad" translatable="false">BiciMAD</string>
     <string name="bikes_bibo" translatable="false">Bibo</string>
     <string name="bikes_attribution_bibo">Origen de los datos: Bibo (CC0). Datos procesados</string>
+    <string name="bikes_rivas" translatable="false">BicinRivas</string>
+    <string name="bikes_attribution_rivas">Origen de los datos: BicinRivas. Datos procesados</string>
     <!-- %s is one or more operators, such as "BiciMAD". -->
     <string name="bikes_system_unavailable">Ahora no se puede saber cuántas bicis hay en: %s</string>
     <string name="bikes_refresh">Actualizar las estaciones</string>

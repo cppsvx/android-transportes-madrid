@@ -74,6 +74,40 @@ class GbfsBikeSourceTest {
         assertEquals(listOf("area", "docks"), source.load().stations.map { it.name })
     }
 
+    /** One of its stations, as it was on 2026-12-29. */
+    @Test
+    fun `reads the stations of BicinRivas, which have no address`() {
+        val files = listOf("station_information", "station_status").map { """{"name":"$it","url":"$it"}""" }
+        val source = source(system = BikeSystem.RIVAS) {
+            val data = when (it) {
+                "gbfs" -> """{"en":{"feeds":[]},"es":{"feeds":$files}}"""
+
+                "station_information" ->
+                    """{"stations":[{"station_id":"1","name":"METRO RIVAS VACIAMADRID",
+                        "physical_configuration":"ELECTRICBIKESTATION","lat":40.32833741053124,
+                        "lon":-3.5197736897664056,"altitude":0.0,"capacity":25,"is_virtual_station":false,
+                        "rental_uris":{}}]}"""
+
+                else ->
+                    """{"stations":[{"station_id":"1","num_bikes_available":3,"num_bikes_disabled":0,
+                        "status":"IN_SERVICE","traffic":null,"num_docks_available":22,"num_docks_disabled":0,
+                        "last_reported":1798546049,"is_installed":true,"is_renting":true,"is_returning":true}]}"""
+            }
+            """{"last_updated":1798546095,"ttl":18,"data":$data,"version":"2.3"}"""
+        }
+
+        assertEquals(
+            GenericBikeStation(
+                ref = BikeStationRef(BikeSystem.RIVAS, "1"),
+                name = "METRO RIVAS VACIAMADRID",
+                address = null,
+                place = GeoPoint(40.32833741053124, -3.5197736897664056),
+                availability = BikeAvailability(bikes = 3, docks = 22, canTake = true, canLeave = true),
+            ),
+            source.load().stations.single(),
+        )
+    }
+
     private fun station(id: String, isVirtual: Boolean) =
         """{"station_id":"$id","name":"$id ","lat":40.4,"lon":-3.8,"is_virtual_station":$isVirtual}"""
 
@@ -87,8 +121,12 @@ class GbfsBikeSourceTest {
         javaClass.getResource("/gbfs/$url")?.readText() ?: throw FileNotFoundException(url)
     }
 
-    private fun source(url: String = "gbfs", answer: (String) -> String) = GbfsBikeSource(
-        system = BikeSystem.BICIMAD,
+    private fun source(
+        url: String = "gbfs",
+        system: BikeSystem = BikeSystem.BICIMAD,
+        answer: (String) -> String,
+    ) = GbfsBikeSource(
+        system = system,
         url = url,
         client = GbfsClient { answer(it) },
         clock = object : Clock {

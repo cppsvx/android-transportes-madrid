@@ -552,7 +552,7 @@ Goal: stations with free bikes/docks, favourites, map. Evidence: the reference a
 - [x] **F17-T3 · Other operators** — `Phone` · deps: F17-T1, DATA F17
   - Do: add Bibo and BiciBinRivas via their verified feeds/APIs behind the same `GenericBikeStation` model. BiciBinRivas publishes no licence: get permission first, or leave it out.
   - Done when: all three operators render in one map with per-operator styling.
-  - Done: 2026-12-27, with two operators. BiciBinRivas is left out, because it still publishes no licence and nobody has asked for permission. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
+  - Done: 2026-12-27, with two operators. BiciBinRivas is left out, because it still publishes no licence and nobody has asked for permission. Added on 2026-12-29 by decision of the owner, still without either. Details in [FEATURES_DONE.md](FEATURES_DONE.md).
 - [x] **F17-T4 · Favourite stations** — `Phone` · deps: F17-T2, F05-T1
   - Do: star stations; show them on Home with availability.
   - Done when: a favourited BiciMAD station appears on Home.

@@ -173,6 +173,26 @@ class BikesContentTest {
         compose.onNodeWithText("Ahora no se puede saber cuántas bicis hay en: Bibo").assertIsDisplayed()
     }
 
+    @Test
+    fun `the stations of BicinRivas say their operator, also when it does not answer`() {
+        var rivas by mutableStateOf(
+            previewBikes().copy(
+                system = BikeSystem.RIVAS,
+                stations = previewStations().take(1).map { it.copy(ref = BikeStationRef(BikeSystem.RIVAS, "1")) },
+            ),
+        )
+        compose.setContent {
+            TransporteMadridTheme {
+                BikesContent(BikesUiState(listOf(bibo(), rivas)), view, ListOrigin(), BikesActions()) {}
+            }
+        }
+        compose.onNodeWithText("BicinRivas · 5 bicis · 21 anclajes libres").assertIsDisplayed()
+
+        rivas = SystemBikes(BikeSystem.RIVAS, BikesState.UNAVAILABLE)
+
+        compose.onNodeWithText("Ahora no se puede saber cuántas bicis hay en: BicinRivas").assertIsDisplayed()
+    }
+
     private fun bibo(): SystemBikes {
         val area = BikeAvailability(bikes = 2, docks = null, canTake = true, canLeave = true)
         val station = previewStation("PALACIO", area).copy(ref = BikeStationRef(BikeSystem.BIBO, "PALACIO"))

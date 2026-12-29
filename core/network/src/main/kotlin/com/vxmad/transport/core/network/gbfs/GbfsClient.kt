@@ -12,7 +12,7 @@ import kotlin.time.Instant
 private const val PREFERRED_LANGUAGE = "es"
 
 /**
- * Reads bike systems in GBFS 2, the format of BiciMAD and Bibo. Start with [discover].
+ * Reads bike systems in GBFS 2, the format of every operator of the app. Start with [discover].
  *
  * Every function blocks, and throws an [IOException] if there is no connection or the content is
  * not the expected one.
