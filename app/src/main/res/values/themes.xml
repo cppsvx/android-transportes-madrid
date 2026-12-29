@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- The window shows before Compose draws. Its background is the one of LightColorScheme. -->
+    <!--
+        The window shows before Compose draws. Its background must be a resource: from Android 12 the system
+        ignores a colour that is written here, and uses white or black, by the mode of the phone.
+    -->
     <style name="Theme.TransporteMadrid" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">#F9F9FF</item>
+        <item name="android:windowBackground">@color/window_background</item>
     </style>
 </resources>
