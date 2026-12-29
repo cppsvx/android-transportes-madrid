@@ -653,6 +653,7 @@ Add them by hand from the launcher: long press on the background → Widgets.
 | F18-13 | 2 | A | Colours and legend | They match the spaces of each one, and "Not known" has its own |
 | F18-14 | 2 | A | App in English and in Spanish | Prices and decimals in the format of the language |
 | F18-15 | 3 | A | Change Map/List, rotate, process death with a sheet open | No crash; the view is kept |
+| F18-16 | 2 | A | Plaza de las Cortes, with and without a connection | From 1 h 31 min to 11 h, 0.0498 € per minute, and not in total |
 
 ### F19 — Fares
 

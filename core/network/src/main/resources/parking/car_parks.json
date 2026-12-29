@@ -1505,7 +1505,7 @@
                     "from": 91,
                     "to": 660,
                     "price": "0.0498",
-                    "unit": "TOTAL"
+                    "unit": "PER_MINUTE"
                 },
                 {
                     "from": 661,

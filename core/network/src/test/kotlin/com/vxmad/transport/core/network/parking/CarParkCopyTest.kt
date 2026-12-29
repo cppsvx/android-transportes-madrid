@@ -51,6 +51,16 @@ class CarParkCopyTest {
     }
 
     @Test
+    fun `no car park of the app has a whole stay for some cents`() {
+        val tenCents = Money.ofCents(10)
+        val tooCheap = CarParkCopy.ofTheApp().carParks.filter { carPark ->
+            carPark.rates.any { it.unit == RateUnit.TOTAL && it.price < tenCents }
+        }
+
+        assertEquals(emptyList<String>(), tooCheap.map { it.name })
+    }
+
+    @Test
     fun `three car parks of the app have the prices of the service`() {
         val prices = CarParkCopy.ofTheApp().carParks.associate { it.name to it.rates.costOf(60)?.toBigDecimal() }
 

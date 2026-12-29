@@ -23,6 +23,9 @@ private const val ACTIONS = "http://tempuri.org/iInfoParking"
 /** The service often marks the maximum of a day as a price per minute. No minute costs a euro. */
 private val maxPricePerMinute = Money.ofCents(99)
 
+/** It also marks a price per minute as that of the whole stay. No stay costs less than this, nor does entering. */
+private val minTotalPrice = Money.ofCents(10)
+
 private val dateFormat = LocalDateTime.Format {
     date(kotlinx.datetime.LocalDate.Formats.ISO)
     char('T')
@@ -124,6 +127,7 @@ private fun Element.toRate(): ParkingRate? {
     // With a price of zero, nobody has filled it in: it is not free.
     val price = text("rate")?.let(Money::parse)?.takeIf { it > Money.ZERO }
     if (from == null || to == null || price == null) return null
-    val isPerMinute = text("periodPricing").equals("Minutos", ignoreCase = true) && price <= maxPricePerMinute
+    val saysPerMinute = text("periodPricing").equals("Minutos", ignoreCase = true)
+    val isPerMinute = price < minTotalPrice || (saysPerMinute && price <= maxPricePerMinute)
     return ParkingRate(from, to, price, if (isPerMinute) RateUnit.PER_MINUTE else RateUnit.TOTAL)
 }

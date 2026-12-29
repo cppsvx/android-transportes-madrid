@@ -88,6 +88,21 @@ class ParkingClientTest {
     }
 
     @Test
+    fun `a price of some cents is never that of a whole stay, whatever it says`() {
+        val perMinute = "<ns2:periodPricing>Minutos</ns2:periodPricing><ns2:rate>"
+        val total = "<ns2:periodPricing>Máximo</ns2:periodPricing><ns2:rate>"
+        fun unitOf(price: String): RateUnit {
+            // As in Plaza de las Cortes.
+            val text = resource("detail.xml").replace("${perMinute}0.0489", total + price)
+            return client(text).details("15", noon).rates.single { it.fromMinute == 91 }.unit
+        }
+
+        assertEquals(RateUnit.PER_MINUTE, unitOf("0.0498"))
+        // What some car parks ask for to enter.
+        assertEquals(RateUnit.TOTAL, unitOf("0.3600"))
+    }
+
+    @Test
     fun `what is not the expected document is a failure`() {
         listOf("", "<html><body>Access Denied</body></html>", "<!DOCTYPE a><a/>").forEach { text ->
             assertThrows(text, IOException::class.java) { client(text).list() }
