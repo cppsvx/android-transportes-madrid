@@ -37,7 +37,9 @@ internal const val STOPS = "stops"
 internal const val STOP_ICONS = "stop-icons"
 internal const val CLUSTERS = "clusters"
 private const val CLUSTER_COUNTS = "cluster-counts"
-private const val FOCUS = "focus"
+
+/** The highest layer of the stops. */
+internal const val FOCUS = "focus"
 
 /** The library adds these to each cluster. */
 private const val COUNT = "point_count"

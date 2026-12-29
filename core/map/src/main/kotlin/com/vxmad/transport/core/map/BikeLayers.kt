@@ -11,6 +11,7 @@ import com.vxmad.transport.core.designsystem.theme.ModeAccent
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
+import org.maplibre.android.style.layers.Layer
 import org.maplibre.android.style.layers.PropertyFactory.circleColor
 import org.maplibre.android.style.layers.PropertyFactory.circleRadius
 import org.maplibre.android.style.layers.PropertyFactory.circleStrokeColor
@@ -55,17 +56,25 @@ internal fun Style.Builder.withBikes(
     rings: Map<BikeSystem, Color>,
     hasFonts: Boolean,
 ): Style.Builder {
-    val border = byLevel(colours) { it.content.toArgb() }
     withSource(GeoJsonSource(BIKES))
-    withLayer(
-        CircleLayer(BIKES, BIKES).withProperties(
-            circleColor(byLevel(colours) { it.container.toArgb() }),
-            circleStrokeColor(rings.orElse(border) { Expression.color(it.toArgb()) }),
-            circleStrokeWidth(rings.orElse(Expression.literal(BORDER_WIDTH)) { Expression.literal(RING_WIDTH) }),
-            circleRadius(byZoom(far = 3f, near = 15f)),
-        ),
+    bikeLayers(colours, rings, hasFonts).forEach(::withLayer)
+    return this
+}
+
+/** From the lowest to the highest. */
+internal fun bikeLayers(
+    colours: Map<BikeLevel, ModeAccent>,
+    rings: Map<BikeSystem, Color>,
+    hasFonts: Boolean,
+): List<Layer> {
+    val border = byLevel(colours) { it.content.toArgb() }
+    val circles = CircleLayer(BIKES, BIKES).withProperties(
+        circleColor(byLevel(colours) { it.container.toArgb() }),
+        circleStrokeColor(rings.orElse(border) { Expression.color(it.toArgb()) }),
+        circleStrokeWidth(rings.orElse(Expression.literal(BORDER_WIDTH)) { Expression.literal(RING_WIDTH) }),
+        circleRadius(byZoom(far = 3f, near = 15f)),
     )
-    return if (hasFonts) withLayer(bikeCountLayer(colours)) else this
+    return if (hasFonts) listOf(circles, bikeCountLayer(colours)) else listOf(circles)
 }
 
 private fun bikeCountLayer(colours: Map<BikeLevel, ModeAccent>): SymbolLayer =
@@ -92,6 +101,8 @@ internal fun List<GenericBikeStation>.toBikeFeatures(): FeatureCollection = Feat
         }
     },
 )
+
+internal val Feature.isBikeStation get() = hasNonNullValueForProperty(SYSTEM_PROPERTY)
 
 internal fun Feature.toBikeStationRef() =
     BikeStationRef(BikeSystem.valueOf(getStringProperty(SYSTEM_PROPERTY)), getStringProperty(ID_PROPERTY))

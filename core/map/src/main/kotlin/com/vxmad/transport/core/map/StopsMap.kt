@@ -21,6 +21,7 @@ import kotlinx.coroutines.withContext
  * With [line], the stops are those of a line, in order. They are drawn over its paths and not in groups,
  * and the first time the map shows the whole line. A button does it again.
  *
+ * The [marks] are over the stops, and a tap opens the nearest thing of all.
  * With [me], it shows where the user is. [buttons] are in a corner, over the map.
  * With [onChoosePlace], the user can choose the centre of the map with a button, whose text is [chooseLabel].
  * [onAreaChange] receives what is on the screen each time that the map stops moving.
@@ -36,6 +37,7 @@ fun StopsMap(
     modifier: Modifier = Modifier,
     focus: Stop? = null,
     line: LinePaths? = null,
+    marks: List<MapMarks> = emptyList(),
     me: MyLocation? = null,
     onChoosePlace: ((GeoPoint) -> Unit)? = null,
     chooseLabel: String? = null,
@@ -63,13 +65,16 @@ fun StopsMap(
             if (line != null && paths != null) style.showPaths(paths, line.accent)
         }
     }
+    MarksLayers(state.loaded, marks)
     MyLocationLayer(map, state.loaded?.style, me)
     VisibleArea(map, state.loaded?.style, onAreaChange)
     MapTaps(map) { place, reach ->
-        val tapped = tappedAt(place, reach)
+        val tapped = tappedAt(place, reach, marks)
         when (tapped) {
             is Tapped.OneStop -> onStopClick(tapped.stop)
             is Tapped.Cluster -> open(tapped)
+            is Tapped.Bike -> marks.filterIsInstance<BikeMarks>().forEach { it.onClick(tapped.station) }
+            is Tapped.CarPark -> marks.filterIsInstance<CarParkMarks>().forEach { it.onClick(tapped.id) }
             null -> Unit
         }
         tapped != null

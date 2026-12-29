@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.CircleLayer
+import org.maplibre.android.style.layers.Layer
 import org.maplibre.android.style.layers.PropertyFactory.circleColor
 import org.maplibre.android.style.layers.PropertyFactory.circleRadius
 import org.maplibre.android.style.layers.PropertyFactory.circleStrokeColor
@@ -21,7 +22,7 @@ import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.Point
 
 /** The source and the layer of the car parks. */
-private const val CAR_PARKS = "car-parks"
+internal const val CAR_PARKS = "car-parks"
 private const val CAR_PARK_COUNTS = "car-park-counts"
 private const val ID_PROPERTY = "carParkId"
 
@@ -71,15 +72,19 @@ fun CarParksMap(
 /** Without [hasFonts] there are no numbers. */
 private fun Style.Builder.withCarParks(colours: Map<ParkingLevel, ModeAccent>, hasFonts: Boolean): Style.Builder {
     withSource(GeoJsonSource(CAR_PARKS))
-    withLayer(
-        CircleLayer(CAR_PARKS, CAR_PARKS).withProperties(
-            circleColor(byLevel(colours) { it.container.toArgb() }),
-            circleStrokeColor(byLevel(colours) { it.content.toArgb() }),
-            circleStrokeWidth(BORDER_WIDTH),
-            circleRadius(byZoom(far = FAR_RADIUS, near = NEAR_RADIUS)),
-        ),
+    carParkLayers(colours, hasFonts).forEach(::withLayer)
+    return this
+}
+
+/** From the lowest to the highest. */
+internal fun carParkLayers(colours: Map<ParkingLevel, ModeAccent>, hasFonts: Boolean): List<Layer> {
+    val circles = CircleLayer(CAR_PARKS, CAR_PARKS).withProperties(
+        circleColor(byLevel(colours) { it.container.toArgb() }),
+        circleStrokeColor(byLevel(colours) { it.content.toArgb() }),
+        circleStrokeWidth(BORDER_WIDTH),
+        circleRadius(byZoom(far = FAR_RADIUS, near = NEAR_RADIUS)),
     )
-    return if (hasFonts) withLayer(countLayer(CAR_PARK_COUNTS, CAR_PARKS, colours)) else this
+    return if (hasFonts) listOf(circles, countLayer(CAR_PARK_COUNTS, CAR_PARKS, colours)) else listOf(circles)
 }
 
 internal fun List<CarParkNow>.toCarParkFeatures(): FeatureCollection = FeatureCollection.fromFeatures(
@@ -91,5 +96,7 @@ internal fun List<CarParkNow>.toCarParkFeatures(): FeatureCollection = FeatureCo
         }
     },
 )
+
+internal val Feature.isCarPark get() = hasNonNullValueForProperty(ID_PROPERTY)
 
 internal fun Feature.toCarParkId(): String = getStringProperty(ID_PROPERTY)

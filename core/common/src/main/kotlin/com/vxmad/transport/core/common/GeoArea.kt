@@ -12,4 +12,8 @@ data class GeoArea(val south: Double, val west: Double, val north: Double, val e
         val degreesEast = degreesNorth / cos(Math.toRadians((south + north) / 2))
         return GeoArea(south - degreesNorth, west - degreesEast, north + degreesNorth, east + degreesEast)
     }
+
+    /** Whether they share a part. */
+    fun overlaps(other: GeoArea): Boolean =
+        south <= other.north && other.south <= north && west <= other.east && other.west <= east
 }
