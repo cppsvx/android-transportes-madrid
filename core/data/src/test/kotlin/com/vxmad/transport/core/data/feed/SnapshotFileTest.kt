@@ -1,6 +1,8 @@
 package com.vxmad.transport.core.data.feed
 
 import android.database.sqlite.SQLiteDatabase
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.TestClock
 import com.vxmad.transport.core.data.cache.TransitDatabase
@@ -29,6 +31,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File
+import kotlin.concurrent.thread
 
 /** The snapshot files that the app writes, and those of older formats. */
 @RunWith(RobolectricTestRunner::class)
@@ -80,6 +83,28 @@ class SnapshotFileTest {
 
         assertTrue("$error", error is UnusableFeedException)
         assertFalse(file.exists())
+    }
+
+    @Test
+    fun `an update during the export does not leave an incomplete file`() = runBlocking {
+        lateinit var update: Thread
+        val updated = databaseWithQueryListener { sql, database ->
+            // The export has copied nothing yet, and already knows which snapshot it copies.
+            if (sql.startsWith("SELECT rowid") && "FROM ${snapshotTables.first().name} " in sql) {
+                update = thread { runBlocking { database.import() } }
+                // An update that has to wait for the export does not end in this time.
+                update.join(1_000)
+            }
+        }
+        updated.import()
+
+        importer(updated).exportSnapshot(TransitFeed.CERCANIAS, file)
+        importer(otherPhone).importSnapshot(TransitFeed.CERCANIAS, file, manifest)
+        update.join()
+
+        assertTrue(updated.rows().getValue("trips").isNotEmpty())
+        assertEquals(updated.rows(), otherPhone.rows())
+        updated.close()
     }
 
     /** There is only one real format, so the older ones are invented: the current one, before two changes. */
@@ -165,6 +190,16 @@ class SnapshotFileTest {
         lastDay = LocalDate(2027, 1, 21),
         source = SnapshotSource("", null, "", "", "", "", ""),
     )
+
+    /** Calls [onQuery] before each query, in its thread. */
+    private fun databaseWithQueryListener(onQuery: (sql: String, TransitDatabase) -> Unit): TransitDatabase {
+        lateinit var database: TransitDatabase
+        database = Room.inMemoryDatabaseBuilder(
+            ApplicationProvider.getApplicationContext(),
+            TransitDatabase::class.java,
+        ).allowMainThreadQueries().setQueryCallback({ sql, _ -> onQuery(sql, database) }, Runnable::run).build()
+        return database
+    }
 
     private fun importer(database: TransitDatabase) = FeedImporter(database, clock, Dispatchers.IO)
 

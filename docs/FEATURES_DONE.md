@@ -595,7 +595,7 @@ Card format:
   - On an emulator, follow the cases of F23 in the [test plan](testing/TEST_PLAN.md) with `OfflineTest`. The last results are those of [2026-12-28](testing/results/2026-12-28-emulator-api30.md).
 - **Notes:**
   - **To change the tables of the timetables**, follow [D18](DECISIONS.md).
-  - `FeedImporter.exportSnapshot` has no screen yet.
+  - `FeedImporter.exportSnapshot` has no screen yet. It copies everything in one transaction, so an update that runs meanwhile waits until the file is complete.
   - **First download:** `SettingsEffects` (`:app`) schedules it when the introduction ends. It is the periodic update of `FeedRefresher`, so WorkManager continues it after the app or the phone restarts: about 10 minutes later, or in some seconds if the user asked for it. Meanwhile "Download now" is there. `preloadOf` turns the state of the four modes into the card. The card also appears after the user deletes the data.
   - The progress counts transport modes and not megabytes, because the size is not known before. It is less than 10 MB with the copies of the daily job, and about 110 MB if they fail and the app has to use the files of the operators.
   - "Download now" does not ask for free storage first, unlike the download that starts by itself. If there is not enough, it fails and the card says it.

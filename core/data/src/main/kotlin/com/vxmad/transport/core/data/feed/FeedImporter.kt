@@ -75,13 +75,18 @@ internal class FeedImporter(
     /**
      * Saves the data of a feed in a new [file], which [importSnapshot] can read, also in a later version of the
      * app. Throws an [IOException] if there is no data. No screen uses it yet.
+     *
+     * It is one transaction, so an update that runs meanwhile waits, and cannot delete the rows before they are
+     * copied.
      */
     suspend fun exportSnapshot(feed: TransitFeed, file: File) = withContext(dispatcher) {
         val context = currentCoroutineContext()
-        val snapshotId = database.feedDao().find(feed.mode)?.snapshotId?.takeIf { it != 0L }
-            ?: throw UnusableFeedException("There is no data of $feed")
         try {
-            writeSnapshotFile(database, snapshotId, file, context::ensureActive)
+            database.withTransaction {
+                val snapshotId = database.feedDao().find(feed.mode)?.snapshotId?.takeIf { it != 0L }
+                    ?: throw UnusableFeedException("There is no data of $feed")
+                writeSnapshotFile(database, snapshotId, file, context::ensureActive)
+            }
         } catch (e: SQLiteException) {
             throw IOException("Cannot save the snapshot of $feed", e)
         }
