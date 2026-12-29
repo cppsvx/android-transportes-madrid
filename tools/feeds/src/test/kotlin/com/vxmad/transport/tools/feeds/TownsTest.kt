@@ -39,6 +39,21 @@ class TownsTest {
         assertEquals("Atlantic/Canary", towns[1].timeZone.id)
     }
 
+    @Test
+    fun `the article goes first, in each of the names of the town`() {
+        val names = mapOf(
+            "Rosario, El" to "El Rosario",
+            "Eliana, l'" to "L'Eliana",
+            "Coves de Vinromà, les" to "Les Coves de Vinromà",
+            "Pinós, el/Pinoso" to "El Pinós/Pinoso",
+            "Lorcha/Orxa, l'" to "Lorcha/L'Orxa",
+            "Dulantzi / Alegría" to "Dulantzi / Alegría",
+        )
+        val lines = names.keys.mapIndexed { index, name -> line(name, "ADM3", "0000$index", 1.0) }
+
+        assertEquals(names.values.toList(), townsOf(lines).all.map { it.town.name })
+    }
+
     private fun line(
         name: String,
         kind: String,

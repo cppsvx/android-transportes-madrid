@@ -31,8 +31,9 @@ private val mainTowns = setOf("PPLC", "PPLA", "PPLA2", "PPLA3")
 /** About 100 metres. */
 private const val DECIMALS = 3
 
-/** "Rosario, El" is "El Rosario". */
-private val articleAtTheEnd = Regex("(.+), (El|La|Los|Las|O|A|Os|As|Es|Sa|Els|Les|L')")
+/** "Rosario, El" is "El Rosario". A town can have two names, as in "Pinós, el/Pinoso", and each one its article. */
+private val articleAtTheEnd =
+    Regex("([^/ ][^/]*), (El|La|Los|Las|O|A|Os|As|Es|Sa|Els|Les|L')(?= */|$)", RegexOption.IGNORE_CASE)
 
 /** Writes the list of towns that the app has inside, in the file of the first argument. */
 fun main(args: Array<String>) {
@@ -72,14 +73,17 @@ private fun townOf(area: Place, inside: List<Place>): TownPlaces {
 }
 
 private class Place(columns: List<String>) {
-    val name = articleAtTheEnd.matchEntire(columns[NAME])
-        ?.let { it.groupValues[2] + (if (it.groupValues[2].endsWith("'")) "" else " ") + it.groupValues[1] }
-        ?: columns[NAME]
+    val name = columns[NAME].withArticlesFirst()
     val kind = columns[KIND]
     val municipality = columns[MUNICIPALITY]
     val population = columns[POPULATION].toLongOrNull() ?: 0
     val timeZone = columns[TIME_ZONE]
     val point = GeoPoint(columns[LATITUDE].rounded(), columns[LONGITUDE].rounded())
+}
+
+private fun String.withArticlesFirst() = articleAtTheEnd.replace(this) {
+    val (name, article) = it.destructured
+    article.replaceFirstChar(Char::uppercase) + (if (article.endsWith("'")) "" else " ") + name
 }
 
 private fun String.rounded() = toBigDecimal().setScale(DECIMALS, RoundingMode.HALF_UP).toDouble()

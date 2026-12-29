@@ -18,6 +18,13 @@ class TownFileTest {
     }
 
     @Test
+    fun `no name has its article at the end`() {
+        // Not every comma is wrong: there is "Saus, Camallera i Llampaies".
+        val articleAtTheEnd = Regex(", \\S{1,3} *(/|$)")
+        assertEquals(emptyList<String>(), towns.all.map { it.town.name }.filter(articleAtTheEnd::containsMatchIn))
+    }
+
+    @Test
     fun `it knows in which town a place is`() {
         val places = mapOf(
             "Toledo" to GeoPoint(39.8628, -4.0273),

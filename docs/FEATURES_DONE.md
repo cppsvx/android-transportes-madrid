@@ -541,7 +541,7 @@ Card format:
 - **Notes:**
   - **Source:** Open-Meteo, without a key. Its free service is only for non-commercial use, with fewer than 10,000 requests a day: see [DATA_SOURCES.md](DATA_SOURCES.md) (F20). The app has no advertising and no subscriptions.
   - **Privacy:** `OpenMeteoClient` asks for the centre of the town, so the service knows the town and never the place of the user ([D19](DECISIONS.md)). Until 2026-12-28 it was always Madrid.
-  - **Town:** `Towns` (`:core:common`) finds the nearest one in a list that is inside the app, made with `./gradlew :tools:feeds:towns`. It is the nearest centre and not the real border, so near a border it can be the next town. The districts of the cities count as their city.
+  - **Town:** `Towns` (`:core:common`) finds the nearest one in a list that is inside the app, made with `./gradlew :tools:feeds:towns`. It is the nearest centre and not the real border, so near a border it can be the next town. The districts of the cities count as their city. GeoNames writes some names with the article at the end ("Eliana, l'", "Pinós, el/Pinoso"), and the program puts it first.
   - While the location is unknown the app waits 5 seconds, and then has the weather of Madrid until it is known.
   - The temperatures are in degrees Celsius. The times are instants, and the hours and the days are those of the town, which matters in the Canary Islands.
   - **Requests:** at most one each 30 minutes for each town, and only while the Weather tab is visible. A failed one is repeated after 5 minutes, or with the button. Without a connection, the last forecast stays for two hours, with its time. It is not saved on the phone, so the app starts without it.

@@ -152,7 +152,7 @@ Algueña	38.339,-1.004
 Alicante	38.345,-0.481		38.341,-0.498;38.283,-0.521;38.37,-0.431;38.368,-0.427
 Almoradí	38.109,-0.792		
 Almudaina	38.76,-0.351		
-Alqueria d'Asnar, l'	38.767,-0.417		
+l'Alqueria d'Asnar	38.767,-0.417		
 Altea	38.599,-0.052		
 Aspe	38.345,-0.767		
 Balones	38.737,-0.343		
@@ -177,7 +177,7 @@ Benimarfull	38.776,-0.391
 Benimassot	38.75,-0.283		
 Benimeli	38.824,-0.042		
 Benissa	38.715,0.048		
-Benitachell/Poble Nou de Benitatxell, el	38.733,0.144		
+Benitachell/El Poble Nou de Benitatxell	38.733,0.144		
 Biar	38.631,-0.765		
 Bigastro	38.062,-0.898		
 Bolulla	38.675,-0.112		
@@ -186,7 +186,7 @@ Calp / Calpe	38.645,0.045
 Callosa d'En Sarrià	38.65,-0.117		
 Callosa de Segura	38.125,-0.878		
 El Campello	38.429,-0.398		38.433,-0.383
-Campo de Mirra/Camp de Mirra, el	38.7,-0.795		
+Campo de Mirra/El Camp de Mirra	38.7,-0.795		
 Cañada	38.674,-0.813		
 Castalla	38.597,-0.672		
 Castell de Castells	38.726,-0.192		
@@ -210,16 +210,16 @@ Gata de Gorgos	38.774,0.085
 Gaianes	38.814,-0.407		
 Gorga	38.719,-0.356		
 Granja de Rocamora	38.152,-0.892		
-Castell de Guadalest, el	38.669,-0.177		
+El Castell de Guadalest	38.669,-0.177		
 Guardamar del Segura	38.09,-0.656		
-Fondó de les Neus, el/Hondón de las Nieves	38.308,-0.853		
+El Fondó de les Neus/Hondón de las Nieves	38.308,-0.853		
 Hondón de los Frailes	38.274,-0.929		
 Ibi	38.625,-0.572		
 Jacarilla	38.062,-0.868		
 Xaló	38.741,-0.011		
 Javea	38.783,0.167		
 Jijona/Xixona	38.606,-0.419		
-Lorcha/Orxa, l'	38.855,-0.321		
+Lorcha/L'Orxa	38.855,-0.321		
 Llíber	38.719,0.008		
 Millena	38.731,-0.363		
 Monforte del Cid	38.38,-0.729		
@@ -239,7 +239,7 @@ Pedreguer	38.793,0.034
 Pego	38.843,-0.117		
 Penàguila	38.68,-0.358		
 Petrer	38.491,-0.738		
-Pinós, el/Pinoso	38.402,-1.042		
+El Pinós/Pinoso	38.402,-1.042		
 Planes	38.785,-0.343		
 Polop de Marina	38.623,-0.131		
 Rafal	38.105,-0.849		
@@ -247,7 +247,7 @@ El Ràfol d'Almúnia	38.83,-0.045
 Redován	38.116,-0.91		
 Relleu	38.587,-0.312		
 Rojales	38.088,-0.725		
-Romana, la	38.368,-0.899		
+La Romana	38.368,-0.899		
 Sagra	38.811,-0.066		
 Salinas	38.52,-0.912		
 Sanet y Negrals	38.82,-0.034		
@@ -266,11 +266,11 @@ Tollos	38.756,-0.275
 Tormos	38.801,-0.072		
 la Torre de les Maçanes	38.609,-0.401		
 Torrevieja	37.979,-0.682		37.998,-0.686;37.998,-0.687
-Vall d'Alcalà, la	38.79,-0.25		
+La Vall d'Alcalà	38.79,-0.25		
 Vall de Ebo	38.806,-0.159		
 Vall de Gallinera	38.823,-0.242		
 La Vall de Laguar	38.755,-0.109		
-Verger, el	38.854,0.001		
+El Verger	38.854,0.001		
 Villajoyosa	38.508,-0.233		38.525,-0.167
 Villena	38.637,-0.866		
 els Poblets	38.854,0.021		
@@ -1814,7 +1814,7 @@ Atzeneta del Maestrat	40.234,-0.152
 Aín	39.892,-0.343		
 Albocàsser	40.35,0.033		
 Alcalà de Xivert	40.3,0.233		
-Alcora, l'	40.067,-0.2		
+l'Alcora	40.067,-0.2		
 Alcudia de Veo	39.917,-0.35		
 Alfondeguilla	39.833,-0.267		
 Algimia de Almonacid	39.917,-0.433		
@@ -1854,7 +1854,7 @@ Cinctorres	40.583,-0.217
 Cirat	40.05,-0.45		
 Cortes de Arenoso	40.188,-0.542		
 Costur	40.12,-0.174		
-Coves de Vinromà, les	40.31,0.121		
+Les Coves de Vinromà	40.31,0.121		
 Culla	40.337,-0.166		
 Chert/Xert	40.519,0.158		
 Chilches/Xilxes	39.776,-0.173		
@@ -1875,8 +1875,8 @@ la Jana	40.505,0.231
 Jérica	39.917,-0.567		
 Lucena del Cid	40.133,-0.283		
 Ludiente	40.083,-0.367		
-Llosa, la	39.767,-0.2		
-Mata de Morella, la	40.617,-0.28		
+La Llosa	39.767,-0.2		
+La Mata de Morella	40.617,-0.28		
 Matet	39.933,-0.467		
 Moncofa	39.809,-0.147		
 Montán	40.033,-0.55		
@@ -1893,8 +1893,8 @@ Peníscola/Peñíscola	40.357,0.407
 Pina de Montalgrao	40.017,-0.65		
 Portell de Morella	40.533,-0.262		
 Puebla de Arenoso	40.1,-0.583		
-Pobla de Benifassà, la	40.656,0.158		
-Pobla Tornesa, la	40.117,-0.05		
+La Pobla de Benifassà	40.656,0.158		
+La Pobla Tornesa	40.117,-0.05		
 Ribesalbes	40.017,-0.267		
 Rossell	40.618,0.221		
 Sacañet	39.867,-0.717		
@@ -1919,10 +1919,10 @@ El Toro	39.983,-0.75
 Torralba del Pinar	39.983,-0.433		
 Torreblanca	40.22,0.197		
 Torrechiva	40.05,-0.4		
-Torre d'En Besora, la	40.335,-0.073		
-Torre d'en Doménec, la	40.269,0.072		
+La Torre d'En Besora	40.335,-0.073		
+La Torre d'en Doménec	40.269,0.072		
 Traiguera	40.525,0.29		
-Useras/Useres, les	40.216,-0.17		
+Useras/Les Useres	40.216,-0.17		
 Vallat	40.036,-0.337		
 Vall d'Alba	40.175,-0.036		
 Vall de Almonacid	39.9,-0.45		
@@ -7001,8 +7001,8 @@ Alcàsser	39.368,-0.444
 Alcàntera de Xúquer	39.067,-0.55		
 Alzira	39.15,-0.433		
 Alcublas	39.8,-0.7		
-Alcúdia, l'	39.197,-0.505		
-Alcúdia de Crespins, l'	38.967,-0.583		
+L'Alcúdia	39.197,-0.505		
+L'Alcúdia de Crespins	38.967,-0.583		
 Aldaia	39.466,-0.46		
 Alfafar	39.417,-0.383		
 Alfauir	38.933,-0.25		
@@ -7019,7 +7019,7 @@ Almiserà	38.917,-0.283
 Almoines	38.943,-0.182		
 Almussafes	39.283,-0.417		
 Alpuente	39.867,-1.017		
-Alqueria de la Comtessa, l'	38.933,-0.15		
+L'Alqueria de la Comtessa	38.933,-0.15		
 Andilla	39.833,-0.8		
 Anna	39.02,-0.646		
 Antella	39.08,-0.592		
@@ -7098,10 +7098,10 @@ Chulilla	39.65,-0.883
 Daimús	38.967,-0.15		
 Domeño	39.661,-0.671		
 Dos Aguas	39.283,-0.8		
-Eliana, l'	39.567,-0.533		
+L'Eliana	39.567,-0.533		
 Emperador	39.55,-0.333		
 Enguera	38.98,-0.687		
-Ènova, l'	39.05,-0.483		
+L'Ènova	39.05,-0.483		
 Estivella	39.717,-0.35		
 Estubeny	39.018,-0.624		
 Faura	39.717,-0.25		
@@ -7109,8 +7109,8 @@ Favara	39.117,-0.283
 Fontanars dels Alforins	38.784,-0.787		
 Fortaleny	39.183,-0.3		
 Foios	39.533,-0.35		
-Font d'En Carròs, la	38.917,-0.16		
-Font de la Figuera, la	38.8,-0.883		
+La Font d'en Carròs	38.915,-0.171		
+La Font de la Figuera	38.8,-0.883		
 Fuenterrobles	39.583,-1.35		
 Gavarda	39.083,-0.55		
 Gandia	38.967,-0.183		
@@ -7119,7 +7119,7 @@ Gestalgar	39.6,-0.833
 Gilet	39.679,-0.325		
 Godella	39.533,-0.417		
 Godelleta	39.417,-0.683		
-Granja de la Costera, la	38.998,-0.564		
+La Granja de la Costera	38.998,-0.564		
 Guadasequies	38.925,-0.486		
 Guadassuar	39.187,-0.479		
 Guardamar de la Safor	38.961,-0.148		
@@ -7139,7 +7139,7 @@ Llocnou de Sant Jeroni	38.917,-0.283
 Llanera de Ranes	38.995,-0.575		
 Llaurí	39.147,-0.329		
 Llombai	39.283,-0.567		
-Llosa de Ranes, la	39.03,-0.539		
+La Llosa de Ranes	39.03,-0.539		
 Macastre	39.383,-0.783		
 Manises	39.491,-0.463		
 Manuel	39.051,-0.49		
@@ -7165,13 +7165,13 @@ Navarrés	39.102,-0.695
 Novelé/Novetlè	38.981,-0.55		
 Oliva	38.92,-0.119		
 Olocau	39.7,-0.533		
-Olleria, l'	38.917,-0.55		
+L'Olleria	38.917,-0.55		
 Ontinyent	38.822,-0.606		
 Otos	38.854,-0.444		
 Paiporta	39.428,-0.418		
 Palma de Gandía	38.927,-0.22		
 Palmera	38.939,-0.154		
-Palomar, el	38.861,-0.494		
+El Palomar	38.861,-0.494		
 Paterna	39.503,-0.441		39.507,-0.454;39.515,-0.434
 Pedralba	39.6,-0.717		
 Petrés	39.683,-0.3		
@@ -7182,10 +7182,10 @@ Pinet	38.982,-0.339
 Polinyà de Xúquer	39.2,-0.367		
 Potríes	38.916,-0.196		
 la Pobla de Farnals	39.578,-0.327		
-Pobla del Duc, la	38.903,-0.427		
+La Pobla del Duc	38.903,-0.427		
 Puebla de San Miguel	40.05,-1.133		
 La Pobla de Vallbona	39.597,-0.555		
-Pobla Llarga, la	39.083,-0.467		
+La Pobla Llarga	39.083,-0.467		
 Puig	39.589,-0.303		
 Puçol	39.617,-0.3		
 Quesa	39.12,-0.74		
