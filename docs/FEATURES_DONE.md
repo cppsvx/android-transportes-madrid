@@ -156,7 +156,7 @@ Card format:
   - The colour of a line is that of the operator, but not the colour of its text: white on the yellow of C5 cannot be read. The badge uses black or white, whichever contrasts more.
   - `DepartureRow` shows how many service alerts its line has at the stop (since F16-T3).
   - If the timetable is out of date, there is another banner, with a button to update it. If it was never downloaded, the screen offers it.
-  - The dates of "Timetable updated" are in the time zone of the phone, as on Home; the departures are always in Madrid time.
+  - The dates of "Timetable updated" are always in Madrid time, as on Home and like the departures, wherever the phone is.
   - **Directions:** there are chips only if the departures have more than one direction, which happens with EMT and the interurban buses. Renfe does not give the direction. "All" is the default, so that nobody misses a bus because it was in the other one.
   - Some interurban lines go to the same place in both directions, such as 455 at stop 08316. Each direction has its own departures, and "All" has them together in one row.
   - The feeds give only 0 or 1, and each line decides what it means. So a chip has the destinations as its name, and at a stop with many lines it can mix places that are far apart.
