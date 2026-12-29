@@ -860,10 +860,15 @@ Problems that already exist, so a review can tell old from new. Each one has a c
 - **Fixed issue:** remove its row and write its code in the [Review log](#review-log), in the row of the review that found it. Start the commit message with the task ID and include the code: `F00-T4 · Fix KI-01: …`.
 - Codes never change and are never used again.
 
-**Next free code: KI-20**
+**Next free code: KI-27**
 
 | Code | Found | Where | Issue | Severity |
 |---|---|---|---|---|
+| KI-22 | 2026-12-29 | F07, `MapMarks.kt` | What is drawn by `MarksLayers`, and that the nearest thing under the finger opens, have no automatic test | Medium |
+| KI-23 | 2026-12-29 | F17, `BikesLayer.kt` | On the map, the message that there are no bikes has no button to retry: they come back by themselves in up to two minutes | Low |
+| KI-24 | 2026-12-29 | F07, F17, `BikesLayer.kt` | While a layer loads for the first time, nothing says so. With a slow operator, the switch seems to do nothing for up to 15 s | Low |
+| KI-25 | 2026-12-29 | F07, `map_description` | With the bikes or the car parks on, TalkBack still describes only the stops, and does not say that the others are in lists in Home | Low |
+| KI-26 | 2026-12-29 | F07, `MapMarks.kt` | Where a bike station and a car park overlap, which one is on top depends on the order in which they were turned on | Low |
 
 Not issues, because they are planned or documented: empty feature modules, placeholder tabs, backup rules (F25-T4), no CI (F25-T1), no signing (F25-T3), alpha version of detekt.
 
@@ -927,6 +932,7 @@ One row per review, newest first. Findings that stay open go to [Known issues](#
 
 | Date | Task or feature | Reviewed at | Verdict | Findings (C/H/M/L) | Notes |
 |---|---|---|---|---|---|
+| 2026-12-29 | Layers of the bikes and the car parks (F07, F17-T3, F18) | `0b89e89` | Approved with follow-ups | 0/0/3/4 | KI-20 (medium, F07: without timetables, a layer of places hid the message and the button to download them) and KI-21 (medium, F07: without a connection, the messages could cover the button of the layers) were fixed on 2026-12-29, and checked on an emulator with API 36 after a clean install in airplane mode: portrait, landscape, and 360 dp with the text at 200 %. KI-22 to KI-26 are open. An independent reviewer read the code. The speed of the map with both layers, TalkBack and a phone were not checked |
 | 2026-12-29 | Commits `3016639` to `5d89e65` (F05, F07, F11, F16, F17, F20, F21) | `5d89e65` | Changes needed | 0/1/1/2 | KI-16 (high, F19: the stations and lines of the other networks of Cercanías opened the fares of Madrid), KI-17 (medium, F16: an alert of a station of two networks was only of one), KI-18 (low, F20: 32 towns had their article at the end) and KI-19 (low, documents: the README and two comments were out of date) were fixed on 2026-12-29. The standard check passes. No phone or emulator was connected, so nothing was tried in the app, and the device tests were not run. The entries of "Implemented tasks" that said that the favourites are in Home were corrected |
 | 2026-12-28 | F23 (T1–T3) | `5d79759` | Approved with follow-ups | 0/0/0/1 | KI-13 (low, T1: an update during an export left an incomplete file without an error) was fixed on 2026-12-29. On an emulator with API 30, `OfflineTest` passed in airplane mode after a real first download, and also without data. A network that does not answer was checked only with unit tests |
 | 2026-12-28 | F22 (T1, T2) | `5d79759` | Approved | 0/0/0/0 | Used in English and in Spanish on an emulator with API 30. On a phone with API 37, the main screens were read in both languages, without a text in the wrong one; the results of the planner were not. Lint and detekt cover the rest. No text was written in the code to see detekt fail: its own tests do it |

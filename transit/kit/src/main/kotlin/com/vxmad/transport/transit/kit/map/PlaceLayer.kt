@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -48,6 +49,10 @@ internal class PlacesChoice(
 ) {
     /** Away from Madrid, a layer that is on waits: its notices would be about places that are not on the map. */
     val shown: List<PlaceLayer> get() = offered.filter { it.id in on }
+
+    /** What the layers that are [shown] have now. The others are not loaded. */
+    @Composable
+    fun load(user: GeoPoint?): List<PlaceLayerState> = shown.map { key(it.id) { it.load(user) } }
 }
 
 /** [area] is what the map shows, or null if it is not known yet. */

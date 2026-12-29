@@ -2,7 +2,10 @@ package com.vxmad.transport.transit.kit.map
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -19,6 +22,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import com.vxmad.transport.core.common.Cached
 import com.vxmad.transport.core.common.FeedStatus
 import com.vxmad.transport.core.common.GeoArea
@@ -180,12 +184,57 @@ class MapContentTest {
     }
 
     @Test
-    fun `with a layer of places there is a map, also without any stop`() {
+    fun `with a layer of places there is a map without stops, which can still be downloaded`() {
         placesOn = setOf("trees")
         show(MapUiState.NoStops(RefreshState.IDLE), places = listOf(trees))
 
         compose.onNodeWithText("map with 0").assertIsDisplayed()
+        compose.onNodeWithText("Todavía no se han descargado las paradas", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Reintentar").performClick()
+        assertEquals(listOf("download"), clicks)
+    }
+
+    @Test
+    fun `with a layer of places, the map says that the stops are being downloaded`() {
+        placesOn = setOf("trees")
+        show(MapUiState.NoStops(RefreshState.RUNNING), places = listOf(trees))
+
+        compose.onNodeWithText("map with 0").assertIsDisplayed()
+        compose.onNodeWithText("Descargando las paradas…").assertIsDisplayed()
         compose.onNodeWithText("Reintentar").assertDoesNotExist()
+    }
+
+    @Test
+    fun `however long the notices are, the map and its layers can be reached`() {
+        show(found, notice = { Text("no connection", Modifier.height(2000.dp)) })
+
+        compose.onNodeWithText("no connection").assertIsDisplayed()
+        compose.onNodeWithText("map with 1").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Capas del mapa").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a layer is loaded only while it is on and offered`() {
+        var loaded = 0
+        val counted = PlaceLayer(trees.id, trees.nameRes, trees.iconRes, trees.accent) {
+            DisposableEffect(Unit) {
+                loaded++
+                onDispose { loaded-- }
+            }
+            PlaceLayerState(marks = null)
+        }
+        var offered by mutableStateOf(listOf(counted))
+        compose.setContent { PlacesChoice(offered, placesOn).load(user = null) }
+        compose.runOnIdle { assertEquals(0, loaded) }
+
+        placesOn = setOf("trees")
+        compose.runOnIdle { assertEquals(1, loaded) }
+        offered = emptyList()
+        compose.runOnIdle { assertEquals(0, loaded) }
+        offered = listOf(counted)
+        compose.runOnIdle { assertEquals(1, loaded) }
+        placesOn = emptySet()
+        compose.runOnIdle { assertEquals(0, loaded) }
     }
 
     @Test
@@ -279,6 +328,7 @@ class MapContentTest {
         state: MapUiState,
         modesHere: List<TransportMode> = TransportMode.entries,
         places: List<PlaceLayer> = emptyList(),
+        notice: @Composable () -> Unit = {},
     ) = compose.setContent {
         TransporteMadridTheme {
             MapContent(
@@ -287,6 +337,7 @@ class MapContentTest {
                 onChangeLayers = { layers = it },
                 onDownload = { clicks += "download" },
                 modesHere = modesHere,
+                notice = notice,
                 places = PlacesChoice(offered = places, on = placesOn, onChange = { placesOn = it }),
             ) { stops, layersButton ->
                 Column {

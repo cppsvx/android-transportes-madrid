@@ -434,6 +434,7 @@ Columns: **Pr** is the priority (1 = essential, 2 = important, 3 = less common).
 | F07-22 | 2 | A | With both on, change the theme, rotate, and change tab and return | They are still there |
 | F07-23 | 2 | E | With both on, in airplane mode from the start, go to Valencia and return | Two messages over the map of Madrid, and the car parks without numbers; no message in Valencia |
 | F07-24 | 2 | A | Remove every mode, with the bikes on | Only the bikes |
+| F07-25 | 2 | E | Clean install in airplane mode; turn both on, in landscape and with the text at 200 % | The message to download the stops, with its button. The messages scroll, and the button of the layers works |
 
 ### F08 — Line on the map
 

@@ -12,7 +12,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
@@ -21,6 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vxmad.transport.core.common.GeoPoint
@@ -37,6 +37,7 @@ import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
 import com.vxmad.transport.core.map.MapColours
 import com.vxmad.transport.core.map.StopsMap
 import com.vxmad.transport.transit.kit.NoStops
+import com.vxmad.transport.transit.kit.NoStopsBanner
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.ScreenHeader
 import com.vxmad.transport.transit.kit.accent
@@ -52,6 +53,9 @@ private val layersSaver: Saver<Set<TransportMode>, Any> = Saver(
     save = { layers -> ArrayList(layers.map { it.name }) },
     restore = { names -> (names as List<*>).map { TransportMode.valueOf(it as String) }.toSet() },
 )
+
+/** The notices take at most the height of the screen divided by this. */
+private const val NOTICES_PART = 3
 
 /**
  * The stops of every mode on a map. Each mode is a layer that the user can remove and add with a button. A tap
@@ -87,7 +91,7 @@ fun MapScreen(
     val following = rememberFollowing()
     var placesOn by rememberPlacesOn()
     val choice = PlacesChoice(places.offeredIn(area), placesOn, onChange = { placesOn = it })
-    val shownPlaces = choice.shown.map { key(it.id) { it.load(following.location?.place) } }
+    val shownPlaces = choice.load(following.location?.place)
 
     MapContent(
         state = state,
@@ -157,7 +161,10 @@ internal fun MapContent(
     Column(modifier = modifier.fillMaxSize()) {
         if (onBack != null) ScreenHeader(title = stringResource(titleRes), onBack = onBack)
         if (state is MapUiState.Found || places.on.isNotEmpty()) {
-            notice()
+            Column(Modifier.atMostAThird().verticalScroll(rememberScrollState())) {
+                if (state is MapUiState.NoStops) NoStopsBanner(state.download, onDownload)
+                notice()
+            }
             val stops = (state as? MapUiState.Found)?.stops.orEmpty()
             Box(modifier = Modifier.weight(1f)) { map(stops, layersButton) }
         } else {
@@ -171,6 +178,12 @@ internal fun MapContent(
         }
     }
     if (areLayersOpen) LayersSheet(modesHere, layers, onChangeLayers, places, onDismiss = { areLayersOpen = false })
+}
+
+/** What is over the map leaves room for it and for its buttons, also in landscape or with a big text. */
+private fun Modifier.atMostAThird() = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints.copy(maxHeight = constraints.maxHeight / NOTICES_PART))
+    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
 }
 
 /** Why there is no map. */

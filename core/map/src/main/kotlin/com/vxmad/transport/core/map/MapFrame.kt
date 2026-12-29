@@ -108,14 +108,15 @@ internal fun MapFrame(
             update = { it.contentDescription = description },
         )
         centre()
-        Column(Modifier.align(Alignment.BottomEnd), horizontalAlignment = Alignment.End) {
-            Column(Modifier.padding(horizontal = Spacing.small), horizontalAlignment = Alignment.End) { buttons() }
-            MapCredits(Modifier.padding(Spacing.extraSmall))
-        }
+        // Under the buttons, which have to work on a small map too.
         if (state.loaded?.hasBackground == false) {
             WarningBanner(message = stringResource(failureRes), modifier = Modifier.padding(Spacing.small)) {
                 BannerButton(text = stringResource(DesignR.string.designsystem_retry), onClick = state.onRetry)
             }
+        }
+        Column(Modifier.align(Alignment.BottomEnd), horizontalAlignment = Alignment.End) {
+            Column(Modifier.padding(horizontal = Spacing.small), horizontalAlignment = Alignment.End) { buttons() }
+            MapCredits(Modifier.padding(Spacing.extraSmall))
         }
     }
 }
