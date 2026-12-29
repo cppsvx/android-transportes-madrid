@@ -23,7 +23,9 @@ See all the options around a place, also the bikes and the car parks, without go
 ## Non-goals
 
 - Bike lanes, and the zones of regulated parking: the app has no data of them.
-- BiciBinRivas: its data has no licence (see README). The bikes are those of BiciMAD and Bibo.
+- To get the permission of BiciBinRivas. The owner decided on 2026-12-29 to add its stations, although its data still
+  has no licence and nobody has asked for permission. They are in this layer, and also in the screen of the bikes and in
+  the favourites, which share the data. To ask is still pending in the README, and its credit names no licence.
 - Legends of the colours in this map. They are in the screens of the bikes and the car parks.
 
 ## Constraints

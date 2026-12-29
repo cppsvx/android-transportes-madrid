@@ -27,6 +27,26 @@
 - The operators do not answer: a notice, and a map that still works. (Task 3)
 - The background loads again (theme, retry) with a layer on: its marks come back. (Task 4, on a device)
 
+## Task 0: the stations of BiciBinRivas
+
+**Files:** `BikeStations.kt` (`:core:common`), `DataModule.kt` (`:core:data`), `BikeSystemUi.kt` and `values*/strings.xml`
+(`:feature:bikes`); `README.md`, `docs/DATA_SOURCES.md`, `docs/FEATURES_DONE.md`, `docs/ROADMAP.md`,
+`docs/review/CODE_REVIEW.md`. Tests: `GbfsBikeSourceTest.kt`, `BikesContentTest.kt`.
+
+**Produces:** `BikeSystem.RIVAS`, last in the enum. Its name is saved with the favourites, so it cannot change later.
+
+- [ ] Look at what the feed, `https://rivas.publicbikesystem.net/customer/gbfs/v2/gbfs.json`, answers now. Save a few of
+  its stations as a fixture. If it needs something that `GbfsBikeSource` does not read, stop and say so.
+- [ ] Tests: `GbfsBikeSource` reads the bikes and the docks of the fixture; `BikesContentTest` shows a station of
+  BiciBinRivas with the name of its operator, and names it when it does not answer.
+- [ ] Run `.\gradlew.bat :core:network:test :feature:bikes:testDebugUnitTest`: they do not compile.
+- [ ] Add the operator: its URL, the name "BiciBinRivas", a ring of `colorScheme.tertiary`, and the credit "Origen de los
+  datos: BiciBinRivas. Datos procesados" / "Data source: BiciBinRivas. Processed data". It names no licence.
+- [ ] Docs: the app uses it by decision of the owner on 2026-12-29, without a licence or a permission. The line of the
+  README about asking stays open, to do before publishing the app. The rule of CODE_REVIEW that it must not be in the app
+  says this instead.
+- [ ] Run the tests again, with those of `:core:data`: all pass. Commit: `F17-T3 · Add the stations of BiciBinRivas`.
+
 ## Task 1: marks over the map of stops
 
 **Files:** create `core/map/.../MapMarks.kt`; modify `BikeLayers.kt`, `CarParksMap.kt`, `StopsMap.kt`, `Tapped.kt` and
