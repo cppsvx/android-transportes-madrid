@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vxmad.transport.core.common.Route
 import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.designsystem.component.ChipRow
@@ -29,6 +30,7 @@ import com.vxmad.transport.core.map.StopsMap
 import com.vxmad.transport.transit.kit.NoStops
 import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.ScreenHeader
+import com.vxmad.transport.transit.kit.accent
 import com.vxmad.transport.transit.kit.displayName
 import com.vxmad.transport.transit.kit.nameRes
 import com.vxmad.transport.transit.kit.previewRoute
@@ -62,19 +64,20 @@ fun LineMapScreen(
         onDownload = viewModel::downloadTimetable,
         onBack = onBack,
         modifier = modifier,
-    ) { direction ->
+    ) { line, direction ->
+        val accent = line.accent
         StopsMap(
             stops = direction.stops,
             colours = mapColours(),
             onStopClick = { openStop = it },
             modifier = Modifier.fillMaxSize(),
-            line = remember(direction) { LinePaths(route.mode, direction.paths) },
+            line = remember(direction, accent) { LinePaths(accent, direction.paths) },
         )
     }
     openStop?.let { stop -> StopSheet(stop, onDismiss = { openStop = null }, onOpenRoute = onOpenRoute) }
 }
 
-/** [map] draws a direction; it is a parameter because the real one cannot run in previews and tests. */
+/** [map] draws a direction of the line; it is a parameter because the real one cannot run in previews and tests. */
 @Composable
 internal fun LineMapContent(
     mode: TransportMode,
@@ -84,7 +87,7 @@ internal fun LineMapContent(
     onDownload: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    map: @Composable (DirectionOnMap) -> Unit,
+    map: @Composable (Route, DirectionOnMap) -> Unit,
 ) {
     val found = state as? LineMapUiState.Found
     val title = found?.let { stringResource(R.string.kit_line, it.route.displayName) } ?: stringResource(mode.nameRes)
@@ -101,7 +104,7 @@ internal fun LineMapContent(
                 )
             }
             if (!direction.isComplete) WarningBanner(message = stringResource(R.string.kit_map_no_path))
-            Box(modifier = Modifier.weight(1f)) { map(direction) }
+            Box(modifier = Modifier.weight(1f)) { map(found.route, direction) }
         } else {
             Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                 NoLine(state, onDownload)
@@ -143,7 +146,14 @@ private fun LineNotFoundPreview() = LineMapPreview(LineMapUiState.NotFound)
 private fun LineMapPreview(state: LineMapUiState) {
     TransporteMadridTheme {
         Surface {
-            LineMapContent(TransportMode.EMT_BUS, state, 0, onSelectDirection = {}, onDownload = {}, onBack = {}) {}
+            LineMapContent(
+                mode = TransportMode.EMT_BUS,
+                state = state,
+                directionId = 0,
+                onSelectDirection = {},
+                onDownload = {},
+                onBack = {},
+            ) { _, _ -> }
         }
     }
 }

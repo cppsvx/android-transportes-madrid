@@ -91,7 +91,7 @@ internal val Route.spokenName: String
     @Composable get() = stringResource(if (isNight) R.string.kit_line_night else R.string.kit_line, displayName)
 
 /** The border shows the shape of the badge if its colour is like the background. */
-internal val Route.accent: ModeAccent
+val Route.accent: ModeAccent
     @Composable get() {
         val outline = MaterialTheme.colorScheme.outline
         val ofLine = colour?.let {

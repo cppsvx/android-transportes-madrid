@@ -4,8 +4,10 @@ import android.content.Context
 import android.util.Log
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.Configuration
+import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ListenableWorker
 import androidx.work.NetworkType
+import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.testing.SynchronousExecutor
@@ -38,6 +40,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.IOException
+import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 class FeedRefresherTest {
@@ -132,6 +135,19 @@ class FeedRefresherTest {
     }
 
     @Test
+    fun `a feed with a new reader starts again, without the update of the old one`() {
+        val old = PeriodicWorkRequestBuilder<FeedRefreshWorker>(1, TimeUnit.DAYS).build()
+        val oldName = TransitFeed.METRO.periodicWork(version = 1)
+        workManager.enqueueUniquePeriodicWork(oldName, ExistingPeriodicWorkPolicy.KEEP, old)
+
+        refresher.schedule(usesMobileData = false)
+
+        val oldState = workManager.getWorkInfosForUniqueWork(oldName).get().single().state
+        assertEquals(WorkInfo.State.CANCELLED, oldState)
+        assertEquals(WorkInfo.State.ENQUEUED, periodicWork(TransitFeed.METRO).state)
+    }
+
+    @Test
     fun `an update that fails is retried later, and shows the data as stale`() = runBlocking {
         assertEquals(ListenableWorker.Result.success(), run(maxAttempts = 3))
         assertFalse(status().isStale)
@@ -169,7 +185,7 @@ class FeedRefresherTest {
     }
 
     private fun periodicWork(feed: TransitFeed): WorkInfo =
-        workManager.getWorkInfosForUniqueWork(feed.periodicWork).get().single()
+        workManager.getWorkInfosForUniqueWork(feed.periodicWork()).get().single()
 
     private suspend fun run(maxAttempts: Int, previousAttempts: Int = 0): ListenableWorker.Result =
         TestListenableWorkerBuilder<FeedRefreshWorker>(

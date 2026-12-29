@@ -46,7 +46,7 @@ fun StopsMap(
     val context = LocalContext.current
     val state = rememberMapState(focus?.place, colours, isLine) { hasBackground ->
         // Before the stops, which go over them.
-        withPaths(colours)
+        withPaths()
             .withStops(colours, stopIcons(context, colours), hasFonts = hasBackground, areGrouped = !isLine)
     }
     val map = state.map
@@ -60,7 +60,7 @@ fun StopsMap(
         // The map library only works on the main thread, and the effects of a Compose test do not run there.
         withContext(Dispatchers.Main.immediate) {
             style.showStops(features, listOfNotNull(focus).toFeatures())
-            paths?.let(style::showPaths)
+            if (line != null && paths != null) style.showPaths(paths, line.accent)
         }
     }
     MyLocationLayer(map, state.loaded?.style, me)

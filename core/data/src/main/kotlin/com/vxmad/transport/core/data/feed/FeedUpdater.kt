@@ -113,7 +113,9 @@ class FeedUpdater internal constructor(
         }
     }
 
-    /** Null if nothing was imported yet. */
+    /** Null if nothing was imported yet, or if the app now reads the same file in another way. */
     private suspend fun knownVersion(feed: TransitFeed): FileVersion? =
-        feedDao.find(feed.mode)?.takeIf { it.snapshotId != 0L }?.let { FileVersion(it.etag, it.lastModified) }
+        feedDao.find(feed.mode)
+            ?.takeIf { it.snapshotId != 0L && it.readerVersion == feed.readerVersion }
+            ?.let { FileVersion(it.etag, it.lastModified) }
 }

@@ -33,6 +33,12 @@ enum class TransitFeed(
      * forgets to remove some of them.
      */
     val addedServicesReplaceOthers: Boolean = false,
+    /**
+     * Increase it when the app starts to read this feed in another way, such as with more lines. Then the phones
+     * that already have its data update it soon after they get the new app, and not in their next period.
+     * Never decrease it.
+     */
+    val readerVersion: Int = 1,
 ) {
     /** The map service of CRTM (F10b), because nobody publishes a current timetable (F10). */
     METRO(
@@ -40,6 +46,8 @@ enum class TransitFeed(
         url = "https://services5.arcgis.com/UxADft6QPcvFyDU1/arcgis/rest/services/M4_Red/FeatureServer",
         refreshInterval = 1.days,
         hasTimetable = false,
+        // 2: with the light metro.
+        readerVersion = 2,
     ),
 
     /** The networks of the whole country. The file changes about once a day, and covers only about 30 days. */

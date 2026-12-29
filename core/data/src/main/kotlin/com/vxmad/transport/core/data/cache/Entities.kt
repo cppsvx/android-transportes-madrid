@@ -1,5 +1,6 @@
 package com.vxmad.transport.core.data.cache
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.vxmad.transport.core.common.TransportMode
@@ -24,4 +25,6 @@ data class FeedEntity(
     val etag: String? = null,
     val lastModified: String? = null,
     val hasLastUpdateFailed: Boolean = false,
+    /** The `TransitFeed.readerVersion` of the app that imported it. */
+    @ColumnInfo(defaultValue = "1") val readerVersion: Int = 1,
 )

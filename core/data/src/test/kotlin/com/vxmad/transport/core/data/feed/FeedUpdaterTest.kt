@@ -146,6 +146,21 @@ class FeedUpdaterTest {
     }
 
     @Test
+    fun `what another reader imported is imported again, although the source has not changed`() = runBlocking {
+        listOf(TransitFeed.METRO, TransitFeed.CERCANIAS).forEach { feed ->
+            suspend fun saved() = checkNotNull(database.feedDao().find(feed.mode))
+            updater.update(feed)
+            val old = saved().copy(readerVersion = feed.readerVersion - 1)
+            database.feedDao().save(old)
+
+            updater.update(feed)
+
+            assertTrue(saved().snapshotId > old.snapshotId)
+            assertEquals(feed.readerVersion, saved().readerVersion)
+        }
+    }
+
+    @Test
     fun `after clearing there is no data, and the next update downloads it with a new number`() = runBlocking {
         updater.update(TransitFeed.CERCANIAS)
         val before = checkNotNull(database.feedDao().find(TransportMode.CERCANIAS)).snapshotId

@@ -43,7 +43,8 @@ class FeedRefresher(private val context: Context) {
 
     /**
      * Updates each feed periodically, from now on. The files are large, so it waits for a network
-     * without data limits, unless the user [usesMobileData]. Calling it again keeps the times of the updates.
+     * without data limits, unless the user [usesMobileData]. Calling it again keeps the times of the updates,
+     * except for a feed with a new [TransitFeed.readerVersion], which starts again.
      */
     fun schedule(usesMobileData: Boolean) = schedule(usesMobileData, ExistingPeriodicWorkPolicy.UPDATE)
 
@@ -66,7 +67,9 @@ class FeedRefresher(private val context: Context) {
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, firstBackoff.toJavaDuration())
             .addTag(feed.name)
             .build()
-        workManager.enqueueUniquePeriodicWork(feed.periodicWork, policy, request)
+        // Those of the previous versions of the app.
+        for (version in 1 until feed.readerVersion) workManager.cancelUniqueWork(feed.periodicWork(version))
+        workManager.enqueueUniquePeriodicWork(feed.periodicWork(), policy, request)
     }
 
     /** Updates a mode because the user asks for it, so any network is good. It tries only once. */
@@ -97,6 +100,8 @@ class FeedRefresher(private val context: Context) {
     private fun feedOf(mode: TransportMode) = TransitFeed.entries.first { it.mode == mode }
 }
 
-internal val TransitFeed.periodicWork get() = "refresh-$name"
+/** Each version of the reader has its own work, so a new one runs as soon as possible. The first has no number. */
+internal fun TransitFeed.periodicWork(version: Int = readerVersion) =
+    if (version == 1) "refresh-$name" else "refresh-$name-$version"
 
 internal val TransitFeed.manualWork get() = "refresh-now-$name"

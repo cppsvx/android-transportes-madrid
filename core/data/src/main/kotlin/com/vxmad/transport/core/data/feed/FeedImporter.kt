@@ -120,6 +120,7 @@ internal class FeedImporter(
                 lastDay = lastDay?.toEpochDays(),
                 etag = version.etag,
                 lastModified = version.lastModified,
+                readerVersion = feed.readerVersion,
             ),
         )
         deleteSnapshotsExcept(feed.mode, snapshotId)

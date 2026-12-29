@@ -101,7 +101,7 @@ class LineMapContentTest {
                 onSelectDirection = { directionId = it },
                 onDownload = { clicks += "download" },
                 onBack = {},
-            ) { direction -> Text("map of ${direction.id}") }
+            ) { _, direction -> Text("map of ${direction.id}") }
         }
     }
 }

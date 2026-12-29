@@ -21,6 +21,7 @@ import com.vxmad.transport.core.map.StopsMap
 import com.vxmad.transport.feature.planner.PlannerViewModel
 import com.vxmad.transport.feature.planner.previewItineraries
 import com.vxmad.transport.transit.kit.ScreenHeader
+import com.vxmad.transport.transit.kit.accent
 import com.vxmad.transport.transit.kit.displayName
 import com.vxmad.transport.transit.kit.map.mapColours
 import org.koin.androidx.compose.koinViewModel
@@ -40,13 +41,14 @@ fun RideMapScreen(
     val ride = itinerary?.legs?.getOrNull(leg) as? ItineraryLeg.Ride ?: return
     val viewModel = koinViewModel<RideMapViewModel> { parametersOf(ride) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val accent = ride.route.accent
     RideMapContent(ride, state, navigation.onBack, modifier) { path ->
         StopsMap(
             stops = remember(ride) { ride.calls.map { it.stop } },
             colours = mapColours(),
             onStopClick = navigation.onOpenStop,
             modifier = Modifier.fillMaxSize(),
-            line = remember(path) { LinePaths(ride.route.mode, listOfNotNull(path)) },
+            line = remember(path, accent) { LinePaths(accent, listOfNotNull(path)) },
         )
     }
 }

@@ -1,8 +1,10 @@
 package com.vxmad.transport.core.map
 
+import androidx.compose.ui.graphics.Color
 import com.vxmad.transport.core.common.GeoPoint
 import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.designsystem.theme.ModeAccent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -38,7 +40,7 @@ class LineFrameTest {
     }
 
     private fun bounds(stops: List<GeoPoint> = emptyList(), paths: List<List<GeoPoint>> = emptyList()) =
-        LinePaths(TransportMode.METRO, paths).boundsWith(stops.map(::stopAt))
+        LinePaths(ModeAccent(Color.White, Color.Black), paths).boundsWith(stops.map(::stopAt))
 
     private fun stopAt(place: GeoPoint) = Stop(
         mode = TransportMode.METRO,
