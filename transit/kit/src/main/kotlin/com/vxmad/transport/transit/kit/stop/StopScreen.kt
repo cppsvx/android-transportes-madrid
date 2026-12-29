@@ -130,7 +130,7 @@ private fun LazyListScope.departures(
 ) {
     val mode = found.stop.mode
     item { StopInfo(found.stop, found.lines, actions.onOpenRoute) }
-    actions.onOpenFares?.let { item { FaresButton(it) } }
+    if (found.hasFares) actions.onOpenFares?.let { item { FaresButton(it) } }
     item { AlertNotices(LocalActiveAlerts.current.about(found.stop.ref)) }
     if (departures == null) {
         item { LoadingState() }

@@ -7,6 +7,8 @@ import com.vxmad.transport.core.common.Favourite
 import com.vxmad.transport.core.common.Route
 import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.StopRef
+import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.common.isOfMadrid
 import com.vxmad.transport.core.data.FavouriteRepository
 import com.vxmad.transport.core.data.LiveDepartureRepository
 import com.vxmad.transport.core.data.RouteRepository
@@ -45,7 +47,11 @@ sealed interface StopUiState {
         val directionId: Int? = null,
         /** The lines that stop here on any day, each one once. */
         val lines: List<Route> = emptyList(),
-    ) : StopUiState
+    ) : StopUiState {
+        /** The app only has the fares of Madrid, and only its lines say of which network a station of Cercanías is. */
+        val hasFares: Boolean
+            get() = stop.mode != TransportMode.CERCANIAS || lines.any { it.ref.isOfMadrid }
+    }
 }
 
 class StopViewModel(

@@ -34,3 +34,7 @@ val RouteRef.areaCode: String?
 
 val RouteRef.area: CercaniasArea?
     get() = areaCode?.let { code -> CercaniasArea.entries.find { it.code == code } }
+
+/** False only for the lines of the other networks of Cercanías, also if their area is not in [CercaniasArea]. */
+val RouteRef.isOfMadrid: Boolean
+    get() = areaCode == null || area == CercaniasArea.MADRID

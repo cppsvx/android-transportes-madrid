@@ -124,6 +124,15 @@ class RouteContentTest {
     }
 
     @Test
+    fun `a line of another network has no fares, because those of the app are of Madrid`() {
+        val line = previewLine()
+        show(previewFound(line.copy(route = line.route.copy(id = "40T0002C9"))))
+
+        compose.onNodeWithText("Línea C9").assertIsDisplayed()
+        compose.onNodeWithText("¿Cuánto cuesta el viaje?").assertDoesNotExist()
+    }
+
+    @Test
     fun `changing the direction turns the line round`() {
         show(previewFound(previewLine()))
         compose.onNodeWithText("Hacia Los Cotos").assertIsSelected()

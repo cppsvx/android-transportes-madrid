@@ -673,7 +673,7 @@ Prices change on 1 January 2027. Write down the date of the device.
 | F19-10 | 2 | A | The same station twice | "Choose two different stations" |
 | F19-11 | 1 | E | Clock on 31 December 2026 and on 1 January 2027 | Single of zone A: €1.50 to €2.00, and then only €1.50 |
 | F19-12 | 2 | E | Clock on 1 January 2028 | It warns that the fares may be out of date |
-| F19-13 | 1 | A | "How much is this trip?" from a stop and a line of each mode | Opens the fares of that mode |
+| F19-13 | 1 | A | "How much is this trip?" from a stop and a line of each mode, and then in Cercanías of Valencia | Opens the fares of that mode. In Valencia there is no button, because the fares are of Madrid |
 | F19-14 | 2 | A | From a Metro station | That station is already the start |
 | F19-15 | 1 | A | Tap every official link | Each opens a page that works, in the language it says |
 | F19-16 | 2 | A | Choose stations | The search has only stations of Metro; back does not lose the other one |

@@ -22,6 +22,7 @@ import com.vxmad.transport.core.common.Route
 import com.vxmad.transport.core.common.RouteRef
 import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.common.isOfMadrid
 import com.vxmad.transport.core.designsystem.component.ChipFlow
 import com.vxmad.transport.core.designsystem.component.EmptyState
 import com.vxmad.transport.core.designsystem.component.ListCell
@@ -175,7 +176,8 @@ private fun LineName(route: Route, mainBranch: BranchUi?) {
 private fun AlertsAndFares(route: Route, onOpenFares: (() -> Unit)?) {
     Column {
         AlertNotices(LocalActiveAlerts.current.about(route.ref))
-        if (onOpenFares != null) FaresButton(onOpenFares)
+        // The app only has the fares of Madrid.
+        if (onOpenFares != null && route.ref.isOfMadrid) FaresButton(onOpenFares)
     }
 }
 

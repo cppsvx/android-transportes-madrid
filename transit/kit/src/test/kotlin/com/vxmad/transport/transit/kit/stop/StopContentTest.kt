@@ -119,11 +119,19 @@ class StopContentTest {
 
     @Test
     fun `the fares open from a stop`() {
-        show(previewDepartures())
+        show(previewDepartures(), stateWithLines("40T0002C1", "10T0001C1"))
 
         compose.onNodeWithText("¿Cuánto cuesta el viaje?").performClick()
 
         assertEquals(listOf("fares"), clicks)
+    }
+
+    @Test
+    fun `a station of another network has no fares, because those of the app are of Madrid`() {
+        show(previewDepartures(), stateWithLines("40T0002C1"))
+
+        compose.onNodeWithText("Madrid-Recoletos").assertIsDisplayed()
+        compose.onNodeWithText("¿Cuánto cuesta el viaje?").assertDoesNotExist()
     }
 
     @Test
@@ -253,6 +261,13 @@ class StopContentTest {
         assertEquals(Color.Black, contentColourOn(Color(0xFFFECB00)))
         assertEquals(Color.White, contentColourOn(Color(0xFF0B5AA8)))
     }
+
+    private fun stateWithLines(vararg routeIds: String) = StopUiState.Found(
+        stop,
+        isFavourite = false,
+        RefreshState.IDLE,
+        lines = routeIds.map { previewRoute("C1", colour = null).copy(id = it) },
+    )
 
     private fun show(
         departures: DeparturesUiState?,
