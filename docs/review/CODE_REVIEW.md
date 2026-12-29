@@ -429,6 +429,13 @@ Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f07--stops-map). Decisions: D4. Mea
 - **Prove it:** the credits are over the map in both themes. Without network or saved map, a message and a button within 10 seconds.
 - **Look at:** the text that the provider asks for; the names of the dark map can be read.
 
+**F07 · Layers of the bikes and the car parks** — `1528ade`, `578c853`, `9b9d557`
+
+- **Files:** [MapMarks.kt](../../core/map/src/main/kotlin/com/vxmad/transport/core/map/MapMarks.kt), [PlaceLayer.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/map/PlaceLayer.kt), [BikesLayer.kt](../../feature/bikes/src/main/kotlin/com/vxmad/transport/feature/bikes/BikesLayer.kt), [ParkingLayer.kt](../../feature/city/src/main/kotlin/com/vxmad/transport/feature/city/parking/ParkingLayer.kt)
+- **Tests:** `TappedTest`, `GeoAreaTest`, `MapContentTest`, `BikesLayerTest`, `ParkingLayerTest`
+- **Prove it:** turn both on, change the theme and tap one of each. In airplane mode, go to Valencia: the messages go away.
+- **Look at:** the operators are only asked while a layer is on; the marks are removed from the style with their layer.
+
 ### F08 — Route shapes on the map
 
 Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f08--route-shapes-on-the-map). Decisions: D4.

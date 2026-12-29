@@ -428,7 +428,12 @@ Columns: **Pr** is the priority (1 = essential, 2 = important, 3 = less common).
 | F07-16 | 2 | A | Tap the credits | They open their pages |
 | F07-17 | 3 | A | Star a stop in its sheet | It appears in Favourites |
 | F07-18 | 3 | A | Change between Map and Home 30 times; compare `meminfo` | The memory does not grow without end |
-| F07-19 | 2 | A | Open the layers in Madrid, in Valencia and in the sea; return to Madrid | The four modes; only Cercanías; a message that there are no stops; the four again, as they were |
+| F07-19 | 2 | A | Open the layers in Madrid, in Valencia and in the sea; return to Madrid | The four modes, the bikes and the car parks; only Cercanías; a message that there is nothing; all again, as they were |
+| F07-20 | 1 | A | Turn on the bikes and the car parks, and zoom in | They were off. They go over the stops, with their numbers |
+| F07-21 | 1 | A | With both on, tap a bike station, a car park, a stop and a group | The sheet of each one; the group zooms in |
+| F07-22 | 2 | A | With both on, change the theme, rotate, and change tab and return | They are still there |
+| F07-23 | 2 | E | With both on, in airplane mode from the start, go to Valencia and return | Two messages over the map of Madrid, and the car parks without numbers; no message in Valencia |
+| F07-24 | 2 | A | Remove every mode, with the bikes on | Only the bikes |
 
 ### F08 — Line on the map
 
@@ -632,6 +637,7 @@ Add them by hand from the launcher: long press on the background → Widgets.
 | F17-14 | 2 | A | Leave the screen open for 3 min | The hour changes by itself |
 | F17-15 | 2 | A | Background for 5 min | No requests; it updates on return |
 | F17-16 | 2 | A | Dark theme, over the stations of Bibo | The rings and the numbers can be seen |
+| F17-18 | 2 | A | Move the map to Rivas, and tap a station | The stations of BicinRivas, with a ring that is not that of Bibo |
 | F17-17 | 3 | A | Rotate and process death with the list and a station open | They are kept, and there is no crash |
 
 ### F18 — Car parks
