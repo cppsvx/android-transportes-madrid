@@ -160,6 +160,15 @@ class MapContentTest {
     }
 
     @Test
+    fun `away from Madrid a layer that is on says and asks nothing, and it comes back`() {
+        val on = setOf("trees")
+
+        assertEquals(listOf(trees), PlacesChoice(offered = listOf(trees), on = on).shown)
+        assertEquals(emptyList<PlaceLayer>(), PlacesChoice(offered = emptyList(), on = on).shown)
+        assertEquals(emptyList<PlaceLayer>(), PlacesChoice(offered = listOf(trees)).shown)
+    }
+
+    @Test
     fun `a layer that is not offered here is not lost`() {
         placesOn = setOf("bikes")
         show(found, places = listOf(trees))

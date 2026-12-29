@@ -86,7 +86,8 @@ fun MapScreen(
     LaunchedEffect(layers) { viewModel.show(layers) }
     val following = rememberFollowing()
     var placesOn by rememberPlacesOn()
-    val shownPlaces = places.filter { it.id in placesOn }.map { key(it.id) { it.load(following.location?.place) } }
+    val choice = PlacesChoice(places.offeredIn(area), placesOn, onChange = { placesOn = it })
+    val shownPlaces = choice.shown.map { key(it.id) { it.load(following.location?.place) } }
 
     MapContent(
         state = state,
@@ -101,7 +102,7 @@ fun MapScreen(
             following.Notice()
             shownPlaces.forEach { it.notice() }
         },
-        places = PlacesChoice(places.offeredIn(area), placesOn, onChange = { placesOn = it }),
+        places = choice,
     ) { stops, layersButton ->
         StopsMap(
             stops = stops,

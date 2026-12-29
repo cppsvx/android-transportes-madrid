@@ -16,8 +16,9 @@ See all the options around a place, also the bikes and the car parks, without go
   are under the finger, the nearest one opens.
 - If the live data fails, a notice goes over the map. The car parks are still there, without their free spaces.
 - They work without any timetable, and with every mode off.
-- They are only offered while the map shows a part of the region of Madrid. As with the modes, one that is on stays on
-  when the map leaves.
+- They are only offered while the map shows a part of the region of Madrid. As with the modes, one that is on is on
+  again when the map comes back. Meanwhile it asks for nothing and says nothing (added on 2026-12-29 after using it: its
+  notices were over the map of Valencia, without a way to turn it off).
 - Only in the Map tab. The maps to choose a place, and that of one stop, do not have them.
 
 ## Non-goals

@@ -45,7 +45,10 @@ internal class PlacesChoice(
     val offered: List<PlaceLayer> = emptyList(),
     val on: Set<String> = emptySet(),
     val onChange: (Set<String>) -> Unit = {},
-)
+) {
+    /** Away from Madrid, a layer that is on waits: its notices would be about places that are not on the map. */
+    val shown: List<PlaceLayer> get() = offered.filter { it.id in on }
+}
 
 /** [area] is what the map shows, or null if it is not known yet. */
 internal fun List<PlaceLayer>.offeredIn(area: GeoArea?): List<PlaceLayer> =
