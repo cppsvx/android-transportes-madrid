@@ -130,7 +130,7 @@ Card format:
   - **Screen:** `SearchScreen` and its ViewModel are in `:transit:kit`, package `search`. `:app` only has the button and the route. The names, badges and attributions of the modes are in the kit too.
   - `SearchContentTest` covers Metro, Cercanías and EMT with fixtures.
   - It shows up to 20 stops of each mode. The search starts 200 ms after the last letter, and a new letter cancels it.
-  - The last 8 searches are saved in the preferences file `searches`, apart from the timetables. A search is saved when the user presses the search key; when they open a result, the name of the stop is saved instead.
+  - The last 8 searches are saved in the preferences file `searches`, apart from the timetables. A search is saved when the user presses the search key; when they open a result, the name of the stop is saved instead. All the searches share the list, but that of one mode, which the widgets also use, shows only those that find a stop of the mode.
   - **Actions:** each result has a button that opens the map over that stop, since F07-T1.
   - `StopScreen` (package `stop`) is described in F04.
   - `StopViewModel` is the first binding with a parameter. The DI health check gives an example of each one (`sampleParameters`); a new type of parameter must be added there.

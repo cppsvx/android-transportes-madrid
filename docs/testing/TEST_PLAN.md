@@ -333,6 +333,7 @@ Columns: **Pr** is the priority (1 = essential, 2 = important, 3 = less common).
 | F03-18 | 3 | A | Rotate and process death with a text written | The text and the results are still there |
 | F03-19 | 2 | A | Scroll with the keyboard open | The last result is not behind the keyboard |
 | F03-20 | 3 | P | Write "a" on the phone | Results at once, up to 20 of each mode, without a freeze |
+| F03-21 | 2 | A | Open an EMT stop from the search of Home, then open the search of Metro, and that of a widget | The recent searches are only those that find a stop of that mode; Home has them all |
 
 ### F04 — Stop and departures
 

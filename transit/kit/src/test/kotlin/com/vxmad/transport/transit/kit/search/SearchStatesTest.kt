@@ -30,7 +30,27 @@ class SearchStatesTest {
     fun `without a text it shows the recent searches at once`() = runTest {
         collectStates()
 
-        assertEquals(SearchUiState.Recents(listOf("Moncloa")), states.single())
+        assertEquals(SearchUiState.Recents(listOf(RecentSearch("Moncloa", emptySet()))), states.single())
+    }
+
+    @Test
+    fun `a recent search has the modes in which it finds a stop`() = runTest {
+        index.value = StopSearchIndex(
+            listOf(
+                previewStop(TransportMode.METRO, "Atocha"),
+                previewStop(TransportMode.CERCANIAS, "Madrid-Atocha Cercanías"),
+                previewStop(TransportMode.EMT_BUS, "Cibeles"),
+            ),
+        )
+        recents.value = listOf("Atocha", "Cibeles", "xyz")
+        collectStates()
+
+        val expected = listOf(
+            RecentSearch("Atocha", setOf(TransportMode.METRO, TransportMode.CERCANIAS)),
+            RecentSearch("Cibeles", setOf(TransportMode.EMT_BUS)),
+            RecentSearch("xyz", emptySet()),
+        )
+        assertEquals(SearchUiState.Recents(expected), states.single())
     }
 
     @Test
@@ -56,7 +76,7 @@ class SearchStatesTest {
         query.value = ""
         runCurrent()
 
-        assertEquals(SearchUiState.Recents(listOf("Moncloa")), states.last())
+        assertEquals(SearchUiState.Recents(listOf(RecentSearch("Moncloa", emptySet()))), states.last())
     }
 
     @Test

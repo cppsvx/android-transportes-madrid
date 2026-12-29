@@ -161,10 +161,10 @@ private fun LazyListScope.searchItems(
     }
 }
 
-private fun LazyListScope.recentSearches(searches: List<String>, onClick: (String) -> Unit) {
+private fun LazyListScope.recentSearches(searches: List<RecentSearch>, onClick: (String) -> Unit) {
     if (searches.isEmpty()) return
     item { SectionHeader(title = stringResource(R.string.kit_search_recent)) }
-    items(searches, key = { it }) { text ->
+    items(searches, key = { it.text }) { (text) ->
         ListCell(
             title = text,
             leading = { Icon(painterResource(R.drawable.kit_ic_history), contentDescription = null) },
@@ -200,7 +200,9 @@ private fun SearchResultsPreview() {
 
 @ThemePreviews
 @Composable
-private fun RecentSearchesPreview() = SearchPreview(SearchUiState.Recents(listOf("Atocha", "Plaza de Castilla")))
+private fun RecentSearchesPreview() = SearchPreview(
+    SearchUiState.Recents(listOf("Atocha", "Plaza de Castilla").map { RecentSearch(it, setOf(TransportMode.METRO)) }),
+)
 
 @ThemePreviews
 @Composable

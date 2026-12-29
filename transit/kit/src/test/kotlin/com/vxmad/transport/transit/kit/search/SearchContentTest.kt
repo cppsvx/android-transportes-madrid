@@ -53,6 +53,11 @@ class SearchContentTest {
         ),
     )
 
+    private val recents = listOf(
+        RecentSearch("Sol", setOf(TransportMode.METRO)),
+        RecentSearch("Atocha", setOf(TransportMode.METRO, TransportMode.CERCANIAS, TransportMode.EMT_BUS)),
+    )
+
     @Test
     fun `Atocha gives stops of three modes, with their badges`() {
         show(SearchUiState.Results("Atocha", index.search("Atocha", limitPerMode = 20)))
@@ -115,11 +120,19 @@ class SearchContentTest {
     @Test
     fun `a recent search can be repeated`() {
         val clicks = mutableListOf<String>()
-        show(SearchUiState.Recents(listOf("Sol", "Atocha")), actions(onRecentClick = clicks::add))
+        show(SearchUiState.Recents(recents), actions(onRecentClick = clicks::add))
 
         compose.onNodeWithText("Atocha").performClick()
 
         assertEquals(listOf("Atocha"), clicks)
+    }
+
+    @Test
+    fun `the search of a mode gives only the recent searches that find its stops`() {
+        show(SearchUiState.Recents(recents).only(TransportMode.CERCANIAS))
+
+        compose.onNodeWithText("Atocha").assertIsDisplayed()
+        compose.onNodeWithText("Sol").assertDoesNotExist()
     }
 
     @Test
