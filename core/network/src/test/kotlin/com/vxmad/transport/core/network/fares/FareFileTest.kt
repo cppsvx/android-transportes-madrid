@@ -43,6 +43,12 @@ class FareFileTest {
     }
 
     @Test
+    fun `the light metro ML2 and ML3 has its own prices`() {
+        assertEquals(listOf("2.00"), prices("metro_west"))
+        assertEquals(listOf("7.30"), prices("metro_west_ten"))
+    }
+
+    @Test
     fun `cercanias goes by the number of zones`() {
         val single = listOf("1.70", "1.85", "2.60", "3.40", "4.05", "5.50")
         assertEquals(single, prices("cercanias_single"))

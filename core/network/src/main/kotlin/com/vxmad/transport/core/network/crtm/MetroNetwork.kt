@@ -2,7 +2,7 @@ package com.vxmad.transport.core.network.crtm
 
 import com.vxmad.transport.core.common.GeoPoint
 
-/** The lines and stations of Metro de Madrid. CRTM publishes them without any time. */
+/** The lines and stations of Metro de Madrid and of its light metro. CRTM publishes them without any time. */
 data class MetroNetwork(
     val stations: List<MetroStation>,
     val itineraries: List<MetroItinerary>,
@@ -20,6 +20,7 @@ data class MetroStation(
     val location: GeoPoint,
     /** Null if only a part of the station is accessible. */
     val isWheelchairAccessible: Boolean?,
+    val isLightMetro: Boolean = false,
 )
 
 /** The way of the trains of a line in one direction. */

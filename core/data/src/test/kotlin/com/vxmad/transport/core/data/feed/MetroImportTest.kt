@@ -91,6 +91,23 @@ class MetroImportTest {
     }
 
     @Test
+    fun `the light metro goes after Metro, and shares its stations without changing their identifier`() = runBlocking {
+        val ofLightMetro = listOf(station("10_1", "12", "Sol"), station("10_2", "ML2", "Fuente de la Mora"))
+        import(
+            network.copy(
+                stations = stations + ofLightMetro.map { it.copy(isLightMetro = true) },
+                itineraries = network.itineraries + itinerary(8, "ML1", 0, "10_1", "10_2"),
+            ),
+        )
+
+        assertEquals(
+            listOf("6", "10", "R", "ML1"),
+            database.timetableDao().observeRoutes(TransportMode.METRO).first().map { it.shortName },
+        )
+        assertEquals(listOf("4_12", "10_2"), line("ML1").directions.single().branches.single().stopIds)
+    }
+
+    @Test
     fun `a line where passengers change trains has both parts in each direction`() = runBlocking {
         import()
 

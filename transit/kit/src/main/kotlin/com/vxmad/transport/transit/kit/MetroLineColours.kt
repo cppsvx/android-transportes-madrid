@@ -20,6 +20,10 @@ private val containers = mapOf(
     "11" to Color(0xFF009739),
     "12" to Color(0xFFAF9F00),
     "R" to Color.White,
+    // Those of the light metro are in the GTFS of CRTM.
+    "ML1" to Color(0xFF3A7DDA),
+    "ML2" to Color(0xFFA60084),
+    "ML3" to Color(0xFFED1C24),
 )
 
 /** The lines whose sign has blue text. The white text of the others cannot always be read, so it is not used. */

@@ -11,7 +11,7 @@ import org.junit.Test
 private const val MIN_CONTRAST = 4.5f
 
 class MetroLineColoursTest {
-    private val lines = (1..12).map { "$it" } + "R"
+    private val lines = (1..12).map { "$it" } + listOf("R", "ML1", "ML2", "ML3")
 
     @Test
     fun `each line has its own colour`() {

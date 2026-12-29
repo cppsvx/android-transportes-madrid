@@ -23,6 +23,8 @@ class Feed(
 private const val CRTM_ITEMS = "https://www.arcgis.com/sharing/rest/content/items"
 private const val CRTM_LICENCE = "crtm.es/licencia-de-uso"
 private const val CRTM_METRO = "https://services5.arcgis.com/UxADft6QPcvFyDU1/arcgis/rest/services/M4_Red/FeatureServer"
+private const val CRTM_LIGHT_METRO =
+    "https://services5.arcgis.com/UxADft6QPcvFyDU1/arcgis/rest/services/M10_Red/FeatureServer"
 private const val RENFE_DATASET = "https://data.renfe.com/api/3/action/package_show?id="
 private const val RENFE_LIVE = "https://gtfsrt.renfe.com"
 private const val EMT_DATASET = "https://datos.emtmadrid.es/api/3/action/package_show?id="
@@ -55,6 +57,17 @@ private val metro = listOf(
         probe = ArcGisProbe(CRTM_METRO, mapOf(0 to "station records", 1 to "entrances", 5 to "stops in line order")),
         licenceTexts = listOf(LicenceText.CRTM),
         declarations = listOf(crtmDeclaration("0a6c45e7bdd94679b67a2ae662c8838b")),
+    ),
+    Feed(
+        id = "F10c",
+        mode = "Light metro, network only",
+        source = "[CRTM feature service]($CRTM_LIGHT_METRO)",
+        format = "ArcGIS JSON",
+        realTime = "none found",
+        licence = "[CRTM licence](licenses/crtm.txt)",
+        probe = ArcGisProbe(CRTM_LIGHT_METRO, mapOf(0 to "station records", 5 to "stops in line order")),
+        licenceTexts = listOf(LicenceText.CRTM),
+        declarations = listOf(crtmDeclaration("53c45916691a4256bf0f6f69fb0e182c")),
     ),
 )
 

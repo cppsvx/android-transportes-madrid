@@ -260,7 +260,7 @@ Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f00--project-skeleton-modules-di-na
 
 **F00-T3 · Navigation shell** — `97ef6aa`
 
-- **Files:** [TopLevelDestination.kt](../../app/src/main/java/com/vxmad/transport/navigation/TopLevelDestination.kt), [TransportNavHost.kt](../../app/src/main/java/com/vxmad/transport/navigation/TransportNavHost.kt), [TransportApp.kt](../../app/src/main/java/com/vxmad/transport/ui/TransportApp.kt), [HomeScreen.kt](../../app/src/main/java/com/vxmad/transport/ui/HomeScreen.kt), [PlaceholderScreen.kt](../../app/src/main/java/com/vxmad/transport/ui/PlaceholderScreen.kt), [MainActivity.kt](../../app/src/main/java/com/vxmad/transport/MainActivity.kt)
+- **Files:** [TopLevelDestination.kt](../../app/src/main/java/com/vxmad/transport/navigation/TopLevelDestination.kt), [TransportNavHost.kt](../../app/src/main/java/com/vxmad/transport/navigation/TransportNavHost.kt), [TransportApp.kt](../../app/src/main/java/com/vxmad/transport/ui/TransportApp.kt), [HomeScreen.kt](../../app/src/main/java/com/vxmad/transport/ui/HomeScreen.kt), [MainActivity.kt](../../app/src/main/java/com/vxmad/transport/MainActivity.kt)
 - **Tests:** [NavigationShellTest](../../app/src/androidTest/java/com/vxmad/transport/NavigationShellTest.kt): tabs, recreation, back and deep links. Needs a device
 - **Prove it:** run the navigation tests, then rotate and press back by hand.
 - **Look at:** `navigateToTab` (back stack and saved state); deep links with the app closed, open and killed in the background (always one `MainActivity`); insets; no intent filter for the deep links in the manifest; the placeholders are what the task asked for, not dead ends.
@@ -319,7 +319,7 @@ Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f03--stop-and-station-search). The 
 
 - **Files:** [StopRow.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/search/StopRow.kt), [FavouriteButton.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/FavouriteButton.kt), [TransportNavHost.kt](../../app/src/main/java/com/vxmad/transport/navigation/TransportNavHost.kt)
 - **Tests:** `SearchContentTest`, `SearchStatesTest`, `NavigationShellTest` (needs a device)
-- **Prove it:** star a result, force-stop the app, and it is in Home; the map button opens the map over the stop.
+- **Prove it:** star a result, force-stop the app, and it is in Favourites; the map button opens the map over the stop.
 - **Look at:** back returns to the search with its text.
 
 ### F04 — Stop detail: live departures
@@ -344,7 +344,7 @@ Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f04--stop-detail-live-departures). 
 
 - **Files:** [StopDirections.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/StopDirections.kt), [DirectionChips.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/departures/DirectionChips.kt)
 - **Tests:** `StopDirectionsTest`, `StopContentTest`
-- **Prove it:** choose a direction in EMT 72, force-stop, and it is still chosen, also in its card in Home.
+- **Prove it:** choose a direction in EMT 72, force-stop, and it is still chosen, also in its card in Favourites.
 - **Look at:** interurban lines that go to the same place in both directions, such as 455 at stop 08316.
 
 **F04-T4 · Stop info header** — `561c030`
@@ -362,12 +362,12 @@ Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f05--favourites). Decisions: D12. L
 
 - **Files:** [Favourite.kt](../../core/common/src/main/kotlin/com/vxmad/transport/core/common/Favourite.kt), [FavouriteRepository.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/FavouriteRepository.kt), [UserDatabase.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/user/UserDatabase.kt)
 - **Tests:** `FavouriteRepositoryTest`, `FavouriteTest`
-- **Prove it:** star a stop, force-stop the app, and it is in Home and in the search.
+- **Prove it:** star a stop, force-stop the app, and it is in Favourites and in the search.
 - **Look at:** `user.db` never falls back to deleting its tables; each change of schema has a migration.
 
 **F05-T2 · Home favourites** — `2480443`
 
-- **Files:** the [favourites](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/favourites) package of the kit, [HomeScreen.kt](../../app/src/main/java/com/vxmad/transport/ui/HomeScreen.kt)
+- **Files:** the [favourites](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/favourites) package of the kit, [FavouritesScreen.kt](../../app/src/main/java/com/vxmad/transport/ui/FavouritesScreen.kt)
 - **Tests:** `FavouriteStopsTest`
 - **Prove it:** drag the first favourite down, force-stop the app, and the order is the same.
 - **Look at:** a stop that is no longer in the timetable; favourites that are not stops keep their places.
@@ -659,7 +659,7 @@ Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f16--service-alerts).
 - **Files:** the [alerts](../../core/common/src/main/kotlin/com/vxmad/transport/core/common/alerts) package of `:core:common`, [AlertJson.kt](../../core/network/src/main/kotlin/com/vxmad/transport/core/network/gtfsrt/AlertJson.kt), [AlertFeed.kt](../../core/network/src/main/kotlin/com/vxmad/transport/core/network/gtfsrt/AlertFeed.kt)
 - **Tests:** `MatchedAlertTest`, `AlertsTest`
 - **Prove it:** the tests: causes and effects, periods, and alerts of several routes.
-- **Look at:** only what is in the timetable of Madrid passes.
+- **Look at:** only what is in the timetable passes, which since 2026-12-28 has the 15 networks of Cercanías.
 
 **F16-T2 · Alerts screen** — `c1d5401`
 
@@ -704,8 +704,8 @@ Card: [FEATURES_DONE.md](../FEATURES_DONE.md#f17--bike-sharing-bicimad-bibo-bici
 
 - **Files:** [FavouriteBikes.kt](../../feature/bikes/src/main/kotlin/com/vxmad/transport/feature/bikes/FavouriteBikes.kt), [FavouriteBikesViewModel.kt](../../feature/bikes/src/main/kotlin/com/vxmad/transport/feature/bikes/FavouriteBikesViewModel.kt)
 - **Tests:** `FavouriteBikesTest`, `FavouriteTest`
-- **Prove it:** star a station of each operator: both are in Home with their numbers.
-- **Look at:** without favourites, Home does not ask the operators for anything.
+- **Prove it:** star a station of each operator: both are in Favourites with their numbers.
+- **Look at:** without favourites, the Favourites tab does not ask the operators for anything.
 
 ### F18 — Parking
 
@@ -853,7 +853,7 @@ Problems that already exist, so a review can tell old from new. Each one has a c
 - **Fixed issue:** remove its row and write its code in the [Review log](#review-log), in the row of the review that found it. Start the commit message with the task ID and include the code: `F00-T4 · Fix KI-01: …`.
 - Codes never change and are never used again.
 
-**Next free code: KI-16**
+**Next free code: KI-20**
 
 | Code | Found | Where | Issue | Severity |
 |---|---|---|---|---|
@@ -863,6 +863,10 @@ Problems that already exist, so a review can tell old from new. Each one has a c
 | KI-13 | 2026-12-28 | F23-T1, `exportSnapshot` in [FeedImporter.kt](../../core/data/src/main/kotlin/com/vxmad/transport/core/data/feed/FeedImporter.kt#L79) | It copies the rows without the lock of `FeedUpdater` and without one transaction. If an update replaces the timetable meanwhile, the file can be incomplete without an error. Seen in the code, not reproduced; no screen uses it yet | Low |
 | KI-14 | 2026-12-28 | F21, F22, F23 and F10, [ROADMAP.md](../ROADMAP.md#feature-catalogue) | In the catalogue, F21, F22 and F23 have a number and not ✓, although all their tasks are done. F10 has nothing, although two of its four are done | Low |
 | KI-15 | 2026-12-28 | F21-T2, `tellSystem` in [SettingsEffects.kt](../../app/src/main/java/com/vxmad/transport/SettingsEffects.kt#L35) | With the theme "Dark" in the app and the phone in light mode, a cold start shows a white window for about 1 s. The card in FEATURES_DONE.md says that from Android 12 it has the right colour. Seen 3 of 3 times on a Motorola with API 37: the system has the choice of the app, but the window follows the mode of the phone. Not tried on other phones | Medium |
+| KI-16 | 2026-12-29 | F11 and F19, `stopsAndLines` in [TransportNavHost.kt](../../app/src/main/java/com/vxmad/transport/navigation/TransportNavHost.kt#L226) | The stations and the lines of Cercanías of the other 14 networks have the button "¿Cuánto cuesta el viaje?", which opens the fares of Madrid (zones, C-9, passes of CRTM) without saying that they are only of Madrid. Seen in the code and in `fares.json`, not in the app | High |
+| KI-17 | 2026-12-29 | F16, `areasOfStops` in [AlertsViewModel.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/alerts/AlertsViewModel.kt#L98) | It keeps one network for each station, but 17 stations of the feed of Renfe (such as 05776) are of Bilbao and also of León. An alert that names only one of them has no chip for the other network, and its filter hides it. Seen in the code and in the feed, not in the app | Medium |
+| KI-18 | 2026-12-29 | F20, `articleAtTheEnd` in [Towns.kt](../../tools/feeds/src/main/kotlin/com/vxmad/transport/tools/feeds/Towns.kt#L32) | It only knows articles with a capital letter, so 32 towns of `towns.tsv` keep theirs at the end: "El tiempo en Eliana, l'". Some also have a second name ("Pinós, el/Pinoso") | Low |
+| KI-19 | 2026-12-29 | F05, F20 and F07, [README.md](../../README.md), [MapLayers.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/map/MapLayers.kt#L57), [TransportApp.kt](../../app/src/main/java/com/vxmad/transport/ui/TransportApp.kt#L122) | The README says that Favourites is a placeholder, that Home shows the starred stops, that there are five tabs, and 26 features with 93 tasks (the roadmap has 27 and 99). A comment says that the credits move the button of the layers, and another one that there are five tabs: there are no credits there now, and there are six tabs | Low |
 
 Not issues, because they are planned or documented: empty feature modules, placeholder tabs, backup rules (F25-T4), no CI (F25-T1), no signing (F25-T3), alpha version of detekt.
 
@@ -926,6 +930,7 @@ One row per review, newest first. Findings that stay open go to [Known issues](#
 
 | Date | Task or feature | Reviewed at | Verdict | Findings (C/H/M/L) | Notes |
 |---|---|---|---|---|---|
+| 2026-12-29 | Commits `3016639` to `5d89e65` (F05, F07, F11, F16, F17, F20, F21) | `5d89e65` | Changes needed | 0/1/1/2 | KI-16 (high), KI-17 (medium), KI-18 and KI-19 (low) are open. The standard check passes. No phone or emulator was connected, so nothing was tried in the app, and the device tests were not run. The entries of "Implemented tasks" that said that the favourites are in Home were corrected |
 | 2026-12-28 | F23 (T1–T3) | `5d79759` | Approved with follow-ups | 0/0/0/1 | KI-13 (low, T1) is open. On an emulator with API 30, `OfflineTest` passed in airplane mode after a real first download, and also without data. A network that does not answer was checked only with unit tests |
 | 2026-12-28 | F22 (T1, T2) | `5d79759` | Approved | 0/0/0/0 | Used in English and in Spanish on an emulator with API 30. On a phone with API 37, the main screens were read in both languages, without a text in the wrong one; the results of the planner were not. Lint and detekt cover the rest. No text was written in the code to see detekt fail: its own tests do it |
 | 2026-12-28 | F21 (T1–T3) | `5d79759` | Approved with follow-ups | 0/0/1/1 | KI-15 (medium, T2: white window at a cold start) and KI-14 (low, document, also of F10, F22 and F23) are open. On a phone with API 37, the introduction was read with the text at 200 %. `NavigationShellTest` and `SettingsInTheAppTest` passed on an emulator with API 30. The release build was opened, signed with the debug key: it has no "Features (debug)" |

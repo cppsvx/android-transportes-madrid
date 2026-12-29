@@ -293,12 +293,12 @@ Card format:
 ## F10 · Metro
 - **Level:** 3
 - **In progress:** F10-T1 and F10-T2 done on 2026-12-26
-- **What it does:** the app has the 13 lines of Metro and their 242 stations: in the search, on the map, in the nearby stops and among the favourites. A station shows its address, whether it is accessible, and its lines; a line shows its directions, its stations in order and its path on the map. The row of Metro in Home opens the list of its lines, and from there a search that finds only stations of Metro. There are no times, and the app says so.
-- **How to verify:** run `./gradlew :core:network:test :core:data:testDebugUnitTest :transit:kit:testDebugUnitTest`; the tests are in `CrtmMetroClientTest`, `StationNameTest`, `MetroImportTest`, `FeedUpdaterTest`, `LinesContentTest` and `SearchContentTest`. `NavigationShellTest`, on a device, opens Metro from Home and its search. By hand: open the app on Wi-Fi, and Home says "Lines and stations, without a timetable". Search for "plaza de españa": the first result has the lines 3 and 10. Then search for "laguna", open the line 6 and its map: it is a closed loop. Back in Home, tap Metro: there are 13 lines, from 1 to 12 and R, and each one opens. Tap the search and write "atocha": there are only stations of Metro.
+- **What it does:** the app has the 13 lines of Metro and the light metro ML1, ML2 and ML3, with their 276 stations: in the search, on the map, in the nearby stops and among the favourites. A station shows its address, whether it is accessible, and its lines; a line shows its directions, its stations in order and its path on the map. The row of Metro in Home opens the list of its lines, and from there a search that finds only stations of Metro. There are no times, and the app says so.
+- **How to verify:** run `./gradlew :core:network:test :core:data:testDebugUnitTest :transit:kit:testDebugUnitTest`; the tests are in `CrtmMetroClientTest`, `StationNameTest`, `MetroImportTest`, `FeedUpdaterTest`, `LinesContentTest` and `SearchContentTest`. `NavigationShellTest`, on a device, opens Metro from Home and its search. By hand: open the app on Wi-Fi, and Home says "Lines and stations, without a timetable". Search for "plaza de españa": the first result has the lines 3 and 10. Then search for "laguna", open the line 6 and its map: it is a closed loop. Back in Home, tap Metro: there are 16 lines, from 1 to 12, R, and ML1 to ML3, and each one opens. Tap the search and write "atocha": there are only stations of Metro.
 - **Notes:**
   - Why there are no times, and what to do when there are, is in [D16](DECISIONS.md).
   - **Blocked:** the incidents (F10-T3) and the real time (F10-T4). No open source of them was found ([DATA_SOURCES.md](DATA_SOURCES.md)), so no code was written for them.
-  - **Reading:** `CrtmMetroClient` (`:core:network`, package `crtm`) makes three requests, about 0.5 MB. `writeMetroNetwork` (`:core:feeds`) turns them into rows. If a station of a line is missing, nothing is changed.
+  - **Reading:** `CrtmMetroClient` (`:core:network`, package `crtm`) makes six requests: three to the service of Metro, about 0.5 MB, and three to that of light metro. If one fails, nothing is changed. `writeMetroNetwork` (`:core:feeds`) turns them into rows. If a station of a line is missing, nothing is changed.
   - The service gives no version, so it is a hash of the answers. If it is the same, the data is not imported again.
   - **Stations:** the records of a station, one for each line, are one stop if they have the same name. It says that it is accessible only if it is in all its lines.
   - **Names:** `stationName` writes them with small letters. CRTM leaves out most accents ("Opera", "Chamartin"), and they are not added by hand.
@@ -527,7 +527,7 @@ Card format:
   - The other modes have no suggestion: no feed gives the fare zone of each station of Cercanías, and the zones of a bus trip depend on where it goes.
   - After the last day of the prices of a page, the app says that they can be old.
   - **Links:** all were opened on 2026-12-27. Metro blocks the automatic readers, so check its page with a browser. In English, the pages of CRTM and the ones of the passes of Renfe open in Spanish, and the text of the link says it: CRTM has no page in English, and the English page of Bonotren still talked about 2026.
-  - Left out: the bus trips to Castilla-La Mancha and Castilla y León, the light rail ML2, ML3 and ML4 alone, and the discounts for large families and for people with disabilities.
+  - Left out: the bus trips to Castilla-La Mancha and Castilla y León, the light rail ML4 (the tram of Parla), and the discounts for large families and for people with disabilities.
 
 ---
 

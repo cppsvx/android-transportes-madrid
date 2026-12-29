@@ -3,6 +3,7 @@ package com.vxmad.transport.core.data.feed
 import android.database.sqlite.SQLiteException
 import android.util.Log
 import com.vxmad.transport.core.data.cache.FeedDao
+import com.vxmad.transport.core.feeds.LIGHT_METRO_URL
 import com.vxmad.transport.core.feeds.TransitFeed
 import com.vxmad.transport.core.network.FileDownloader
 import com.vxmad.transport.core.network.FileVersion
@@ -69,7 +70,7 @@ class FeedUpdater internal constructor(
     }
 
     private suspend fun updateNetwork(feed: TransitFeed) {
-        val network = withContext(dispatcher) { metro.network(feed.url) }
+        val network = withContext(dispatcher) { metro.network(feed.url, LIGHT_METRO_URL) }
         if (knownVersion(feed)?.etag == network.version) {
             feedDao.markCurrent(feed.mode, clock.now().toEpochMilliseconds())
         } else {

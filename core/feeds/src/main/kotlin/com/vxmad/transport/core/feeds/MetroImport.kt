@@ -30,8 +30,8 @@ private class MergedStations(network: MetroNetwork) {
         .groupBy { it.complexId to it.name }
         .values
         .flatMap { parts ->
-            // Always the same one, because the favourites save its identifier.
-            val main = parts.minWith(compareBy({ it.id.length }, { it.id }))
+            // Always the same one, because the favourites and the fares have its identifier: that of Metro, if any.
+            val main = parts.minWith(compareBy({ it.isLightMetro }, { it.id.length }, { it.id }))
             val access = parts.map { it.isWheelchairAccessible }.distinct().singleOrNull()
             parts.map { it.id to main.copy(isWheelchairAccessible = access) }
         }
@@ -59,8 +59,8 @@ private class MetroWriter(
         rows.insertServices(listOf(service))
         rows.insertStops(stations.used.map(::stopOf))
         val routeKeys = keys.counter()
-        // 1, 2… 12, and then those without a number.
-        val lineOrder = compareBy<String>({ it.toIntOrNull() ?: Int.MAX_VALUE }, { it })
+        // 1, 2… 12, then R, and then the light metro: ML1, ML2 and ML3.
+        val lineOrder = compareBy<String>({ it.toIntOrNull() ?: Int.MAX_VALUE }, { it.length }, { it })
         itineraries.groupBy { it.line }.toSortedMap(lineOrder).forEach { (line, ofLine) ->
             val route = RouteEntity(routeKeys.next(), line, line, nameOf(ofLine), colour = null, textColour = null)
             rows.insertRoutes(listOf(route))

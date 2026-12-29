@@ -23,28 +23,54 @@ private const val PATH_TOLERANCE = "0.00001"
  */
 private val lineCode = Regex("(.+?)(?:[aAbB]|-([12]))?")
 
-/** Reads the network of Metro from the map service of CRTM (docs/DATA_SOURCES.md, F10b). */
+/** The lines of light metro that go with Metro: ML1, ML2 and ML3. The 4 is the tram of Parla. */
+private val lightMetroLines = setOf("1", "2", "3")
+private const val LIGHT_METRO_PREFIX = "ML"
+
+/** Reads the networks of Metro and light metro from the map services of CRTM (docs/DATA_SOURCES.md, F10b and F10c). */
 class CrtmMetroClient(private val fetcher: TextFetcher) {
     /**
-     * It blocks. [serviceUrl] is that of the `FeatureServer`. Throws an [IOException] if there is no
+     * It blocks. The addresses are those of each `FeatureServer`. Throws an [IOException] if there is no
      * connection or the content is not the expected one.
      */
     @Throws(IOException::class)
-    fun network(serviceUrl: String): MetroNetwork {
+    fun network(metroUrl: String, lightMetroUrl: String): MetroNetwork {
         val digest = MessageDigest.getInstance("SHA-256")
-        val service = Service(serviceUrl) { url -> fetcher.fetch(url).also { digest.update(it.toByteArray()) } }
-        val stations = service.read(STATIONS, StationJson.FIELDS, StationJson.serializer())
-        val segments = service.read(SEGMENTS, SegmentJson.FIELDS, SegmentJson.serializer())
-        val calls = service.read(CALLS, CallJson.FIELDS, CallJson.serializer())
+        val hashingFetcher = TextFetcher { url -> fetcher.fetch(url).also { digest.update(it.toByteArray()) } }
+        val metro = Service(metroUrl, hashingFetcher).network()
+        val lightMetro = Service(lightMetroUrl, hashingFetcher).network()
         return MetroNetwork(
-            stations = stations.mapNotNull { it.toStation() },
-            itineraries = itineraries(calls.map { it.attributes }, segments),
+            stations = metro.stations + lightMetro.stations.asLightMetro(metro.stations),
+            itineraries = metro.itineraries + lightMetro.itineraries
+                .filter { it.line in lightMetroLines }
+                .map { it.copy(line = LIGHT_METRO_PREFIX + it.line) },
             version = digest.digest().joinToString("") { "%02x".format(it) },
         )
     }
 }
 
+/**
+ * Each service numbers its complexes from 1, so the same number is another place. The stations that light
+ * metro shares with Metro have the same name in both, and get the complex of Metro.
+ */
+private fun List<MetroStation>.asLightMetro(ofMetro: List<MetroStation>): List<MetroStation> {
+    val complexOf = ofMetro.associate { it.name to it.complexId }
+    return map { it.copy(complexId = complexOf[it.name] ?: (LIGHT_METRO_PREFIX + it.complexId), isLightMetro = true) }
+}
+
+private class ServiceNetwork(val stations: List<MetroStation>, val itineraries: List<MetroItinerary>)
+
 private class Service(private val url: String, private val fetcher: TextFetcher) {
+    fun network(): ServiceNetwork {
+        val stations = read(STATIONS, StationJson.FIELDS, StationJson.serializer())
+        val segments = read(SEGMENTS, SegmentJson.FIELDS, SegmentJson.serializer())
+        val calls = read(CALLS, CallJson.FIELDS, CallJson.serializer())
+        return ServiceNetwork(
+            stations = stations.mapNotNull { it.toStation() },
+            itineraries = itineraries(calls.map { it.attributes }, segments),
+        )
+    }
+
     fun <T> read(layer: Int, fields: String, type: KSerializer<T>): List<FeatureJson<T>> {
         val query = "where=1%3D1&outFields=$fields&orderByFields=OBJECTID&outSR=4326&geometryPrecision=6" +
             "&maxAllowableOffset=$PATH_TOLERANCE&f=json"

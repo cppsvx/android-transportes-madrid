@@ -8,6 +8,8 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.io.IOException
 
+private const val LIGHT_METRO = "https://example.org/light/FeatureServer"
+
 /** The answers have the form of the real ones of 2026-12-26. */
 class CrtmMetroClientTest {
     private val stations = """
@@ -28,8 +30,12 @@ class CrtmMetroClientTest {
             segment(order = 3, "[[-3.7025,40.418],[-3.702,40.42]]"),
         "5" to listOf(call(order = 3, "4_13"), call(order = 1, "4_12"), call(order = 2, "4_14")).joinToString(),
     )
+
+    /** The same for the service of light metro. */
+    private val lightLayers = mutableMapOf("0" to "", "4" to "", "5" to "")
     private val client = CrtmMetroClient { url ->
-        """{"objectIdFieldName":"OBJECTID","features":[${layers[url.substringBefore("/query").takeLast(1)]}]}"""
+        val service = if (url.startsWith(LIGHT_METRO)) lightLayers else layers
+        """{"objectIdFieldName":"OBJECTID","features":[${service[url.substringBefore("/query").takeLast(1)]}]}"""
     }
 
     @Test
@@ -107,11 +113,43 @@ class CrtmMetroClientTest {
             """{"exceededTransferLimit":true,"features":[]}""",
             "<html></html>",
         ).forEach { answer ->
-            assertThrows(answer, IOException::class.java) { CrtmMetroClient { answer }.network("") }
+            assertThrows(answer, IOException::class.java) { CrtmMetroClient { answer }.network("", "") }
         }
     }
 
-    private fun network() = client.network("https://example.org/FeatureServer")
+    @Test
+    fun `the lines of light metro go with those of Metro, without the tram of Parla`() {
+        lightLayers["5"] = listOf("1", "2", "3", "4-1")
+            .mapIndexed { id, line -> call(order = 1, "10_1", line).replace("""RIO":1""", """RIO":${id + 2}""") }
+            .joinToString()
+
+        assertEquals(listOf("1", "ML1", "ML2", "ML3"), network().itineraries.map { it.line })
+    }
+
+    @Test
+    fun `a station of light metro is in the complex of Metro only if it has the same name`() {
+        // The complexes of both services have the same numbers, but they are other places.
+        lightLayers["0"] = lightStation("10_9", "13", "SOL") + "," + lightStation("10_12", "12", "PRADO DEL REY")
+
+        assertEquals(
+            listOf("10_9" to "12", "10_12" to "ML12"),
+            network().stations.filter { it.isLightMetro }.map { it.id to it.complexId },
+        )
+    }
+
+    @Test
+    fun `the version also changes with the light metro`() {
+        val version = network().version
+        lightLayers["0"] = lightStation("10_9", "9", "LAS TABLAS")
+
+        assertNotEquals(version, network().version)
+    }
+
+    private fun network() = client.network("https://example.org/FeatureServer", LIGHT_METRO)
+
+    private fun lightStation(id: String, complexId: String, name: String) =
+        """{"attributes":{"IDESTACION":"$id","CODIGOCTMESTACIONREDMETRO":"$complexId","DENOMINACION":"$name"},
+            "geometry":{"x":-3.7,"y":40.4}}"""
 
     private fun segment(order: Int, path: String) =
         """{"attributes":{"CODIGOITINERARIO":1,"NUMEROORDEN":$order},"geometry":{"paths":[$path]}}"""

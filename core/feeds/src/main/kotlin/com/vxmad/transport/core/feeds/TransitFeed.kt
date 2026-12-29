@@ -8,6 +8,10 @@ import kotlin.time.Duration.Companion.days
 /** The time zone of every feed: their times are local times of Madrid. */
 val madridTimeZone = TimeZone.of("Europe/Madrid")
 
+/** The map service of the light metro (F10c), whose lines go with those of [TransitFeed.METRO]. */
+const val LIGHT_METRO_URL =
+    "https://services5.arcgis.com/UxADft6QPcvFyDU1/arcgis/rest/services/M10_Red/FeatureServer"
+
 /**
  * The data of each mode, and where its operator publishes it. Each one is a row of
  * docs/DATA_SOURCES.md, where its licence and its problems are.

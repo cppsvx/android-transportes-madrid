@@ -474,8 +474,8 @@ Columns: **Pr** is the priority (1 = essential, 2 = important, 3 = less common).
 
 | ID | Pr | Dev | Steps | Expected |
 |---|---|---|---|---|
-| F10-01 | 1 | A | Home → Metro | 13 lines: 1 to 12 and R |
-| F10-02 | 1 | A | Open the 13 | Each one has directions and stations |
+| F10-01 | 1 | A | Home → Metro | 16 lines: 1 to 12, R, and ML1 to ML3 |
+| F10-02 | 1 | A | Open the 16 | Each one has directions and stations |
 | F10-03 | 1 | A | Look for times in Home, station, line and map | None; the app says that they are not published |
 | F10-04 | 2 | A | Search for "plaza de españa" | The first result has the lines 3 and 10 |
 | F10-05 | 2 | A | Search for "atocha" inside Metro | Only stations of Metro |

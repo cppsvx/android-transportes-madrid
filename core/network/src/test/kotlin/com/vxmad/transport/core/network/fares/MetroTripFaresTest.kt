@@ -43,6 +43,15 @@ class MetroTripFaresTest {
     }
 
     @Test
+    fun `the light metro ML1 is in the zone A, and ML2 and ML3 have their own tickets`() {
+        assertTickets(FUENTE_DE_LA_MORA, SOL, "metro_a", "metrobus")
+        assertTickets(COLONIA_JARDIN, SOL, "metro_a", "metrobus")
+        assertTickets(COLONIA_JARDIN, ESTACION_DE_ARAVACA, "metro_west", "metro_west_ten")
+        assertTickets(COLONIA_JARDIN, PUERTA_DE_BOADILLA, "metro_west", "metro_west_ten")
+        assertTickets(SOL, PUERTA_DE_BOADILLA, "metro_combined", "metro_combined_ten")
+    }
+
+    @Test
     fun `the trains between La Fortuna and the rest of MetroSur go through the zone A`() {
         assertTickets(LA_FORTUNA, GETAFE_CENTRAL, "metro_combined", "metro_combined_ten")
     }
@@ -82,5 +91,9 @@ class MetroTripFaresTest {
         const val HOSPITAL_DEL_HENARES = "4_296"
         const val RIVAS_FUTURA = "4_300"
         const val LA_FORTUNA = "4_305"
+        const val COLONIA_JARDIN = "4_202"
+        const val FUENTE_DE_LA_MORA = "10_2"
+        const val ESTACION_DE_ARAVACA = "10_23"
+        const val PUERTA_DE_BOADILLA = "10_38"
     }
 }

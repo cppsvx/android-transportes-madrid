@@ -90,9 +90,18 @@
                 "name": "TFM",
                 "stations": ["4_182", "4_183", "4_184", "4_185", "4_186", "4_300"],
                 "tickets": ["metro_tfm", "metro_tfm_ten"]
+            },
+            {
+                "name": "MetroOeste: light metro ML2 and ML3, with Colonia Jardín. The ML1 is in the zone A",
+                "stations": [
+                    "4_202", "10_11", "10_12", "10_13", "10_14", "10_15", "10_16", "10_18", "10_19", "10_20", "10_21",
+                    "10_22", "10_23", "10_25", "10_26", "10_27", "10_28", "10_29", "10_30", "10_31", "10_32", "10_33",
+                    "10_34", "10_35", "10_36", "10_37", "10_38", "10_39"
+                ],
+                "tickets": ["metro_west", "metro_west_ten"]
             }
         ],
-        "alsoInZoneA": ["4_182"],
+        "alsoInZoneA": ["4_182", "4_202"],
         "zoneATickets": ["metro_a", "metrobus"],
         "combinedTickets": ["metro_combined", "metro_combined_ten"],
         "airportStations": ["4_159", "4_285"],
@@ -136,6 +145,18 @@
             },
             "modes": ["METRO"],
             "source": "metro",
+            "prices": [{ "price": "2.00" }]
+        },
+        {
+            "id": "metro_west",
+            "kind": "SINGLE",
+            "name": { "es": "Sencillo MetroOeste", "en": "Single MetroOeste" },
+            "note": {
+                "es": "Metros ligeros ML2 y ML3. No vale en la red de Metro.",
+                "en": "Light rail ML2 and ML3. It is not valid on the Metro network."
+            },
+            "modes": ["METRO"],
+            "source": "crtm_tickets",
             "prices": [{ "price": "2.00" }]
         },
         {
@@ -184,6 +205,18 @@
             },
             "modes": ["METRO"],
             "source": "metro",
+            "prices": [{ "price": "7.30" }]
+        },
+        {
+            "id": "metro_west_ten",
+            "kind": "TRIPS",
+            "name": { "es": "10 viajes MetroOeste", "en": "10 trips MetroOeste" },
+            "note": {
+                "es": "Metros ligeros ML2 y ML3. No vale en la red de Metro.",
+                "en": "Light rail ML2 and ML3. It is not valid on the Metro network."
+            },
+            "modes": ["METRO"],
+            "source": "crtm_tickets",
             "prices": [{ "price": "7.30" }]
         },
         {
