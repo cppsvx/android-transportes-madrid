@@ -51,11 +51,7 @@ internal fun LayersButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * The [modes], to add their stops to the map or remove them. It stays open to change several.
- *
- * It is not a menu over the button: the credits change with the layers, and move the button.
- */
+/** The [modes], to add their stops to the map or remove them. It stays open to change several. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun LayersSheet(

@@ -465,7 +465,7 @@ Card format:
 ## F17 · Bike sharing: BiciMAD, Bibo, BiciBinRivas
 - **Level:** 6
 - **Done:** 2026-12-27 (tasks: F17-T1..T4)
-- **What it does:** "Bikes" in Home opens the stations of BiciMAD and Bibo, with the bikes and the free docks that each one has now. They are on a map, with a colour for many, few or no bikes, or in a list, with the nearest ones first if the user gives their location. The stations of all the operators are always together. A tap on a station opens its details, with a star. The starred ones are in Home, with what they have now. If a station is out of service, or does not take bikes back, it says so. The data is refreshed every two minutes while the screen is open, and with a button.
+- **What it does:** "Bikes" in Home opens the stations of BiciMAD and Bibo, with the bikes and the free docks that each one has now. They are on a map, with a colour for many, few or no bikes, or in a list, with the nearest ones first if the user gives their location. The stations of all the operators are always together. A tap on a station opens its details, with a star. The starred ones are in the Favourites tab, with what they have now. If a station is out of service, or does not take bikes back, it says so. The data is refreshed every two minutes while the screen is open, and with a button.
 - **How to verify:** run `./gradlew :core:common:test :core:network:test testDebugUnitTest`. The tests are `BikeLevelTest`, `GbfsBikeSourceTest`, `BikeRepositoryTest`, `BikeFeaturesTest`, `BikesContentTest`, `FavouriteBikesTest` and `FavouriteTest`. By hand: tap "Bikes" in Home, tap the location button and a station near you, and compare some stations with the app of BiciMAD. Star one, and open the Favourites tab.
 - **Notes:**
   - **Model:** `GenericBikeStation` (`:core:common`, package `bikes`) is a station of any operator, and `BikeSystem` lists the operators. `BikeSource` (`:core:network`, package `gbfs`) reads each one.
@@ -482,8 +482,8 @@ Card format:
   - The location stays on the phone: the app downloads all the stations and sorts them itself.
   - **Favourites:** `rememberFavouriteBikes` (`:feature:bikes`) is a section of the Favourites tab, like that of the stops. Without favourite stations it is not there, and the tab does not ask the operators for anything. A tap opens the map over that station.
   - The favourite bikes are in the order in which the user starred them, and they cannot be dragged like the stops.
-  - The names of the stations are not saved on the phone. So, without a connection, Home only says which operator does not answer.
-  - If an operator takes a station away, Home says that it no longer exists, and the user can remove its star.
+  - The names of the stations are not saved on the phone. So, without a connection, the Favourites tab only says which operator does not answer.
+  - If an operator takes a station away, the Favourites tab says that it no longer exists, and the user can remove its star.
   - The map, the list and the favourites were checked on an Android 16 emulator, in English and in the light theme, and the map of Bibo also in the dark one.
   - Checked on an Android 16 emulator against the feed, at the same minute: the first ten stations had the same numbers, except one that had just lent a bike. They were not compared with the official app.
 
