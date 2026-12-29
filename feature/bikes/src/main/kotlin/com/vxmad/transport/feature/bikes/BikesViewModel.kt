@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.vxmad.transport.core.common.Favourite
 import com.vxmad.transport.core.common.bikes.BikeStationRef
+import com.vxmad.transport.core.common.bikes.BikesState
+import com.vxmad.transport.core.common.bikes.GenericBikeStation
 import com.vxmad.transport.core.common.bikes.SystemBikes
 import com.vxmad.transport.core.common.lines.lineNameOrder
 import com.vxmad.transport.core.data.BikeRepository
@@ -26,6 +28,12 @@ internal data class BikesUiState(
 ) {
     /** Those of all the operators. The names of BiciMAD start with a number: 2 goes before 10. */
     val stations = systems.flatMap { it.stations }.sortedWith(compareBy(lineNameOrder) { it.name })
+
+    /** The operators that do not answer. */
+    val unavailable get() = systems.filter { it.state == BikesState.UNAVAILABLE }.map { it.system }
+
+    /** When the operator of [station] wrote its data. */
+    fun updatedAt(station: GenericBikeStation) = systems.find { it.system == station.ref.system }?.updatedAt
 }
 
 class BikesViewModel(private val bikes: BikeRepository, private val favourites: FavouriteRepository) : ViewModel() {

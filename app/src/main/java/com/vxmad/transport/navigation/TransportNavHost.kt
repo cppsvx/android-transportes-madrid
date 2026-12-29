@@ -20,10 +20,12 @@ import com.vxmad.transport.core.common.StopRef
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.common.bikes.BikeStationRef
 import com.vxmad.transport.feature.bikes.BikesScreen
+import com.vxmad.transport.feature.bikes.bikesLayer
 import com.vxmad.transport.feature.bus.EmtScreen
 import com.vxmad.transport.feature.bus.InterurbanScreen
 import com.vxmad.transport.feature.cercanias.CercaniasScreen
 import com.vxmad.transport.feature.city.parking.ParkingScreen
+import com.vxmad.transport.feature.city.parking.parkingLayer
 import com.vxmad.transport.feature.city.weather.WeatherScreen
 import com.vxmad.transport.feature.metro.MetroScreen
 import com.vxmad.transport.transit.kit.alerts.AlertsScreen
@@ -44,6 +46,9 @@ import kotlinx.coroutines.flow.Flow
 internal const val DEEP_LINK_BASE = "transportemadrid://app"
 
 private const val STOP_LINK_BASE = "$DEEP_LINK_BASE/stop"
+
+/** What the Map tab can show besides the stops. */
+private val placeLayers = listOf(bikesLayer, parkingLayer)
 
 /** The deep link of a [StopRoute]. */
 internal fun stopLink(stop: StopRef): Uri =
@@ -200,7 +205,13 @@ private fun NavGraphBuilder.mapGraph(navController: NavHostController, defaultMo
         ) {
             val startMode = defaultMode()
             // A new default mode replaces the one that the user had chosen on the map.
-            key(startMode) { MapScreen(onOpenRoute = navController::openLine, startMode = startMode) }
+            key(startMode) {
+                MapScreen(
+                    onOpenRoute = navController::openLine,
+                    startMode = startMode,
+                    places = placeLayers,
+                )
+            }
         }
         stopsAndLines(navController)
     }

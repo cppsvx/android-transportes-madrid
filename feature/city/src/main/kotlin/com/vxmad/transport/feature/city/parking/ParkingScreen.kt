@@ -160,7 +160,7 @@ internal fun ParkingContent(
 }
 
 @Composable
-private fun NoFreeSpaces(onRetry: () -> Unit) {
+internal fun NoFreeSpaces(onRetry: () -> Unit) {
     WarningBanner(
         message = stringResource(R.string.parking_free_unavailable),
         modifier = Modifier.padding(horizontal = Spacing.medium, vertical = Spacing.small),

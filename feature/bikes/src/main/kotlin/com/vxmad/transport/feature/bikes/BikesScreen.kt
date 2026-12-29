@@ -48,7 +48,7 @@ internal enum class BikesView(@param:StringRes val labelRes: Int) {
     LIST(R.string.bikes_view_list),
 }
 
-private val stationRefSaver: Saver<BikeStationRef?, Any> = listSaver(
+internal val stationRefSaver: Saver<BikeStationRef?, Any> = listSaver(
     save = { station -> station?.let { listOf(it.system.name, it.id) }.orEmpty() },
     restore = { (system, id) -> BikeStationRef(BikeSystem.valueOf(system), id) },
 )
@@ -102,7 +102,7 @@ fun BikesScreen(
     state?.stations?.find { it.ref == openStation }?.let { found ->
         BikeStationSheet(
             nearby = found.from(place),
-            updatedAt = state?.systems?.find { it.system == found.ref.system }?.updatedAt,
+            updatedAt = state?.updatedAt(found),
             isFavourite = found.ref in state?.favourites.orEmpty(),
             onToggleFavourite = { viewModel.toggleFavourite(found.ref) },
             onDismiss = { openStation = null },
@@ -134,7 +134,7 @@ internal fun BikesContent(
     notice: @Composable () -> Unit = {},
     map: @Composable (List<GenericBikeStation>) -> Unit,
 ) {
-    val unavailable = state?.systems.orEmpty().filter { it.state == BikesState.UNAVAILABLE }.map { it.system }
+    val unavailable = state?.unavailable.orEmpty()
     Column(modifier = modifier.fillMaxSize()) {
         ScreenHeader(title = stringResource(R.string.bikes_title), onBack = actions.onBack) {
             IconButton(onClick = actions.onRefresh) {
