@@ -1,6 +1,6 @@
 # Maps of Metro to download
 
-Draft of 2026-12-29, waiting for approval.
+Approved on 2026-12-29.
 
 ## Intent
 
