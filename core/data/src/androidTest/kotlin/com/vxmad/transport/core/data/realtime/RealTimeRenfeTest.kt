@@ -21,6 +21,7 @@ import com.vxmad.transport.core.network.HttpTextFetcher
 import com.vxmad.transport.core.network.gtfs.gtfsFiles
 import com.vxmad.transport.core.network.gtfsrt.GtfsRtClient
 import com.vxmad.transport.core.network.gtfsrt.RenfeTripUpdates
+import com.vxmad.transport.core.network.gtfsrt.TripStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -84,9 +85,13 @@ class RealTimeRenfeTest {
         assertTrue("Without a prediction: $missing", missing.isEmpty())
     }
 
-    /** The trains of Madrid whose next stop is not the last one, by [RenfeTripUpdates.tripKey]. */
+    /**
+     * The trains of Madrid whose next stop is not the last one, by [RenfeTripUpdates.tripKey]. The
+     * cancelled ones have no stops in the feed, and never a prediction.
+     */
     private suspend fun findTrainsWithDepartures(): Set<String> {
-        val trips = renfe.load().trips.filter { it.tripId.startsWith(MADRID_PREFIX) }
+        val trips = renfe.load().trips
+            .filter { it.tripId.startsWith(MADRID_PREFIX) && it.status != TripStatus.CANCELLED }
         val lastStops = database.timetableDao().findTripStops(TransportMode.CERCANIAS, trips.map { it.tripId })
             .associate { it.tripId to it.stopId }
         Log.i(TAG, "${trips.size} trains, ${lastStops.size} in the timetable")
