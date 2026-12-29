@@ -102,6 +102,23 @@ class AlertsContentTest {
     }
 
     @Test
+    fun `an alert of a station of two cities is of both`() {
+        val stop = previewStop(TransportMode.CERCANIAS, "La Asunción Universidad")
+        val alerts = listOf(previewAlert("Ascensor", stops = listOf(stop)))
+            .matchedWith(emptyList(), listOf(stop), previewNow)
+        cityAlerts = AlertsUiState(
+            modes = listOf(ModeAlerts(TransportMode.CERCANIAS, AlertsState.LOADED, alerts, previewNow)),
+            areasOfStops = areasOfStops(mapOf("60T0001C4" to setOf(stop.id), "47T0001C1" to setOf(stop.id))),
+        )
+        compose.setContent { Content(cityAlerts) }
+
+        listOf("Bilbao", "León").forEach {
+            chip(it).performClick()
+            assertAlerts(shown = listOf("Ascensor"), hidden = emptyList())
+        }
+    }
+
+    @Test
     fun `the chosen city stays when its alerts end`() {
         showCities("Obras", "Ascensor")
         chip("Málaga").performClick()
@@ -219,7 +236,7 @@ class AlertsContentTest {
     private fun show(
         vararg modes: ModeAlerts,
         downloads: Map<TransportMode, RefreshState> = emptyMap(),
-        areasOfStops: Map<String, CercaniasArea> = emptyMap(),
+        areasOfStops: Map<String, Set<CercaniasArea>> = emptyMap(),
     ) = compose.setContent {
         Content(AlertsUiState(modes.toList(), downloads = downloads, areasOfStops = areasOfStops))
     }

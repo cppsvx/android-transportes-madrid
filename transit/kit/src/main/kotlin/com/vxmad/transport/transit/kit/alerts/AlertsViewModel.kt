@@ -29,13 +29,14 @@ private const val STOP_TIMEOUT_MILLIS = 5_000L
 
 /**
  * [modes] are those whose operator publishes alerts, and [downloads] is the state of those of the timetables.
- * [areasOfStops] has the area of each station of Cercanías, by its id. [city] is the chosen one, or null for all.
+ * [areasOfStops] has the areas of each station of Cercanías, by its id: some are of two. [city] is the chosen one,
+ * or null for all.
  */
 internal data class AlertsUiState(
     val modes: List<ModeAlerts>,
     val isRefreshing: Boolean = false,
     val downloads: Map<TransportMode, RefreshState> = emptyMap(),
-    val areasOfStops: Map<String, CercaniasArea> = emptyMap(),
+    val areasOfStops: Map<String, Set<CercaniasArea>> = emptyMap(),
     val city: CercaniasArea? = null,
 ) {
     /** Those that have alerts, and the chosen one even if its alerts ended, so that its filter is visible. */
@@ -53,7 +54,7 @@ internal data class AlertsUiState(
 
     /** It has a null if the area of a line or of a station is not known. */
     private fun areasOf(match: MatchedAlert): Set<CercaniasArea?> =
-        (match.routes.map { it.ref.area } + match.stops.map { areasOfStops[it.id] }).toSet()
+        (match.routes.map { it.ref.area } + match.stops.flatMap { areasOfStops[it.id] ?: setOf(null) }).toSet()
 }
 
 class AlertsViewModel(
@@ -95,9 +96,10 @@ class AlertsViewModel(
 }
 
 /** [stopsOfRoutes] has the ids of the stops by the id of the route. */
-internal fun areasOfStops(stopsOfRoutes: Map<String, Set<String>>): Map<String, CercaniasArea> = buildMap {
-    stopsOfRoutes.forEach { (routeId, stopIds) ->
-        val area = RouteRef(TransportMode.CERCANIAS, routeId).area ?: return@forEach
-        stopIds.forEach { put(it, area) }
+internal fun areasOfStops(stopsOfRoutes: Map<String, Set<String>>): Map<String, Set<CercaniasArea>> =
+    buildMap<String, MutableSet<CercaniasArea>> {
+        stopsOfRoutes.forEach { (routeId, stopIds) ->
+            val area = RouteRef(TransportMode.CERCANIAS, routeId).area ?: return@forEach
+            stopIds.forEach { getOrPut(it) { mutableSetOf() } += area }
+        }
     }
-}

@@ -451,7 +451,7 @@ Card format:
   - An alert about only one trip is left out: it would look like a problem of the whole line.
   - The lift of a station matters to the station, and to who gets on or off there, but not to its lines.
   - **Refresh:** `AlertRepository` (`:core:data`) asks each minute while the app is open, because any screen can have badges, and all of them share the same request. Without a connection, the last alerts stay for 30 minutes; then the screen says that they are not available, and not that there are none.
-  - The alerts need the timetable, to know their lines, their stations and their network. One of several networks goes first, under "Several areas". Without it, the screen offers to download it.
+  - The alerts need the timetable, to know their lines, their stations and their network. One of several networks goes first, under "Several areas"; so does one of a station of two networks, such as the 17 that Bilbao and León share. Without it, the screen offers to download it.
   - **Filter by city** (2026-12-29): chips with the networks that have alerts now, if there are at least two. A city keeps the alerts that it shares with others and those of the whole country. `SettingsRepository` remembers the last choice, also after the app restarts. Its chip is there even without alerts, but the row does not scroll to it.
   - The texts are only in Spanish, and the app does not change them. The screen says so in English. Some are not clear: "ASC 3 con acceso a vestíbulo" is a lift that does not work.
   - **Badges:** `ProvideActiveAlerts` (`:transit:kit`, package `alerts`) gives the alerts to all the screens through `LocalActiveAlerts`, and each row asks for its own. Without a connection there are no badges, and only the screen of the alerts says why.
