@@ -111,7 +111,7 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 
 | ID | Feature | Size | Tasks | Done |
 |---|---|:-:|:-:|:-:|
-| F10 | Metro | M | 4 | |
+| F10 | Metro | M | 4 | 2 |
 | F11 | Cercanías | M | 3 | ✓ |
 | F12 | EMT bus | L | 4 | ✓ |
 | F13 | CRTM interurban buses | M | 3 | 2 |
@@ -142,10 +142,10 @@ The only place where the status of a feature is kept. Ordered from basic to comp
 
 | ID | Feature | Size | Tasks | Done |
 |---|---|:-:|:-:|:-:|
-| F21 | Onboarding and settings | M | 3 | 3 |
-| F22 | Localisation (ES/EN) | S | 2 | 2 |
-| F23 | Offline resilience | M | 3 | 3 |
-| F24 | Accessibility pass | M | 3 | 3 |
+| F21 | Onboarding and settings | M | 3 | ✓ |
+| F22 | Localisation (ES/EN) | S | 2 | ✓ |
+| F23 | Offline resilience | M | 3 | ✓ |
+| F24 | Accessibility pass | M | 3 | ✓ |
 
 **Level 8 — Release**
 
