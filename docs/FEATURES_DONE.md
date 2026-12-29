@@ -396,6 +396,7 @@ Card format:
   - **Location:** the form says only "my location". The coordinates are read when the journeys are looked for, and they are never in the saved state or in a route.
   - The screens of the tab share one `PlannerViewModel`, which belongs to `PlannerGraph`. The form survives the death of the process; the journeys are looked for again.
   - The screens say that the times of Metro and the walks are approximate, and so does each card with Metro.
+  - If a journey has an interurban bus, the list and the journey warn that its timetable mixes the types of day (F13), so the bus may not exist.
   - **Cards:** the duration is the one between the two clocks, without the seconds. A walk of less than 5 m, between two platforms, is not shown. TalkBack reads a card at once.
   - Checked on an Android 16 emulator with the real timetables, on a Sunday at 10:10: Plaza de Chamberí – Alcalá takes 1 h 2 min with the bus 37 and the C7, and Atocha – El Escorial 1 h 16 min with two trains. The last one also in the dark theme and with the text at 200 %.
   - **Real time of a journey:** `Itinerary.withUpdates` (`:core:common`) moves the legs, and `LiveJourneys` (`:core:data`) asks for it every 30 seconds while the screen is visible, only for the rides of the next 2 hours. Only Cercanías has it, and EMT if its proxy runs (F02-T8).

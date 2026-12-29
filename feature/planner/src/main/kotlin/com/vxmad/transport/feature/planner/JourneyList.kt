@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.common.planner.Itinerary
 import com.vxmad.transport.core.common.planner.ItineraryLeg
 import com.vxmad.transport.core.designsystem.component.EmptyState
@@ -32,6 +33,9 @@ internal fun Notes(itineraries: List<Itinerary>, isStepFree: Boolean) {
     Column(modifier = Modifier.padding(horizontal = Spacing.medium, vertical = Spacing.small)) {
         if (isStepFree) Note(stringResource(R.string.planner_step_free_note))
         if (legs.any { it is ItineraryLeg.Ride && it.isEstimated }) Note(stringResource(R.string.planner_metro_note))
+        if (legs.any { it is ItineraryLeg.Ride && it.route.mode == TransportMode.INTERURBAN_BUS }) {
+            Note(stringResource(R.string.planner_interurban_note))
+        }
         if (legs.any { it is ItineraryLeg.Walk }) Note(stringResource(R.string.planner_walk_note))
     }
 }

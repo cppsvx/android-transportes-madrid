@@ -1,6 +1,9 @@
 package com.vxmad.transport.feature.planner
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
@@ -115,6 +118,17 @@ class JourneysContentTest {
         )
         compose.onNodeWithText("0 m").assertDoesNotExist()
         compose.onNodeWithText("Nadie publica los horarios de Metro", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `only the journeys with interurban buses warn that their data mixes the types of day`() {
+        var journeys by mutableStateOf(previewItineraries())
+        compose.setContent { TransporteMadridTheme { Notes(journeys, isStepFree = false) } }
+        compose.onNodeWithText("Los datos del CRTM mezclan", substring = true).assertDoesNotExist()
+
+        val stops = listOf("Moncloa", "El Escorial").map { previewStop(TransportMode.INTERURBAN_BUS, it) }
+        journeys = journeys + Itinerary(listOf(previewRide("664", stops.zip(listOf(0, 60)))))
+        compose.onNodeWithText("Los datos del CRTM mezclan", substring = true).assertIsDisplayed()
     }
 
     @Test

@@ -47,6 +47,7 @@
     <string name="planner_first_ride">%1$s at %2$s</string>
     <string name="planner_approximate">Approximate times</string>
     <string name="planner_metro_note">Nobody publishes the timetables of Metro. Its times in these journeys are approximate.</string>
+    <string name="planner_interurban_note">In many interurban lines, the data of CRTM mixes the timetables of weekdays, Saturdays and Sundays. Some of these buses may not exist.</string>
     <string name="planner_walk_note">The walking distances are approximate, because the app does not know the streets.</string>
     <string name="planner_missing">These journeys do not use %s, because their data has not been downloaded.</string>
     <string name="planner_stale">The timetables may be out of date.</string>

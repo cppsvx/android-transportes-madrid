@@ -127,6 +127,15 @@ class JourneyContentTest {
     }
 
     @Test
+    fun `a journey with an interurban bus warns that its data mixes the types of day`() {
+        val stops = listOf("Moncloa", "El Escorial").map { previewStop(TransportMode.INTERURBAN_BUS, it) }
+        val journey = Itinerary(listOf(previewRide("664", stops.zip(listOf(0, 60)))))
+        show(JourneyUiState(LiveItinerary(journey.withUpdates(emptyMap())), previewTime))
+
+        compose.onNodeWithText("Los datos del CRTM mezclan", substring = true).assertIsDisplayed()
+    }
+
+    @Test
     fun `each ride has its map`() {
         show(previewJourney())
 

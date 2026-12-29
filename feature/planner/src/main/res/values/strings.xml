@@ -59,6 +59,7 @@
     <!-- Of the times of a journey with Metro. -->
     <string name="planner_approximate">Tiempos aproximados</string>
     <string name="planner_metro_note">Nadie publica los horarios de Metro. Sus tiempos en estas rutas son aproximados.</string>
+    <string name="planner_interurban_note">Los datos del CRTM mezclan en muchas líneas interurbanas los horarios de laborables, sábados y domingos. Algunos de estos autobuses pueden no existir.</string>
     <string name="planner_walk_note">Las distancias a pie son aproximadas, porque la app no conoce las calles.</string>
     <!-- %s is one or more transport modes. -->
     <string name="planner_missing">Estas rutas no usan %s, porque sus datos no se han descargado.</string>

@@ -562,6 +562,7 @@ Columns: **Pr** is the priority (1 = essential, 2 = important, 3 = less common).
 | F14-18 | 2 | A | Process death in the form, and in a journey | The form is kept; from the journey it returns to the list, which searches again |
 | F14-19 | 2 | E | Airplane mode; then without the data of one mode | It works offline; it says which mode is missing |
 | F14-20 | 3 | E | Trips at 23:55, and on 28 March 2027 at 02:30, an hour that does not exist | No crash; the hours make sense |
+| F14-21 | 2 | A | Atocha → El Escorial, a journey with the 661 or the 664, and one only by train | The list and the journey with the bus warn about mixed days; the journey by train does not |
 
 ### F15 — Widgets
 
