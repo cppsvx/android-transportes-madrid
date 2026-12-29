@@ -14,6 +14,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
@@ -34,8 +35,10 @@ sealed interface MapUiState {
 }
 
 class MapViewModel(stops: StopRepository, private val refresher: FeedRefresher) : ViewModel() {
-    /** Null until the map is ready. */
-    private val area = MutableStateFlow<GeoArea?>(null)
+    private val visibleArea = MutableStateFlow<GeoArea?>(null)
+
+    /** What the map shows. Null until it is ready. */
+    val area: StateFlow<GeoArea?> = visibleArea.asStateFlow()
 
     /** The modes that the user can add to the map where it is now. */
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -65,7 +68,7 @@ class MapViewModel(stops: StopRepository, private val refresher: FeedRefresher) 
     }
 
     fun moveTo(area: GeoArea) {
-        this.area.value = area
+        visibleArea.value = area
     }
 
     /** The user asks for it, so it does not wait for Wi-Fi. */

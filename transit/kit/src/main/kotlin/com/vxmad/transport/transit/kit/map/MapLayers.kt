@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
@@ -29,6 +30,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.vxmad.transport.core.common.TransportMode
+import com.vxmad.transport.core.designsystem.theme.ModeSurface
 import com.vxmad.transport.core.designsystem.theme.Spacing
 import com.vxmad.transport.core.designsystem.theme.ThemePreviews
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
@@ -51,17 +53,18 @@ internal fun LayersButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/** The [modes], to add their stops to the map or remove them. It stays open to change several. */
+/** The [modes] and the [places], to add them to the map or remove them. It stays open to change several. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun LayersSheet(
     modes: List<TransportMode>,
     layers: Set<TransportMode>,
     onChangeLayers: (Set<TransportMode>) -> Unit,
+    places: PlacesChoice,
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surface) {
-        LayersSheetContent(modes, layers, onChangeLayers)
+        LayersSheetContent(modes, layers, onChangeLayers, places)
     }
 }
 
@@ -70,6 +73,7 @@ private fun LayersSheetContent(
     modes: List<TransportMode>,
     layers: Set<TransportMode>,
     onChangeLayers: (Set<TransportMode>) -> Unit,
+    places: PlacesChoice,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.verticalScroll(rememberScrollState()).padding(bottom = Spacing.medium)) {
@@ -80,21 +84,36 @@ private fun LayersSheetContent(
                 .semantics { heading() },
             style = MaterialTheme.typography.titleLarge,
         )
-        if (modes.isEmpty()) {
+        if (modes.isEmpty() && places.offered.isEmpty()) {
             Text(stringResource(R.string.kit_map_layers_none), Modifier.padding(horizontal = Spacing.medium))
         }
         modes.forEach { mode ->
             LayerRow(
-                mode = mode,
+                name = stringResource(mode.nameRes),
                 isShown = mode in layers,
                 onChange = { isShown -> onChangeLayers(if (isShown) layers + mode else layers - mode) },
-            )
+            ) { ModeBadge(mode) }
+        }
+        places.offered.forEach { place ->
+            LayerRow(
+                name = stringResource(place.nameRes),
+                isShown = place.id in places.on,
+                onChange = { isShown -> places.onChange(if (isShown) places.on + place.id else places.on - place.id) },
+            ) { PlaceBadge(place) }
         }
     }
 }
 
+/** As big as a [ModeBadge]. */
 @Composable
-private fun LayerRow(mode: TransportMode, isShown: Boolean, onChange: (Boolean) -> Unit) {
+private fun PlaceBadge(place: PlaceLayer) {
+    ModeSurface(place.accent(), Modifier.size(width = 40.dp, height = 32.dp)) {
+        Icon(painterResource(place.iconRes), contentDescription = null, Modifier.padding(Spacing.extraSmall))
+    }
+}
+
+@Composable
+private fun LayerRow(name: String, isShown: Boolean, onChange: (Boolean) -> Unit, badge: @Composable () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -107,8 +126,8 @@ private fun LayerRow(mode: TransportMode, isShown: Boolean, onChange: (Boolean) 
         // The whole row is the control.
         Checkbox(checked = isShown, onCheckedChange = null)
         // Its name is next to it, and TalkBack would read it twice.
-        Box(Modifier.clearAndSetSemantics {}) { ModeBadge(mode) }
-        Text(text = stringResource(mode.nameRes), style = MaterialTheme.typography.bodyLarge)
+        Box(Modifier.clearAndSetSemantics {}) { badge() }
+        Text(text = name, style = MaterialTheme.typography.bodyLarge)
     }
 }
 
@@ -119,7 +138,12 @@ private fun LayersPreview() {
         Surface {
             Column {
                 LayersButton(onClick = {})
-                LayersSheetContent(TransportMode.entries, setOf(TransportMode.METRO), onChangeLayers = {})
+                LayersSheetContent(
+                    modes = TransportMode.entries,
+                    layers = setOf(TransportMode.METRO),
+                    onChangeLayers = {},
+                    places = PlacesChoice(),
+                )
             }
         }
     }

@@ -1,26 +1,33 @@
 package com.vxmad.transport.transit.kit.map
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.vxmad.transport.core.common.Cached
 import com.vxmad.transport.core.common.FeedStatus
+import com.vxmad.transport.core.common.GeoArea
 import com.vxmad.transport.core.common.Stop
 import com.vxmad.transport.core.common.TransportMode
 import com.vxmad.transport.core.data.refresh.RefreshState
+import com.vxmad.transport.core.designsystem.theme.ModeAccent
 import com.vxmad.transport.core.designsystem.theme.TransporteMadridTheme
+import com.vxmad.transport.transit.kit.R
 import com.vxmad.transport.transit.kit.departures.previewDeparture
 import com.vxmad.transport.transit.kit.departures.previewDepartures
 import com.vxmad.transport.transit.kit.previewStop
@@ -44,6 +51,14 @@ class MapContentTest {
     private val clicks = mutableListOf<String>()
     private val found = MapUiState.Found(listOf(stop))
     private var layers by mutableStateOf(TransportMode.entries.toSet())
+    private val trees = PlaceLayer(
+        id = "trees",
+        nameRes = R.string.kit_nearby,
+        iconRes = R.drawable.kit_ic_place,
+        accent = { ModeAccent(Color.Green, Color.Black) },
+        load = { PlaceLayerState(marks = null) },
+    )
+    private var placesOn by mutableStateOf(emptySet<String>())
 
     @Test
     fun `the state depends on the stops, and on whether they are being downloaded`() {
@@ -108,7 +123,74 @@ class MapContentTest {
         show(found, modesHere = emptyList())
         compose.onNodeWithContentDescription("Capas del mapa").performClick()
 
-        compose.onNodeWithText("La app no tiene paradas en esta zona.").assertIsDisplayed()
+        compose.onNodeWithText("La app no tiene nada en esta zona.").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the layers of places are off at first, and do not change the modes`() {
+        show(found, places = listOf(trees))
+        compose.onNodeWithContentDescription("Capas del mapa").performClick()
+
+        compose.onNodeWithText("Paradas cercanas").assertIsOff().performClick()
+        compose.onNodeWithText("Paradas cercanas").assertIsOn()
+        assertEquals(setOf("trees"), placesOn)
+        assertEquals(TransportMode.entries.toSet(), layers)
+
+        compose.onNodeWithText("Paradas cercanas").performClick()
+        assertEquals(emptySet<String>(), placesOn)
+    }
+
+    @Test
+    fun `where there are only places, the layers do not say that there is nothing`() {
+        show(found, modesHere = emptyList(), places = listOf(trees))
+        compose.onNodeWithContentDescription("Capas del mapa").performClick()
+
+        compose.onNodeWithText("La app no tiene nada en esta zona.").assertDoesNotExist()
+        compose.onNodeWithText("Paradas cercanas").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the places are offered only around Madrid, or while nobody knows where the map is`() {
+        val getafe = GeoArea(south = 40.30, west = -3.74, north = 40.31, east = -3.73)
+        val valencia = GeoArea(south = 39.45, west = -0.40, north = 39.49, east = -0.35)
+
+        assertEquals(listOf(trees), listOf(trees).offeredIn(null))
+        assertEquals(listOf(trees), listOf(trees).offeredIn(getafe))
+        assertEquals(emptyList<PlaceLayer>(), listOf(trees).offeredIn(valencia))
+    }
+
+    @Test
+    fun `a layer that is not offered here is not lost`() {
+        placesOn = setOf("bikes")
+        show(found, places = listOf(trees))
+        compose.onNodeWithContentDescription("Capas del mapa").performClick()
+
+        compose.onNodeWithText("Paradas cercanas").performClick()
+
+        assertEquals(setOf("bikes", "trees"), placesOn)
+    }
+
+    @Test
+    fun `with a layer of places there is a map, also without any stop`() {
+        placesOn = setOf("trees")
+        show(MapUiState.NoStops(RefreshState.IDLE), places = listOf(trees))
+
+        compose.onNodeWithText("map with 0").assertIsDisplayed()
+        compose.onNodeWithText("Reintentar").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the layers of places are the same after the app comes back`() {
+        val restoration = StateRestorationTester(compose)
+        restoration.setContent {
+            var on by rememberPlacesOn()
+            Text(on.joinToString().ifEmpty { "none" }, Modifier.clickable { on = on + "trees" })
+        }
+        compose.onNodeWithText("none").performClick()
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        compose.onNodeWithText("trees").assertIsDisplayed()
     }
 
     @Test
@@ -184,7 +266,11 @@ class MapContentTest {
         compose.onNodeWithContentDescription("Seguir mi ubicación").assertIsSelected()
     }
 
-    private fun show(state: MapUiState, modesHere: List<TransportMode> = TransportMode.entries) = compose.setContent {
+    private fun show(
+        state: MapUiState,
+        modesHere: List<TransportMode> = TransportMode.entries,
+        places: List<PlaceLayer> = emptyList(),
+    ) = compose.setContent {
         TransporteMadridTheme {
             MapContent(
                 state = state,
@@ -192,6 +278,7 @@ class MapContentTest {
                 onChangeLayers = { layers = it },
                 onDownload = { clicks += "download" },
                 modesHere = modesHere,
+                places = PlacesChoice(offered = places, on = placesOn, onChange = { placesOn = it }),
             ) { stops, layersButton ->
                 Column {
                     Text("map with ${stops.size}")

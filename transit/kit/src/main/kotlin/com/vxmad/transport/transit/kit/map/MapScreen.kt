@@ -12,6 +12,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
@@ -61,6 +62,7 @@ private val layersSaver: Saver<Set<TransportMode>, Any> = Saver(
  * With [focus], the map opens over that stop, only with its mode, and [onBack] returns to the screen that asked for it.
  * With [onChoosePlace], the map is to choose a place, which is its centre. [chooseLabel] is the text of the
  * button; without it, the button offers the stops of that place.
+ * The [places] are more layers, which are off at first.
  */
 @Composable
 fun MapScreen(
@@ -71,16 +73,20 @@ fun MapScreen(
     onBack: (() -> Unit)? = null,
     onChoosePlace: ((GeoPoint) -> Unit)? = null,
     chooseLabel: String? = null,
+    places: List<PlaceLayer> = emptyList(),
     viewModel: MapViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val modesHere by viewModel.modesHere.collectAsStateWithLifecycle()
+    val area by viewModel.area.collectAsStateWithLifecycle()
     var layers by rememberSaveable(stateSaver = layersSaver) {
         mutableStateOf((focus?.mode ?: startMode)?.let(::setOf) ?: TransportMode.entries.toSet())
     }
     var openStop by rememberSaveable(stateSaver = stopRefSaver) { mutableStateOf(null) }
     LaunchedEffect(layers) { viewModel.show(layers) }
     val following = rememberFollowing()
+    var placesOn by rememberPlacesOn()
+    val shownPlaces = places.filter { it.id in placesOn }.map { key(it.id) { it.load(following.location?.place) } }
 
     MapContent(
         state = state,
@@ -91,7 +97,11 @@ fun MapScreen(
         modifier = modifier,
         titleRes = if (onChoosePlace != null) R.string.kit_nearby_choose_title else R.string.kit_map,
         onBack = onBack,
-        notice = { following.Notice() },
+        notice = {
+            following.Notice()
+            shownPlaces.forEach { it.notice() }
+        },
+        places = PlacesChoice(places.offeredIn(area), placesOn, onChange = { placesOn = it }),
     ) { stops, layersButton ->
         StopsMap(
             stops = stops,
@@ -99,6 +109,7 @@ fun MapScreen(
             onStopClick = { openStop = it },
             modifier = Modifier.fillMaxSize(),
             focus = remember(stops, focus) { focus?.let { stops.find { stop -> stop.ref == it } } },
+            marks = shownPlaces.mapNotNull { it.marks },
             me = following.me,
             onChoosePlace = onChoosePlace,
             chooseLabel = chooseLabel,
@@ -110,6 +121,7 @@ fun MapScreen(
         )
     }
     openStop?.let { stop -> StopSheet(stop, onDismiss = { openStop = null }, onOpenRoute = onOpenRoute) }
+    shownPlaces.forEach { it.sheet() }
 }
 
 @Composable
@@ -122,7 +134,8 @@ fun mapColours() = MapColours(
 /**
  * [map] draws the stops of the [layers], and the button to change them; it is a parameter because the real one
  * cannot run in previews and tests. [notice] goes over it. Only [modesHere] are offered as layers; the others stay
- * as they are, for when the map goes back to where they have stops.
+ * as they are, for when the map goes back to where they have stops. With one of the [places] on, there is a map
+ * also without stops.
  */
 @Composable
 internal fun MapContent(
@@ -135,15 +148,17 @@ internal fun MapContent(
     @StringRes titleRes: Int = R.string.kit_map,
     onBack: (() -> Unit)? = null,
     notice: @Composable () -> Unit = {},
+    places: PlacesChoice = PlacesChoice(),
     map: @Composable (stops: List<Stop>, layersButton: @Composable () -> Unit) -> Unit,
 ) {
     var areLayersOpen by rememberSaveable { mutableStateOf(false) }
     val layersButton = @Composable { LayersButton(onClick = { areLayersOpen = true }) }
     Column(modifier = modifier.fillMaxSize()) {
         if (onBack != null) ScreenHeader(title = stringResource(titleRes), onBack = onBack)
-        if (state is MapUiState.Found) {
+        if (state is MapUiState.Found || places.on.isNotEmpty()) {
             notice()
-            Box(modifier = Modifier.weight(1f)) { map(state.stops, layersButton) }
+            val stops = (state as? MapUiState.Found)?.stops.orEmpty()
+            Box(modifier = Modifier.weight(1f)) { map(stops, layersButton) }
         } else {
             Box(modifier = Modifier.weight(1f)) {
                 Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -154,7 +169,7 @@ internal fun MapContent(
             }
         }
     }
-    if (areLayersOpen) LayersSheet(modesHere, layers, onChangeLayers, onDismiss = { areLayersOpen = false })
+    if (areLayersOpen) LayersSheet(modesHere, layers, onChangeLayers, places, onDismiss = { areLayersOpen = false })
 }
 
 /** Why there is no map. */
