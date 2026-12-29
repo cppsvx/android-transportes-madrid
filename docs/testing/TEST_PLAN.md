@@ -403,6 +403,7 @@ Columns: **Pr** is the priority (1 = essential, 2 = important, 3 = less common).
 | F06-17 | 3 | A | Rotate and process death in the second direction and with a type of day chosen | Both choices are kept |
 | F06-18 | 2 | A | In airplane mode, open a line and a timetable | They work |
 | F06-19 | 3 | A | Timetable at 200 % text and in landscape | The minutes are not cut or mixed between hours |
+| F06-20 | 2 | A | Interurban 154 and 155 | The directions of 154, also on its map, say where they start. The ways of 155 from Plaza Castilla say the number of the stop. No two names are the same |
 
 ### F07 — Map
 

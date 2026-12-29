@@ -169,6 +169,53 @@ class RouteContentTest {
     }
 
     @Test
+    fun `branches never have the same name, although no stop is only of one of them`() {
+        fun branch(vararg names: String) = names.map { previewStop(TransportMode.INTERURBAN_BUS, it) }
+
+        val branches = branchesOf(
+            listOf(
+                branch("A", "M", "Z"),
+                branch("A", "N", "X", "Z"),
+                branch("A", "N", "Y", "Z"),
+                branch("A", "X", "Y", "Z"),
+            ),
+        )
+
+        assertEquals(listOf("M", "N", "Y", "X"), branches.map { it.via })
+    }
+
+    @Test
+    fun `branches that only change of bay in an interchange say the number of the stop`() {
+        val bays = listOf("17472", "18074").map { code ->
+            listOf(
+                previewStop(TransportMode.INTERURBAN_BUS, "PLAZA CASTILLA", code),
+                previewStop(TransportMode.INTERURBAN_BUS, "BEGONIA"),
+            )
+        }
+        val line = previewBranchedLine()
+        val direction = line.directions.single().copy(branches = branchesOf(bays))
+        show(previewFound(line.copy(directions = listOf(direction))))
+
+        scrollTo("PLAZA CASTILLA – BEGONIA · Parada 17472")
+        scrollTo("PLAZA CASTILLA – BEGONIA · Parada 18074")
+    }
+
+    @Test
+    fun `two directions with the same destination say where they start`() {
+        val mode = TransportMode.INTERURBAN_BUS
+        val directions = listOf(
+            previewDirection(0, listOf(listOf("HIEDRA", "BAUNATAL", "CHAMARTÍN")), mode),
+            previewDirection(1, listOf(listOf("BAUNATAL", "CHAMARTÍN")), mode),
+        )
+        show(previewFound(LineUi(previewRoute("154", colour = null, mode), directions)))
+        compose.onNodeWithText("Hacia CHAMARTÍN desde HIEDRA").assertIsSelected()
+
+        compose.onNodeWithText("Hacia CHAMARTÍN desde BAUNATAL").performClick()
+
+        compose.onNodeWithText("Horario desde BAUNATAL").assertIsDisplayed()
+    }
+
+    @Test
     fun `a timetable out of date can be updated, and one that is missing can be downloaded`() {
         show(previewFound(previewLine(), isStale = true))
 

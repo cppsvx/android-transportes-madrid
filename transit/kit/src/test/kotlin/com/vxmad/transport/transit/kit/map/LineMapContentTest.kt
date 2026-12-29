@@ -49,6 +49,16 @@ class LineMapContentTest {
     }
 
     @Test
+    fun `a direction says where it starts if the other one has the same destination`() {
+        val line = previewLineMap()
+        val directions = line.directions.map { it.copy(destination = "Chamartín", origin = "Start ${it.id}") }
+        show(line.copy(directions = directions))
+
+        compose.onNodeWithText("Hacia Chamartín desde Start 1").assertIsSelected()
+        compose.onNodeWithText("Hacia Chamartín desde Start 0").assertIsDisplayed()
+    }
+
+    @Test
     fun `a direction that is not in the timetable any more gives the first one`() {
         directionId = 7
         show(previewLineMap())

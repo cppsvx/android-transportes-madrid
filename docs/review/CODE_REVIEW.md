@@ -857,7 +857,6 @@ Problems that already exist, so a review can tell old from new. Each one has a c
 
 | Code | Found | Where | Issue | Severity |
 |---|---|---|---|---|
-| KI-06 | 2026-12-28 | F06-T2, [RouteUiState.kt](../../transit/kit/src/main/kotlin/com/vxmad/transport/transit/kit/route/RouteUiState.kt#L67) | Some interurban lines have two directions (154, 252) or two ways (155 and others) with exactly the same name, so the user cannot tell which one to choose | Medium |
 | KI-07 | 2026-12-28 | F04, [FEATURES_DONE.md](../FEATURES_DONE.md#f04--stop-detail-live-departures) | The card says that the dates of "Timetable updated" are in the time zone of the phone. The code uses that of Madrid | Low |
 | KI-08 | 2026-12-28 | F02-T5, [RealTimeRenfeTest.kt](../../core/data/src/androidTest/kotlin/com/vxmad/transport/core/data/realtime/RealTimeRenfeTest.kt#L93) | The test fails when a train of Madrid is cancelled: it has no stops in the feed, so the test takes it for one with stops left and expects a prediction. The app is right | Low |
 | KI-09 | 2026-12-28 | F14-T3 and F14-T4, `Notes` in [JourneyList.kt](../../feature/planner/src/main/kotlin/com/vxmad/transport/feature/planner/JourneyList.kt#L33) | The planner does not warn that the interurban timetables mix types of day. The stop, the line, the timetable and the widget do. Atocha – El Escorial gives five journeys, all with the 661 or the 664, and nothing says that those buses may not exist | Medium |
@@ -947,7 +946,7 @@ One row per review, newest first. Findings that stay open go to [Known issues](#
 | 2026-12-28 | F09 (T1–T3) | `5d79759` | Approved | 0/0/0/0 | Checked on an emulator with API 30, with simulated places. The approximate permission (Android 12 and later) and a walk in the street were not tried |
 | 2026-12-28 | F08 (T1–T3) | `5d79759` | Approved | 0/0/0/0 | Metro 6, EMT 27 and C8a checked on an emulator with API 30; Metro 6 also in the dark theme. No interurban line was opened |
 | 2026-12-28 | F07 (T0–T3) | `9a548bb` | Incomplete | 0/0/0/0 | The trace of T2 was not repeated, because it needs a phone. The rest of "Done when" was checked on an emulator with API 30, also without a network |
-| 2026-12-28 | F06 (T1, T2) | `9a548bb` | Approved with follow-ups | 0/0/1/0 | KI-06 (medium, T2) is open. T3 was only looked at: it is still not done, as its card says |
+| 2026-12-28 | F06 (T1, T2) | `9a548bb` | Approved with follow-ups | 0/0/1/0 | KI-06 (medium, T2: two directions or two ways of an interurban line had the same name) was fixed on 2026-12-29. T3 was only looked at: it is still not done, as its card says |
 | 2026-12-28 | F05 (T1–T2) | `9a548bb` | Approved | 0/0/0/0 | Star, order and restart checked on an emulator with API 30. TalkBack was not tried |
 | 2026-12-28 | F04 (T1–T4) | `9a548bb` | Approved with follow-ups | 0/0/1/1 | KI-05 (medium, T1: a line with the same destination in both directions was only in one) was fixed the same day. KI-07 (low, document) is open. Checked at night: the real time of Renfe answered, but no train was late or cancelled |
 | 2026-12-28 | F03 (T1–T3) | `9a548bb` | Approved | 0/0/0/0 | Every "Done when" was checked on an emulator with API 30 and the real timetables |

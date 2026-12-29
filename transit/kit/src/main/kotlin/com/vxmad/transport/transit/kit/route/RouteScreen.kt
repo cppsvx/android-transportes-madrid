@@ -181,8 +181,9 @@ private fun AlertsAndFares(route: Route, onOpenFares: (() -> Unit)?) {
 
 @Composable
 private fun DirectionChoice(directions: List<DirectionUi>, selected: DirectionUi, onChoose: (index: Int) -> Unit) {
+    val origins = originsOf(directions.map { it.branches.first().stops })
     ChipFlow(
-        labels = directions.map { stringResource(R.string.kit_direction_to, it.destination) },
+        labels = directions.zip(origins) { direction, origin -> directionName(direction.destination, origin) },
         selectedIndex = directions.indexOf(selected),
         onChipClick = onChoose,
     )

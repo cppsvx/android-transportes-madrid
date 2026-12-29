@@ -203,7 +203,8 @@ Card format:
   - **Data:** `LineRepository.line` (`:core:data`) reads a line with one transaction of `LineDao`, and puts it in order outside the main thread. The tables have no index by route, so it reads the trips and patterns of the whole feed once.
   - **Screen:** `RouteScreen` is in `:transit:kit`, package `route`. The hours are those of the first stop where almost every trip can be taken, which is not always the end of the line: on C10, half of the trains start after it.
   - The name of the line is that of the operator. Renfe has several per line, one for each route, so there it is the two ends of the main branch.
-  - Two branches with the same ends also say one stop that only one of them has.
+  - Two branches with the same ends also say one stop that tells them apart. If their stops have the same names, they say the number of one: at Plaza Castilla, lines such as 155 leave from two bays with the same name.
+  - Two directions with the same destination, as in lines 154 and 252, also say where they start, here and on the map of the line. With these rules, no line of the interurban feed of 2026-12-29 has a repeated name.
   - The button for the map gives `onShowOnMap` the direction that is chosen, and opens the map of the line (F08).
   - A line without a timetable, such as those of Metro (F10), has no hours and no clocks, and says why.
   - **Timetable of a stop:** `TimetableScreen` is in `:transit:kit`, package `timetable`. It opens on the type of day of today, without looking at holidays, and says which day the table is from. The trips that do not end where most of them do have a letter. The last stop of a direction has no clock, because nobody gets on there.

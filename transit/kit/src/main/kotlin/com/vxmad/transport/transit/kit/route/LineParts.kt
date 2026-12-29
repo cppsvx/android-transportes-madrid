@@ -116,9 +116,17 @@ internal fun BranchChoice(branches: List<BranchUi>, selected: BranchUi, onChoose
 internal fun branchName(branch: BranchUi): String {
     val first = branch.stops.first().name
     val last = branch.stops.last().name
-    return branch.via?.let { stringResource(R.string.kit_line_ends_via, first, last, it) }
+    val ends = branch.via?.let { stringResource(R.string.kit_line_ends_via, first, last, it) }
         ?: stringResource(R.string.kit_line_ends, first, last)
+    val stopCode = branch.stopCode?.let { stringResource(R.string.kit_stop_code, it) }
+    return listOfNotNull(ends, stopCode).joinToString(" · ")
 }
+
+/** [origin] is one of [originsOf]. */
+@Composable
+internal fun directionName(destination: String, origin: String?): String =
+    origin?.let { stringResource(R.string.kit_direction_from, destination, it) }
+        ?: stringResource(R.string.kit_direction_to, destination)
 
 /**
  * A stop, joined to the ones before and after it by a stripe with the colour of the line. Without

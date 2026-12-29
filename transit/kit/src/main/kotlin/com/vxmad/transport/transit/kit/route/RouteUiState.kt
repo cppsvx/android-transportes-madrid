@@ -44,6 +44,8 @@ data class BranchUi(
     val stops: List<Stop>,
     /** Tells it apart from another branch with the same ends. */
     val via: String? = null,
+    /** Does it if both have stops with the same names, such as two that leave from different bays of an interchange. */
+    val stopCode: String? = null,
 )
 
 internal fun routeState(line: Cached<LineUi?>, refresh: RefreshState): RouteUiState {
@@ -69,16 +71,43 @@ private fun Line.toUi(direction: LineDirection) = DirectionUi(
 internal fun destinationOf(stops: List<Stop>): String =
     (if (stops.first() == stops.last()) stops.getOrElse(1) { stops.last() } else stops.last()).name
 
-internal fun branchesOf(branches: List<List<Stop>>): List<BranchUi> = branches.map { stops ->
-    val similar = branches.filter { it !== stops && it.ends == stops.ends }
-    BranchUi(stops, via = if (similar.isEmpty()) null else findVia(stops, similar))
+/**
+ * Where each direction starts, given the stops of its main branch. Null if its destination is enough to
+ * tell it apart: some interurban lines, such as 154, have the same one in both directions.
+ */
+internal fun originsOf(directions: List<List<Stop>>): List<String?> {
+    val destinations = directions.map(::destinationOf)
+    return directions.mapIndexed { index, stops ->
+        stops.first().name.takeIf { destinations.count { it == destinations[index] } > 1 }
+    }
+}
+
+internal fun branchesOf(branches: List<List<Stop>>): List<BranchUi> {
+    val named = mutableListOf<BranchUi>()
+    branches.forEach { stops ->
+        val similar = branches.filter { it !== stops && it.ends == stops.ends }
+        val taken = named.filter { it.stops.ends == stops.ends }
+        val via = findOwn(stops, similar, taken.mapNotNull { it.via }) { it.name }
+        val stopCode = if (via == null) findOwn(stops, similar, taken.mapNotNull { it.stopCode }) { it.code } else null
+        named += BranchUi(stops, via, stopCode)
+    }
+    return named
 }
 
 private val List<Stop>.ends get() = first().name to last().name
 
-/** The first stop that no other branch has or, if there is none, the first that the most used one does not have. */
-private fun findVia(stops: List<Stop>, others: List<List<Stop>>): String? {
-    val names = stops.map { it.name }
-    val otherNames = others.map { branch -> branch.map { it.name }.toSet() }
-    return names.find { name -> otherNames.none { name in it } } ?: names.find { it !in otherNames.first() }
+/**
+ * What tells a branch apart from the [others]: the [label] of its first stop that the fewest of them have.
+ * It is never one that is [taken]. Null if there are no others, or if all of them have the same labels.
+ */
+private fun findOwn(
+    stops: List<Stop>,
+    others: List<List<Stop>>,
+    taken: List<String>,
+    label: (Stop) -> String?,
+): String? {
+    val otherLabels = others.map { branch -> branch.mapNotNull(label).toSet() }
+    return stops.mapNotNull(label)
+        .filter { own -> own !in taken && otherLabels.any { own !in it } }
+        .minByOrNull { own -> otherLabels.count { own in it } }
 }

@@ -33,6 +33,7 @@ import com.vxmad.transport.transit.kit.displayName
 import com.vxmad.transport.transit.kit.nameRes
 import com.vxmad.transport.transit.kit.previewRoute
 import com.vxmad.transport.transit.kit.previewStop
+import com.vxmad.transport.transit.kit.route.directionName
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -94,7 +95,7 @@ internal fun LineMapContent(
             val direction = found.directions.find { it.id == directionId } ?: found.directions.first()
             if (found.directions.size > 1) {
                 ChipRow(
-                    labels = found.directions.map { stringResource(R.string.kit_direction_to, it.destination) },
+                    labels = found.directions.map { directionName(it.destination, it.origin) },
                     selectedIndex = found.directions.indexOf(direction),
                     onChipClick = { onSelectDirection(found.directions[it].id) },
                 )

@@ -13,6 +13,7 @@ import com.vxmad.transport.core.data.LineRepository
 import com.vxmad.transport.core.data.refresh.FeedRefresher
 import com.vxmad.transport.core.data.refresh.RefreshState
 import com.vxmad.transport.transit.kit.route.destinationOf
+import com.vxmad.transport.transit.kit.route.originsOf
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -44,6 +45,8 @@ data class DirectionOnMap(
     val paths: List<List<GeoPoint>>,
     /** Whether every branch has its path. */
     val isComplete: Boolean,
+    /** Where it starts, only if another direction has the same [destination]. */
+    val origin: String? = null,
 )
 
 class LineMapViewModel(private val ref: RouteRef, lines: LineRepository, private val refresher: FeedRefresher) :
@@ -65,15 +68,18 @@ internal fun lineMapState(line: Cached<LineMapUiState.Found?>, refresh: RefreshS
 
 /** Null if the line has no trips, so there is nothing to show. */
 private suspend fun Line.onMap(pathOf: suspend (LineBranch) -> List<GeoPoint>?): LineMapUiState.Found? {
-    val onMap = directions.map { direction ->
+    val mainStops = directions.map { it.branches.first().stopIds.map(::stop) }
+    val origins = originsOf(mainStops)
+    val onMap = directions.mapIndexed { index, direction ->
         val branches = direction.branches
         val paths = branches.mapNotNull { pathOf(it) }
         DirectionOnMap(
             id = direction.id,
-            destination = destinationOf(branches.first().stopIds.map(::stop)),
+            destination = destinationOf(mainStops[index]),
             stops = branches.flatMap { it.stopIds }.distinct().map(::stop),
             paths = paths,
             isComplete = paths.size == branches.size,
+            origin = origins[index],
         )
     }
     return if (onMap.isEmpty()) null else LineMapUiState.Found(route, onMap)

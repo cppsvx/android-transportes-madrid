@@ -90,6 +90,7 @@
     <string name="kit_timetable_unconfirmed">Unconfirmed timetable</string>
     <string name="kit_directions_all">All</string>
     <string name="kit_direction_to">To %s</string>
+    <string name="kit_direction_from">To %1$s from %2$s</string>
     <string name="kit_direction_to_more">To %1$s and %2$d more</string>
     <string name="kit_departures_refresh">Refresh the departures</string>
     <plurals name="kit_departures_none">
